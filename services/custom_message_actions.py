@@ -29,7 +29,9 @@ MESSAGE_FIELD = (
     "{type: 'section', texts: [...], thumbnail: {url} or button: {label, url}}, "
     "{type: 'buttons', buttons: [{label, url} or {label, style, reply}]}, "
     "{type: 'select', placeholder, options: [{label, description, reply}]}]}. "
-    "A reply is {accent_color, blocks} without reply buttons or menus.")
+    "A reply is {accent_color, blocks} without reply buttons or menus. "
+    "A button may be a '…' menu {menu: [{label, description, emoji, danger, url | reply}]}; "
+    "{type: 'collapsible', items: [{label, description, expanded, blocks}]} folds blocks away.")
 
 
 class SendParams(BaseModel):

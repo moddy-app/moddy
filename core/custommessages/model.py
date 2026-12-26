@@ -14,13 +14,18 @@ templates::
         ]},
         {"type": "select", "placeholder": "...", "options": [
             {"label": "...", "description": "", "emoji": null, "reply": {...}}
+        ]},
+        {"type": "collapsible", "items": [
+            {"label": "...", "description": "", "expanded": false, "blocks": [...]}
         ]}
     ]}
 
 It renders as one Components V2 container. A button either leads somewhere
 (``url``) or answers with its own container (``reply``), shown only to whoever
-clicked; every option of a select menu has its own reply too. A reply holds the
-same blocks, without anything that answers in turn. The limits are stricter than
+clicked; every option of a select menu has its own reply too. A button may also
+be a "…" menu (``menu``), whose actions are links or replies. A collapsible
+holds blocks in parts the reader opens. A reply holds the same blocks, without
+anything that answers in turn. The limits are stricter than
 Discord's where the preview needs room around the message.
 See docs/features/CUSTOM_MESSAGES.md (the contract with the backend).
 """
@@ -28,7 +33,7 @@ See docs/features/CUSTOM_MESSAGES.md (the contract with the backend).
 from __future__ import annotations
 
 import re
-from typing import Annotated, Any, Dict, List, Literal, Optional, Union
+from typing import Annotated, Any, Dict, Iterator, List, Literal, Optional, Tuple, Union
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
@@ -49,10 +54,16 @@ MAX_DESCRIPTION = 1024
 MAX_OPTIONS = 25
 MAX_OPTION_LABEL = 100
 MAX_OPTION_DESCRIPTION = 100
+MAX_ACTION_DESCRIPTION = 100
 MAX_PLACEHOLDER = 150
 #: Buttons with a reply plus select options, over the whole message.
 MAX_REPLIES = 25
-BLOCK_TYPES = ("text", "separator", "gallery", "section", "buttons", "select")
+#: Parts of a collapsible block, and actions of one "…" menu (Discord's limits).
+MAX_ITEMS = 10
+MAX_ACTIONS = 8
+MAX_ITEM_LABEL = 100
+MAX_ITEM_DESCRIPTION = 100
+BLOCK_TYPES = ("text", "separator", "gallery", "section", "buttons", "select", "collapsible")
 
 _CUSTOM_EMOJI = re.compile(r"^<a?:\w{2,32}:\d{17,20}>$")
 _ROLE_MENTION = re.compile(r"<@&(\d{17,20})>")
@@ -111,6 +122,50 @@ def _emoji_value(value: Optional[str]) -> Optional[str]:
     return value
 
 
+class Action(_Part):
+    """One line of a "…" menu: a link (``url``), or an action with a ``reply``."""
+
+    label: str
+    description: str = Field("", max_length=MAX_ACTION_DESCRIPTION)
+    emoji: Optional[str] = Field(None, max_length=80)
+    danger: bool = Field(False, description="Drawn in red; links never are.")
+    url: Optional[str] = None
+    reply: Optional["Reply"] = None
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("option_empty")
+        if len(value) > MAX_LABEL:
+            raise ValueError("value_too_long")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def _description(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("emoji")
+    @classmethod
+    def _emoji(cls, value: Optional[str]) -> Optional[str]:
+        return _emoji_value(value)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, value: Optional[str]) -> Optional[str]:
+        return None if value is None else _web_url(value, MAX_BUTTON_URL)
+
+    @model_validator(mode="after")
+    def _does_one_thing(self) -> "Action":
+        if (self.url is None) == (self.reply is None):
+            raise ValueError("button_action")
+        if self.url is not None:
+            self.danger = False
+        return self
+
+
 class Button(_Part):
     """A link (``url``), or a button that answers with ``reply``."""
 
@@ -121,6 +176,9 @@ class Button(_Part):
     style: Optional[Literal["primary", "secondary", "success", "danger"]] = Field(
         None, description="Colour of a button with a reply; links have none.")
     reply: Optional["Reply"] = Field(None, description="Shown to whoever clicks, to them only.")
+    menu: Optional[List[Action]] = Field(
+        None, min_length=1, max_length=MAX_ACTIONS,
+        description='Makes it the "…" button, which Discord draws itself.')
 
     @field_validator("label")
     @classmethod
@@ -139,6 +197,12 @@ class Button(_Part):
 
     @model_validator(mode="after")
     def _shows_and_does_something(self) -> "Button":
+        if self.menu is not None:
+            if self.url is not None or self.reply is not None:
+                raise ValueError("button_action")
+            # Discord gives the "…" button no label, emoji or colour.
+            self.label, self.emoji, self.style = "", None, None
+            return self
         if not self.label and not self.emoji:
             raise ValueError("button_empty")
         if (self.url is None) == (self.reply is None):
@@ -245,8 +309,44 @@ class SelectBlock(_Part):
         return value.strip()
 
 
-Block = Annotated[
+#: What a collapsible part may hold: anything but another collapsible.
+LeafBlock = Annotated[
     Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock, SelectBlock],
+    Field(discriminator="type")]
+
+
+class CollapsibleItem(_Part):
+    """One part a reader opens: its title and what it hides."""
+
+    label: str = Field(description="Plain text: no markdown nor emoji markup.")
+    description: str = Field("", max_length=MAX_ITEM_DESCRIPTION)
+    expanded: bool = Field(False, description="Open when the message is first shown.")
+    blocks: List[LeafBlock] = Field(min_length=1, max_length=MAX_BLOCKS)
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("title_empty")
+        if len(value) > MAX_ITEM_LABEL:
+            raise ValueError("value_too_long")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def _description(cls, value: str) -> str:
+        return value.strip()
+
+
+class CollapsibleBlock(_Part):
+    type: Literal["collapsible"] = "collapsible"
+    items: List[CollapsibleItem] = Field(min_length=1, max_length=MAX_ITEMS)
+
+
+Block = Annotated[
+    Union[TextBlock, SeparatorBlock, GalleryBlock, SectionBlock, ButtonsBlock, SelectBlock,
+          CollapsibleBlock],
     Field(discriminator="type")]
 
 
@@ -258,8 +358,29 @@ def _block_buttons(block) -> List[Button]:
     return []
 
 
+def walk(message) -> Iterator[Tuple[str, Any]]:
+    """Every block with its address: ``"2"``, or ``"2.0.1"`` inside a collapsible."""
+    for index, block in enumerate(message.blocks):
+        yield str(index), block
+        if isinstance(block, CollapsibleBlock):
+            for part, item in enumerate(block.items):
+                for inner, child in enumerate(item.blocks):
+                    yield f"{index}.{part}.{inner}", child
+
+
+def _parts(block) -> List[Tuple[str, Any]]:
+    """What can answer in a block, by its address inside it."""
+    if isinstance(block, SelectBlock):
+        return [(str(n), option) for n, option in enumerate(block.options)]
+    out: List[Tuple[str, Any]] = []
+    for item, button in enumerate(_block_buttons(block)):
+        out.append((str(item), button))
+        out.extend((f"{item}:{n}", action) for n, action in enumerate(button.menu or ()))
+    return out
+
+
 class Reply(_Part):
-    """The container a button or an option answers with."""
+    """The container a button, an option or a menu action answers with."""
 
     accent_color: Optional[int] = Field(None, ge=0, le=0xFFFFFF)
     spoiler: bool = False
@@ -267,8 +388,8 @@ class Reply(_Part):
 
     @model_validator(mode="after")
     def _fits_and_stops_there(self) -> "Reply":
-        if any(isinstance(b, SelectBlock) or any(x.reply for x in _block_buttons(b))
-               for b in self.blocks):
+        if any(isinstance(b, SelectBlock) or any(x.reply for _, x in _parts(b))
+               for _, b in walk(self)):
             raise ValueError("reply_interactive")
         _check_size(self)
         return self
@@ -282,7 +403,8 @@ def _check_size(message) -> None:
         raise ValueError("text_too_long")
 
 
-for _model in (Button, Option, SectionBlock, ButtonsBlock, SelectBlock, Reply):
+for _model in (Action, Button, Option, SectionBlock, ButtonsBlock, SelectBlock,
+               CollapsibleItem, CollapsibleBlock, Reply):
     _model.model_rebuild()
 
 
@@ -306,20 +428,20 @@ class CustomMessage(_Part):
 
 def component_count(message: CustomMessage) -> int:
     total = 1  # the container
-    for block in message.blocks:
+    for _, block in walk(message):
         total += 1
         if isinstance(block, SectionBlock):
-            total += len(block.texts) + 1
-        elif isinstance(block, ButtonsBlock):
-            total += len(block.buttons)
+            total += len(block.texts)
         elif isinstance(block, SelectBlock):
             total += 1  # the row and its menu
+        # A "…" menu counts, and so does each of its actions; collapsible parts do not.
+        total += sum(1 + len(b.menu or ()) for b in _block_buttons(block))
     return total
 
 
 def texts(message: CustomMessage) -> List[str]:
     out: List[str] = []
-    for block in message.blocks:
+    for _, block in walk(message):
         if isinstance(block, TextBlock):
             out.append(block.content)
         elif isinstance(block, SectionBlock):
@@ -328,13 +450,12 @@ def texts(message: CustomMessage) -> List[str]:
 
 
 def replies(message: CustomMessage) -> Dict[str, Reply]:
-    """Every reply of the message, by ``"<block>:<item>"``."""
+    """Every reply, by ``"<block>:<item>"`` (``"<block>:<item>:<action>"`` in a menu)."""
     out: Dict[str, Reply] = {}
-    for index, block in enumerate(message.blocks):
-        items = block.options if isinstance(block, SelectBlock) else _block_buttons(block)
-        for item, part in enumerate(items):
+    for path, block in walk(message):
+        for item, part in _parts(block):
             if part.reply is not None:
-                out[f"{index}:{item}"] = part.reply
+                out[f"{path}:{item}"] = part.reply
     return out
 
 
@@ -353,7 +474,12 @@ def role_mentions(message: CustomMessage) -> List[int]:
 def summary(payload: Any, limit: int = 60) -> str:
     """The first line of a stored message, as plain as it can be ("" if none)."""
     blocks = payload.get("blocks") if isinstance(payload, dict) else None
+    flat: List[Any] = []
     for block in blocks or ():
+        flat.append(block)
+        if isinstance(block, dict) and block.get("type") == "collapsible":
+            flat.extend(child for item in block.get("items") or () for child in item.get("blocks") or ())
+    for block in flat:
         if not isinstance(block, dict):
             continue
         for text in [block.get("content"), *(block.get("texts") or ())]:
@@ -434,9 +560,13 @@ def simple_fields(message: CustomMessage) -> Optional[Dict[str, Any]]:
 
 
 def text_slots(message: CustomMessage) -> List[Dict[str, Any]]:
-    """Every text of the message, addressed by ``block`` and ``item``."""
+    """Every text of the message, addressed by ``block`` and ``item``.
+
+    ``block`` is its index, or its ``walk`` address inside a collapsible.
+    """
     out: List[Dict[str, Any]] = []
-    for index, block in enumerate(message.blocks):
+    for path, block in walk(message):
+        index = int(path) if path.isdigit() else path
         if isinstance(block, TextBlock):
             out.append({"block": index, "item": 0, "text": block.content})
         elif isinstance(block, SectionBlock):
@@ -445,10 +575,13 @@ def text_slots(message: CustomMessage) -> List[Dict[str, Any]]:
     return out
 
 
-def with_text(message: CustomMessage, block: int, item: int, content: str) -> CustomMessage:
+def with_text(message: CustomMessage, block, item: int, content: str) -> CustomMessage:
     """``message`` with one of its texts replaced."""
     payload = message.stored()
-    target = payload["blocks"][block]
+    index, *inside = (int(n) for n in str(block).split("."))
+    target = payload["blocks"][index]
+    if inside:
+        target = target["items"][inside[0]]["blocks"][inside[1]]
     if target["type"] == "text":
         target["content"] = content
     else:

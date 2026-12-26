@@ -49,3 +49,14 @@ nothing like it, so the design is new.
 - Dashboard: the preview is clickable; Messages moved into Modules (sidebar and
   overview), at the same address.
 - Not tested on a real Discord click yet.
+
+## Third pass: JSON, collapsible blocks and "…" menus
+
+- Dashboard: view a message as JSON and load one (strict reader).
+- "The new containers" = Discord's new components already used by Moddy:
+  Collapsible and Overflow Menu, added as a block and as a kind of button, in
+  the bot, the backend validation and the dashboard editor. The Color Picker was
+  already in the `/message` modal.
+- The menu is a button (`menu`), so it works in a row and as a section accessory
+  without a new block type.
+- Not tried with a real click on Discord.

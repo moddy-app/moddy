@@ -1544,13 +1544,14 @@
         "value_too_long": "Une valeur dépasse la longueur autorisée.",
         "section_accessory": "Une section a besoin d'une miniature ou d'un bouton, pas des deux.",
         "too_many_components": "Le message contient trop d'éléments.",
-        "block_count": "Un message doit contenir entre 1 et 25 blocs.",
+        "block_count": "Un message, une réponse ou une partie repliable doit contenir entre 1 et 25 blocs.",
         "item_count": "Un bloc contient trop ou trop peu d'éléments.",
         "shape": "Le message n'est pas au bon format.",
-        "button_action": "Chaque bouton doit mener à un lien ou avoir une réponse.",
-        "reply_interactive": "Une réponse ne peut pas contenir de menu ni de bouton avec réponse.",
-        "too_many_replies": "Trop de réponses : 25 boutons et options au maximum.",
-        "option_empty": "Chaque option du menu doit avoir un libellé."
+        "button_action": "Chaque bouton ou action doit mener à un lien ou avoir une réponse.",
+        "reply_interactive": "Une réponse ne peut pas contenir de menu de sélection, ni de bouton ou d'action avec réponse.",
+        "too_many_replies": "Trop de réponses : 25 boutons, options et actions au maximum.",
+        "option_empty": "Chaque option ou action de menu doit avoir un libellé.",
+        "title_empty": "Chaque partie repliable doit avoir un titre."
       },
       "card": {
         "preview_send": "Aperçu : le message sera envoyé dans {channel}.",

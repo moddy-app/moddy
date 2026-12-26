@@ -447,3 +447,76 @@ def test_the_command_is_named_in_every_discord_language():
         commands = json.loads(path.read_text(encoding="utf-8"))["commands"]
         for name in ("message", "message send", "message edit"):
             assert commands[name]["name"] and len(commands[name]["description"]) <= 100, path.name
+
+
+# -- collapsible blocks and "…" menus --------------------------------------- #
+
+def _fold(*blocks, label="More", **extra):
+    return {"type": "collapsible", "items": [{"label": label, "blocks": list(blocks), **extra}]}
+
+
+def _menu(*actions):
+    return {"menu": list(actions)}
+
+
+NEXT = {"blocks": [
+    {"type": "text", "content": "Top"},
+    {"type": "separator"},
+    _fold({"type": "text", "content": "Hidden <@&123456789012345678>"},
+          {"type": "buttons", "buttons": [
+              {"label": "Inside", "reply": _reply("From the fold")},
+              _menu({"label": "Docs", "url": "https://moddy.app"},
+                    {"label": "Rules", "danger": True, "reply": _reply("From the menu")})]}),
+    {"type": "separator", "large": True},
+    {"type": "section", "texts": ["Manage"], "button": _menu({"label": "Help", "reply": _reply("Help")})},
+]}
+
+
+def test_next_components_are_parsed_addressed_and_counted():
+    message = model.parse(NEXT)
+    assert set(model.replies(message)) == {"2.0.1:0", "2.0.1:1:1", "4:0:0"}
+    assert "Hidden <@&123456789012345678>" in model.texts(message)
+    assert model.role_mentions(message) == [123456789012345678]
+    # container, text, separator, collapsible(text, row(button, menu+2)), separator,
+    # section(text, menu+1)
+    assert model.component_count(message) == 1 + 1 + 1 + 1 + 1 + (1 + 1 + 3) + 1 + (1 + 1 + 2)
+    assert model.parse(message.stored()).stored() == message.stored()
+    assert model.simple_fields(message) is None
+    changed = model.with_text(message, "2.0.0", 0, "Changed")
+    assert changed.blocks[2].items[0].blocks[0].content == "Changed"
+    assert model.summary({"blocks": [_fold({"type": "text", "content": "Folded"})]}) == "Folded"
+
+
+@pytest.mark.parametrize("payload,code", [
+    ({"blocks": [_fold({"type": "text", "content": "a"}, label=" ")]}, "title_empty"),
+    ({"blocks": [{"type": "collapsible", "items": []}]}, "item_count"),
+    ({"blocks": [_fold(_fold({"type": "text", "content": "a"}))]}, "shape"),
+    ({"blocks": [{"type": "buttons", "buttons": [_menu()]}]}, "item_count"),
+    ({"blocks": [{"type": "buttons", "buttons": [_menu({"label": "a"})]}]}, "button_action"),
+    ({"blocks": [{"type": "buttons", "buttons": [
+        {"menu": [{"label": "a", "url": "https://a.b"}], "url": "https://a.b"}]}]}, "button_action"),
+    ({"blocks": [{"type": "buttons", "buttons": [{"label": "a", "reply": {"blocks": [
+        {"type": "buttons", "buttons": [_menu({"label": "b", "reply": _reply("c")})]}]}}]}]},
+     "reply_interactive"),
+    ({"blocks": [{"type": "buttons", "buttons": [{"label": "a", "reply": {"blocks": [
+        _fold({"type": "buttons", "buttons": [{"label": "b", "reply": _reply("c")}]})]}}]}]},
+     "reply_interactive"),
+])
+def test_next_components_refusals(payload, code):
+    with pytest.raises(model.InvalidMessage) as error:
+        model.parse(payload)
+    assert error.value.code == code
+
+
+def test_next_components_render_and_keep_their_ids():
+    view = views.layout(model.parse(NEXT))
+    payload = view.to_components()[0]["components"]
+    assert [c["type"] for c in payload] == [10, 14, 24, 14, 9]
+    # No line of ours against the collapsible's own.
+    assert payload[1]["divider"] is False and payload[3]["divider"] is False
+    ids = [item.custom_id for item in view.walk_children() if getattr(item, "custom_id", None)]
+    assert "moddy:msg:btn:2.0.1:0" in ids
+    assert "moddy:msg:act:2.0.1:1:1" in ids and "moddy:msg:act:4:0:0" in ids
+    for custom_id in ids:
+        template = (views.ReplyAction if ":act:" in custom_id else views.ReplyButton)
+        assert template.__discord_ui_compiled_template__.fullmatch(custom_id), custom_id

@@ -1544,13 +1544,14 @@
         "value_too_long": "Um valor passa do tamanho permitido.",
         "section_accessory": "Uma seção precisa de uma miniatura ou de um botão, não dos dois.",
         "too_many_components": "A mensagem tem elementos demais.",
-        "block_count": "Uma mensagem tem entre 1 e 25 blocos.",
+        "block_count": "Uma mensagem, uma resposta ou uma parte recolhível precisa de 1 a 25 blocos.",
         "item_count": "Um bloco tem elementos demais ou de menos.",
         "shape": "A mensagem não está no formato esperado.",
-        "button_action": "Cada botão precisa de um link ou de uma resposta.",
-        "reply_interactive": "Uma resposta não pode conter um menu nem um botão com resposta.",
-        "too_many_replies": "Respostas demais: no máximo 25 botões e opções.",
-        "option_empty": "Cada opção do menu precisa de um rótulo."
+        "button_action": "Cada botão ou ação precisa de um link ou de uma resposta.",
+        "reply_interactive": "Uma resposta não pode ter um menu de seleção, nem um botão ou uma ação com resposta.",
+        "too_many_replies": "Respostas demais: 25 botões, opções e ações no máximo.",
+        "option_empty": "Cada opção ou ação de menu precisa de um texto.",
+        "title_empty": "Cada parte recolhível precisa de um título."
       },
       "card": {
         "preview_send": "Prévia: a mensagem será enviada em {channel}.",

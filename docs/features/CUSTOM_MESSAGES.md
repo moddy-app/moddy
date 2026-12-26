@@ -60,6 +60,27 @@ One JSON document, the same in the database, in a template and in a task
 
 It is posted as **one Components V2 container**.
 
+## Collapsible blocks and "…" menus
+
+The components of [NEXT_COMPONENTS](../guides/NEXT_COMPONENTS.md):
+
+```json
+{"type": "collapsible", "items": [
+  {"label": "Rules", "description": "", "expanded": false, "blocks": [{"type": "text", "content": "…"}]}
+]}
+{"menu": [
+  {"label": "Docs", "description": "", "emoji": null, "url": "https://…"},
+  {"label": "Leave", "danger": true, "reply": {"blocks": [{"type": "text", "content": "…"}]}}
+]}
+```
+
+A part holds any block but another collapsible; its title and description are
+plain text. A **menu is a button** (in a `buttons` row or as a section's
+`button`): Discord draws its "…" trigger, so it has no label, emoji or colour.
+Each action is a link or a reply; `danger` draws it in red. A visible separator
+next to a collapsible is posted without its line (Discord draws one there).
+The menu and each of its actions count in the 30 components; the parts do not.
+
 ## Buttons and menus that answer
 
 A button has **either** a `url` (a link) **or** a `reply`; every option of a
@@ -70,7 +91,9 @@ level, no chain. `style` (`primary`, `secondary` by default, `success`,
 `danger`) colours a reply button.
 
 The components are `DynamicItem`s (`moddy:msg:btn:<block>:<item>`,
-`moddy:msg:sel:<block>`; the preview of `/message` adds the draft id). Nothing
+`moddy:msg:sel:<block>`, `moddy:msg:act:<block>:<item>:<action>`; the preview
+of `/message` adds the draft id; inside a collapsible `<block>` is
+`<block>.<part>.<inner>`). Nothing
 is kept in memory: each click reads `custom_messages` by the clicked message's
 id, so it survives a restart and always answers with the **edited** content. A
 message that has lost its row, or that place, answers "no longer a reply here".
@@ -85,7 +108,9 @@ message that has lost its row, or that place, answers "no longer a reply here".
 | Pictures in a gallery | 1 to 10 |
 | Buttons in a row | 1 to 5 |
 | Options of a menu | 1 to 25, label 100, description 100, placeholder 150 |
-| Replies in a message (buttons + options) | 25 |
+| Replies in a message (buttons + options + menu actions) | 25 |
+| Parts of a collapsible | 1 to 10, title 100, description 100 |
+| Actions of a "…" menu | 1 to 8, label 80, description 100 |
 | One reply | the same block, component and character limits as a message |
 | Button label | 80 |
 | Button address / picture address | 512 / 2048, `http://` or `https://` |
@@ -94,7 +119,7 @@ message that has lost its row, or that place, answers "no longer a reply here".
 `InvalidMessage` carries `code` (`url`, `emoji`, `button_empty`, `text_empty`,
 `text_too_long`, `value_too_long`, `section_accessory`, `too_many_components`,
 `block_count`, `item_count`, `shape`, `button_action`, `reply_interactive`,
-`option_empty`, `too_many_replies`) and `field`, a path such as
+`option_empty`, `too_many_replies`, `title_empty`) and `field`, a path such as
 `blocks.2.buttons.0.url`.
 
 ## `/message`

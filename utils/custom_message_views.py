@@ -21,7 +21,8 @@ from actions import runner
 from actions.adapters.slash import context_from_interaction, result_view
 from cogs.error_handler import BaseModal, BaseView
 from core.custommessages import model
-from moddy.ui import ColorPicker
+from moddy.ui import (Collapsible, CollapsibleItem, ColorPicker, OverflowMenu,
+                      OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup)
 from utils.components_v2 import create_error_message
 from utils.emojis import DONE, EDIT, SAVE, SEND, UNDONE
 from utils.errors import MissingPermissions, ModdyError, NotYours, build_error_card
@@ -45,7 +46,22 @@ def _emoji(value: Optional[str]) -> Optional[discord.PartialEmoji]:
     return discord.PartialEmoji.from_str(value) if value else None
 
 
-def _button(button: model.Button, block: int, item: int, draft_id: Optional[str]) -> ui.Item:
+def _action(action: model.Action, block: str, item: int, number: int,
+            draft_id: Optional[str]) -> ui.Item:
+    if action.url is not None:
+        return OverflowMenuActionItem(
+            label=action.label, description=action.description or None,
+            emoji=_emoji(action.emoji), url=action.url,
+            style=OverflowMenuActionItemStyle.link)
+    return ReplyAction(block, item, number, draft_id, label=action.label,
+                       description=action.description or None, emoji=_emoji(action.emoji),
+                       danger=action.danger)
+
+
+def _button(button: model.Button, block: str, item: int, draft_id: Optional[str]) -> ui.Item:
+    if button.menu is not None:
+        return OverflowMenu(OverflowMenuGroup(*(
+            _action(a, block, item, n, draft_id) for n, a in enumerate(button.menu))))
     if button.url is not None:
         return ui.Button(style=discord.ButtonStyle.link, label=button.label or None,
                          url=button.url, emoji=_emoji(button.emoji))
@@ -54,7 +70,12 @@ def _button(button: model.Button, block: int, item: int, draft_id: Optional[str]
                        style=discord.ButtonStyle[button.style or "secondary"])
 
 
-def _block(block, index: int, draft_id: Optional[str]) -> ui.Item:
+def _block(block, index: str, draft_id: Optional[str]) -> ui.Item:
+    if block.type == "collapsible":
+        return Collapsible(*(
+            CollapsibleItem(*_blocks(part.blocks, f"{index}.{n}.", draft_id), label=part.label,
+                            description=part.description or None, expanded=part.expanded)
+            for n, part in enumerate(block.items)))
     if block.type == "text":
         return ui.TextDisplay(block.content)
     if block.type == "separator":
@@ -78,10 +99,23 @@ def _block(block, index: int, draft_id: Optional[str]) -> ui.Item:
     return ui.ActionRow(*(_button(b, index, n, draft_id) for n, b in enumerate(block.buttons)))
 
 
+def _blocks(blocks, prefix: str, draft_id: Optional[str]) -> list:
+    """The items of a list of blocks, addressed from ``prefix``."""
+    out = []
+    for n, block in enumerate(blocks):
+        item = _block(block, f"{prefix}{n}", draft_id)
+        # Discord draws its own line around a Collapsible: ours would double it.
+        if block.type == "separator" and any(
+                0 <= m < len(blocks) and blocks[m].type == "collapsible" for m in (n - 1, n + 1)):
+            item.visible = False
+        out.append(item)
+    return out
+
+
 def container(message, draft_id: Optional[str] = None) -> ui.Container:
     """A message or one of its replies. ``draft_id``: a preview of ``/message``."""
     colour = None if message.accent_color is None else discord.Colour(message.accent_color)
-    return ui.Container(*(_block(b, n, draft_id) for n, b in enumerate(message.blocks)),
+    return ui.Container(*_blocks(message.blocks, "", draft_id),
                         accent_colour=colour, spoiler=message.spoiler)
 
 
@@ -94,7 +128,8 @@ def layout(message) -> ui.LayoutView:
 
 # -- the replies ----------------------------------------------------------- #
 
-_AT = r"(?:(?P<draft>[0-9a-f]{32}):)?(?P<block>\d{1,2})"
+#: A block, or a block inside a collapsible part ("3.1.0").
+_AT = r"(?:(?P<draft>[0-9a-f]{32}):)?(?P<block>\d{1,2}(?:\.\d\.\d{1,2})?)"
 
 
 async def _guard(interaction: discord.Interaction, source: str, work) -> None:
@@ -149,11 +184,37 @@ class ReplyButton(ui.DynamicItem[ui.Button],
 
     @classmethod
     async def from_custom_id(cls, interaction, item, match: "re.Match"):
-        return cls(int(match["block"]), int(match["item"]), match["draft"],
+        return cls(match["block"], int(match["item"]), match["draft"],
                    label=item.label, emoji=item.emoji, style=item.style)
 
     async def callback(self, interaction: discord.Interaction):
         await _guard(interaction, "custom_message_button",
+                     _answer(interaction, self.draft_id, self.key))
+
+
+class ReplyAction(ui.DynamicItem[OverflowMenuActionItem],
+                  template=rf"{_CID}:act:{_AT}:(?P<item>\d{{1,2}}):(?P<action>\d)"):
+    """An action of a "…" menu that answers."""
+
+    def __init__(self, block: int, item: int, action: int, draft_id: Optional[str] = None, *,
+                 label: str = "…", description: Optional[str] = None, emoji=None,
+                 danger: bool = False):
+        where = f"{draft_id}:{block}" if draft_id else f"{block}"
+        super().__init__(OverflowMenuActionItem(
+            label=label, description=description, emoji=emoji,
+            custom_id=f"{_CID}:act:{where}:{item}:{action}",
+            style=(OverflowMenuActionItemStyle.danger if danger
+                   else OverflowMenuActionItemStyle.default)))
+        self.draft_id, self.key = draft_id, f"{block}:{item}:{action}"
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: "re.Match"):
+        return cls(match["block"], int(match["item"]), int(match["action"]), match["draft"],
+                   label=item.label, description=item.description, emoji=item.emoji,
+                   danger=item.style is OverflowMenuActionItemStyle.danger)
+
+    async def callback(self, interaction: discord.Interaction):
+        await _guard(interaction, "custom_message_action",
                      _answer(interaction, self.draft_id, self.key))
 
 
@@ -168,7 +229,7 @@ class ReplySelect(ui.DynamicItem[ui.Select], template=rf"{_CID}:sel:{_AT}"):
 
     @classmethod
     async def from_custom_id(cls, interaction, item, match: "re.Match"):
-        select = cls(int(match["block"]), match["draft"])
+        select = cls(match["block"], match["draft"])
         select.item = item          # keeps the values Discord sent
         return select
 
@@ -461,7 +522,8 @@ class DraftTextSelect(ui.DynamicItem[ui.Select], template=rf"{_CID}:text:{_DRAFT
         draft = await open_draft(interaction, self.draft_id)
         if draft is None:
             return
-        block, number = (int(x) for x in self.item.values[0].split(":"))
+        where, number = self.item.values[0].split(":")
+        block, number = int(where) if where.isdigit() else where, int(number)
         slots = model.text_slots(model.parse(draft["payload"]))
         current = next((s["text"] for s in slots
                         if s["block"] == block and s["item"] == number), None)
@@ -481,4 +543,4 @@ class CustomMessagePersistence(BaseView):
     @classmethod
     def register_persistent(cls, bot) -> None:
         bot.add_dynamic_items(SendDraftButton, EditDraftButton, CancelDraftButton,
-                              DraftTextSelect, ReplyButton, ReplySelect)
+                              DraftTextSelect, ReplyButton, ReplySelect, ReplyAction)

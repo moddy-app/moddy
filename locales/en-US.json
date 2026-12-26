@@ -1544,13 +1544,14 @@
         "value_too_long": "A value is longer than allowed.",
         "section_accessory": "A section needs a thumbnail or a button, not both.",
         "too_many_components": "The message has too many elements.",
-        "block_count": "A message holds between 1 and 25 blocks.",
+        "block_count": "A message, a reply or a collapsible part needs 1 to 25 blocks.",
         "item_count": "A block has too many or too few elements.",
         "shape": "The message is not in the expected format.",
-        "button_action": "Every button needs either a link or a reply.",
-        "reply_interactive": "A reply cannot hold a menu or a button with a reply.",
-        "too_many_replies": "Too many replies: 25 buttons and options at most.",
-        "option_empty": "Every menu option needs a label."
+        "button_action": "Every button or action needs either a link or a reply.",
+        "reply_interactive": "A reply cannot hold a select menu, nor a button or action with a reply.",
+        "too_many_replies": "Too many replies: 25 buttons, options and actions at most.",
+        "option_empty": "Every menu option or action needs a label.",
+        "title_empty": "Every collapsible part needs a title."
       },
       "card": {
         "preview_send": "Preview: the message will be posted in {channel}.",
