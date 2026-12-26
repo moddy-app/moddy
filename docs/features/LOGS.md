@@ -539,6 +539,19 @@ without touching the logs system. The natural hook-ups are
 `_log_to_server` is where the guild-scope check and the "a log never breaks
 the moderation action" guarantee live.
 
+### Members not in the cache
+
+Guilds are not chunked at startup, so most members are unknown to discord.py.
+
+* **Departures** (`user_leave`, `user_kick`, `kick_add`) listen to
+  `on_raw_member_remove`, which fires for everyone. `on_member_remove` only
+  fires for cached members: never use it here. For an uncached member the join
+  date and the roles are unknown and left out, and `ignored_role_ids` cannot
+  be applied.
+* **Changes** (`user_timed_out`, `mute_add`, role, nickname and avatar changes) still come
+  from `on_member_update` / `on_user_update`, which need the previous state:
+  the first change of an uncached member is not logged. Known limit.
+
 ### Deleted or edited messages no longer in cache — the message vault
 
 discord.py keeps 1000 messages for every server together, so most deletions
