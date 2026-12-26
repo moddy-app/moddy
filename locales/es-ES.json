@@ -826,6 +826,21 @@
           "platform": "Moddy",
           "external_service": "Externo"
         }
+      },
+      "appeals": {
+        "title": "Apelación",
+        "all": "Con o sin apelación",
+        "sent": "Apelación enviada",
+        "decided_by": "Decisión de {user}",
+        "open_post": "Ver la apelación",
+        "next": "Nueva solicitud posible el {date}",
+        "status": {
+          "pending": "Apelación pendiente",
+          "accepted": "Apelación aceptada",
+          "refused": "Apelación rechazada",
+          "transformed": "Sanción modificada tras la apelación",
+          "cancelled": "Apelación cancelada"
+        }
       }
     },
     "moderation": {

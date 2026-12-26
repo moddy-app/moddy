@@ -39,6 +39,9 @@ from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuGroup
 from cogs.error_handler import BaseView, BaseModal
 from config import COLORS
 from utils import emojis
+from utils.case_appeals import (
+    FILTER_STATUSES, appeals_text, is_appeal_event, list_tag, load_case_appeals, status_label,
+)
 from utils.i18n import t
 from utils.moderation_cases import (
     Case,
@@ -267,6 +270,7 @@ class CasesBrowserView(BaseView):
         self.f_status: Optional[str] = None       # None | "open" | "closed"
         self.f_action: Optional[str] = None       # None | SanctionAction value
         self.f_period: str = "all"
+        self.f_appeal: Optional[str] = None       # None | status of the latest appeal
         self.f_scope_type: Optional[str] = None   # user mode: a chosen scope
         self.f_scope_id: Optional[str] = None
         self.f_subject_id: Optional[int] = None   # server mode: a chosen user
@@ -279,6 +283,9 @@ class CasesBrowserView(BaseView):
 
         # Detail screen state (None => list screen).
         self.detail: Optional[Case] = None
+        self.appeals: List[Dict[str, Any]] = []
+        # user mode: (label key, url) of the member's appeal page.
+        self.appeal_link: Optional[tuple] = None
 
         # On the persistent shell (no bot, no anchor) we still need to register
         # the navigation buttons so discord.py can dispatch clicks after a
@@ -456,6 +463,8 @@ class CasesBrowserView(BaseView):
         )
         if self.base_issuer_id is not None:
             query["issuer_id"] = self.base_issuer_id
+        if self.f_appeal:
+            query["appeal"] = self.f_appeal
         return query
 
     async def _reload(self):
@@ -490,9 +499,28 @@ class CasesBrowserView(BaseView):
             await _say(interaction,
                 t("commands.cases.error", locale=self.locale), ephemeral=True)
             return
-        self.detail = Case.from_db(data["case"], data["sanctions"], data["events"])
-        self._build_detail()
+        await self._open_case(Case.from_db(data["case"], data["sanctions"], data["events"]))
         await _edit(interaction, self)
+
+    async def _open_case(self, case: Case) -> None:
+        """Draw the detail screen of ``case``, its appeals included."""
+        self.detail = case
+        self.appeals = await load_case_appeals(self.bot, case.id)
+        self.appeal_link = await self._member_appeal_link(case) if self.mode == "user" else None
+        self._build_detail()
+
+    async def _member_appeal_link(self, case: Case) -> Optional[tuple]:
+        """The member's way to the appeal page, when it has something to show."""
+        from services.sanction_appeal_service import get_service
+
+        if case.type != CaseType.GUILD or not str(case.scope_id or "").isdigit():
+            return None
+        try:
+            return await get_service(self.bot).case_link(
+                int(case.scope_id), int(case.subject_id), _uuid.UUID(case.id))
+        except Exception as exc:  # the case stays readable without its button
+            logger.warning("No appeal link for case %s: %s", case.reference, exc)
+            return None
 
     async def open_reference(self, reference: str) -> bool:
         """Render the detail screen for a case given by its public reference.
@@ -516,8 +544,7 @@ class CasesBrowserView(BaseView):
                     and str(case.subject_id) == str(self.base_subject_id)):
                 return False
 
-        self.detail = case
-        self._build_detail()
+        await self._open_case(case)
         return True
 
     # ----------------------------------------------------------- list screen
@@ -656,7 +683,7 @@ class CasesBrowserView(BaseView):
 
     def _has_active_filters(self) -> bool:
         return any([
-            self.f_status, self.f_action, self.f_period != "all",
+            self.f_status, self.f_action, self.f_appeal, self.f_period != "all",
             self.f_scope_id is not None, self.f_subject_id is not None,
         ])
 
@@ -666,6 +693,8 @@ class CasesBrowserView(BaseView):
             parts.append(t(f"commands.cases.status_value.{self.f_status}", locale=self.locale))
         if self.f_action:
             parts.append(_action_filter_label(self.f_action, self.locale))
+        if self.f_appeal:
+            parts.append(status_label(self.f_appeal, self.locale))
         if self.f_period != "all":
             parts.append(t(f"commands.cases.browser.period.{self.f_period}", locale=self.locale))
         if self.f_scope_id is not None:
@@ -698,6 +727,7 @@ class CasesBrowserView(BaseView):
         line = (
             f"{dot} {type_prefix}**`{ref}`** {labels}\n"
             f"-# {context} • {_ts(row.get('created_at'))}"
+            f"{list_tag(row.get('appeal_status'), self.locale)}"
         )
         if reason:
             line += f"\n-# **{t('commands.cases.reason', locale=self.locale)}:** {reason}"
@@ -805,10 +835,23 @@ class CasesBrowserView(BaseView):
                 lines.append(f"-# {t('commands.cases.browser.more_items', locale=self.locale, count=hidden)}")
             container.add_item(ui.TextDisplay("\n".join(lines)))
 
+        appeals = appeals_text(self.appeals, self.locale, staff=self.mode == "server")
+        if appeals:
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+            container.add_item(ui.TextDisplay(appeals))
+        if self.appeal_link:
+            label, url = self.appeal_link
+            link_row = ui.ActionRow()
+            link_row.add_item(ui.Button(
+                style=discord.ButtonStyle.link, url=url,
+                label=t(f"modules.sanction_appeals.dm.{label}", locale=self.locale)))
+            container.add_item(link_row)
+
         # Comments are private — only server moderators can see them. One
         # combined TextDisplay, capped, for the same child-count reason.
         if self.mode == "server":
-            comments = [e for e in case.events if e.type == EventType.COMMENT]
+            comments = [e for e in case.events
+                        if e.type == EventType.COMMENT and not is_appeal_event(e)]
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(ui.TextDisplay(f"**{t('commands.cases.comments', locale=self.locale)}**"))
             if comments:
@@ -961,6 +1004,7 @@ class CasesBrowserView(BaseView):
             return
         self.f_status = None
         self.f_action = None
+        self.f_appeal = None
         self.f_period = "all"
         self.f_scope_type = None
         self.f_scope_id = None
@@ -1246,6 +1290,19 @@ class CaseFilterModal(BaseModal):
         )
         self.add_item(self.period_label)
 
+        # Appeal (a modal holds five fields: this is the last one).
+        appeal_opts = [discord.SelectOption(
+            label=t("commands.cases.appeals.all", locale=loc),
+            value="all", default=browser.f_appeal is None,
+        )] + [discord.SelectOption(
+            label=status_label(status, loc), value=status, default=browser.f_appeal == status,
+        ) for status in FILTER_STATUSES]
+        self.appeal_label = ui.Label(
+            text=t("commands.cases.appeals.title", locale=loc)[:45],
+            component=ui.Select(options=appeal_opts, min_values=1, max_values=1),
+        )
+        self.add_item(self.appeal_label)
+
         # Context filter.
         self.scope_label = None
         self.user_label = None
@@ -1291,6 +1348,9 @@ class CaseFilterModal(BaseModal):
         b.f_action = None if action == "all" else action
 
         b.f_period = self.period_label.component.values[0]
+
+        appeal = self.appeal_label.component.values[0]
+        b.f_appeal = None if appeal == "all" else appeal
 
         if self.scope_label is not None:
             scope = self.scope_label.component.values[0]

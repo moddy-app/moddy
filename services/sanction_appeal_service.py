@@ -186,6 +186,21 @@ class SanctionAppealService:
                 "guild": {"id": str(guild.id), "name": guild.name,
                           "icon_url": str(icon.replace(size=128)) if icon else None}}
 
+    async def case_link(self, guild_id: int, user_id: int, case_id) -> Optional[Tuple[str, str]]:
+        """``(label key, url)`` of the appeal page for a case the member reads,
+        or ``None`` when that page has nothing to show about it."""
+        if self.bot.get_guild(guild_id) is None:
+            return None
+        item = await self._page_item(case_id, await self.module_for(guild_id))
+        if item is None:
+            return None
+        label = "open_page"
+        if item["state"] == "open":
+            latest = await self.db.get_latest_sanction_appeal(case_id)
+            refused = latest is not None and latest["status"] == STATUS_REFUSED
+            label = "appeal_again" if refused else "button"
+        return label, appeal_url(guild_id, user_id)
+
     async def _page_item(self, case_id, module) -> Optional[Dict[str, Any]]:
         case = await self.db.get_case_by_id(case_id)
         if case is None:

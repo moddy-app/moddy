@@ -826,6 +826,21 @@
           "platform": "Moddy",
           "external_service": "Extern"
         }
+      },
+      "appeals": {
+        "title": "Einspruch",
+        "all": "Mit oder ohne Einspruch",
+        "sent": "Einspruch gesendet",
+        "decided_by": "Entscheidung von {user}",
+        "open_post": "Einspruch ansehen",
+        "next": "Neuer Antrag möglich am {date}",
+        "status": {
+          "pending": "Einspruch ausstehend",
+          "accepted": "Einspruch angenommen",
+          "refused": "Einspruch abgelehnt",
+          "transformed": "Sanktion nach Einspruch geändert",
+          "cancelled": "Einspruch abgebrochen"
+        }
       }
     },
     "moderation": {

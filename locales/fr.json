@@ -826,6 +826,21 @@
           "platform": "Moddy",
           "external_service": "Externe"
         }
+      },
+      "appeals": {
+        "title": "Appel",
+        "all": "Avec ou sans appel",
+        "sent": "Appel envoyé",
+        "decided_by": "Décision de {user}",
+        "open_post": "Voir l'appel",
+        "next": "Nouvelle demande possible le {date}",
+        "status": {
+          "pending": "Appel en attente",
+          "accepted": "Appel accepté",
+          "refused": "Appel refusé",
+          "transformed": "Sanction modifiée en appel",
+          "cancelled": "Appel annulé"
+        }
       }
     },
     "moderation": {
