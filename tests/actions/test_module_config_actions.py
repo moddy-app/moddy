@@ -29,7 +29,7 @@ LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
             "economy", "adaptive_slowmode",
-            "music_links", "translate_button", "ai_detector", "tickets")
+            "music_links", "translate_button", "ai_detector", "tickets", "sanction_appeals")
 VERBS = ("get_config", "configure", "set_state")
 
 
@@ -87,6 +87,10 @@ STORED = {
         "settings": {"log_channel_id": None, "transcripts_enabled": True,
                      "transcript_retention_days": 0, "closure_detection_enabled": False,
                      "rating_enabled": True, "keep_channel_on_close": False}},
+    "sanction_appeals": {
+        "forum_channel_id": GENERAL,
+        "sections": [{"title": "Your sanction", "questions": ["What happened?"]}],
+        "reviewer_role_ids": [ROLE_LOW], "ping_role_ids": [], "sanction_types": ["ban"]},
 }
 
 
@@ -104,7 +108,8 @@ def test_three_actions_per_targeted_module_with_their_risk():
             assert spec.bot_perms == ()                    # checked against the config itself
         assert registry.get(f"{module_id}.get_config").risk == Risk.READ
         assert registry.get(f"{module_id}.get_config").sensitivity == "manage_guild"
-        expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy") else Risk.MEDIUM
+        expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy",
+                                              "sanction_appeals") else Risk.MEDIUM
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM
