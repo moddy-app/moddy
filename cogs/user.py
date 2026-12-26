@@ -188,17 +188,20 @@ class UserInfoView(BaseView):
             if sku_id:
                 profile.append(row(key, f"[`{sku_id}`](https://discord.com/shop#itemSkuId={sku_id})"))
 
-        # The title, then the account beside the thumbnail, the other groups below
-        container.add_item(ui.TextDisplay(title))
-        container.add_item(_gap())
+        # The thumbnail sits beside the whole head of the card (title, account,
+        # badges), not one block. A section holds three texts at most and no
+        # separator, so a blank line makes the air between them.
+        head = [ui.TextDisplay(title), self._group("account", account)]
+        if badges:
+            head.append(self._group("badges", badges))
+        for text in head[:-1]:
+            text.content += "\n-# \u200b"
         container.add_item(ui.Section(
-            self._group("account", account),
-            accessory=ui.Thumbnail(media=avatar_thumbnail_url)
+            *head, accessory=ui.Thumbnail(media=avatar_thumbnail_url)
         ))
-        for key, lines in (("badges", badges), ("profile", profile)):
-            if lines:
-                container.add_item(_gap())
-                container.add_item(self._group(key, lines))
+        if profile:
+            container.add_item(_gap())
+            container.add_item(self._group("profile", profile))
 
         # Add affiliation / verification notices
         notices = []
