@@ -6111,6 +6111,221 @@
           "choices_description": "Un par ligne, pour les questions à choix."
         }
       }
+    },
+    "staff": {
+      "name": "Équipe",
+      "description": "Hiérarchie, rangs, absences et recrutement du staff",
+      "error_title": "Action impossible",
+      "errors": {
+        "self": "Vous ne pouvez pas le faire sur vous-même.",
+        "target_owner": "Le propriétaire du serveur ne peut pas être modifié.",
+        "target_bot": "Un bot ne peut pas faire partie de l'équipe.",
+        "not_manager": "Vous ne gérez pas ce poste.",
+        "not_in_team": "Cette personne n'a pas ce poste dans l'équipe.",
+        "already_has_post": "Cette personne a déjà un grade dans cette progression.",
+        "no_higher": "Il n'y a pas de grade au-dessus.",
+        "no_lower": "Il n'y a pas de grade en dessous.",
+        "wrong_direction": "Ce grade ne va pas dans le bon sens.",
+        "grade_not_found": "Ce grade n'existe plus.",
+        "role_missing": "Le rôle de ce grade a été supprimé.",
+        "role_too_high": "Le rôle est au-dessus de celui de Moddy. Remontez le rôle de Moddy.",
+        "missing_manage_roles": "Il manque à Moddy la permission « Gérer les rôles ».",
+        "reason_required": "Un motif est demandé sur ce serveur.",
+        "inactive": "Cette fonction n'est pas activée sur ce serveur.",
+        "not_member": "Cette personne n'est plus sur le serveur.",
+        "role_refused": "Discord a refusé le changement de rôle. Rien n'a été modifié.",
+        "unavailable": "C'est momentanément indisponible. Réessayez.",
+        "absence_invalid_dates": "Dates invalides. Écrivez JJ/MM/AAAA, avec une fin après le début.",
+        "absence_too_long": "Cette absence dépasse la durée autorisée.",
+        "absence_overlap": "Vous avez déjà une absence sur ces dates.",
+        "absence_not_found": "Cette absence n'existe plus.",
+        "already_decided": "Cette demande a déjà été traitée.",
+        "staff_cycle": "Deux progressions se gèrent l'une l'autre.",
+        "staff_too_deep": "La hiérarchie dépasse 8 niveaux.",
+        "staff_unknown_manager": "Le grade gestionnaire n'existe pas.",
+        "staff_unknown_pole": "Ce pôle n'existe pas.",
+        "staff_duplicate_role": "Un rôle ne peut servir qu'à un seul grade.",
+        "staff_role_not_found": "Ce rôle n'existe plus.",
+        "staff_role_everyone": "Le rôle @everyone ne peut pas être utilisé.",
+        "staff_role_managed": "Ce rôle est géré par une intégration.",
+        "staff_channel_required": "Choisissez d'abord un salon pour les demandes d'absence.",
+        "staff_role_above_you": "Il faut « Gérer les rôles » et un rôle placé au-dessus de ceux concernés.",
+        "limits": "Limite atteinte : 10 pôles, 30 progressions, 50 grades.",
+        "name_required": "Indiquez un nom.",
+        "max_days": "Indiquez un nombre de jours entre 0 et 365."
+      },
+      "fields": {
+        "member": "Membre",
+        "post": "Poste",
+        "by": "Par",
+        "reason": "Motif"
+      },
+      "announce": {
+        "hired": "Bienvenue dans l'équipe",
+        "post_added": "Nouveau poste",
+        "promoted": "Promotion"
+      },
+      "log": {
+        "hired": "Arrivée dans l'équipe",
+        "post_added": "Poste ajouté",
+        "promoted": "Promotion",
+        "demoted": "Rétrogradation",
+        "post_removed": "Poste retiré",
+        "dismissed": "Départ de l'équipe"
+      },
+      "done": {
+        "hired": "La personne a rejoint l'équipe.",
+        "post_added": "Poste ajouté.",
+        "promoted": "Promotion effectuée.",
+        "demoted": "Rétrogradation effectuée.",
+        "post_removed": "Poste retiré.",
+        "dismissed": "La personne ne fait plus partie de l'équipe.",
+        "absence_pending": "Demande envoyée.",
+        "absence_approved": "Absence enregistrée.",
+        "absence_refused": "Demande refusée.",
+        "absence_cancelled": "Absence annulée."
+      },
+      "dm": {
+        "rank_title": "Votre poste a changé",
+        "hired": "Vous rejoignez l'équipe avec le grade **{new}**.",
+        "post_added": "Vous avez un nouveau poste : **{new}**.",
+        "promoted": "Vous passez de **{old}** à **{new}**.",
+        "demoted": "Vous passez de **{old}** à **{new}**.",
+        "post_removed": "Votre poste **{old}** vous a été retiré.",
+        "dismissed": "Vous ne faites plus partie de l'équipe.",
+        "absence_title": "Votre absence",
+        "absence_approved": "Votre absence du {from} au {to} est acceptée.",
+        "absence_refused": "Votre absence du {from} au {to} est refusée."
+      },
+      "rank": {
+        "title_u": "Promouvoir",
+        "title_d": "Rétrograder ou retirer",
+        "current": "Actuellement :",
+        "no_post": "Aucun poste",
+        "pick_post": "Choisir le poste",
+        "pick_grade": "Choisir le grade",
+        "add": "Nouveau poste ({role}…)",
+        "dismiss": "Retirer de toute l'équipe",
+        "remove_post": "Retirer de ce poste",
+        "out_of_team": "Hors de l'équipe",
+        "confirm": "Confirmer",
+        "confirm_title": "Confirmer le changement",
+        "reason_hint": "Gardé dans l'historique de la personne."
+      },
+      "absence": {
+        "card_title": "Absence",
+        "title": "Vos absences",
+        "none": "Aucune absence prévue.",
+        "period": "Du {start} au {end}",
+        "status": {
+          "pending": "En attente",
+          "approved": "Acceptée",
+          "refused": "Refusée",
+          "cancelled": "Annulée",
+          "ended": "Terminée"
+        },
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "refuse_title": "Refuser l'absence",
+        "refuse_hint": "Transmis à la personne.",
+        "new": "Déclarer une absence",
+        "cancel": "Annuler",
+        "start": "Début",
+        "end": "Fin",
+        "date_hint": "JJ/MM/AAAA",
+        "start_hint": "Laissez vide pour aujourd'hui.",
+        "end_hint": "Dernier jour d'absence, inclus.",
+        "reason_hint": "Visible dans le salon des absences."
+      },
+      "team": {
+        "title": "L'équipe",
+        "count": "Membres : {count}",
+        "pick_member": "Voir la fiche d'une personne",
+        "absents": "Absents",
+        "no_absent": "Personne n'est absent.",
+        "back": "L'équipe",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "member_title": "Fiche",
+        "history": "Historique",
+        "no_history": "Aucun changement enregistré."
+      },
+      "config": {
+        "open": "Ouvrir",
+        "edit": "Modifier",
+        "on": "Activé",
+        "off": "Désactivé",
+        "yes": "oui",
+        "no": "non",
+        "up": "Monter",
+        "down": "Descendre",
+        "home": {
+          "description": "Organisez votre staff. Chaque fonction s'active seule.",
+          "needs_hierarchy": "Ajoutez d'abord un grade",
+          "hierarchy_state": "Progressions : {ladders} · Grades : {grades}",
+          "hierarchy_empty": "Aucun grade pour l'instant",
+          "recruitment_state": "Postes : {total} · Ouverts : {open}",
+          "recruitment_empty": "Aucun poste pour l'instant"
+        },
+        "hierarchy": {
+          "title": "Hiérarchie",
+          "description": "Les grades, et qui gère qui.",
+          "help": "Une progression va du grade le plus haut au plus bas. Chaque grade est un rôle.",
+          "empty": "Choisissez un rôle ci-dessous pour créer la première progression.",
+          "managed_by": "Gérée par {role}",
+          "more": "La suite est visible sur le dashboard.",
+          "role_too_high": "Au-dessus de Moddy, impossible à donner : {roles}",
+          "pick_ladder": "Modifier une progression",
+          "next_page": "Progressions suivantes",
+          "new_ladder": "Nouvelle progression : son premier grade",
+          "dashboard": "Organigramme en ligne"
+        },
+        "ladder": {
+          "title": "Progression",
+          "pick_grade": "Déplacer ou retirer un grade",
+          "add_grade": "Ajouter un grade en bas",
+          "no_manager": "Gérée par les administrateurs",
+          "managed_by": "Gérée par {role}",
+          "no_pole": "Aucun pôle",
+          "new_pole": "Nouveau pôle",
+          "rename_pole": "Renommer le pôle",
+          "pole_name": "Nom du pôle",
+          "delete": "Supprimer"
+        },
+        "grade": {
+          "title": "Grade",
+          "rank": "Position {rank} sur {total}, à partir du haut",
+          "change_role": "Changer de rôle",
+          "remove": "Retirer"
+        },
+        "ranks": {
+          "title": "Rangs",
+          "description": "Promouvoir et rétrograder avec /rank et /derank.",
+          "enabled": "Activés",
+          "notify": "DM à la personne",
+          "reason": "Motif obligatoire",
+          "announce": "Salon des annonces (arrivées et promotions)",
+          "log": "Salon du journal (tous les changements)",
+          "staff_role": "Rôle commun à toute l'équipe"
+        },
+        "absences": {
+          "title": "Absences",
+          "description": "Déclarer et valider les absences avec /absence.",
+          "enabled": "Activées",
+          "approval": "À valider",
+          "managers": "Mentionner les responsables",
+          "channel": "Salon des demandes",
+          "role": "Rôle porté pendant l'absence",
+          "max": "Durée maximale",
+          "max_modal": "Durée maximale en jours (0 : libre)",
+          "days": "Jours : {count}",
+          "no_limit": "Sans limite"
+        },
+        "recruitment": {
+          "title": "Recrutement",
+          "description": "Postes à pourvoir et candidatures."
+        }
+      }
     }
   },
   "languages": {
@@ -9507,6 +9722,33 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Recrutement (toujours confirmé). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Promeut, rétrograde ou retire un membre de l'équipe.",
+        "human": "Changer un rang"
+      },
+      "absence": {
+        "description": "Déclare une absence du membre qui demande.",
+        "human": "Déclarer une absence"
+      },
+      "absence_decide": {
+        "description": "Accepte ou refuse une demande d'absence.",
+        "human": "Traiter une absence"
+      },
+      "absence_cancel": {
+        "description": "Annule une absence.",
+        "human": "Annuler une absence"
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Équipe (hiérarchie, rangs et absences ; toujours confirmé) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Équipe (hiérarchie, rangs et absences ; toujours confirmé), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Équipe (toujours confirmé). Pour les membres qui gèrent le serveur."
       }
     }
   },

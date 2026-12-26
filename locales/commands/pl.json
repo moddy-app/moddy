@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "rekrutacja",
       "description": "Zarządzaj rekrutacją do zespołu"
+    },
+    "rank": {
+      "name": "awansuj",
+      "description": "Awansuj członka ekipy lub daj mu stanowisko",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Członek"
+        }
+      }
+    },
+    "derank": {
+      "name": "degraduj",
+      "description": "Zdegraduj członka ekipy lub usuń go ze stanowiska",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Członek"
+        }
+      }
+    },
+    "absence": {
+      "name": "nieobecnosc",
+      "description": "Zgłoś, sprawdź lub anuluj nieobecności"
+    },
+    "staff": {
+      "name": "ekipa",
+      "description": "Zobacz ekipę serwera",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Kogo sprawdzić"
+        }
+      }
     }
   },
   "choices": {

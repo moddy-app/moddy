@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "招募",
       "description": "管理服务器的员工招募"
+    },
+    "rank": {
+      "name": "晋升",
+      "description": "晋升员工或授予职位",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "目标成员"
+        }
+      }
+    },
+    "derank": {
+      "name": "降级",
+      "description": "降级员工或移出职位",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "目标成员"
+        }
+      }
+    },
+    "absence": {
+      "name": "请假",
+      "description": "申请、查看或取消请假"
+    },
+    "staff": {
+      "name": "团队",
+      "description": "查看服务器团队",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的人"
+        }
+      }
     }
   },
   "choices": {

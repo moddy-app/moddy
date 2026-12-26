@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "ekip-alimi",
       "description": "Ekip alımlarını yönet"
+    },
+    "rank": {
+      "name": "yükselt",
+      "description": "Bir yetkiliyi yükselt veya ona görev ver",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        }
+      }
+    },
+    "derank": {
+      "name": "düşür",
+      "description": "Bir yetkilinin rütbesini düşür veya görevden al",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        }
+      }
+    },
+    "absence": {
+      "name": "izin",
+      "description": "İzinlerini bildir, gör veya iptal et"
+    },
+    "staff": {
+      "name": "ekip",
+      "description": "Sunucu ekibini gör",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak kişi"
+        }
+      }
     }
   },
   "choices": {

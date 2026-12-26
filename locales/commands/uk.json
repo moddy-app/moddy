@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "набір",
       "description": "Керування набором персоналу"
+    },
+    "rank": {
+      "name": "підвищити",
+      "description": "Підвищити учасника команди або дати посаду",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        }
+      }
+    },
+    "derank": {
+      "name": "понизити",
+      "description": "Понизити учасника команди або зняти з посади",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        }
+      }
+    },
+    "absence": {
+      "name": "відсутність",
+      "description": "Повідомити, переглянути чи скасувати відсутність"
+    },
+    "staff": {
+      "name": "команда",
+      "description": "Показати команду сервера",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Кого переглянути"
+        }
+      }
     }
   },
   "choices": {

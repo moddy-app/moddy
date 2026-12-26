@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "スタッフ募集を管理します"
+    },
+    "rank": {
+      "name": "昇格",
+      "description": "スタッフを昇格させる、または役職を与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        }
+      }
+    },
+    "derank": {
+      "name": "降格",
+      "description": "スタッフを降格させる、または役職から外します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        }
+      }
+    },
+    "absence": {
+      "name": "欠勤",
+      "description": "欠勤の申請、確認、取り消し"
+    },
+    "staff": {
+      "name": "スタッフ",
+      "description": "サーバーのスタッフを表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー"
+        }
+      }
     }
   },
   "choices": {

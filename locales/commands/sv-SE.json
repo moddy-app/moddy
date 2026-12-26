@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "rekrytering",
       "description": "Hantera rekryteringen till teamet"
+    },
+    "rank": {
+      "name": "befordra",
+      "description": "Befordra en i personalen eller ge en tjänst",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradera",
+      "description": "Degradera en i personalen eller ta bort från en tjänst",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen"
+        }
+      }
+    },
+    "absence": {
+      "name": "franvaro",
+      "description": "Anmäl, se eller avbryt din frånvaro"
+    },
+    "staff": {
+      "name": "personal",
+      "description": "Se serverns personal",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Personen att visa"
+        }
+      }
     }
   },
   "choices": {

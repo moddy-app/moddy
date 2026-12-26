@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "reclutamento",
       "description": "Gestisci il reclutamento dello staff"
+    },
+    "rank": {
+      "name": "promuovi",
+      "description": "Promuovi un membro dello staff o assegnagli un ruolo",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrocedi",
+      "description": "Retrocedi un membro dello staff o rimuovilo da un ruolo",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro"
+        }
+      }
+    },
+    "absence": {
+      "name": "assenza",
+      "description": "Dichiara, guarda o annulla le tue assenze"
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Guarda lo staff del server",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "La persona da vedere"
+        }
+      }
     }
   },
   "choices": {

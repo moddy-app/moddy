@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "स्टाफ़ भर्ती प्रबंधित करें"
+    },
+    "rank": {
+      "name": "पदोन्नति",
+      "description": "स्टाफ़ सदस्य को पदोन्नत करें या पद दें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        }
+      }
+    },
+    "derank": {
+      "name": "पदावनति",
+      "description": "स्टाफ़ सदस्य का पद घटाएँ या हटाएँ",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        }
+      }
+    },
+    "absence": {
+      "name": "अनुपस्थिति",
+      "description": "अपनी अनुपस्थिति दर्ज करें, देखें या रद्द करें"
+    },
+    "staff": {
+      "name": "स्टाफ़",
+      "description": "सर्वर का स्टाफ़ देखें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिसे देखना है"
+        }
+      }
     }
   },
   "choices": {

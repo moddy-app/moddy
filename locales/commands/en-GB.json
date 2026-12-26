@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "Manage the server's staff recruitment"
+    },
+    "rank": {
+      "name": "rank",
+      "description": "Promote a staff member or give them a post",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member"
+        }
+      }
+    },
+    "derank": {
+      "name": "derank",
+      "description": "Demote a staff member or remove them from a post",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member"
+        }
+      }
+    },
+    "absence": {
+      "name": "absence",
+      "description": "Declare, see or cancel your absences"
+    },
+    "staff": {
+      "name": "staff",
+      "description": "See the staff team",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The staff member to look at"
+        }
+      }
     }
   },
   "choices": {

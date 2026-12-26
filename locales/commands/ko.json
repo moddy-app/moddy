@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "recruitment",
       "description": "스태프 모집을 관리합니다"
+    },
+    "rank": {
+      "name": "승급",
+      "description": "스태프를 승급시키거나 직책을 부여합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "대상 멤버"
+        }
+      }
+    },
+    "derank": {
+      "name": "강등",
+      "description": "스태프를 강등하거나 직책에서 해제합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "대상 멤버"
+        }
+      }
+    },
+    "absence": {
+      "name": "부재",
+      "description": "부재를 신청, 확인 또는 취소합니다"
+    },
+    "staff": {
+      "name": "스태프",
+      "description": "서버 스태프를 봅니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "확인할 멤버"
+        }
+      }
     }
   },
   "choices": {

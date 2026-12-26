@@ -1072,6 +1072,40 @@
     "recruitment": {
       "name": "rekrutmen",
       "description": "Kelola perekrutan staf"
+    },
+    "rank": {
+      "name": "naikkan",
+      "description": "Naikkan pangkat staf atau beri jabatan",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota"
+        }
+      }
+    },
+    "derank": {
+      "name": "turunkan",
+      "description": "Turunkan pangkat staf atau cabut jabatan",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota"
+        }
+      }
+    },
+    "absence": {
+      "name": "absen",
+      "description": "Ajukan, lihat, atau batalkan absen"
+    },
+    "staff": {
+      "name": "staf",
+      "description": "Lihat staf server",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Orang yang dilihat"
+        }
+      }
     }
   },
   "choices": {
