@@ -19,6 +19,7 @@ MAX_NAME = 45
 MAX_ABSENCE_DAYS = 365
 DEFAULT_MAX_DAYS = 60
 MAX_REASON = 500
+MAX_POSITION = 20_000
 
 ADD_POST, PROMOTE, DEMOTE, REMOVE_POST, DISMISS = (
     "add_post", "promote", "demote", "remove_post", "dismiss")
@@ -54,9 +55,14 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
                   for g in item.get("grades") or []
                   if isinstance(g, dict) and g.get("id") and _int(g.get("role_id"))]
         if grades:
-            ladders.append({"id": str(item["id"]), "pole_id": item.get("pole_id") or None,
-                            "manager_grade_id": item.get("manager_grade_id") or None,
-                            "grades": grades})
+            ladder = {"id": str(item["id"]), "pole_id": item.get("pole_id") or None,
+                      "manager_grade_id": item.get("manager_grade_id") or None,
+                      "grades": grades}
+            # Where the card was put by hand on the dashboard (chart only).
+            if all(type(item.get(axis)) is int for axis in "xy"):
+                ladder |= {axis: max(-MAX_POSITION, min(MAX_POSITION, item[axis]))
+                           for axis in "xy"}
+            ladders.append(ladder)
     ranks = raw.get("ranks") if isinstance(raw.get("ranks"), dict) else {}
     absences = raw.get("absences") if isinstance(raw.get("absences"), dict) else {}
     max_days = absences.get("max_days", DEFAULT_MAX_DAYS)
@@ -220,10 +226,26 @@ def set_next(config, grade_id: str, next_id: Optional[str]) -> None:
     at = find_grade(config, next_id)[2] + 1
     host["grades"][at:at] = moved
     _drop_empty(config)
+    _make_room(config, host, len(moved))
     under = grades_under(config, [g["id"] for g in moved])
     for other in config["ladders"]:
         if host["pole_id"] and other["grades"][0]["id"] in under:
             other["pole_id"] = host["pole_id"]
+
+
+def _make_room(config, host, added: int) -> None:
+    """A card put by hand that grew pushes down the ones it would now cover.
+
+    Row, card and gap sizes are those of the chart (core/staff/chart.py)."""
+    if "x" not in host:
+        return
+    old_bottom = host["y"] + (len(host["grades"]) - added) * 56
+    below = [l for l in config["ladders"] if l is not host and "x" in l
+             and abs(l["x"] - host["x"]) < 272 and l["y"] >= old_bottom]
+    push = added * 56 + 16 - (min((l["y"] for l in below), default=0) - old_bottom)
+    if below and push > 0:
+        for ladder in below:
+            ladder["y"] += push
 
 
 def set_manager(config, ladder, grade_id: Optional[str]) -> None:

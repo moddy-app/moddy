@@ -21,3 +21,9 @@
   dashboard); an empty pole made on the dashboard is no longer deleted by a change made in Discord.
 - Google Sans added to `assets/fonts`. Letters outside Latin / Greek / Cyrillic are not drawn on the chart.
 - Tests: `tests/test_staff_chart.py`. Not tried on a real Discord server.
+
+## 2026-12-27: free placement of the cards
+
+The dashboard chart is now a mind map where cards are put anywhere. `rules.normalize_config` keeps
+`ladders[].x` / `y`, `chart.py` draws them (`_free_layout`), and a card that grows from `/config`
+pushes down the ones below it (`_make_room`). Not tried on a real Discord server.

@@ -73,8 +73,35 @@ def test_layout_matches_the_dashboard():
     plan = chart.layout(_config())
     # Three columns; the pole box spans the two ladders it holds.
     assert sorted({x for _, x, _ in plan.cards}) == [0, 316, 632]
-    assert plan.poles == [("pl_a", 296, 0, 240, False)]
+    assert plan.poles == [("pl_a", 296, 0, 628, 240, False)]
     assert (plan.width, plan.height, len(plan.wires)) == (924, 240, 2)
+
+
+def test_cards_put_by_hand_stay_there_and_new_ones_find_a_place():
+    config = _config()
+    config["ladders"][0] |= {"x": -300, "y": 40}
+    config["ladders"][1] |= {"x": -300, "y": 400}
+    config = rules.normalize_config(config)
+    rules.add_grades(config, [9])
+    plan = chart.layout(config)
+    assert plan.cards[:2] == [(2, -300, 40), (3, -300, 400)]
+    assert plan.cards[2] == (1, 16, 400)              # next to its manager
+    assert plan.cards[3][1] == -300 and plan.cards[3][2] >= 568
+    assert (plan.x, plan.y) == (-320, 40)
+    assert plan.poles == [("pl_a", -320, 348, 628, 240, False)]
+    Image.open(io.BytesIO(chart.render(config, {}))).load()
+
+
+def test_a_card_that_grows_pushes_the_ones_below():
+    config = _config()
+    config["ladders"][0] |= {"x": 0, "y": 0}
+    config["ladders"][1] |= {"x": 0, "y": 120}
+    config = rules.normalize_config(config)
+    moved = config["ladders"][1]["grades"][2]["id"]
+    rules.set_next(config, moved, config["ladders"][0]["grades"][1]["id"])
+    first, second = config["ladders"][:2]
+    assert len(first["grades"]) == 3
+    assert second["y"] >= first["y"] + 3 * 56 + 16
 
 
 def test_the_picture_is_drawn_whatever_the_names_and_the_size():

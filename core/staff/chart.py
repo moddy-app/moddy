@@ -49,14 +49,27 @@ class GradeInfo(NamedTuple):
 class Layout(NamedTuple):
     cards: List[Tuple[int, float, float]]                    # rows, x, y
     rows: List[Tuple[str, float, float, bool]]               # grade id, x, y, follows
-    wires: List[Tuple[float, float, float, float]]
-    poles: List[Tuple[str, float, float, float, bool]]       # pole id, x, y, height, empty
-    edge: float                                              # right side of every pole
+    wires: List[Tuple[float, ...]]                           # Bézier: four points
+    poles: List[Tuple[str, float, float, float, float, bool]]  # pole id, x, y, w, h, empty
+    x: float
+    y: float
     width: float
     height: float
 
 
+def _curve(x1: float, y1: float, x2: float, y2: float) -> Tuple[float, ...]:
+    middle = (x1 + x2) / 2
+    return x1, y1, middle, y1, middle, y2, x2, y2
+
+
 def layout(config: Dict[str, Any]) -> Layout:
+    """Automatic, or free as soon as a card was put somewhere by hand."""
+    if any("x" in l for l in config["ladders"]):
+        return _free_layout(config)
+    return _auto_layout(config)
+
+
+def _auto_layout(config: Dict[str, Any]) -> Layout:
     ladders = config["ladders"]
     known = {g["id"] for l in ladders for g in l["grades"]}
     cards, rows, wires, poles = [], [], [], []
@@ -116,7 +129,7 @@ def layout(config: Dict[str, Any]) -> Layout:
         cards.append((len(ladder["grades"]), x, y))
         rows.extend((g["id"], x, y + i * ROW, i > 0) for i, g in enumerate(ladder["grades"]))
         if from_y is not None:
-            wires.append((x - COLUMN + CARD, from_y, x, y + own(ladder) / 2))
+            wires.append(_curve(x - COLUMN + CARD, from_y, x, y + own(ladder) / 2))
         groups = kids(ladder)
         place_groups(groups, x + COLUMN,
                      top + (total - groups_height(groups, ladder["pole_id"])) / 2,
@@ -134,7 +147,115 @@ def layout(config: Dict[str, Any]) -> Layout:
             bottom = y + POLE_TOP + ROW
             right = max(right, CARD + PAD)
     edge = right + PAD
-    return Layout(cards, rows, wires, poles, edge, edge if poles else right, bottom)
+    boxes = [(pole, x, y, edge - x, h, empty) for pole, x, y, h, empty in poles]
+    return Layout(cards, rows, wires, boxes, 0, 0, edge if poles else right, bottom)
+
+
+def _free_layout(config: Dict[str, Any]) -> Layout:
+    """Every card where it was put; the new ones next to their manager."""
+    ladders = config["ladders"]
+    owner = {g["id"]: (l, i) for l in ladders for i, g in enumerate(l["grades"])}
+
+    def parent(ladder):
+        return owner.get(ladder["manager_grade_id"], (None, 0))[0]
+
+    def rows_height(ladder):
+        return len(ladder["grades"]) * ROW
+
+    # ladder id -> x, y, w, h
+    placed = {l["id"]: (l["x"], l["y"], CARD, rows_height(l)) for l in ladders if "x" in l}
+    waiting = [l for l in ladders if l["id"] not in placed]
+    while waiting:
+        ladder = next((l for l in waiting if not parent(l) or parent(l)["id"] in placed),
+                      waiting[0])
+        waiting.remove(ladder)
+        around = list(placed.values())
+        above = placed.get(parent(ladder)["id"]) if parent(ladder) else None
+        x = above[0] + COLUMN if above else min(b[0] for b in around)
+        y = above[1] if above else max(b[1] + b[3] for b in around) + PAD * 3
+        h = rows_height(ladder)
+        while True:
+            hit = next((b for b in around if abs(b[0] - x) < CARD + GAP - 1
+                        and y < b[1] + b[3] + GAP - 1 and b[1] < y + h + GAP - 1), None)
+            if hit is None:
+                break
+            y = hit[1] + hit[3] + GAP
+        placed[ladder["id"]] = (x, y, CARD, h)
+
+    wires = []
+    for ladder in ladders:
+        manager = parent(ladder)
+        if manager is None or manager is ladder:
+            continue
+        ax, ay, aw, ah = placed[manager["id"]]
+        bx, by, bw, bh = placed[ladder["id"]]
+        if bx < ax + aw and ax < bx + bw:            # one under the other
+            top, end = (ay + ah, by) if by > ay else (ay, by + bh)
+            middle = (top + end) / 2
+            wires.append((ax + aw / 2, top, ax + aw / 2, middle, bx + bw / 2, middle,
+                          bx + bw / 2, end))
+        else:
+            right = bx >= ax + aw
+            wires.append(_curve(ax + aw if right else ax,
+                                ay + owner[ladder["manager_grade_id"]][1] * ROW + ROW / 2,
+                                bx if right else bx + bw, by + bh / 2))
+
+    poles: List[Any] = []
+    seen = set()
+
+    def surround(roots, pole):
+        """A rectangle around these cards, what they manage in the pole and the
+        poles inside it (drawn after, over it)."""
+        inside, at = [], len(poles)
+        poles.append(None)
+
+        def visit(ladder):
+            if ladder["id"] in seen:
+                return
+            seen.add(ladder["id"])
+            inside.append(placed[ladder["id"]])
+            under = [l for l in ladders if parent(l) is ladder and l["id"] not in seen]
+            for child in under:
+                if child["pole_id"] == pole:
+                    visit(child)
+            for other in dict.fromkeys(l["pole_id"] for l in under):
+                if other and other != pole:
+                    inside.append(surround([l for l in under if l["pole_id"] == other], other))
+
+        for root in roots:
+            visit(root)
+        x, y = min(b[0] for b in inside) - PAD, min(b[1] for b in inside) - POLE_TOP
+        box = (x, y, max(b[0] + b[2] for b in inside) + PAD - x,
+               max(b[1] + b[3] for b in inside) + PAD - y)
+        poles[at] = (pole, *box, False)
+        return box
+
+    def depth(ladder):
+        level = 0
+        while (ladder := parent(ladder)) and level < 50:
+            level += 1
+        return level
+
+    starts = [l for l in ladders if l["pole_id"]
+              and (parent(l) or {}).get("pole_id") != l["pole_id"]]
+    for ladder in sorted(starts, key=depth):
+        if ladder["id"] not in seen:
+            surround([l for l in starts if l["pole_id"] == ladder["pole_id"]
+                      and parent(l) is parent(ladder) and l["id"] not in seen], ladder["pole_id"])
+
+    boxes = [*placed.values(), *(p[1:5] for p in poles)]
+    left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    right, bottom = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
+    used = {l["pole_id"] for l in ladders}
+    for pole in config["poles"]:
+        if pole["id"] not in used:
+            poles.append((pole["id"], left, bottom + GAP, CARD + 2 * PAD, POLE_TOP + ROW, True))
+            bottom += GAP + POLE_TOP + ROW
+            right = max(right, left + CARD + 2 * PAD)
+    cards = [(len(l["grades"]), *placed[l["id"]][:2]) for l in ladders]
+    rows = [(g["id"], placed[l["id"]][0], placed[l["id"]][1] + i * ROW, i > 0)
+            for l in ladders for i, g in enumerate(l["grades"])]
+    return Layout(cards, rows, wires, poles, left, top, right - left, bottom - top)
 
 
 # --------------------------------------------------------------------------- #
@@ -215,7 +336,7 @@ def render(config: Dict[str, Any], grades: Dict[str, GradeInfo], *,
     width = max(plan.width + 2 * _MARGIN, _MIN_WIDTH)
     height = plan.height + 2 * _MARGIN
     scale = min(2.0, math.sqrt(_MAX_PIXELS / (width * height)))
-    left, top = (width - plan.width) / 2, _MARGIN
+    left, top = (width - plan.width) / 2 - plan.x, _MARGIN - plan.y
     image = Image.new("RGB", (round(width * scale), round(height * scale)), BACKGROUND)
     draw = ImageDraw.Draw(image)
 
@@ -246,27 +367,27 @@ def render(config: Dict[str, Any], grades: Dict[str, GradeInfo], *,
 
     by_id = {p["id"]: (p, i) for i, p in enumerate(config["poles"])}
     # Outer rectangles first: a pole inside another one is drawn over it.
-    for pole_id, x, y, h, empty in sorted(plan.poles, key=lambda p: p[1]):
+    for pole_id, x, y, w, h, empty in sorted(plan.poles, key=lambda p: -p[3] * p[4]):
         pole, index = by_id.get(pole_id, ({"name": "", "color": None}, 0))
         color = _rgb(POLE_COLORS[index % len(POLE_COLORS)] if pole["color"] is None
                      else pole["color"])
-        w = plan.edge - x
         shape(x, y, w, h, 26, mix(color, BACKGROUND, 0.14))
         name = _fit(writable(pole["name"]), _font("Medium", round(16 * scale)), (w - 40) * scale)
         text(x + 20, y + 26, name, "Medium", 16, mix(color, _TEXT, 0.5))
         if empty and empty_pole:
             text(x + 20, y + POLE_TOP + 12, empty_pole, "Regular", 15, _MUTED)
 
-    for x1, y1, x2, y2 in plan.wires:
+    for wire in plan.wires:
         # Drawn four times as big on its own mask, for a smooth curve.
-        x0, y0 = round(sx(x1)), round(sy(min(y1, y2)) - 4)
-        size = (round(sx(x2)) - x0, round(abs(y2 - y1) * scale) + 8)
-        middle, points = (x1 + x2) / 2, []
+        xs, ys = wire[::2], wire[1::2]
+        x0, y0 = round(sx(min(xs))) - 4, round(sy(min(ys))) - 4
+        size = (round(sx(max(xs))) + 4 - x0, round(sy(max(ys))) + 4 - y0)
+        points = []
         for step in range(65):
             t = step / 64
-            a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
-            points.append((4 * (sx(a * x1 + (b + c) * middle + d * x2) - x0),
-                           4 * (sy((a + b) * y1 + (c + d) * y2) - y0)))
+            weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+            points.append((4 * (sx(sum(w * v for w, v in zip(weights, xs))) - x0),
+                           4 * (sy(sum(w * v for w, v in zip(weights, ys))) - y0)))
         mask = Image.new("L", (size[0] * 4, size[1] * 4))
         ImageDraw.Draw(mask).line(points, fill=255, width=max(4, round(8 * scale)), joint="curve")
         image.paste(_over(_TEXT, BACKGROUND, 0.28), (x0, y0), mask.reduce(4))
