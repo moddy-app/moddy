@@ -5972,7 +5972,10 @@
         "missing_manage_roles": "I need the Manage Roles permission.",
         "target_owner": "The server owner cannot be given a position.",
         "target_bot": "A bot cannot be given a position.",
-        "reason_required": "This server requires a reason."
+        "reason_required": "This server requires a reason.",
+        "number_bounds": "Write two numbers in order, for example `13 - 99`. One is enough: `13 -`.",
+        "scale_steps": "A scale goes up to a number between 3 and 10.",
+        "min_length": "The number of characters must be a number."
       },
       "panel": {
         "default_title": "We are recruiting",
@@ -5997,7 +6000,7 @@
       "card": {
         "field": "> **{label}:** {value}",
         "fields": {
-          "member": "Member",
+          "member": "Candidate",
           "name": "Name",
           "id": "ID",
           "position": "Position",
@@ -6030,16 +6033,17 @@
       },
       "dm": {
         "accepted_title": "Application accepted",
-        "accepted_body": "Your application for **{position}** on **{server}** was accepted.",
         "refused_title": "Application refused",
-        "refused_body": "Your application for **{position}** on **{server}** was not selected.",
         "open_page": "View my application",
         "expired_title": "Application closed",
-        "expired_body": "Your application for **{position}** on **{server}** got no answer and was closed."
+        "expired_body": "It went unanswered for too long."
       },
       "answers": {
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "format_date": "%Y-%m-%d",
+        "format_time": "%H:%M",
+        "format_datetime": "%Y-%m-%d %H:%M"
       },
       "decision_modal": {
         "accept_title": "Accept the application",
@@ -6110,7 +6114,8 @@
           "edit_section": "Title and description",
           "settings": "Settings",
           "make_indicative": "Make indicative",
-          "make_blocking": "Make blocking"
+          "make_blocking": "Make blocking",
+          "add_custom": "Condition to tick"
         },
         "status": {
           "open": "Open",
@@ -6127,7 +6132,10 @@
           "required": "Required",
           "choices": "Choices",
           "closes_at": "Automatic closing",
-          "auto_close": "Close when every place is taken"
+          "auto_close": "Close when every place is taken",
+          "min_length": "Minimum length",
+          "picks": "Choices to tick",
+          "scale_labels": "Ends"
         },
         "none": "None",
         "yes": "Yes",
@@ -6143,22 +6151,25 @@
         },
         "form": {
           "title": "Form",
-          "description": "Up to {sections} steps of {questions} questions.",
+          "description": "This is what the candidate goes through, in order.",
           "count": "questions: {count}",
-          "placeholder": "Open a step"
+          "placeholder": "Open a step",
+          "step": "Step {index}",
+          "empty": "No question. Pick a type of answer to add the first one."
         },
         "section": {
           "placeholder": "Open a question",
-          "empty": "No question yet."
+          "empty": "No question. Pick a type of answer to add one.",
+          "add": "Add a question"
         },
         "types": {
-          "short": "Short text",
-          "long": "Long text",
+          "text": "Text",
           "number": "Number",
+          "choice": "Choice",
           "yes_no": "Yes or no",
-          "single": "Single choice",
-          "multiple": "Multiple choice",
-          "scale": "Rating from 1 to 5"
+          "date": "Date",
+          "scale": "Scale",
+          "link": "Link"
         },
         "styles": {
           "buttons": "One button per position",
@@ -6171,15 +6182,13 @@
           "edit_position": "Edit the position",
           "new_section": "New step",
           "edit_section": "Edit the step",
-          "new_question": "New question",
-          "edit_question": "Edit the question",
           "title": "Title",
           "panel_description": "Announcement text",
           "color": "Colour",
           "image": "Picture",
           "image_description": "https link of a picture, or empty.",
           "style": "How to pick",
-          "button_label": "Button text",
+          "button_label": "Button text (one open position)",
           "placeholder": "Menu text",
           "name": "Position name",
           "description": "Description",
@@ -6189,10 +6198,9 @@
           "section_title": "Step title",
           "section_description": "Step description",
           "question": "Question",
-          "type": "Answer type",
           "required": "Answer required",
           "choices": "Choices",
-          "choices_description": "One per line, for choice questions.",
+          "choices_description": "One per line, from 2 to 10.",
           "closes_at": "Automatic closing",
           "closes_at_description": "DD/MM/YYYY HH:MM, UTC. Empty: no date.",
           "auto_close": "Close once places are filled",
@@ -6209,7 +6217,16 @@
           "value_cooldown": "Days after a refusal",
           "roles": "Roles (any of them)",
           "strict": "Blocking",
-          "strict_description": "Cannot be sent without meeting it."
+          "strict_description": "Cannot be sent without meeting it.",
+          "format_text": "Length",
+          "format_choice": "Number of answers",
+          "format_date": "What is asked",
+          "bounds": "Limits",
+          "bounds_description": "The lowest and the highest: 13 - 99. Empty: no limit.",
+          "steps": "Highest rating",
+          "steps_description": "From 3 to 10. The rating starts at 1.",
+          "min_length": "Minimum length",
+          "min_length_description": "Number of characters. Empty: no minimum."
         },
         "settings": {
           "title": "Settings"
@@ -6229,10 +6246,9 @@
         "no_forum": "No forum chosen",
         "no_description": "No description",
         "no_closing": "No date",
-        "no_condition": "No condition: every member can apply.",
-        "conditions_intro": "What it takes to apply. Moddy checks everything but your custom conditions.",
+        "conditions_intro": "What it takes to apply. Moddy checks some, the candidate ticks the others.",
         "pick_condition": "Open a condition",
-        "add_condition": "Add a condition",
+        "add_condition": "Add a condition checked by Moddy",
         "blocking": "Blocking",
         "indicative": "Indicative",
         "blocking_help": "The application cannot be sent without meeting it.",
@@ -6266,7 +6282,34 @@
           "title": "Rank given on acceptance",
           "description": "Optional. It replaces the role above.",
           "none": "No rank"
-        }
+        },
+        "type_help": {
+          "text": "A short or a long answer",
+          "number": "An age, a number of hours…",
+          "choice": "One or several answers from a list",
+          "yes_no": "Two buttons, nothing to type",
+          "date": "A date, a time or both",
+          "scale": "A rating, up to 10 at most",
+          "link": "The address of a page or a document"
+        },
+        "formats": {
+          "long": "Long text",
+          "short": "Short text",
+          "single": "One choice",
+          "multiple": "Several choices",
+          "date": "Date",
+          "time": "Time",
+          "datetime": "Date and time"
+        },
+        "conditions_checked": {
+          "title": "Checked by Moddy",
+          "empty": "None."
+        },
+        "conditions_ticked": {
+          "title": "Ticked by the candidate",
+          "empty": "None. Write your own: “I have read the rules”, “I am over 16”…"
+        },
+        "first_step": "Your application"
       },
       "duration": {
         "days_one": "{count} day",
@@ -6342,10 +6385,21 @@
         "max_days": "Enter a number of days between 0 and 365."
       },
       "fields": {
-        "member": "Member",
-        "post": "Post",
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rank",
+        "pole": "Department",
         "by": "By",
-        "reason": "Reason"
+        "reason": "Reason",
+        "period": "Period",
+        "status": "Status",
+        "answer": "Answer",
+        "current": "Current",
+        "change": "Change",
+        "common": "Shared role",
+        "old_rank": "Previous rank",
+        "new_rank": "New rank",
+        "absence": "Absence"
       },
       "announce": {
         "hired": "Welcome to the team",
@@ -6373,28 +6427,24 @@
         "absence_cancelled": "Absence cancelled."
       },
       "dm": {
-        "rank_title": "Your post changed",
-        "hired": "You joined the team as **{new}**.",
-        "post_added": "You have a new post: **{new}**.",
-        "promoted": "You go from **{old}** to **{new}**.",
-        "demoted": "You go from **{old}** to **{new}**.",
-        "post_removed": "Your post **{old}** was removed.",
-        "dismissed": "You are no longer on the team.",
-        "absence_title": "Your absence",
-        "absence_approved": "Your absence from {from} to {to} is accepted.",
-        "absence_refused": "Your absence from {from} to {to} is refused."
+        "hired": "You're joining the team",
+        "post_added": "You have a new post",
+        "promoted": "You've been promoted",
+        "demoted": "You've been demoted",
+        "post_removed": "A post was taken away from you",
+        "dismissed": "You're no longer part of the team",
+        "absence_approved": "Your absence is approved",
+        "absence_refused": "Your absence is refused"
       },
       "rank": {
-        "title_u": "Promote",
-        "title_d": "Demote or remove",
-        "current": "Currently:",
+        "title": "Change the rank",
+        "hint": "Pick a role: Moddy works out whether it is a promotion, a demotion or a new post. The current role takes the post away.",
+        "pick_role": "Pick a role",
+        "not_a_rank": "{role} is not a rank of the hierarchy.",
+        "givable": "Ranks you can give: {roles}",
+        "removal": "{role} removed",
+        "dismiss": "Remove from the team",
         "no_post": "No post",
-        "pick_post": "Choose the post",
-        "pick_grade": "Choose the rank",
-        "add": "New post ({role}…)",
-        "dismiss": "Remove from the whole team",
-        "remove_post": "Remove from this post",
-        "out_of_team": "Off the team",
         "confirm": "Confirm",
         "confirm_title": "Confirm the change",
         "reason_hint": "Kept in the member's history."
@@ -6450,7 +6500,8 @@
           "hierarchy_state": "Ladders: {ladders} · Ranks: {grades}",
           "hierarchy_empty": "No rank yet",
           "recruitment_state": "Positions: {total} · Open: {open}",
-          "recruitment_empty": "No position yet"
+          "recruitment_empty": "No position yet",
+          "common_state": "Roles: {count}"
         },
         "hierarchy": {
           "title": "Hierarchy",
@@ -6494,9 +6545,7 @@
           "notify": "DM the member",
           "reason": "Reason required",
           "announce": "Announcement channel (arrivals and promotions)",
-          "log": "Log channel (every change)",
-          "staff_roles": "Roles shared by the whole team",
-          "staff_roles_note": "Given to every staff member, removed when they leave the team."
+          "log": "Log channel (every change)"
         },
         "absences": {
           "title": "Absences",
@@ -6514,6 +6563,12 @@
         "recruitment": {
           "title": "Recruitment",
           "description": "Open positions and applications."
+        },
+        "common": {
+          "title": "Shared roles",
+          "description": "Given to everyone in a department or in the team, and taken back when they leave.",
+          "team": "The whole team",
+          "no_pole": "No department. Create one from a rank of the hierarchy: it will have its shared role here."
         }
       }
     },

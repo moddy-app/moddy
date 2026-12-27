@@ -1080,6 +1080,10 @@
         "member": {
           "name": "membre",
           "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "membre",
           "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
         }
       }
     },

@@ -5972,7 +5972,10 @@
         "missing_manage_roles": "Preciso da permissão \"Gerenciar cargos\".",
         "target_owner": "O dono do servidor não pode receber uma vaga.",
         "target_bot": "Um bot não pode receber uma vaga.",
-        "reason_required": "Este servidor exige um motivo."
+        "reason_required": "Este servidor exige um motivo.",
+        "number_bounds": "Escreva dois números em ordem, por exemplo `13 - 99`. Um basta: `13 -`.",
+        "scale_steps": "Uma escala vai até um número entre 3 e 10.",
+        "min_length": "O número de caracteres deve ser um número."
       },
       "panel": {
         "default_title": "Estamos recrutando",
@@ -5997,11 +6000,11 @@
       "card": {
         "field": "> **{label}:** {value}",
         "fields": {
-          "member": "Membro",
+          "member": "Candidato",
           "name": "Nome",
           "id": "ID",
-          "position": "Cargo",
-          "received": "Recebida em",
+          "position": "Vaga",
+          "received": "Recebida",
           "status": "Status",
           "decided_by": "Tratada por",
           "decided_at": "Tratada em",
@@ -6030,16 +6033,17 @@
       },
       "dm": {
         "accepted_title": "Candidatura aceita",
-        "accepted_body": "Sua candidatura para **{position}** em **{server}** foi aceita.",
         "refused_title": "Candidatura recusada",
-        "refused_body": "Sua candidatura para **{position}** em **{server}** não foi selecionada.",
         "open_page": "Ver minha candidatura",
         "expired_title": "Candidatura encerrada",
-        "expired_body": "Sua candidatura para **{position}** em **{server}** ficou sem resposta e foi encerrada."
+        "expired_body": "Ela ficou sem resposta por tempo demais."
       },
       "answers": {
         "yes": "Sim",
-        "no": "Não"
+        "no": "Não",
+        "format_date": "%d/%m/%Y",
+        "format_time": "%H:%M",
+        "format_datetime": "%d/%m/%Y %H:%M"
       },
       "decision_modal": {
         "accept_title": "Aceitar a candidatura",
@@ -6110,7 +6114,8 @@
           "edit_section": "Título e descrição",
           "settings": "Configurações",
           "make_indicative": "Tornar indicativa",
-          "make_blocking": "Tornar bloqueante"
+          "make_blocking": "Tornar bloqueante",
+          "add_custom": "Condição para marcar"
         },
         "status": {
           "open": "Aberto",
@@ -6127,7 +6132,10 @@
           "required": "Obrigatória",
           "choices": "Opções",
           "closes_at": "Fechamento automático",
-          "auto_close": "Fechar quando as vagas forem preenchidas"
+          "auto_close": "Fechar quando as vagas forem preenchidas",
+          "min_length": "Tamanho mínimo",
+          "picks": "Opções a marcar",
+          "scale_labels": "Extremos"
         },
         "none": "Nenhum",
         "yes": "Sim",
@@ -6143,22 +6151,25 @@
         },
         "form": {
           "title": "Formulário",
-          "description": "Até {sections} etapas de {questions} perguntas.",
+          "description": "É isto que o candidato verá, em ordem.",
           "count": "perguntas: {count}",
-          "placeholder": "Abrir uma etapa"
+          "placeholder": "Abrir uma etapa",
+          "step": "Etapa {index}",
+          "empty": "Nenhuma pergunta. Escolha um tipo de resposta para adicionar a primeira."
         },
         "section": {
           "placeholder": "Abrir uma pergunta",
-          "empty": "Nenhuma pergunta ainda."
+          "empty": "Nenhuma pergunta. Escolha um tipo de resposta para adicionar uma.",
+          "add": "Adicionar uma pergunta"
         },
         "types": {
-          "short": "Texto curto",
-          "long": "Texto longo",
+          "text": "Texto",
           "number": "Número",
+          "choice": "Opções",
           "yes_no": "Sim ou não",
-          "single": "Escolha única",
-          "multiple": "Várias escolhas",
-          "scale": "Nota de 1 a 5"
+          "date": "Data",
+          "scale": "Escala",
+          "link": "Link"
         },
         "styles": {
           "buttons": "Um botão por cargo",
@@ -6171,15 +6182,13 @@
           "edit_position": "Editar o cargo",
           "new_section": "Nova etapa",
           "edit_section": "Editar a etapa",
-          "new_question": "Nova pergunta",
-          "edit_question": "Editar a pergunta",
           "title": "Título",
           "panel_description": "Texto do anúncio",
           "color": "Cor",
           "image": "Imagem",
           "image_description": "Link https de uma imagem, ou vazio.",
           "style": "Como escolher",
-          "button_label": "Texto dos botões",
+          "button_label": "Texto do botão (uma só vaga aberta)",
           "placeholder": "Texto do menu",
           "name": "Nome do cargo",
           "description": "Descrição",
@@ -6189,10 +6198,9 @@
           "section_title": "Título da etapa",
           "section_description": "Descrição da etapa",
           "question": "Pergunta",
-          "type": "Tipo de resposta",
           "required": "Resposta obrigatória",
           "choices": "Opções",
-          "choices_description": "Uma por linha, para perguntas de escolha.",
+          "choices_description": "Uma por linha, de 2 a 10.",
           "closes_at": "Fechamento automático",
           "closes_at_description": "DD/MM/AAAA HH:MM, UTC. Vazio: sem data.",
           "auto_close": "Fechar ao preencher as vagas",
@@ -6209,7 +6217,16 @@
           "value_cooldown": "Dias após uma recusa",
           "roles": "Cargos (basta um)",
           "strict": "Bloqueante",
-          "strict_description": "Não dá para enviar sem cumpri-la."
+          "strict_description": "Não dá para enviar sem cumpri-la.",
+          "format_text": "Tamanho",
+          "format_choice": "Número de respostas",
+          "format_date": "O que é pedido",
+          "bounds": "Limites",
+          "bounds_description": "O menor e o maior: 13 - 99. Vazio: sem limite.",
+          "steps": "Nota máxima",
+          "steps_description": "De 3 a 10. A nota começa em 1.",
+          "min_length": "Tamanho mínimo",
+          "min_length_description": "Número de caracteres. Vazio: sem mínimo."
         },
         "settings": {
           "title": "Configurações"
@@ -6229,10 +6246,9 @@
         "no_forum": "Nenhum fórum escolhido",
         "no_description": "Sem descrição",
         "no_closing": "Sem data",
-        "no_condition": "Sem condições: qualquer membro pode se candidatar.",
-        "conditions_intro": "O necessário para se candidatar. O Moddy verifica tudo, menos as condições personalizadas.",
+        "conditions_intro": "O que é preciso para se candidatar. O Moddy verifica umas, o candidato marca as outras.",
         "pick_condition": "Abrir uma condição",
-        "add_condition": "Adicionar uma condição",
+        "add_condition": "Adicionar uma condição verificada pelo Moddy",
         "blocking": "Bloqueante",
         "indicative": "Indicativa",
         "blocking_help": "Não é possível enviar a candidatura sem cumpri-la.",
@@ -6266,7 +6282,34 @@
           "title": "Cargo dado ao aceitar",
           "description": "Opcional. Substitui o cargo acima.",
           "none": "Nenhum cargo"
-        }
+        },
+        "type_help": {
+          "text": "Uma resposta curta ou longa",
+          "number": "Uma idade, um número de horas…",
+          "choice": "Uma ou várias respostas de uma lista",
+          "yes_no": "Dois botões, nada para escrever",
+          "date": "Uma data, um horário ou ambos",
+          "scale": "Uma nota, até 10 no máximo",
+          "link": "O endereço de uma página ou documento"
+        },
+        "formats": {
+          "long": "Texto longo",
+          "short": "Texto curto",
+          "single": "Uma só opção",
+          "multiple": "Várias opções",
+          "date": "Data",
+          "time": "Horário",
+          "datetime": "Data e horário"
+        },
+        "conditions_checked": {
+          "title": "Verificadas pelo Moddy",
+          "empty": "Nenhuma."
+        },
+        "conditions_ticked": {
+          "title": "Marcadas pelo candidato",
+          "empty": "Nenhuma. Escreva as suas: “Li as regras”, “Tenho mais de 16 anos”…"
+        },
+        "first_step": "Sua candidatura"
       },
       "duration": {
         "days_one": "{count} dia",
@@ -6342,14 +6385,25 @@
         "max_days": "Informe um número de dias entre 0 e 365."
       },
       "fields": {
-        "member": "Membro",
-        "post": "Cargo",
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Cargo",
+        "pole": "Departamento",
         "by": "Por",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "period": "Período",
+        "status": "Status",
+        "answer": "Resposta",
+        "current": "Atualmente",
+        "change": "Mudança",
+        "common": "Cargo comum",
+        "old_rank": "Cargo anterior",
+        "new_rank": "Novo cargo",
+        "absence": "Ausência"
       },
       "announce": {
         "hired": "Boas-vindas à equipe",
-        "post_added": "Novo cargo",
+        "post_added": "Novo posto",
         "promoted": "Promoção"
       },
       "log": {
@@ -6373,28 +6427,24 @@
         "absence_cancelled": "Ausência cancelada."
       },
       "dm": {
-        "rank_title": "Seu cargo mudou",
-        "hired": "Você entrou na equipe como **{new}**.",
-        "post_added": "Você tem um novo cargo: **{new}**.",
-        "promoted": "Você passa de **{old}** para **{new}**.",
-        "demoted": "Você passa de **{old}** para **{new}**.",
-        "post_removed": "Seu cargo **{old}** foi removido.",
-        "dismissed": "Você não faz mais parte da equipe.",
-        "absence_title": "Sua ausência",
-        "absence_approved": "Sua ausência de {from} a {to} foi aceita.",
-        "absence_refused": "Sua ausência de {from} a {to} foi recusada."
+        "hired": "Você entrou na equipe",
+        "post_added": "Você tem um novo posto",
+        "promoted": "Você recebeu uma promoção",
+        "demoted": "Seu cargo foi rebaixado",
+        "post_removed": "Um posto foi retirado de você",
+        "dismissed": "Você não faz mais parte da equipe",
+        "absence_approved": "Sua ausência foi aceita",
+        "absence_refused": "Sua ausência foi recusada"
       },
       "rank": {
-        "title_u": "Promover",
-        "title_d": "Rebaixar ou remover",
-        "current": "Atualmente:",
+        "title": "Mudar o cargo",
+        "hint": "Escolha um cargo: o Moddy deduz se é uma promoção, um rebaixamento ou um novo posto. O cargo atual retira do posto.",
+        "pick_role": "Escolher um cargo",
+        "not_a_rank": "{role} não é um cargo da hierarquia.",
+        "givable": "Cargos que você pode dar: {roles}",
+        "removal": "{role} retirado",
+        "dismiss": "Retirar da equipe",
         "no_post": "Nenhum cargo",
-        "pick_post": "Escolher o cargo",
-        "pick_grade": "Escolher o nível",
-        "add": "Novo cargo ({role}…)",
-        "dismiss": "Remover de toda a equipe",
-        "remove_post": "Remover deste cargo",
-        "out_of_team": "Fora da equipe",
         "confirm": "Confirmar",
         "confirm_title": "Confirmar a mudança",
         "reason_hint": "Fica no histórico da pessoa."
@@ -6450,7 +6500,8 @@
           "hierarchy_state": "Trilhas: {ladders} · Níveis: {grades}",
           "hierarchy_empty": "Nenhum nível ainda",
           "recruitment_state": "Vagas: {total} · Abertas: {open}",
-          "recruitment_empty": "Nenhuma vaga ainda"
+          "recruitment_empty": "Nenhuma vaga ainda",
+          "common_state": "Cargos: {count}"
         },
         "hierarchy": {
           "title": "Hierarquia",
@@ -6494,9 +6545,7 @@
           "notify": "MD à pessoa",
           "reason": "Motivo obrigatório",
           "announce": "Canal de anúncios (entradas e promoções)",
-          "log": "Canal de registro (todas as mudanças)",
-          "staff_roles": "Cargos comuns a toda a equipe",
-          "staff_roles_note": "Dados a cada membro da equipe e retirados quando ele sai."
+          "log": "Canal de registro (todas as mudanças)"
         },
         "absences": {
           "title": "Ausências",
@@ -6514,6 +6563,12 @@
         "recruitment": {
           "title": "Recrutamento",
           "description": "Vagas e candidaturas."
+        },
+        "common": {
+          "title": "Cargos comuns",
+          "description": "Dados a todos os membros de um departamento ou da equipe, e retirados quando saem.",
+          "team": "Toda a equipe",
+          "no_pole": "Nenhum departamento. Crie um a partir de um cargo da hierarquia: ele terá aqui seu cargo comum."
         }
       }
     },

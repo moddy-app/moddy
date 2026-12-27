@@ -1080,6 +1080,10 @@
         "member": {
           "name": "jasen",
           "description": "Jäsen"
+        },
+        "role": {
+          "name": "rooli",
+          "description": "Uusi arvo"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "jasen",
           "description": "Jäsen"
+        },
+        "role": {
+          "name": "rooli",
+          "description": "Uusi arvo"
         }
       }
     },

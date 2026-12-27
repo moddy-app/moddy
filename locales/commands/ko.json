@@ -1080,6 +1080,10 @@
         "member": {
           "name": "멤버",
           "description": "대상 멤버"
+        },
+        "role": {
+          "name": "role",
+          "description": "새 직급"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "멤버",
           "description": "대상 멤버"
+        },
+        "role": {
+          "name": "role",
+          "description": "새 직급"
         }
       }
     },

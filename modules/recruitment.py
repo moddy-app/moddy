@@ -51,13 +51,21 @@ class RecruitmentQuestion(BaseModel):
 
     label: str = Field(..., min_length=1, max_length=rules.MAX_QUESTION,
                        description="The question, shown to the candidate.")
-    type: Literal["short", "long", "number", "yes_no", "single", "multiple", "scale"] = Field(
+    type: Literal[rules.QUESTION_TYPES] = Field(
         rules.DEFAULT_QUESTION_TYPE, description="Kind of answer expected.")
     required: bool = Field(True, description="Whether an answer is mandatory.")
     help: str = Field("", max_length=rules.MAX_HELP, description="Help shown under the question.")
     choices: List[str] = Field(
         default_factory=list, max_length=rules.MAX_CHOICES,
-        description="Choices of a single or multiple choice question.")
+        description="Choices of a choice question.")
+    format: Optional[str] = Field(None, description=(
+        "text: long / short; choice: single / multiple; date: date / time / datetime."))
+    min: Optional[int] = Field(None, description=(
+        "text: characters at least; number: lowest value; multiple choice: how many at least."))
+    max: Optional[int] = Field(None, description=(
+        "number: highest value; multiple choice: how many at most; scale: last step (3 to 10)."))
+    low: str = Field("", max_length=rules.MAX_SCALE_LABEL, description="Label of a scale's start.")
+    high: str = Field("", max_length=rules.MAX_SCALE_LABEL, description="Label of a scale's end.")
 
 
 class RecruitmentSection(BaseModel):

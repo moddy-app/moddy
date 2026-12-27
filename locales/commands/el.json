@@ -1080,6 +1080,10 @@
         "member": {
           "name": "μέλος",
           "description": "Το μέλος"
+        },
+        "role": {
+          "name": "ρόλος",
+          "description": "Ο νέος βαθμός"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "μέλος",
           "description": "Το μέλος"
+        },
+        "role": {
+          "name": "ρόλος",
+          "description": "Ο νέος βαθμός"
         }
       }
     },

@@ -5972,7 +5972,10 @@
         "missing_manage_roles": "Mir fehlt die Berechtigung „Rollen verwalten“.",
         "target_owner": "Der Serverinhaber kann keinen Posten erhalten.",
         "target_bot": "Ein Bot kann keinen Posten erhalten.",
-        "reason_required": "Dieser Server verlangt eine Begründung."
+        "reason_required": "Dieser Server verlangt eine Begründung.",
+        "number_bounds": "Schreiben Sie zwei Zahlen der Reihe nach, zum Beispiel `13 - 99`. Eine genügt: `13 -`.",
+        "scale_steps": "Eine Skala geht bis zu einer Zahl zwischen 3 und 10.",
+        "min_length": "Die Zeichenzahl muss eine Zahl sein."
       },
       "panel": {
         "default_title": "Wir suchen Verstärkung",
@@ -5997,15 +6000,15 @@
       "card": {
         "field": "> **{label}:** {value}",
         "fields": {
-          "member": "Mitglied",
+          "member": "Bewerber",
           "name": "Name",
           "id": "ID",
-          "position": "Stelle",
+          "position": "Posten",
           "received": "Eingegangen",
           "status": "Status",
           "decided_by": "Bearbeitet von",
           "decided_at": "Bearbeitet am",
-          "decision_reason": "Begründung",
+          "decision_reason": "Grund",
           "server": "Server",
           "steps": "Schritte",
           "questions": "Fragen",
@@ -6030,16 +6033,17 @@
       },
       "dm": {
         "accepted_title": "Bewerbung angenommen",
-        "accepted_body": "Deine Bewerbung als **{position}** auf **{server}** wurde angenommen.",
         "refused_title": "Bewerbung abgelehnt",
-        "refused_body": "Deine Bewerbung als **{position}** auf **{server}** wurde nicht angenommen.",
         "open_page": "Meine Bewerbung ansehen",
         "expired_title": "Bewerbung geschlossen",
-        "expired_body": "Deine Bewerbung als **{position}** auf **{server}** blieb unbeantwortet und wurde geschlossen."
+        "expired_body": "Sie blieb zu lange unbeantwortet."
       },
       "answers": {
         "yes": "Ja",
-        "no": "Nein"
+        "no": "Nein",
+        "format_date": "%d.%m.%Y",
+        "format_time": "%H:%M",
+        "format_datetime": "%d.%m.%Y %H:%M"
       },
       "decision_modal": {
         "accept_title": "Bewerbung annehmen",
@@ -6110,7 +6114,8 @@
           "edit_section": "Titel und Beschreibung",
           "settings": "Einstellungen",
           "make_indicative": "Nur als Hinweis",
-          "make_blocking": "Verpflichtend machen"
+          "make_blocking": "Verpflichtend machen",
+          "add_custom": "Bedingung zum Abhaken"
         },
         "status": {
           "open": "Offen",
@@ -6127,7 +6132,10 @@
           "required": "Pflichtfeld",
           "choices": "Optionen",
           "closes_at": "Automatisches Ende",
-          "auto_close": "Schließen, wenn alle Plätze besetzt sind"
+          "auto_close": "Schließen, wenn alle Plätze besetzt sind",
+          "min_length": "Mindestlänge",
+          "picks": "Anzukreuzen",
+          "scale_labels": "Enden"
         },
         "none": "Keine",
         "yes": "Ja",
@@ -6143,22 +6151,25 @@
         },
         "form": {
           "title": "Formular",
-          "description": "Bis zu {sections} Schritte mit je {questions} Fragen.",
+          "description": "Das sieht der Bewerber, der Reihe nach.",
           "count": "Fragen: {count}",
-          "placeholder": "Schritt öffnen"
+          "placeholder": "Einen Schritt öffnen",
+          "step": "Schritt {index}",
+          "empty": "Keine Frage. Wählen Sie eine Antwortart, um die erste hinzuzufügen."
         },
         "section": {
           "placeholder": "Frage öffnen",
-          "empty": "Noch keine Frage."
+          "empty": "Keine Frage. Wählen Sie eine Antwortart, um eine hinzuzufügen.",
+          "add": "Eine Frage hinzufügen"
         },
         "types": {
-          "short": "Kurzer Text",
-          "long": "Langer Text",
+          "text": "Text",
           "number": "Zahl",
-          "yes_no": "Ja oder Nein",
-          "single": "Einfachauswahl",
-          "multiple": "Mehrfachauswahl",
-          "scale": "Bewertung von 1 bis 5"
+          "choice": "Auswahl",
+          "yes_no": "Ja oder nein",
+          "date": "Datum",
+          "scale": "Skala",
+          "link": "Link"
         },
         "styles": {
           "buttons": "Ein Button pro Stelle",
@@ -6171,15 +6182,13 @@
           "edit_position": "Stelle bearbeiten",
           "new_section": "Neuer Schritt",
           "edit_section": "Schritt bearbeiten",
-          "new_question": "Neue Frage",
-          "edit_question": "Frage bearbeiten",
           "title": "Titel",
           "panel_description": "Text der Ankündigung",
           "color": "Farbe",
           "image": "Bild",
           "image_description": "https-Link eines Bildes, oder leer.",
           "style": "Auswahl",
-          "button_label": "Button-Text",
+          "button_label": "Text des Knopfs (ein offener Posten)",
           "placeholder": "Menütext",
           "name": "Name der Stelle",
           "description": "Beschreibung",
@@ -6189,10 +6198,9 @@
           "section_title": "Titel des Schritts",
           "section_description": "Beschreibung des Schritts",
           "question": "Frage",
-          "type": "Antworttyp",
           "required": "Antwort erforderlich",
           "choices": "Optionen",
-          "choices_description": "Eine pro Zeile, für Auswahlfragen.",
+          "choices_description": "Eine pro Zeile, 2 bis 10.",
           "closes_at": "Automatisches Ende",
           "closes_at_description": "TT/MM/JJJJ HH:MM, UTC. Leer: kein Datum.",
           "auto_close": "Schließen, wenn alle Plätze besetzt",
@@ -6209,7 +6217,16 @@
           "value_cooldown": "Tage nach einer Ablehnung",
           "roles": "Rollen (eine genügt)",
           "strict": "Verpflichtend",
-          "strict_description": "Ohne sie kein Absenden."
+          "strict_description": "Ohne sie kein Absenden.",
+          "format_text": "Länge",
+          "format_choice": "Anzahl der Antworten",
+          "format_date": "Was gefragt wird",
+          "bounds": "Grenzen",
+          "bounds_description": "Die kleinste und die größte: 13 - 99. Leer: keine Grenze.",
+          "steps": "Höchste Bewertung",
+          "steps_description": "Von 3 bis 10. Die Bewertung beginnt bei 1.",
+          "min_length": "Mindestlänge",
+          "min_length_description": "Anzahl der Zeichen. Leer: kein Minimum."
         },
         "settings": {
           "title": "Einstellungen"
@@ -6229,10 +6246,9 @@
         "no_forum": "Kein Forum gewählt",
         "no_description": "Keine Beschreibung",
         "no_closing": "Kein Datum",
-        "no_condition": "Keine Bedingung: Jedes Mitglied kann sich bewerben.",
-        "conditions_intro": "Was man zum Bewerben braucht. Moddy prüft alles außer deinen eigenen Bedingungen.",
+        "conditions_intro": "Was für eine Bewerbung nötig ist. Moddy prüft die einen, der Bewerber hakt die anderen ab.",
         "pick_condition": "Bedingung öffnen",
-        "add_condition": "Bedingung hinzufügen",
+        "add_condition": "Eine von Moddy geprüfte Bedingung hinzufügen",
         "blocking": "Verpflichtend",
         "indicative": "Nur Hinweis",
         "blocking_help": "Ohne sie lässt sich die Bewerbung nicht absenden.",
@@ -6266,7 +6282,34 @@
           "title": "Rang bei Annahme",
           "description": "Optional. Ersetzt die Rolle oben.",
           "none": "Kein Rang"
-        }
+        },
+        "type_help": {
+          "text": "Eine kurze oder lange Antwort",
+          "number": "Ein Alter, eine Stundenzahl…",
+          "choice": "Eine oder mehrere Antworten aus einer Liste",
+          "yes_no": "Zwei Knöpfe, nichts zu schreiben",
+          "date": "Ein Datum, eine Uhrzeit oder beides",
+          "scale": "Eine Bewertung, höchstens bis 10",
+          "link": "Die Adresse einer Seite oder eines Dokuments"
+        },
+        "formats": {
+          "long": "Langer Text",
+          "short": "Kurzer Text",
+          "single": "Eine Auswahl",
+          "multiple": "Mehrere Auswahlen",
+          "date": "Datum",
+          "time": "Uhrzeit",
+          "datetime": "Datum und Uhrzeit"
+        },
+        "conditions_checked": {
+          "title": "Von Moddy geprüft",
+          "empty": "Keine."
+        },
+        "conditions_ticked": {
+          "title": "Vom Bewerber abzuhaken",
+          "empty": "Keine. Schreiben Sie eigene: „Ich habe die Regeln gelesen“, „Ich bin über 16“…"
+        },
+        "first_step": "Ihre Bewerbung"
       },
       "duration": {
         "days_one": "{count} Tag",
@@ -6342,10 +6385,21 @@
         "max_days": "Geben Sie eine Anzahl Tage zwischen 0 und 365 ein."
       },
       "fields": {
-        "member": "Mitglied",
-        "post": "Posten",
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rang",
+        "pole": "Abteilung",
         "by": "Von",
-        "reason": "Begründung"
+        "reason": "Grund",
+        "period": "Zeitraum",
+        "status": "Status",
+        "answer": "Antwort",
+        "current": "Aktuell",
+        "change": "Änderung",
+        "common": "Gemeinsame Rolle",
+        "old_rank": "Bisheriger Rang",
+        "new_rank": "Neuer Rang",
+        "absence": "Abwesenheit"
       },
       "announce": {
         "hired": "Willkommen im Team",
@@ -6373,28 +6427,24 @@
         "absence_cancelled": "Abwesenheit storniert."
       },
       "dm": {
-        "rank_title": "Ihr Posten hat sich geändert",
-        "hired": "Sie sind jetzt als **{new}** im Team.",
-        "post_added": "Sie haben einen neuen Posten: **{new}**.",
-        "promoted": "Sie wechseln von **{old}** zu **{new}**.",
-        "demoted": "Sie wechseln von **{old}** zu **{new}**.",
-        "post_removed": "Ihr Posten **{old}** wurde entfernt.",
-        "dismissed": "Sie sind nicht mehr im Team.",
-        "absence_title": "Ihre Abwesenheit",
-        "absence_approved": "Ihre Abwesenheit vom {from} bis {to} wurde genehmigt.",
-        "absence_refused": "Ihre Abwesenheit vom {from} bis {to} wurde abgelehnt."
+        "hired": "Sie gehören jetzt zum Team",
+        "post_added": "Sie haben einen neuen Posten",
+        "promoted": "Sie wurden befördert",
+        "demoted": "Sie wurden herabgestuft",
+        "post_removed": "Ihnen wurde ein Posten entzogen",
+        "dismissed": "Sie gehören nicht mehr zum Team",
+        "absence_approved": "Ihre Abwesenheit wurde genehmigt",
+        "absence_refused": "Ihre Abwesenheit wurde abgelehnt"
       },
       "rank": {
-        "title_u": "Befördern",
-        "title_d": "Herabstufen oder entfernen",
-        "current": "Aktuell:",
+        "title": "Rang ändern",
+        "hint": "Wählen Sie eine Rolle: Moddy erkennt, ob es eine Beförderung, eine Herabstufung oder ein neuer Posten ist. Die aktuelle Rolle entzieht den Posten.",
+        "pick_role": "Rolle wählen",
+        "not_a_rank": "{role} ist kein Rang der Hierarchie.",
+        "givable": "Ränge, die Sie vergeben können: {roles}",
+        "removal": "{role} entfernt",
+        "dismiss": "Aus dem Team entfernen",
         "no_post": "Kein Posten",
-        "pick_post": "Posten wählen",
-        "pick_grade": "Rang wählen",
-        "add": "Neuer Posten ({role}…)",
-        "dismiss": "Aus dem ganzen Team entfernen",
-        "remove_post": "Von diesem Posten entfernen",
-        "out_of_team": "Nicht mehr im Team",
         "confirm": "Bestätigen",
         "confirm_title": "Änderung bestätigen",
         "reason_hint": "Wird im Verlauf der Person gespeichert."
@@ -6450,7 +6500,8 @@
           "hierarchy_state": "Laufbahnen: {ladders} · Ränge: {grades}",
           "hierarchy_empty": "Noch kein Rang",
           "recruitment_state": "Stellen: {total} · Offen: {open}",
-          "recruitment_empty": "Noch keine Stelle"
+          "recruitment_empty": "Noch keine Stelle",
+          "common_state": "Rollen: {count}"
         },
         "hierarchy": {
           "title": "Hierarchie",
@@ -6494,9 +6545,7 @@
           "notify": "DM an die Person",
           "reason": "Begründung Pflicht",
           "announce": "Ankündigungskanal (Neuzugänge und Beförderungen)",
-          "log": "Protokollkanal (alle Änderungen)",
-          "staff_roles": "Gemeinsame Rollen des Teams",
-          "staff_roles_note": "Jedes Teammitglied erhält sie und verliert sie beim Verlassen des Teams."
+          "log": "Protokollkanal (alle Änderungen)"
         },
         "absences": {
           "title": "Abwesenheiten",
@@ -6514,6 +6563,12 @@
         "recruitment": {
           "title": "Bewerbungen",
           "description": "Stellen und Bewerbungen."
+        },
+        "common": {
+          "title": "Gemeinsame Rollen",
+          "description": "Alle in einer Abteilung oder im Team erhalten sie und verlieren sie beim Austritt.",
+          "team": "Das ganze Team",
+          "no_pole": "Keine Abteilung. Legen Sie eine über einen Rang der Hierarchie an: Ihre gemeinsame Rolle steht dann hier."
         }
       }
     },

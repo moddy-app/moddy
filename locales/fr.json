@@ -5972,7 +5972,10 @@
         "missing_manage_roles": "Il me faut la permission « Gérer les rôles ».",
         "target_owner": "Le propriétaire du serveur ne peut pas recevoir de poste.",
         "target_bot": "Un bot ne peut pas recevoir de poste.",
-        "reason_required": "Ce serveur demande un motif."
+        "reason_required": "Ce serveur demande un motif.",
+        "number_bounds": "Écrivez deux nombres dans l'ordre, par exemple `13 - 99`. Un seul suffit : `13 -`.",
+        "scale_steps": "Une échelle va jusqu'à un nombre entre 3 et 10.",
+        "min_length": "Le nombre de caractères doit être un nombre."
       },
       "panel": {
         "default_title": "Recrutement",
@@ -5997,15 +6000,15 @@
       "card": {
         "field": "> **{label} :** {value}",
         "fields": {
-          "member": "Membre",
+          "member": "Candidat",
           "name": "Nom",
           "id": "Identifiant",
           "position": "Poste",
-          "received": "Reçue le",
+          "received": "Reçue",
           "status": "Statut",
           "decided_by": "Traitée par",
           "decided_at": "Traitée le",
-          "decision_reason": "Motif",
+          "decision_reason": "Raison",
           "server": "Serveur",
           "steps": "Étapes",
           "questions": "Questions",
@@ -6030,16 +6033,17 @@
       },
       "dm": {
         "accepted_title": "Candidature acceptée",
-        "accepted_body": "Votre candidature pour **{position}** sur **{server}** a été acceptée.",
         "refused_title": "Candidature refusée",
-        "refused_body": "Votre candidature pour **{position}** sur **{server}** n'a pas été retenue.",
         "open_page": "Voir ma candidature",
         "expired_title": "Candidature close",
-        "expired_body": "Votre candidature pour **{position}** sur **{server}** est restée sans réponse et a été close."
+        "expired_body": "Elle est restée sans réponse trop longtemps."
       },
       "answers": {
         "yes": "Oui",
-        "no": "Non"
+        "no": "Non",
+        "format_date": "%d/%m/%Y",
+        "format_time": "%H:%M",
+        "format_datetime": "%d/%m/%Y à %H:%M"
       },
       "decision_modal": {
         "accept_title": "Accepter la candidature",
@@ -6110,7 +6114,8 @@
           "edit_section": "Titre et description",
           "settings": "Réglages",
           "make_indicative": "Rendre indicative",
-          "make_blocking": "Rendre bloquante"
+          "make_blocking": "Rendre bloquante",
+          "add_custom": "Condition à cocher"
         },
         "status": {
           "open": "Ouvert",
@@ -6127,7 +6132,10 @@
           "required": "Obligatoire",
           "choices": "Choix",
           "closes_at": "Fermeture automatique",
-          "auto_close": "Fermer quand les places sont pourvues"
+          "auto_close": "Fermer quand les places sont pourvues",
+          "min_length": "Longueur minimale",
+          "picks": "Choix à cocher",
+          "scale_labels": "Extrémités"
         },
         "none": "Aucun",
         "yes": "Oui",
@@ -6143,22 +6151,25 @@
         },
         "form": {
           "title": "Formulaire",
-          "description": "Jusqu'à {sections} étapes de {questions} questions.",
+          "description": "Voici ce que verra le candidat, dans l'ordre.",
           "count": "questions : {count}",
-          "placeholder": "Ouvrir une étape"
+          "placeholder": "Ouvrir une étape",
+          "step": "Étape {index}",
+          "empty": "Aucune question. Choisissez un type de réponse pour ajouter la première."
         },
         "section": {
           "placeholder": "Ouvrir une question",
-          "empty": "Aucune question pour l'instant."
+          "empty": "Aucune question. Choisissez un type de réponse pour en ajouter une.",
+          "add": "Ajouter une question"
         },
         "types": {
-          "short": "Texte court",
-          "long": "Texte long",
+          "text": "Texte",
           "number": "Nombre",
+          "choice": "Choix",
           "yes_no": "Oui ou non",
-          "single": "Un seul choix",
-          "multiple": "Plusieurs choix",
-          "scale": "Note de 1 à 5"
+          "date": "Date",
+          "scale": "Échelle",
+          "link": "Lien"
         },
         "styles": {
           "buttons": "Un bouton par poste",
@@ -6171,15 +6182,13 @@
           "edit_position": "Modifier le poste",
           "new_section": "Nouvelle étape",
           "edit_section": "Modifier l'étape",
-          "new_question": "Nouvelle question",
-          "edit_question": "Modifier la question",
           "title": "Titre",
           "panel_description": "Texte de l'annonce",
           "color": "Couleur",
           "image": "Image",
           "image_description": "Lien https d'une image, ou vide.",
           "style": "Choix du poste",
-          "button_label": "Texte des boutons",
+          "button_label": "Texte du bouton (un seul poste ouvert)",
           "placeholder": "Texte du menu",
           "name": "Nom du poste",
           "description": "Description",
@@ -6189,10 +6198,9 @@
           "section_title": "Titre de l'étape",
           "section_description": "Description de l'étape",
           "question": "Question",
-          "type": "Type de réponse",
           "required": "Réponse obligatoire",
           "choices": "Choix proposés",
-          "choices_description": "Un par ligne, pour les questions à choix.",
+          "choices_description": "Un par ligne, de 2 à 10.",
           "closes_at": "Fermeture automatique",
           "closes_at_description": "JJ/MM/AAAA HH:MM, heure UTC. Vide : pas de date.",
           "auto_close": "Fermer une fois les places pourvues",
@@ -6209,7 +6217,16 @@
           "value_cooldown": "Jours après un refus",
           "roles": "Rôles (un suffit)",
           "strict": "Bloquante",
-          "strict_description": "Impossible d'envoyer sans la remplir."
+          "strict_description": "Impossible d'envoyer sans la remplir.",
+          "format_text": "Longueur",
+          "format_choice": "Nombre de réponses",
+          "format_date": "Ce qui est demandé",
+          "bounds": "Limites",
+          "bounds_description": "Le plus petit et le plus grand : 13 - 99. Vide : aucune limite.",
+          "steps": "Note maximale",
+          "steps_description": "De 3 à 10. La note commence à 1.",
+          "min_length": "Longueur minimale",
+          "min_length_description": "Nombre de caractères. Vide : pas de minimum."
         },
         "settings": {
           "title": "Réglages"
@@ -6229,10 +6246,9 @@
         "no_forum": "Aucun forum choisi",
         "no_description": "Aucune description",
         "no_closing": "Pas de date",
-        "no_condition": "Aucune condition : tous les membres peuvent candidater.",
-        "conditions_intro": "Ce qu'il faut pour candidater. Moddy vérifie tout sauf vos conditions personnalisées.",
+        "conditions_intro": "Ce qu'il faut pour candidater. Moddy vérifie les unes, le candidat coche les autres.",
         "pick_condition": "Ouvrir une condition",
-        "add_condition": "Ajouter une condition",
+        "add_condition": "Ajouter une condition vérifiée par Moddy",
         "blocking": "Bloquante",
         "indicative": "Indicative",
         "blocking_help": "Impossible d'envoyer la candidature sans la remplir.",
@@ -6266,7 +6282,34 @@
           "title": "Grade donné si accepté",
           "description": "Facultatif. Il remplace le rôle ci-dessus.",
           "none": "Aucun grade"
-        }
+        },
+        "type_help": {
+          "text": "Réponse courte ou longue",
+          "number": "Un âge, un nombre d'heures…",
+          "choice": "Une ou plusieurs réponses dans une liste",
+          "yes_no": "Deux boutons, rien à écrire",
+          "date": "Une date, une heure ou les deux",
+          "scale": "Une note, de 1 à 10 au plus",
+          "link": "L'adresse d'une page ou d'un document"
+        },
+        "formats": {
+          "long": "Texte long",
+          "short": "Texte court",
+          "single": "Un seul choix",
+          "multiple": "Plusieurs choix",
+          "date": "Date",
+          "time": "Heure",
+          "datetime": "Date et heure"
+        },
+        "conditions_checked": {
+          "title": "Vérifiées par Moddy",
+          "empty": "Aucune."
+        },
+        "conditions_ticked": {
+          "title": "À cocher par le candidat",
+          "empty": "Aucune. Écrivez les vôtres : « J'ai lu le règlement », « J'ai plus de 16 ans »…"
+        },
+        "first_step": "Votre candidature"
       },
       "duration": {
         "days_one": "{count} jour",
@@ -6317,7 +6360,7 @@
         "role_missing": "Le rôle de ce grade a été supprimé.",
         "role_too_high": "Le rôle est au-dessus de celui de Moddy. Remontez le rôle de Moddy.",
         "missing_manage_roles": "Il manque à Moddy la permission « Gérer les rôles ».",
-        "reason_required": "Un motif est demandé sur ce serveur.",
+        "reason_required": "Une raison est demandée sur ce serveur.",
         "inactive": "Cette fonction n'est pas activée sur ce serveur.",
         "not_member": "Cette personne n'est plus sur le serveur.",
         "role_refused": "Discord a refusé le changement de rôle. Rien n'a été modifié.",
@@ -6342,10 +6385,21 @@
         "max_days": "Indiquez un nombre de jours entre 0 et 365."
       },
       "fields": {
-        "member": "Membre",
-        "post": "Poste",
+        "line": "**{label} :** {value}",
+        "staff": "Staff",
+        "rank": "Rang",
+        "pole": "Pôle",
         "by": "Par",
-        "reason": "Motif"
+        "reason": "Raison",
+        "period": "Période",
+        "status": "Statut",
+        "answer": "Réponse",
+        "current": "Actuellement",
+        "change": "Changement",
+        "common": "Rôle commun",
+        "old_rank": "Ancien rang",
+        "new_rank": "Nouveau rang",
+        "absence": "Absence"
       },
       "announce": {
         "hired": "Bienvenue dans l'équipe",
@@ -6373,28 +6427,24 @@
         "absence_cancelled": "Absence annulée."
       },
       "dm": {
-        "rank_title": "Votre poste a changé",
-        "hired": "Vous rejoignez l'équipe avec le grade **{new}**.",
-        "post_added": "Vous avez un nouveau poste : **{new}**.",
-        "promoted": "Vous passez de **{old}** à **{new}**.",
-        "demoted": "Vous passez de **{old}** à **{new}**.",
-        "post_removed": "Votre poste **{old}** vous a été retiré.",
-        "dismissed": "Vous ne faites plus partie de l'équipe.",
-        "absence_title": "Votre absence",
-        "absence_approved": "Votre absence du {from} au {to} est acceptée.",
-        "absence_refused": "Votre absence du {from} au {to} est refusée."
+        "hired": "Vous rejoignez l'équipe",
+        "post_added": "Vous avez un nouveau poste",
+        "promoted": "Vous avez une promotion",
+        "demoted": "Votre rang a baissé",
+        "post_removed": "Un poste vous a été retiré",
+        "dismissed": "Vous ne faites plus partie de l'équipe",
+        "absence_approved": "Votre absence est acceptée",
+        "absence_refused": "Votre absence est refusée"
       },
       "rank": {
-        "title_u": "Promouvoir",
-        "title_d": "Rétrograder ou retirer",
-        "current": "Actuellement :",
+        "title": "Changer le rang",
+        "hint": "Choisissez un rôle : Moddy en déduit s'il s'agit d'une promotion, d'une rétrogradation ou d'un nouveau poste. Le rôle actuel retire du poste.",
+        "pick_role": "Choisir un rôle",
+        "not_a_rank": "{role} n'est pas un rang de la hiérarchie.",
+        "givable": "Rangs que vous pouvez donner : {roles}",
+        "removal": "{role} retiré",
+        "dismiss": "Retirer de l'équipe",
         "no_post": "Aucun poste",
-        "pick_post": "Choisir le poste",
-        "pick_grade": "Choisir le grade",
-        "add": "Nouveau poste ({role}…)",
-        "dismiss": "Retirer de toute l'équipe",
-        "remove_post": "Retirer de ce poste",
-        "out_of_team": "Hors de l'équipe",
         "confirm": "Confirmer",
         "confirm_title": "Confirmer le changement",
         "reason_hint": "Gardé dans l'historique de la personne."
@@ -6450,7 +6500,8 @@
           "hierarchy_state": "Progressions : {ladders} · Grades : {grades}",
           "hierarchy_empty": "Aucun grade pour l'instant",
           "recruitment_state": "Postes : {total} · Ouverts : {open}",
-          "recruitment_empty": "Aucun poste pour l'instant"
+          "recruitment_empty": "Aucun poste pour l'instant",
+          "common_state": "Rôles : {count}"
         },
         "hierarchy": {
           "title": "Hiérarchie",
@@ -6492,11 +6543,9 @@
           "description": "Promouvoir et rétrograder avec /rank et /derank.",
           "enabled": "Activés",
           "notify": "DM à la personne",
-          "reason": "Motif obligatoire",
+          "reason": "Raison obligatoire",
           "announce": "Salon des annonces (arrivées et promotions)",
-          "log": "Salon du journal (tous les changements)",
-          "staff_roles": "Rôles communs à toute l'équipe",
-          "staff_roles_note": "Donnés à chaque staff, retirés quand il quitte l'équipe."
+          "log": "Salon du journal (tous les changements)"
         },
         "absences": {
           "title": "Absences",
@@ -6514,6 +6563,12 @@
         "recruitment": {
           "title": "Recrutement",
           "description": "Postes à pourvoir et candidatures."
+        },
+        "common": {
+          "title": "Rôles communs",
+          "description": "Donnés à tous les membres d'un pôle ou de l'équipe, et retirés à leur départ.",
+          "team": "Toute l'équipe",
+          "no_pole": "Aucun pôle. Créez-en un depuis un grade de la hiérarchie : il aura son rôle commun ici."
         }
       }
     },

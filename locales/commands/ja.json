@@ -1080,6 +1080,10 @@
         "member": {
           "name": "メンバー",
           "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "メンバー",
           "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
         }
       }
     },

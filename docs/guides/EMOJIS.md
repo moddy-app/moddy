@@ -549,3 +549,10 @@ keeps the stand-in icon.
 (`assets/emojis/connection/`, `.svg` sources next to them): the title of `/ping`, only
 through `utils/connection_icons.py`. They read on both themes: no `_dark` twin.
 Uploaded by Moddy.
+
+## Staff modules (`utils/staff_icons.py`)
+
+Uploaded by Moddy from `assets/emojis/team`. Coloured round statuses with sharp glyphs
+(`team_promoted`, `team_demoted`, `team_added`, `team_pending`…), and white Material Symbols only
+where Moddy had none: `construction`, `checklist`, `toggle_on`, `calendar_month`, `linear_scale`.
+Text, number and link questions reuse `TEXT`, `NUMBERS` and `LINK`.

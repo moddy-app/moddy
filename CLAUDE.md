@@ -437,6 +437,7 @@ moddy/
 │   ├── surveillance_views.py  #   Surveillance: setup card (persistent), post cards, list
 │   ├── mass_action_views.py   #   Mass actions: preview, live checklist, result, list form (persistent)
 │   ├── button_color_icons.py  #   Dots of the button colour choices, uploaded from assets/emojis/buttons
+│   ├── staff_icons.py         #   Icons of Team and Recruitment (coloured statuses, question types), from assets/emojis/team
 │   ├── step_icons.py          #   Checklist icons of a long task (docs/guides/STEP_CHECKLIST.md)
 │   ├── clean_views.py         #   /clear answer card (deleted count, old messages, pins, refusals)
 │   ├── lock_views.py          #   /lock + /unlock cards: in-channel notices (server language) and moderator answers

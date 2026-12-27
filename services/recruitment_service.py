@@ -5,7 +5,7 @@ Every rule that needs Discord or the database lives here (the pure ones are in
 the two writes that matter (apply, decide) are reached through the actions of
 ``services/recruitment_actions.py``.
 
-Members fill the form on ``moddy.app/job/<server>/<position>/<member>`` and
+Members fill the form on ``dashboard.moddy.app/job/<server>/<position>/<member>`` and
 recruiters may decide from the dashboard: the backend asks the bot
 (:meth:`handle_web_task`), which re-checks everything. Roles are only known
 here, so who may see or decide is never decided by the backend.
@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 
-from config import DASHBOARD_URL, WEBSITE_URL
+from config import DASHBOARD_URL
 from core.recruitment import requirements as conditions
 from core.recruitment import rules
 from db.repositories.recruitment import (
@@ -54,7 +54,7 @@ Outcome = Tuple[Optional[str], Optional[Dict[str, Any]], Dict[str, Any]]
 
 def application_url(guild_id: int, slug: str, user_id: int) -> str:
     """The member's application page for one position."""
-    return f"{WEBSITE_URL}/job/{int(guild_id)}/{slug}/{int(user_id)}"
+    return f"{DASHBOARD_URL.rstrip('/')}/job/{int(guild_id)}/{slug}/{int(user_id)}"
 
 
 def dashboard_url(guild_id: int, application_id: Any) -> str:

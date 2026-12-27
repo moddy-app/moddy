@@ -482,6 +482,26 @@ def plan(config, role_ids: Iterable[int], kind: str, *, ladder_id: Optional[str]
                 from_grade=post.grade, to_grade=grade, ladders=[ladder])
 
 
+def deduce(config, role_ids: Iterable[int], role_id: int
+           ) -> Optional[Tuple[str, str, Optional[str]]]:
+    """What picking ``role_id`` means for someone holding ``role_ids``:
+    ``(kind, ladder_id, grade_id)``. A rank of a new ladder is a new post, a higher
+    or lower one a promotion or a demotion, the one held now its removal. ``None``
+    when the role is no rank."""
+    for ladder in config["ladders"]:
+        for index, grade in enumerate(ladder["grades"]):
+            if grade["role_id"] != role_id:
+                continue
+            post = next((p for p in posts_of(config, role_ids)
+                         if p.ladder["id"] == ladder["id"]), None)
+            if post is None:
+                return ADD_POST, ladder["id"], grade["id"]
+            if index == post.index:
+                return REMOVE_POST, ladder["id"], None
+            return (PROMOTE if index < post.index else DEMOTE), ladder["id"], grade["id"]
+    return None
+
+
 # ------------------------------------------------------------------ absences
 
 def parse_day(text: str) -> Optional[date]:

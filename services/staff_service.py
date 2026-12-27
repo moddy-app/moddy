@@ -19,10 +19,11 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import discord
 
+from config import COLORS
 from core.staff import rules
 from modules.module_manager import STATE_PAUSED, normalize_state
 from notifications.models import NotificationContent, NotificationSource
-from utils.emojis import GROUPS
+from utils.emojis import EVENT_BUSY
 from utils.guild_language import guild_locale
 from utils.i18n import t
 from utils.members import fetch_all_members, get_or_fetch_member
@@ -246,11 +247,18 @@ class StaffService:
         """Announcement, log and DM. Best effort: the roles already changed."""
         from utils.staff_views import announcement_card, log_card
 
+        # The cards show the ranks as roles; the row only keeps their names.
+        event = dict(event)
+        for side in ("from", "to"):
+            found = rules.find_grade(config, event.get(f"{side}_grade_id"))
+            if found and guild.get_role(found[1]["role_id"]):
+                event[f"{side}_role_id"] = found[1]["role_id"]
         ranks = config["ranks"]
         locale = await guild_locale(self.bot, guild)
         sends = []
         if ranks["announce_channel_id"] and event["kind"] in ANNOUNCED:
-            sends.append((ranks["announce_channel_id"], announcement_card(event, locale),
+            sends.append((ranks["announce_channel_id"], announcement_card(
+                event, locale, avatar_url=target.display_avatar.url),
                           discord.AllowedMentions(users=[target], roles=False, everyone=False)))
         if ranks["log_channel_id"]:
             sends.append((ranks["log_channel_id"], log_card(event, locale),
@@ -266,28 +274,40 @@ class StaffService:
         if ranks["notify_member"] and event["source"] != "recruitment":
             await self._dm_rank(guild, target, event, locale)
 
-    async def _dm(self, guild, user, *, title: str, body: str, variables: Dict[str, Any],
-                  actor_id: Optional[int], template: str, locale: str) -> None:
+    async def _dm(self, guild, user, *, title: str, lines: List[Tuple[str, str]], icon: str,
+                  colour: int, variables: Dict[str, Any], actor_id: Optional[int],
+                  template: str, locale: str) -> None:
+        """One labelled line per fact. The server is named once, by the attribution
+        line the notification system adds."""
+        from utils.staff_views import field
+
+        body = "\n".join(field(key, value, locale) for key, value in lines)
         source = (NotificationSource.guild(guild.id, actor_id=actor_id)
                   if "reason" in variables else NotificationSource.service_guild("staff", guild.id))
         try:
             await self.bot.notifications.send_dm(
                 user,
-                content=NotificationContent(title=title, body=body, icon=GROUPS,
-                                            footer="{server}", template_id=template),
-                source=source, variables={"server": guild.name, **variables}, locale=locale)
+                content=NotificationContent(title=title, body=body, icon=icon,
+                                            accent_color=colour, template_id=template),
+                source=source, variables=variables, locale=locale)
         except Exception as exc:  # a notification never undoes anything
             logger.info("Staff DM to %s not sent: %s", user.id, exc)
 
     async def _dm_rank(self, guild, target, event, locale: str) -> None:
+        from utils.staff_icons import icon
+        from utils.staff_views import EVENT_COLOURS
+
         kind = event["kind"]
-        body = [t(f"{_P}.dm.{kind}", locale=locale)]
-        variables = {"old": event.get("from_name") or "-", "new": event.get("to_name") or "-"}
-        if event.get("reason"):
-            body.append(f"**{t(f'{_P}.fields.reason', locale=locale)}:** {{reason}}")
-            variables["reason"] = event["reason"]
-        await self._dm(guild, target, title=t(f"{_P}.dm.rank_title", locale=locale),
-                       body="\n\n".join(body), variables=variables,
+        values = {"old": event.get("from_name"), "new": event.get("to_name"),
+                  "pole": event.get("pole_name"), "reason": event.get("reason")}
+        labels = {"old": "old_rank" if event.get("to_name") else "rank",
+                  "new": "new_rank" if event.get("from_name") else "rank",
+                  "pole": "pole", "reason": "reason"}
+        order = ("new", "old", "pole", "reason")
+        await self._dm(guild, target, title=t(f"{_P}.dm.{kind}", locale=locale),
+                       lines=[(labels[key], f"{{{key}}}") for key in order if values[key]],
+                       variables={key: value for key, value in values.items() if value},
+                       icon=icon(kind), colour=EVENT_COLOURS[kind],
                        actor_id=event.get("actor_id"), template=f"staff.{kind}", locale=locale)
 
     async def hire(self, guild, member, grade_id: str, *, actor_id: int,
@@ -434,14 +454,16 @@ class StaffService:
         await self._redraw_absence(guild, row)
         if target is not None:
             locale = await guild_locale(self.bot, guild)
-            body = [t(f"{_P}.dm.absence_{row['status']}", locale=locale)]
+            lines = [("period", t(f"{_P}.absence.period", locale=locale,
+                                  start="{from}", end="{to}"))]
             variables = {"from": f"<t:{int(row['starts_at'].timestamp())}:D>",
                          "to": f"<t:{int(row['ends_at'].timestamp()) - 1}:D>"}
             if reason:
-                body.append(f"**{t(f'{_P}.fields.reason', locale=locale)}:** {{reason}}")
+                lines.append(("reason", "{reason}"))
                 variables["reason"] = reason
-            await self._dm(guild, target, title=t(f"{_P}.dm.absence_title", locale=locale),
-                           body="\n\n".join(body), variables=variables, actor_id=actor.id,
+            await self._dm(guild, target, lines=lines, variables=variables, actor_id=actor.id,
+                           title=t(f"{_P}.dm.absence_{row['status']}", locale=locale),
+                           icon=EVENT_BUSY, colour=COLORS["success" if accept else "error"],
                            template=f"staff.absence_{row['status']}", locale=locale)
         return None, row
 

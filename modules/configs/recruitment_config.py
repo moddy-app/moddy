@@ -43,7 +43,6 @@ from modules.configs._common import (
     crumb,
     module_manage_button,
     open_parent_config,
-    quote,
     show,
     state_accent,
 )
@@ -52,11 +51,11 @@ from modules.recruitment import (
 )
 from services import recruitment_requirements as facts_service
 from utils.emojis import (
-    ADD, ASSIGNMENT, BACK, DELETE, EDIT, GREEN_STATUS, PERSON_ADD, RED_STATUS, SETTINGS,
-    VISIBILITY_OFF, WARNING,
+    ADD, ASSIGNMENT, BACK, DELETE, EDIT, PERSON_ADD, SETTINGS, VISIBILITY_OFF, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.recruitment_views import condition_text, duration
+from utils.staff_icons import icon as staff_icon
 
 logger = logging.getLogger("moddy.modules.configs.recruitment")
 
@@ -369,6 +368,10 @@ async def _add_condition(interaction, target, values):
         return _condition_modal(locale, kind, {}, done)
 
     await _open_modal(interaction, build)
+
+
+async def _add_custom_condition(interaction, target):
+    await _add_condition(interaction, target, ["custom"])
 
 
 async def _edit_condition(interaction, target):
@@ -920,50 +923,108 @@ async def _go_section(interaction, target):
     await open_screen(interaction, "section", Target(target.pid, target.s))
 
 
-def _question_modal(locale: str, title: str, question: Dict[str, Any], done) -> _FieldsModal:
-    modal = _FieldsModal(title, done)
+def _question_modal(locale: str, kind: str, question: Dict[str, Any], done) -> _FieldsModal:
+    """The question, then only what its type can be set to (five fields at most)."""
+    modal = _FieldsModal(t(f"{_P}.types.{kind}", locale=locale), done)
     modal.add_text("question", locale, question.get("label", ""), rules.MAX_QUESTION,
                    required=True)
+    if kind == "choice":
+        modal.add_text("choices", locale, "\n".join(question.get("choices") or []),
+                       rules.MAX_CHOICES * (rules.MAX_CHOICE + 1), paragraph=True,
+                       required=True, described=True)
+    formats = rules.FORMATS.get(kind)
+    if formats:
+        modal.add_radio(f"format_{kind}", locale, [
+            (f, t(f"{_P}.formats.{f}", locale=locale)) for f in formats],
+            question.get("format") or formats[0])
+    if kind == "number":
+        modal.add_text("bounds", locale, _bounds(question), 30, described=True)
+    if kind == "scale":
+        modal.add_text("steps", locale, str(question.get("max") or rules.DEFAULT_SCALE), 2,
+                       required=True, described=True)
     modal.add_text("help", locale, question.get("help", ""), rules.MAX_HELP)
-    modal.add_radio("type", locale, [
-        (kind, t(f"{_P}.types.{kind}", locale=locale)) for kind in rules.QUESTION_TYPES],
-        question.get("type", rules.DEFAULT_QUESTION_TYPE))
+    if kind == "text":
+        modal.add_text("min_length", locale, str(question.get("min") or ""), 3, described=True)
     modal.add_field("required", locale,
                     ui.Checkbox(default=question.get("required", True)))
-    modal.add_text("choices", locale, "\n".join(question.get("choices") or []),
-                   rules.MAX_CHOICES * (rules.MAX_CHOICE + 1), paragraph=True, described=True)
     return modal
 
 
-def _read_question(values: Dict[str, Any]):
-    """``(question, error key)`` from the modal's values."""
-    kind = values["type"] or rules.DEFAULT_QUESTION_TYPE
-    if kind in rules.CHOICE_TYPES and len(rules.normalize_choices(values["choices"])) < 2:
-        return None, "choices_required"
-    question = rules.normalize_question(
-        {"label": values["question"], "type": kind, "required": bool(values["required"]),
-         "choices": values["choices"], "help": values["help"]})
+def _bounds(question: Dict[str, Any]) -> str:
+    """``1 - 10``, ``13 -``, or nothing: the lowest and highest number."""
+    low, high = question.get("min"), question.get("max")
+    if low is None and high is None:
+        return ""
+    return f"{'' if low is None else low} - {'' if high is None else high}".strip()
+
+
+_BOUNDS = re.compile(r"^(-?\d+)?\s*(?:-|–|/|à|to)?\s*(-?\d+)?$")
+
+
+def _read_question(kind: str, values: Dict[str, Any], current: Dict[str, Any]):
+    """``(question, error key)`` from the modal's values. What the modal does not
+    show (set on the dashboard) is kept from ``current``."""
+    raw = {**current, "label": values["question"], "type": kind, "help": values["help"],
+           "required": bool(values["required"]), "format": values.get(f"format_{kind}")}
+    if kind == "choice":
+        raw["choices"] = values["choices"]
+        if len(rules.normalize_choices(values["choices"])) < 2:
+            return None, "choices_required"
+    elif kind == "number":
+        match = _BOUNDS.match(values["bounds"])
+        if values["bounds"] and not match:
+            return None, "number_bounds"
+        raw["min"], raw["max"] = match.groups() if match else (None, None)
+        if None not in (raw["min"], raw["max"]) and int(raw["min"]) > int(raw["max"]):
+            return None, "number_bounds"
+    elif kind == "scale":
+        low, high = rules.SCALE_BOUNDS
+        if not values["steps"].isdecimal() or not low <= int(values["steps"]) <= high:
+            return None, "scale_steps"
+        raw["max"] = values["steps"]
+    elif kind == "text":
+        if values["min_length"] and not values["min_length"].isdecimal():
+            return None, "min_length"
+        raw["min"] = values["min_length"]
+    question = rules.normalize_question(raw)
     return question, None if question else "question_required"
 
 
-async def _add_question(interaction, target):
+async def _add_question(interaction, target, values):
+    """The type is picked first; its own modal follows. On a form without steps,
+    the first question creates one."""
+    kind = values[0] if values else ""
+    if kind not in rules.QUESTION_TYPES:
+        return
+
     def build(config, locale):
-        section = _section(config, target)
-        if section is None or len(section["questions"]) >= rules.MAX_QUESTIONS:
+        position = _position(config, target)
+        if position is None:
+            return None
+        sections = position["sections"]
+        index = target.s if target.s is not None else max(len(sections) - 1, 0)
+        if index < len(sections) and len(sections[index]["questions"]) >= rules.MAX_QUESTIONS:
             return None
 
-        async def done(modal_interaction, values):
-            question, problem = _read_question(values)
+        async def done(modal_interaction, fields):
+            question, problem = _read_question(kind, fields, {})
 
             def change(c):
-                current = _section(c, target)
+                current = _position(c, target)
                 if problem:
                     return problem
-                if current is not None:
-                    current["questions"].append(question)
-            await save(modal_interaction, change, "section", target)
+                if current is None:
+                    return None
+                if not current["sections"]:
+                    current["sections"].append({
+                        "title": t(f"{_P}.first_step", locale=locale), "description": "",
+                        "questions": []})
+                if index < len(current["sections"]):
+                    current["sections"][index]["questions"].append(question)
+            await save(modal_interaction, change, "form" if target.s is None else "section",
+                       target)
 
-        return _question_modal(locale, t(f"{_P}.modals.new_question", locale=locale), {}, done)
+        return _question_modal(locale, kind, {}, done)
 
     await _open_modal(interaction, build)
 
@@ -973,9 +1034,10 @@ async def _edit_question(interaction, target):
         question = _question(config, target)
         if question is None:
             return None
+        kind = question["type"]
 
-        async def done(modal_interaction, values):
-            updated, problem = _read_question(values)
+        async def done(modal_interaction, fields):
+            updated, problem = _read_question(kind, fields, question)
 
             def change(c):
                 section = _section(c, target)
@@ -985,10 +1047,41 @@ async def _edit_question(interaction, target):
                     section["questions"][target.q] = updated
             await save(modal_interaction, change, "question", target)
 
-        return _question_modal(locale, t(f"{_P}.modals.edit_question", locale=locale),
-                               question, done)
+        return _question_modal(locale, kind, question, done)
 
     await _open_modal(interaction, build)
+
+
+async def _change_type(interaction, target, values):
+    """Another type for the same question: its text, help and choices stay."""
+    kind = values[0] if values else ""
+    if kind == "choice":  # it needs its choices: ask for them
+        def build(config, locale):
+            question = _question(config, target)
+            if question is None:
+                return None
+
+            async def done(modal_interaction, fields):
+                updated, problem = _read_question(kind, fields, question)
+
+                def change(c):
+                    if problem:
+                        return problem
+                    section = _section(c, target)
+                    if section is not None and target.q < len(section["questions"]):
+                        section["questions"][target.q] = updated
+                await save(modal_interaction, change, "question", target)
+
+            return _question_modal(locale, kind, question, done)
+
+        await _open_modal(interaction, build)
+        return
+
+    def change(config):
+        question = _question(config, target)
+        if question is not None and kind in rules.QUESTION_TYPES:
+            question.update(type=kind, format=None, min=None, max=None)
+    await save(interaction, change, "question", target)
 
 
 async def _pick_question(interaction, target, values):
@@ -1028,7 +1121,7 @@ BUTTONS = {
     "back_main": _back_main, "home": _go_home, "settings": _go_settings,
     "presentation": _go("presentation"), "conditions": _go("conditions"),
     "applications": _go("applications"), "edit_condition": _edit_condition,
-    "toggle_strict": _toggle_strict, "delete_condition": _delete_condition,
+    "add_custom": _add_custom_condition, "toggle_strict": _toggle_strict, "delete_condition": _delete_condition,
     "edit_position": _edit_position, "toggle_open": _position_flag("open"),
     "toggle_listed": _position_flag("listed"), "form": _go_form,
     "position_up": _move_position(-1), "position_down": _move_position(1),
@@ -1037,7 +1130,7 @@ BUTTONS = {
     "add_section": _add_section, "edit_section": _edit_section,
     "section_up": _move_section(-1), "section_down": _move_section(1),
     "delete_section": _delete_section, "section": _go_section,
-    "add_question": _add_question, "edit_question": _edit_question,
+    "edit_question": _edit_question,
     "question_up": _move_question(-1), "question_down": _move_question(1),
     "delete_question": _delete_question,
 }
@@ -1052,6 +1145,7 @@ SELECTS = {
     "pending": _set_pending, "add_condition": _add_condition,
     "pick_condition": _pick_condition,
     "pick_section": _pick_section, "pick_question": _pick_question,
+    "add_question": _add_question, "question_type": _change_type,
 }
 
 
@@ -1088,7 +1182,10 @@ def _status(position: Dict[str, Any], locale: str) -> str:
 
 
 def _dot(position: Dict[str, Any]) -> str:
-    return GREEN_STATUS if position["open"] and not rules.expired(position) else RED_STATUS
+    """Open, closed, or dashed while something is missing to open it."""
+    if position["open"] and not rules.expired(position):
+        return staff_icon("open")
+    return staff_icon("draft" if rules.position_problem(position) else "closed")
 
 
 def _action(action: str, target: Target, key: str, locale: str, **kwargs) -> CfgMenuAction:
@@ -1302,9 +1399,12 @@ def _conditions_screen(config, *, stored, locale, manage_guild, target, ctx) -> 
         f"### {t(f'{_P}.parts.conditions', locale=locale)}\n"
         f"{t(f'{_P}.conditions_intro', locale=locale)}"))
     container.add_item(_separator())
-    if entries:
+    # Two kinds, never mixed: what Moddy checks alone, what the candidate ticks.
+    for part, ticked in (("checked", False), ("ticked", True)):
         lines = []
         for i, requirement in enumerate(entries):
+            if (requirement["type"] == "custom") != ticked:
+                continue
             line = f"**{i + 1}.** {_condition_label(requirement, locale, ctx)}"
             if not requirement["strict"]:
                 line += f" · {_strictness(requirement, locale)}"
@@ -1312,27 +1412,31 @@ def _conditions_screen(config, *, stored, locale, manage_guild, target, ctx) -> 
                 reason = off[requirement["type"]]
                 line += f"\n-# {WARNING} " + t(f"{_P}.unavailable.{reason}", locale=locale)
             lines.append(line)
-        container.add_item(ui.TextDisplay("\n".join(lines)))
+        container.add_item(ui.TextDisplay("\n".join(
+            [f"**{t(f'{_P}.conditions_{part}.title', locale=locale)}**"]
+            + (lines or [f"-# {t(f'{_P}.conditions_{part}.empty', locale=locale)}"]))))
+    if entries:
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_condition", here,
             placeholder=t(f"{_P}.pick_condition", locale=locale),
             options=[discord.SelectOption(
-                label=_short(f"{i + 1}. "
-                             + t(f"{_P}.condition_types.{r['type']}", locale=locale), 100),
-                value=str(i),
-                description=_short(r.get("text") or _strictness(r, locale), 100))
+                label=_short(f"{i + 1}. " + (r.get("text") or t(
+                    f"{_P}.condition_types.{r['type']}", locale=locale)), 100),
+                value=str(i), description=_strictness(r, locale))
                 for i, r in enumerate(entries)])))
-    else:
-        container.add_item(ui.TextDisplay(f"-# {t(f'{_P}.no_condition', locale=locale)}"))
     used = {r["type"] for r in entries}
-    types = [k for k in conditions.TYPES
-             if k not in off and (k in conditions.REPEATABLE or k not in used)]
+    types = [k for k in conditions.TYPES if k != "custom"
+             and k not in off and (k in conditions.REPEATABLE or k not in used)]
     if len(entries) < conditions.MAX_REQUIREMENTS:
-        container.add_item(ui.ActionRow(CfgSelect(
-            "add_condition", here, placeholder=t(f"{_P}.add_condition", locale=locale),
-            options=[discord.SelectOption(
-                label=t(f"{_P}.condition_types.{kind}", locale=locale)[:100], value=kind)
-                for kind in types])))
+        if types:
+            container.add_item(ui.ActionRow(CfgSelect(
+                "add_condition", here, placeholder=t(f"{_P}.add_condition", locale=locale),
+                options=[discord.SelectOption(
+                    label=t(f"{_P}.condition_types.{kind}", locale=locale)[:100], value=kind)
+                    for kind in types])))
+        container.add_item(ui.ActionRow(_button(
+            "add_custom", here, "add_custom", locale, emoji=ADD,
+            style=discord.ButtonStyle.primary)))
     return _view(container, _back("position", here, locale))
 
 
@@ -1410,25 +1514,68 @@ def _delete_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.L
                          style=discord.ButtonStyle.danger))
 
 
+def _type_icon(question: Dict[str, Any]) -> str:
+    return staff_icon(f"question_{question['type']}")
+
+
+def _type_text(question: Dict[str, Any], locale: str) -> str:
+    """``Text``, ``Several choices``... with the detail of its settings."""
+    kind, shape = question["type"], question["format"]
+    if shape:
+        return t(f"{_P}.formats.{shape}", locale=locale)
+    text = t(f"{_P}.types.{kind}", locale=locale)
+    if kind == "scale":
+        text += f" 1 – {question['max']}"
+    elif kind == "number" and _bounds(question):
+        text += f" ({_bounds(question)})"
+    return text
+
+
+def _question_line(number: int, question: Dict[str, Any], locale: str) -> str:
+    line = f"{_type_icon(question)} **{number}.** {_md(_short(question['label'], LISTED_QUESTION))}"
+    return line if question["required"] else f"{line} · {t(f'{_P}.optional', locale=locale)}"
+
+
+def _add_question_row(target: Target, locale: str) -> ui.ActionRow:
+    """Adding a question starts by picking what kind of answer it takes."""
+    return ui.ActionRow(CfgSelect(
+        "add_question", target, placeholder=t(f"{_P}.section.add", locale=locale),
+        options=[discord.SelectOption(
+            label=t(f"{_P}.types.{kind}", locale=locale)[:100], value=kind,
+            description=t(f"{_P}.type_help.{kind}", locale=locale)[:100],
+            emoji=_emoji(staff_icon(f"question_{kind}"))) for kind in rules.QUESTION_TYPES]))
+
+
 def _form_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.LayoutView:
+    """The whole form at a glance, the way the candidate goes through it."""
     position = _position(config, target)
     here = Target(position["id"])
     sections = position["sections"]
     container = _part(stored, locale, position, "form")
     container.add_item(ui.TextDisplay(
         f"### {ASSIGNMENT} {t(f'{_P}.parts.form', locale=locale)}\n"
-        + t(f"{_P}.form.description", locale=locale, sections=rules.MAX_SECTIONS,
-            questions=rules.MAX_QUESTIONS)))
+        + t(f"{_P}.form.description", locale=locale)))
     container.add_item(_separator())
-    if sections:
-        container.add_item(ui.TextDisplay("\n".join(
-            f"**{i + 1}. {_md(s['title'])}** · "
-            f"{_count('questions', len(s['questions']), locale)}"
-            for i, s in enumerate(sections))))
+    detailed = _questions(position) <= 25
+    for i, section in enumerate(sections):
+        lines = [f"**{t(f'{_P}.form.step', locale=locale, index=i + 1)} · {_md(section['title'])}**"]
+        if detailed and section["questions"]:
+            lines += [_question_line(n + 1, q, locale)
+                      for n, q in enumerate(section["questions"])]
+        else:
+            lines.append(f"-# {_count('questions', len(section['questions']), locale)}")
+        container.add_item(ui.TextDisplay("\n".join(lines)))
+    if not sections:
+        container.add_item(ui.TextDisplay(f"-# {t(f'{_P}.form.empty', locale=locale)}"))
+    else:
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_section", here, placeholder=t(f"{_P}.form.placeholder", locale=locale),
-            options=[discord.SelectOption(label=f"{i + 1}. {s['title']}"[:100], value=str(i))
-                     for i, s in enumerate(sections)])))
+            options=[discord.SelectOption(
+                label=f"{i + 1}. {s['title']}"[:100], value=str(i),
+                description=_count("questions", len(s["questions"]), locale))
+                for i, s in enumerate(sections)])))
+    if not sections or len(sections[-1]["questions"]) < rules.MAX_QUESTIONS:
+        container.add_item(_add_question_row(here, locale))
     container.add_item(ui.ActionRow(_button(
         "add_section", here, "add_section", locale, emoji=ADD,
         disabled=len(sections) >= rules.MAX_SECTIONS)))
@@ -1440,28 +1587,28 @@ def _section_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.
     here = Target(position["id"], target.s)
     questions = section["questions"]
     container = _page(stored, locale, _short(position["name"], 30), _short(section["title"], 30))
-    head = f"### {target.s + 1}. {_md(section['title'])}"
+    head = (f"### {ASSIGNMENT} {t(f'{_P}.form.step', locale=locale, index=target.s + 1)}"
+            f" · {_md(section['title'])}")
     if section["description"]:
         head += f"\n{_md(section['description'])}"
     container.add_item(ui.TextDisplay(head))
     container.add_item(_separator())
     if questions:
         container.add_item(ui.TextDisplay("\n".join(
-            f"**{i + 1}.** {_md(_short(q['label'], LISTED_QUESTION))} · "
-            + t(f"{_P}.types.{q['type']}", locale=locale)
-            + ("" if q["required"] else f" · {t(f'{_P}.optional', locale=locale)}")
+            f"{_question_line(i + 1, q, locale)}\n-# {_type_text(q, locale)}"
             for i, q in enumerate(questions))))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_question", here,
             placeholder=t(f"{_P}.section.placeholder", locale=locale),
             options=[discord.SelectOption(
-                label=_short(f"{i + 1}. {q['label']}", 100), value=str(i))
+                label=_short(f"{i + 1}. {q['label']}", 100), value=str(i),
+                description=_type_text(q, locale)[:100], emoji=_emoji(_type_icon(q)))
                 for i, q in enumerate(questions)])))
     else:
         container.add_item(ui.TextDisplay(f"-# {t(f'{_P}.section.empty', locale=locale)}"))
+    if len(questions) < rules.MAX_QUESTIONS:
+        container.add_item(_add_question_row(here, locale))
     container.add_item(ui.ActionRow(
-        _button("add_question", here, "add_question", locale, emoji=ADD,
-                disabled=len(questions) >= rules.MAX_QUESTIONS),
         _button("edit_section", here, "edit_section", locale, emoji=EDIT)))
     return _view(container, _back("form", here, locale), _menu(
         (_action("section_up", here, "up", locale, disabled=target.s == 0),
@@ -1476,19 +1623,33 @@ def _question_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui
     here = Target(position["id"], target.s, target.q)
     container = _page(stored, locale, _short(position["name"], 30),
                       _short(section["title"], 30), str(target.q + 1))
-    head = f"### {_md(question['label'])}"
+    head = f"### {_type_icon(question)} {_md(question['label'])}"
     if question["help"]:
         head += f"\n{_md(question['help'])}"
     container.add_item(ui.TextDisplay(head))
-    container.add_item(_separator())
-    rows = [("type", t(f"{_P}.types.{question['type']}", locale=locale)),
-            ("required", t(f"{_P}.{'yes' if question['required'] else 'no'}", locale=locale))]
+    rows = [("type", _type_text(question, locale))]
     if question["choices"]:
         rows.append(("choices", ", ".join(_md(c) for c in question["choices"])))
+    if question["type"] == "text" and question["min"]:
+        rows.append(("min_length", str(question["min"])))
+    if question["format"] == "multiple" and _bounds(question):
+        rows.append(("picks", _bounds(question)))
+    if question["low"] or question["high"]:
+        rows.append(("scale_labels", f"{_md(question['low']) or '—'} → "
+                                     f"{_md(question['high']) or '—'}"))
+    rows.append(("required", t(f"{_P}.{'yes' if question['required'] else 'no'}", locale=locale)))
     container.add_item(ui.TextDisplay("\n".join(
-        f"-# {t(f'{_P}.fields.{key}', locale=locale)}\n{value}" for key, value in rows)))
+        t("modules.staff.fields.line", locale=locale,
+          label=t(f"{_P}.fields.{key}", locale=locale), value=value) for key, value in rows)))
     container.add_item(ui.ActionRow(
-        _button("edit_question", here, "edit", locale, emoji=EDIT)))
+        _button("edit_question", here, "edit", locale, emoji=EDIT,
+                style=discord.ButtonStyle.primary)))
+    container.add_item(ui.ActionRow(CfgSelect(
+        "question_type", here, options=[discord.SelectOption(
+            label=t(f"{_P}.types.{kind}", locale=locale)[:100], value=kind,
+            description=t(f"{_P}.type_help.{kind}", locale=locale)[:100],
+            emoji=_emoji(staff_icon(f"question_{kind}")), default=kind == question["type"])
+            for kind in rules.QUESTION_TYPES])))
     return _view(container, _back("section", here, locale), _menu(
         (_action("question_up", here, "up", locale, disabled=target.q == 0),
          _action("question_down", here, "down", locale,

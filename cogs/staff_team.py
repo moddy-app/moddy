@@ -14,9 +14,11 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from services.staff_service import get_service
+from utils import staff_icons
+from utils.background import spawn
 from utils.i18n import i18n
 from utils.staff_views import (
-    DEMOTE_MODE, PROMOTE_MODE, absence_screen, member_screen, rank_view, team_screen,
+    absence_screen, member_screen, rank_view, team_screen,
 )
 
 logger = logging.getLogger("moddy.cogs.staff_team")
@@ -31,20 +33,24 @@ async def _answer(interaction: discord.Interaction, view) -> None:
 
 
 @app_commands.command(name="rank", description="Promote a staff member or give them a post")
-@app_commands.describe(member="The member")
+@app_commands.describe(member="The member", role="The new rank")
 @app_commands.guild_only()
-async def rank_command(interaction: discord.Interaction, member: discord.Member):
+async def rank_command(interaction: discord.Interaction, member: discord.Member,
+                       role: Optional[discord.Role] = None):
     await interaction.response.defer(ephemeral=True, thinking=True)
-    await _answer(interaction, await rank_view(interaction, member.id, PROMOTE_MODE))
+    await _answer(interaction, await rank_view(
+        interaction, member.id, role.id if role else None))
 
 
 @app_commands.command(name="derank",
                       description="Demote a staff member or remove them from a post")
-@app_commands.describe(member="The member")
+@app_commands.describe(member="The member", role="The new rank")
 @app_commands.guild_only()
-async def derank_command(interaction: discord.Interaction, member: discord.Member):
+async def derank_command(interaction: discord.Interaction, member: discord.Member,
+                         role: Optional[discord.Role] = None):
     await interaction.response.defer(ephemeral=True, thinking=True)
-    await _answer(interaction, await rank_view(interaction, member.id, DEMOTE_MODE))
+    await _answer(interaction, await rank_view(
+        interaction, member.id, role.id if role else None))
 
 
 @app_commands.command(name="absence", description="Declare, see or cancel your absences")
@@ -77,6 +83,8 @@ class StaffTeam(commands.Cog):
 
     async def cog_load(self):
         self.absences.start()
+        # In the background: starting must not wait for an upload.
+        spawn(staff_icons.load(self.bot), name="staff-icons")
 
     async def cog_unload(self):
         self.absences.cancel()

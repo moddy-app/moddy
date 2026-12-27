@@ -170,3 +170,14 @@ send in threads in each forum (see `channel_requirements` in the module). Nothin
 server-wide is required by the module. A position that gives a role on acceptance
 needs **Manage Roles** and a role below Moddy's: it is checked when accepting, and
 the application stays pending if it fails.
+
+## Form questions, conditions and links (2026-12-27)
+
+- **Form page**: `dashboard.moddy.app/job/<guild>/<slug>/<user>` (the website redirects old links).
+- **Question types** (`core/recruitment/rules.py::QUESTION_TYPES`): `text` (`long` / `short`,
+  `min` characters), `number` (`min` / `max`), `choice` (`single` / `multiple`, `min` / `max`
+  picks), `yes_no`, `date` (`date` / `time` / `datetime`), `scale` (`max` 3–10, `low` / `high`
+  labels), `link`. The old `short`, `long`, `single`, `multiple` are converted when read.
+- **`/config`**: a question starts by picking its type; its modal only shows that type's settings.
+  Conditions are split in two: checked by Moddy, ticked by the candidate (`custom`).
+- **Messages**: labelled lines, buttons outside the container, icons from `utils/staff_icons.py`.

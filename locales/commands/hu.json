@@ -1080,6 +1080,10 @@
         "member": {
           "name": "tag",
           "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "tag",
           "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
         }
       }
     },

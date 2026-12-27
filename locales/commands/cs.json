@@ -1080,6 +1080,10 @@
         "member": {
           "name": "clen",
           "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "clen",
           "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
         }
       }
     },

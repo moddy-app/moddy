@@ -1080,6 +1080,10 @@
         "member": {
           "name": "medlem",
           "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rang"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "medlem",
           "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rang"
         }
       }
     },

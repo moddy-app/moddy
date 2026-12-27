@@ -1080,6 +1080,10 @@
         "member": {
           "name": "clan",
           "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "clan",
           "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
         }
       }
     },

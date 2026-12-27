@@ -61,3 +61,11 @@ add one or several roles at once, ordered as on the server) and one grade (outli
 on the chart): next promotion, managed by, pole. The top grade of a card brings its
 whole card along; any other grade moves alone. No offered choice can make a loop.
 If the picture cannot be drawn, the menus still work without it.
+
+## Rank by role, shared roles, messages (2026-12-27)
+
+- `/rank` and `/derank` show one role select (or take the `role` option);
+  `core/staff/rules.py::deduce` turns it into a promotion, a demotion, a new post or a removal.
+- `/config` → Team → *Shared roles*: the roles of the whole team, then of each pole.
+- Messages are labelled lines (`utils/staff_views.py::field`), buttons sit outside the container,
+  the server is only named by the attribution line. Icons: `utils/staff_icons.py`.

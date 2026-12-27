@@ -32,9 +32,10 @@ from modules.configs._common import (
     ack, check_bot_perms, check_guild_perms, config_state, crumb, load_before_modal,
     merged_state, module_manage_button, open_main_config, say, show, state_accent,
 )
-from utils.emojis import (ACCOUNT_TREE, BACK, EVENT_BUSY, GROUPS, MILITARY_TECH,
-                          PERSON_ADD, WARNING)
+from utils.emojis import (ACCOUNT_TREE, BACK, EVENT_BUSY, MILITARY_TECH,
+                          PERSON_ADD, ROLE, WARNING)
 from utils.i18n import i18n, t
+from utils.staff_icons import icon as staff_icon
 
 logger = logging.getLogger("moddy.modules.staff_config")
 
@@ -155,7 +156,7 @@ def _role_warning(guild, role_ids, locale: str) -> str:
 def home_screen(config, *, state, mixed, recruitment, locale: str) -> ui.LayoutView:
     view, container = _page(locale, state=state)
     container.add_item(ui.TextDisplay(
-        f"### {GROUPS} {t('modules.staff.name', locale=locale)}\n{_t('home.description', locale)}"))
+        f"### {staff_icon('tools')} {t('modules.staff.name', locale=locale)}\n{_t('home.description', locale)}"))
     grades = sum(len(l["grades"]) for l in config["ladders"])
     ranks, absences = config["ranks"], config["absences"]
     positions = (recruitment or {}).get("positions") or []
@@ -165,6 +166,10 @@ def home_screen(config, *, state, mixed, recruitment, locale: str) -> ui.LayoutV
         ("hierarchy", ACCOUNT_TREE,
          _t("home.hierarchy_state", locale, ladders=len(config["ladders"]), grades=grades)
          if config["ladders"] else _t("home.hierarchy_empty", locale)),
+        ("common", ROLE, _t("home.common_state", locale, count=len({
+            r for r in (*config["staff_role_ids"],
+                        *(r for p in config["poles"] for r in p["role_ids"]))}))
+         if config["ladders"] else needs),
         ("ranks", MILITARY_TECH, (on if ranks["enabled"] else off) if config["ladders"] else needs),
         ("absences", EVENT_BUSY, off if not absences["enabled"]
          else on if config["ladders"] else needs),
@@ -327,12 +332,25 @@ def ranks_screen(guild, config, *, locale: str) -> ui.LayoutView:
         "announce", "-", default=ranks["announce_channel_id"]))
     _picker(container, locale, "ranks.log", CfgChannelSelect(
         "log", "-", default=ranks["log_channel_id"]))
-    _setting(container, _t("ranks.staff_roles", locale), CfgRoleSelect(
-        "staff_roles", "-", defaults=config["staff_role_ids"],
-        max_values=rules.MAX_COMMON_ROLES), _t("ranks.staff_roles_note", locale))
-    warning = _role_warning(guild, config["staff_role_ids"], locale)
-    if warning:
-        container.add_item(ui.TextDisplay(warning))
+    view.add_item(ui.ActionRow(_back("home", "-", locale)))
+    return view
+
+
+def common_screen(guild, config, *, locale: str) -> ui.LayoutView:
+    """The roles shared by everyone in the team, then by everyone in one pole."""
+    view, container = _page(locale, _t("common.title", locale))
+    container.add_item(ui.TextDisplay(
+        f"### {ROLE} {_t('common.title', locale)}\n{_t('common.description', locale)}"))
+    pickers = [("staff_roles", "-", _t("common.team", locale), config["staff_role_ids"])]
+    pickers += [("pole_common", pole["id"], discord.utils.escape_markdown(pole["name"]),
+                 pole["role_ids"]) for pole in config["poles"]]
+    for action, arg, title, role_ids in pickers:
+        warning = _role_warning(guild, role_ids, locale)
+        container.add_item(ui.TextDisplay(f"**{title}**" + (f"\n{warning}" if warning else "")))
+        container.add_item(ui.ActionRow(CfgRoleSelect(
+            action, arg, defaults=role_ids, max_values=rules.MAX_COMMON_ROLES)))
+    if not config["poles"]:
+        container.add_item(ui.TextDisplay(f"-# {_t('common.no_pole', locale)}"))
     view.add_item(ui.ActionRow(_back("home", "-", locale)))
     return view
 
@@ -382,6 +400,8 @@ async def build(bot, guild_id: int, screen: str, arg: str, locale: str) -> ui.La
                                 picture=await _picture(guild, config, None, locale))
     if screen == "ranks":
         return ranks_screen(guild, config, locale=locale)
+    if screen == "common":
+        return common_screen(guild, config, locale=locale)
     if screen == "absences":
         return absences_screen(guild, config, locale=locale)
     recruitment = await bot.module_manager.get_module_config(guild_id, "recruitment")
@@ -563,7 +583,14 @@ async def _role(interaction, action: str, arg: str, values: List[str]) -> None:
             arg, lambda c, l, g, i: g.update(role_id=role_id)), "grade", arg)
     elif action == "staff_roles":
         await save(interaction, lambda c: c.update(staff_role_ids=[int(v) for v in values]),
-                   "ranks", "-")
+                   "common", "-")
+    elif action == "pole_common":
+        def share_with(config):
+            pole = rules.pole_by_id(config, arg)
+            if pole is None:
+                return "staff_unknown_pole"
+            pole["role_ids"] = [int(v) for v in values]
+        await save(interaction, share_with, "common", "-")
     elif action == "pole_roles":
         def share(config, ladder, grade, index):
             pole = rules.pole_by_id(config, ladder["pole_id"])
@@ -661,7 +688,8 @@ class CfgRoleSelect(ui.DynamicItem[ui.RoleSelect],
             # Settings can be emptied; adding or changing a grade needs a role.
             item = ui.RoleSelect(
                 custom_id=f"{_CID}:role:{action}:{arg}",
-                min_values=0 if action in ("staff_roles", "pole_roles", "absent_role") else 1,
+                min_values=0 if action in (
+                    "staff_roles", "pole_roles", "pole_common", "absent_role") else 1,
                 max_values=max_values, placeholder=placeholder[:150] or None)
             if defaults:
                 item.default_values = [discord.Object(id=r) for r in defaults]

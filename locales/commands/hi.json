@@ -1080,6 +1080,10 @@
         "member": {
           "name": "सदस्य",
           "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "सदस्य",
           "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
         }
       }
     },

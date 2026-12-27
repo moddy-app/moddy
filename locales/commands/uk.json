@@ -1080,6 +1080,10 @@
         "member": {
           "name": "учасник",
           "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "учасник",
           "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
         }
       }
     },

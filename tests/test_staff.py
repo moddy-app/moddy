@@ -3,10 +3,12 @@
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+import discord
 import pytest
 
 from core.staff import rules
 from services.staff_service import role_above_actor
+from utils.i18n import t
 
 DIR, LEAD, MOD, TRIAL, ANIM = 1, 2, 3, 4, 5
 
@@ -201,3 +203,39 @@ def test_a_grade_joining_a_pole_follows_the_discord_order():
         rules.join_pole(config, ladder, "p1", heights.get)
     mod = rules.ladder_by_id(config, "l_mod")
     assert [g["role_id"] for g in mod["grades"]] == [LEAD, MOD, 8, TRIAL, 9]
+
+
+def test_a_picked_role_says_what_it_means():
+    config = rules.normalize_config({"ladders": [
+        {"id": "l_00000001", "grades": [{"id": "g_00000001", "role_id": 3},
+                                        {"id": "g_00000002", "role_id": 2},
+                                        {"id": "g_00000003", "role_id": 1}]},
+        {"id": "l_00000002", "grades": [{"id": "g_00000004", "role_id": 9}]}]})
+    kind = lambda role: (rules.deduce(config, [2], role) or [None])[0]  # noqa: E731
+    assert kind(3) == rules.PROMOTE and kind(1) == rules.DEMOTE
+    assert kind(2) == rules.REMOVE_POST and kind(9) == rules.ADD_POST
+    assert kind(42) is None
+
+
+def test_the_rank_message_names_the_server_nowhere():
+    """The attribution line already does: it was written twice."""
+    for locale in ("fr", "en-US", "es-ES", "pt-BR", "de"):
+        for kind in ("hired", "post_added", "promoted", "demoted", "post_removed", "dismissed"):
+            assert "{server}" not in t(f"modules.staff.dm.{kind}", locale=locale)
+
+
+@pytest.mark.parametrize("status, buttons", [("pending", 2), ("approved", 0)])
+def test_the_absence_card_keeps_its_buttons_outside(status, buttons):
+    from datetime import datetime, timedelta, timezone
+    from utils.staff_views import absence_card
+
+    now = datetime(2027, 1, 4, tzinfo=timezone.utc)
+    view = absence_card({"id": "0" * 8 + "-0000-0000-0000-" + "0" * 12, "user_id": 10,
+                         "starts_at": now, "ends_at": now + timedelta(days=8),
+                         "status": status, "reason": "Vacances"}, "fr", [300])
+    container = next(c for c in view.children if isinstance(c, discord.ui.Container))
+    text = container.children[1].content
+    assert "**Staff :** <@10>" in text and "**Raison :** Vacances" in text
+    assert not any(isinstance(c, discord.ui.ActionRow) for c in container.children)
+    rows = [c for c in view.children if isinstance(c, discord.ui.ActionRow)]
+    assert sum(len(r.children) for r in rows) == buttons

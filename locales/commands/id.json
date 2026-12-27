@@ -1080,6 +1080,10 @@
         "member": {
           "name": "anggota",
           "description": "Anggota"
+        },
+        "role": {
+          "name": "peran",
+          "description": "Pangkat baru"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "anggota",
           "description": "Anggota"
+        },
+        "role": {
+          "name": "peran",
+          "description": "Pangkat baru"
         }
       }
     },

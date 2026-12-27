@@ -1080,6 +1080,10 @@
         "member": {
           "name": "osoba",
           "description": "Członek"
+        },
+        "role": {
+          "name": "rola",
+          "description": "Nowa ranga"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "osoba",
           "description": "Członek"
+        },
+        "role": {
+          "name": "rola",
+          "description": "Nowa ranga"
         }
       }
     },

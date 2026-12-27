@@ -5972,7 +5972,10 @@
         "missing_manage_roles": "Necesito el permiso «Gestionar roles».",
         "target_owner": "El propietario del servidor no puede recibir un puesto.",
         "target_bot": "Un bot no puede recibir un puesto.",
-        "reason_required": "Este servidor exige un motivo."
+        "reason_required": "Este servidor exige un motivo.",
+        "number_bounds": "Escribe dos números en orden, por ejemplo `13 - 99`. Con uno basta: `13 -`.",
+        "scale_steps": "Una escala llega hasta un número entre 3 y 10.",
+        "min_length": "El número de caracteres debe ser un número."
       },
       "panel": {
         "default_title": "Estamos reclutando",
@@ -5997,7 +6000,7 @@
       "card": {
         "field": "> **{label}:** {value}",
         "fields": {
-          "member": "Miembro",
+          "member": "Candidato",
           "name": "Nombre",
           "id": "ID",
           "position": "Puesto",
@@ -6030,16 +6033,17 @@
       },
       "dm": {
         "accepted_title": "Candidatura aceptada",
-        "accepted_body": "Tu candidatura para **{position}** en **{server}** fue aceptada.",
         "refused_title": "Candidatura rechazada",
-        "refused_body": "Tu candidatura para **{position}** en **{server}** no fue seleccionada.",
         "open_page": "Ver mi solicitud",
         "expired_title": "Candidatura cerrada",
-        "expired_body": "Tu candidatura para **{position}** en **{server}** quedó sin respuesta y se cerró."
+        "expired_body": "Ha quedado sin respuesta demasiado tiempo."
       },
       "answers": {
         "yes": "Sí",
-        "no": "No"
+        "no": "No",
+        "format_date": "%d/%m/%Y",
+        "format_time": "%H:%M",
+        "format_datetime": "%d/%m/%Y %H:%M"
       },
       "decision_modal": {
         "accept_title": "Aceptar la candidatura",
@@ -6110,7 +6114,8 @@
           "edit_section": "Título y descripción",
           "settings": "Ajustes",
           "make_indicative": "Hacer indicativa",
-          "make_blocking": "Hacer bloqueante"
+          "make_blocking": "Hacer bloqueante",
+          "add_custom": "Condición para marcar"
         },
         "status": {
           "open": "Abierto",
@@ -6127,7 +6132,10 @@
           "required": "Obligatoria",
           "choices": "Opciones",
           "closes_at": "Cierre automático",
-          "auto_close": "Cerrar al cubrir las plazas"
+          "auto_close": "Cerrar al cubrir las plazas",
+          "min_length": "Longitud mínima",
+          "picks": "Opciones a marcar",
+          "scale_labels": "Extremos"
         },
         "none": "Ninguno",
         "yes": "Sí",
@@ -6143,22 +6151,25 @@
         },
         "form": {
           "title": "Formulario",
-          "description": "Hasta {sections} pasos de {questions} preguntas.",
+          "description": "Esto es lo que verá el candidato, en orden.",
           "count": "preguntas: {count}",
-          "placeholder": "Abrir un paso"
+          "placeholder": "Abrir un paso",
+          "step": "Paso {index}",
+          "empty": "Ninguna pregunta. Elige un tipo de respuesta para añadir la primera."
         },
         "section": {
           "placeholder": "Abrir una pregunta",
-          "empty": "Todavía no hay preguntas."
+          "empty": "Ninguna pregunta. Elige un tipo de respuesta para añadir una.",
+          "add": "Añadir una pregunta"
         },
         "types": {
-          "short": "Texto corto",
-          "long": "Texto largo",
+          "text": "Texto",
           "number": "Número",
+          "choice": "Opciones",
           "yes_no": "Sí o no",
-          "single": "Una opción",
-          "multiple": "Varias opciones",
-          "scale": "Nota del 1 al 5"
+          "date": "Fecha",
+          "scale": "Escala",
+          "link": "Enlace"
         },
         "styles": {
           "buttons": "Un botón por puesto",
@@ -6171,15 +6182,13 @@
           "edit_position": "Editar el puesto",
           "new_section": "Nuevo paso",
           "edit_section": "Editar el paso",
-          "new_question": "Nueva pregunta",
-          "edit_question": "Editar la pregunta",
           "title": "Título",
           "panel_description": "Texto del anuncio",
           "color": "Color",
           "image": "Imagen",
           "image_description": "Enlace https de una imagen, o vacío.",
           "style": "Cómo elegir",
-          "button_label": "Texto de los botones",
+          "button_label": "Texto del botón (un solo puesto abierto)",
           "placeholder": "Texto del menú",
           "name": "Nombre del puesto",
           "description": "Descripción",
@@ -6189,10 +6198,9 @@
           "section_title": "Título del paso",
           "section_description": "Descripción del paso",
           "question": "Pregunta",
-          "type": "Tipo de respuesta",
           "required": "Respuesta obligatoria",
           "choices": "Opciones",
-          "choices_description": "Una por línea, para preguntas de opciones.",
+          "choices_description": "Una por línea, de 2 a 10.",
           "closes_at": "Cierre automático",
           "closes_at_description": "DD/MM/AAAA HH:MM, UTC. Vacío: sin fecha.",
           "auto_close": "Cerrar al cubrir las plazas",
@@ -6209,7 +6217,16 @@
           "value_cooldown": "Días tras un rechazo",
           "roles": "Roles (basta con uno)",
           "strict": "Bloqueante",
-          "strict_description": "No se puede enviar sin cumplirla."
+          "strict_description": "No se puede enviar sin cumplirla.",
+          "format_text": "Longitud",
+          "format_choice": "Número de respuestas",
+          "format_date": "Lo que se pide",
+          "bounds": "Límites",
+          "bounds_description": "El menor y el mayor: 13 - 99. Vacío: sin límite.",
+          "steps": "Nota máxima",
+          "steps_description": "De 3 a 10. La nota empieza en 1.",
+          "min_length": "Longitud mínima",
+          "min_length_description": "Número de caracteres. Vacío: sin mínimo."
         },
         "settings": {
           "title": "Ajustes"
@@ -6229,10 +6246,9 @@
         "no_forum": "Sin foro elegido",
         "no_description": "Sin descripción",
         "no_closing": "Sin fecha",
-        "no_condition": "Sin condiciones: cualquier miembro puede postularse.",
-        "conditions_intro": "Lo necesario para postularse. Moddy lo comprueba todo salvo tus condiciones personalizadas.",
+        "conditions_intro": "Lo que hace falta para postularse. Moddy comprueba unas y el candidato marca las otras.",
         "pick_condition": "Abrir una condición",
-        "add_condition": "Añadir una condición",
+        "add_condition": "Añadir una condición comprobada por Moddy",
         "blocking": "Bloqueante",
         "indicative": "Indicativa",
         "blocking_help": "No se puede enviar la candidatura sin cumplirla.",
@@ -6266,7 +6282,34 @@
           "title": "Rango otorgado al aceptar",
           "description": "Opcional. Sustituye al rol de arriba.",
           "none": "Sin rango"
-        }
+        },
+        "type_help": {
+          "text": "Una respuesta corta o larga",
+          "number": "Una edad, un número de horas…",
+          "choice": "Una o varias respuestas de una lista",
+          "yes_no": "Dos botones, nada que escribir",
+          "date": "Una fecha, una hora o ambas",
+          "scale": "Una nota, hasta 10 como máximo",
+          "link": "La dirección de una página o un documento"
+        },
+        "formats": {
+          "long": "Texto largo",
+          "short": "Texto corto",
+          "single": "Una sola opción",
+          "multiple": "Varias opciones",
+          "date": "Fecha",
+          "time": "Hora",
+          "datetime": "Fecha y hora"
+        },
+        "conditions_checked": {
+          "title": "Comprobadas por Moddy",
+          "empty": "Ninguna."
+        },
+        "conditions_ticked": {
+          "title": "Marcadas por el candidato",
+          "empty": "Ninguna. Escribe las tuyas: «He leído las normas», «Tengo más de 16 años»…"
+        },
+        "first_step": "Tu candidatura"
       },
       "duration": {
         "days_one": "{count} día",
@@ -6342,13 +6385,24 @@
         "max_days": "Indique un número de días entre 0 y 365."
       },
       "fields": {
-        "member": "Miembro",
-        "post": "Puesto",
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rango",
+        "pole": "Departamento",
         "by": "Por",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "period": "Periodo",
+        "status": "Estado",
+        "answer": "Respuesta",
+        "current": "Actualmente",
+        "change": "Cambio",
+        "common": "Rol común",
+        "old_rank": "Rango anterior",
+        "new_rank": "Nuevo rango",
+        "absence": "Ausencia"
       },
       "announce": {
-        "hired": "Bienvenido al equipo",
+        "hired": "Bienvenida al equipo",
         "post_added": "Nuevo puesto",
         "promoted": "Ascenso"
       },
@@ -6373,28 +6427,24 @@
         "absence_cancelled": "Ausencia cancelada."
       },
       "dm": {
-        "rank_title": "Su puesto ha cambiado",
-        "hired": "Se une al equipo como **{new}**.",
-        "post_added": "Tiene un nuevo puesto: **{new}**.",
-        "promoted": "Pasa de **{old}** a **{new}**.",
-        "demoted": "Pasa de **{old}** a **{new}**.",
-        "post_removed": "Se le ha retirado el puesto **{old}**.",
-        "dismissed": "Ya no forma parte del equipo.",
-        "absence_title": "Su ausencia",
-        "absence_approved": "Su ausencia del {from} al {to} ha sido aceptada.",
-        "absence_refused": "Su ausencia del {from} al {to} ha sido rechazada."
+        "hired": "Te unes al equipo",
+        "post_added": "Tienes un nuevo puesto",
+        "promoted": "Has recibido un ascenso",
+        "demoted": "Has bajado de rango",
+        "post_removed": "Se te ha retirado un puesto",
+        "dismissed": "Ya no formas parte del equipo",
+        "absence_approved": "Tu ausencia ha sido aceptada",
+        "absence_refused": "Tu ausencia ha sido rechazada"
       },
       "rank": {
-        "title_u": "Ascender",
-        "title_d": "Descender o retirar",
-        "current": "Actualmente:",
+        "title": "Cambiar el rango",
+        "hint": "Elige un rol: Moddy deduce si es un ascenso, un descenso o un nuevo puesto. El rol actual retira del puesto.",
+        "pick_role": "Elegir un rol",
+        "not_a_rank": "{role} no es un rango de la jerarquía.",
+        "givable": "Rangos que puedes dar: {roles}",
+        "removal": "{role} retirado",
+        "dismiss": "Retirar del equipo",
         "no_post": "Ningún puesto",
-        "pick_post": "Elegir el puesto",
-        "pick_grade": "Elegir el grado",
-        "add": "Nuevo puesto ({role}…)",
-        "dismiss": "Retirar de todo el equipo",
-        "remove_post": "Retirar de este puesto",
-        "out_of_team": "Fuera del equipo",
         "confirm": "Confirmar",
         "confirm_title": "Confirmar el cambio",
         "reason_hint": "Se guarda en el historial de la persona."
@@ -6450,7 +6500,8 @@
           "hierarchy_state": "Escalas: {ladders} · Grados: {grades}",
           "hierarchy_empty": "Aún no hay grados",
           "recruitment_state": "Puestos: {total} · Abiertos: {open}",
-          "recruitment_empty": "Aún no hay puestos"
+          "recruitment_empty": "Aún no hay puestos",
+          "common_state": "Roles: {count}"
         },
         "hierarchy": {
           "title": "Jerarquía",
@@ -6494,9 +6545,7 @@
           "notify": "MD a la persona",
           "reason": "Motivo obligatorio",
           "announce": "Canal de anuncios (entradas y ascensos)",
-          "log": "Canal de registro (todos los cambios)",
-          "staff_roles": "Roles comunes a todo el equipo",
-          "staff_roles_note": "Se dan a cada miembro del equipo y se retiran cuando lo deja."
+          "log": "Canal de registro (todos los cambios)"
         },
         "absences": {
           "title": "Ausencias",
@@ -6514,6 +6563,12 @@
         "recruitment": {
           "title": "Reclutamiento",
           "description": "Puestos y candidaturas."
+        },
+        "common": {
+          "title": "Roles comunes",
+          "description": "Se dan a todos los miembros de un departamento o del equipo, y se retiran cuando se van.",
+          "team": "Todo el equipo",
+          "no_pole": "Ningún departamento. Crea uno desde un rango de la jerarquía: tendrá aquí su rol común."
         }
       }
     },

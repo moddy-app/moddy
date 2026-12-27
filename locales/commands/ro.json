@@ -1080,6 +1080,10 @@
         "member": {
           "name": "membru",
           "description": "Membrul"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Noul rang"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "membru",
           "description": "Membrul"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Noul rang"
         }
       }
     },

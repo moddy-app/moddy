@@ -44,10 +44,20 @@ MAX_BUTTON_LABEL = 40
 MAX_PLACEHOLDER = 100
 MAX_IMAGE_URL = 500
 
-QUESTION_TYPES = ("short", "long", "number", "yes_no", "single", "multiple", "scale")
-SCALE = ("1", "2", "3", "4", "5")
-CHOICE_TYPES = ("single", "multiple")
-DEFAULT_QUESTION_TYPE = "long"
+#: A question has a type, and a ``format`` for the types that come in several shapes.
+QUESTION_TYPES = ("text", "number", "choice", "yes_no", "date", "scale", "link")
+FORMATS = {"text": ("long", "short"), "choice": ("single", "multiple"),
+           "date": ("date", "time", "datetime")}
+#: Types of the first version of the forms -> type and format.
+_OLD_TYPES = {"short": ("text", "short"), "long": ("text", "long"),
+              "single": ("choice", "single"), "multiple": ("choice", "multiple")}
+DEFAULT_QUESTION_TYPE = "text"
+DEFAULT_SCALE = 5
+SCALE_BOUNDS = (3, 10)
+MAX_SCALE_LABEL = 40
+MAX_MIN_LENGTH = 500          # characters a text answer may be asked for
+MAX_NUMBER = 10 ** 12
+MAX_LINK = 500
 YES_NO = ("yes", "no")
 
 PANEL_STYLES = ("buttons", "select")
@@ -61,6 +71,10 @@ DEFAULT_PENDING_DAYS = 90
 _POSITION_ID = re.compile(r"^p_[0-9a-f]{8}$")
 _GRADE_ID = re.compile(r"^g_[0-9a-f]{8}$")
 _NUMBER = re.compile(r"^-?\d+([.,]\d+)?$")
+_LINK = re.compile(r"^https?://[^\s/]+\.\S+$", re.IGNORECASE)
+_DATES = {"date": (re.compile(r"^\d{4}-\d{2}-\d{2}$"), "%Y-%m-%d"),
+          "time": (re.compile(r"^\d{2}:\d{2}$"), "%H:%M"),
+          "datetime": (re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"), "%Y-%m-%dT%H:%M")}
 
 
 # --------------------------------------------------------------------------- #
@@ -162,9 +176,23 @@ def normalize_choices(raw: Any) -> List[str]:
     return out[:MAX_CHOICES]
 
 
+def _bound(value: Any, low: int, high: int) -> Optional[int]:
+    if isinstance(value, bool):
+        return None
+    try:
+        number = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return number if low <= number <= high else None
+
+
 def normalize_question(raw: Any) -> Optional[Dict[str, Any]]:
     """One question, or ``None`` when it has no text. A choice question with
-    fewer than two choices falls back to a text answer."""
+    fewer than two choices falls back to a text answer.
+
+    ``min`` / ``max`` mean: characters of a text (min only), bounds of a number,
+    how many choices of a multiple choice, the last step of a scale (max only).
+    """
     if isinstance(raw, str):
         raw = {"label": raw}
     if not isinstance(raw, dict):
@@ -172,12 +200,34 @@ def normalize_question(raw: Any) -> Optional[Dict[str, Any]]:
     label = _line(raw.get("label"), MAX_QUESTION)
     if not label:
         return None
-    kind = raw.get("type") if raw.get("type") in QUESTION_TYPES else DEFAULT_QUESTION_TYPE
-    choices = normalize_choices(raw.get("choices")) if kind in CHOICE_TYPES else []
-    if kind in CHOICE_TYPES and len(choices) < 2:
+    kind, shape = _OLD_TYPES.get(raw.get("type"), (raw.get("type"), raw.get("format")))
+    if kind not in QUESTION_TYPES:
+        kind = DEFAULT_QUESTION_TYPE
+    choices = normalize_choices(raw.get("choices")) if kind == "choice" else []
+    if kind == "choice" and len(choices) < 2:
         kind, choices = DEFAULT_QUESTION_TYPE, []
-    return {"label": label, "type": kind, "help": _line(raw.get("help"), MAX_HELP),
-            "required": raw.get("required") is not False, "choices": choices}
+    formats = FORMATS.get(kind)
+    shape = (shape if shape in formats else formats[0]) if formats else None
+    low = high = None
+    if kind == "text":
+        low = _bound(raw.get("min"), 1, MAX_SHORT_ANSWER if shape == "short" else MAX_MIN_LENGTH)
+    elif kind == "number":
+        low = _bound(raw.get("min"), -MAX_NUMBER, MAX_NUMBER)
+        high = _bound(raw.get("max"), -MAX_NUMBER, MAX_NUMBER)
+    elif shape == "multiple":
+        low = _bound(raw.get("min"), 1, len(choices))
+        high = _bound(raw.get("max"), 1, len(choices))
+    elif kind == "scale":
+        high = _bound(raw.get("max"), *SCALE_BOUNDS) or DEFAULT_SCALE
+    if low is not None and high is not None and low > high:
+        high = None
+    scale = kind == "scale"
+    return {"label": label, "type": kind, "format": shape,
+            "help": _line(raw.get("help"), MAX_HELP),
+            "required": raw.get("required") is not False, "choices": choices,
+            "min": low, "max": high,
+            "low": _line(raw.get("low"), MAX_SCALE_LABEL) if scale else "",
+            "high": _line(raw.get("high"), MAX_SCALE_LABEL) if scale else ""}
 
 
 def normalize_section(raw: Any) -> Optional[Dict[str, Any]]:
@@ -209,7 +259,8 @@ def form_version(sections: Sequence[Dict[str, Any]],
                  requirements: Sequence[Dict[str, Any]] = ()) -> str:
     """Changes whenever what is asked changes: answers are never matched
     against questions the candidate did not read."""
-    asked: List[Any] = [[s["title"], [[q["label"], q["type"], q["required"], q["choices"]]
+    asked: List[Any] = [[s["title"], [[q["label"], q["type"], q["format"], q["required"],
+                                       q["choices"], q["min"], q["max"]]
                                       for q in s["questions"]]] for s in sections]
     if requirements:
         asked.append([sorted(r.items()) for r in requirements])
@@ -220,7 +271,8 @@ def form_version(sections: Sequence[Dict[str, Any]],
 def _clean_answer(question: Dict[str, Any], given: Any):
     """``(ok, value)``. An optional question left blank is ``""`` or ``[]``."""
     kind, required = question["type"], question["required"]
-    if kind == "multiple":
+    shape, low, high = question.get("format"), question.get("min"), question.get("max")
+    if shape == "multiple":
         if given in (None, ""):
             given = []
         if not isinstance(given, list):
@@ -228,7 +280,9 @@ def _clean_answer(question: Dict[str, Any], given: Any):
         picked = [c for c in question["choices"] if c in given]
         if len(picked) != len(set(map(str, given))):
             return False, None
-        return (not required or bool(picked)), picked
+        if not picked:
+            return not required, picked
+        return (low or 0) <= len(picked) <= (high or MAX_CHOICES), picked
     if given is None:
         given = ""
     if not isinstance(given, str):
@@ -236,16 +290,34 @@ def _clean_answer(question: Dict[str, Any], given: Any):
     text = given.replace("\r\n", "\n").strip()
     if not text:
         return not required, ""
-    if kind == "single":
+    if kind == "choice":
         return text in question["choices"], text
     if kind == "yes_no":
         return text in YES_NO, text
     if kind == "scale":
-        return text in SCALE, text
+        return text.isdecimal() and 1 <= int(text) <= (high or DEFAULT_SCALE), text
     if kind == "number":
-        return bool(len(text) <= MAX_NUMBER_LENGTH and _NUMBER.match(text)), text
-    limit = MAX_SHORT_ANSWER if kind == "short" else MAX_LONG_ANSWER
-    return len(text) <= limit, text
+        if len(text) > MAX_NUMBER_LENGTH or not _NUMBER.match(text):
+            return False, None
+        value = float(text.replace(",", "."))
+        return ((low is None or value >= low) and (high is None or value <= high)), text
+    if kind == "date":
+        return read_moment(text, shape) is not None, text
+    if kind == "link":
+        return bool(len(text) <= MAX_LINK and _LINK.match(text)), text
+    limit = MAX_SHORT_ANSWER if shape == "short" else MAX_LONG_ANSWER
+    return (low or 0) <= len(text) <= limit, text
+
+
+def read_moment(text: str, shape: Optional[str]) -> Optional[datetime]:
+    """A date, a time or both, as the form sends them (``2027-01-31T18:00``)."""
+    pattern, code = _DATES.get(shape or "date", _DATES["date"])
+    if not pattern.match(text or ""):
+        return None
+    try:
+        return datetime.strptime(text, code)
+    except ValueError:
+        return None
 
 
 def clean_answers(sections: Sequence[Dict[str, Any]], answers: Any) -> Optional[List[List[Any]]]:

@@ -1080,6 +1080,10 @@
         "member": {
           "name": "membro",
           "description": "O membro"
+        },
+        "role": {
+          "name": "cargo",
+          "description": "O novo cargo"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "membro",
           "description": "O membro"
+        },
+        "role": {
+          "name": "cargo",
+          "description": "O novo cargo"
         }
       }
     },

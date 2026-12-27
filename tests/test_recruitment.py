@@ -322,7 +322,7 @@ def test_answers_are_checked_by_type(answers, ok):
 
 def test_a_choice_question_without_two_choices_becomes_a_text_question():
     question = rules.normalize_question({"label": "x", "type": "single", "choices": ["a"]})
-    assert question["type"] == "long" and question["choices"] == []
+    assert question["type"] == "text" and question["choices"] == []
 
 
 def test_the_form_version_follows_what_is_asked():
@@ -508,14 +508,44 @@ async def test_the_announcement_is_posted_then_edited():
     world.channel.send.assert_awaited_once()
 
 
-async def test_closing_every_position_disables_the_buttons():
+def test_the_first_forms_keep_their_meaning():
+    old = {"short": ("text", "short"), "long": ("text", "long"),
+           "single": ("choice", "single"), "multiple": ("choice", "multiple")}
+    for kind, expected in old.items():
+        question = rules.normalize_question({"label": "x", "type": kind, "choices": ["a", "b"]})
+        assert (question["type"], question["format"]) == expected
+    assert rules.normalize_question({"label": "x", "type": "scale"})["max"] == 5
+
+
+@pytest.mark.parametrize("question, good, bad", [
+    ({"type": "text", "min": 5}, ["hello"], ["hey"]),
+    ({"type": "text", "format": "short"}, ["a"], ["a" * 201]),
+    ({"type": "number", "min": 13, "max": 99}, ["13", "15,5", "99"], ["12", "100", "x"]),
+    ({"type": "choice", "choices": ["a", "b"]}, ["a"], ["c", ["a"]]),
+    ({"type": "choice", "format": "multiple", "choices": ["a", "b", "c"], "min": 2, "max": 2},
+     [["a", "b"]], [["a"], ["a", "b", "c"], ["a", "d"], []]),
+    ({"type": "date"}, ["2027-01-31"], ["2027-02-30", "31/01/2027", "2027-1-3"]),
+    ({"type": "date", "format": "time"}, ["18:30"], ["25:00", "2027-01-31"]),
+    ({"type": "date", "format": "datetime"}, ["2027-01-31T18:30"], ["2027-01-31"]),
+    ({"type": "scale", "max": 10}, ["1", "10"], ["0", "11", "a", "²"]),
+    ({"type": "link"}, ["https://moddy.app/a"], ["moddy.app", "javascript:alert(1)"]),
+])
+def test_what_each_type_accepts(question, good, bad):
+    clean = rules.normalize_question({"label": "x", **question})
+    for answer in good:
+        assert rules.clean_answers([{"questions": [clean]}], [[answer]]) == [[answer]]
+    for answer in [*bad, ""]:
+        assert rules.clean_answers([{"questions": [clean]}], [[answer]]) is None
+
+
+async def test_closing_every_position_removes_the_buttons():
     world = World()
     await world.service.publish_announcement(GUILD)
     world.config["positions"][0]["open"] = False
     assert await world.service.publish_announcement(GUILD) == "updated"
     view = world.announcement.edit.await_args.kwargs["view"]
     buttons = controls(view, discord.ui.Button)
-    assert buttons and all(b.disabled for b in buttons)
+    assert not buttons
 
 
 async def test_nothing_is_announced_before_a_position_opens():

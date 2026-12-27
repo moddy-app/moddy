@@ -115,7 +115,7 @@ class StaffModule(ModuleBase):
     CONFIG_DELETABLE = True
     MODULE_NAME = "Staff team"
     MODULE_DESCRIPTION = "Staff hierarchy, ranks, absences and recruitment"
-    MODULE_EMOJI = GROUPS
+    MODULE_EMOJI = GROUPS  # the crossed tools once uploaded (utils/staff_icons.py)
     MODULE_ORDER = 23
     CONFIG_SCHEMA = StaffConfig
     # Manage Roles is checked at save time, only once grades exist: this screen

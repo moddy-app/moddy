@@ -1080,6 +1080,10 @@
         "member": {
           "name": "成員",
           "description": "目標成員"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的職級"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "成員",
           "description": "目標成員"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的職級"
         }
       }
     },

@@ -19,10 +19,10 @@ from discord import ui
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from core.staff import rules
-from utils.emojis import (DONE, EVENT_BUSY, GROUPS, HISTORY, MILITARY_TECH, PENDING,
-                          UNDONE, WARNING)
+from utils.emojis import DONE, EVENT_BUSY, HISTORY, MILITARY_TECH, UNDONE, WARNING
 from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
+from utils.staff_icons import icon as staff_icon
 
 logger = logging.getLogger("moddy.staff_views")
 
@@ -31,7 +31,12 @@ _CID = "moddy:staff"
 _UUID = r"[0-9a-f\-]{36}"
 BUDGET = 3500
 
-PROMOTE_MODE, DEMOTE_MODE = "u", "d"
+#: Accent of each rank event, the same everywhere it is told.
+EVENT_COLOURS = {
+    "hired": COLORS["primary"], "post_added": COLORS["primary"],
+    "promoted": COLORS["success"], "demoted": COLORS["warning"],
+    "post_removed": COLORS["error"], "dismissed": COLORS["error"],
+}
 
 
 def _t(key: str, locale: str, **values) -> str:
@@ -67,17 +72,40 @@ def _day(value, *, end: bool = False) -> str:
     return f"<t:{int(value.timestamp()) - (1 if end else 0)}:D>"
 
 
-def _card(title: str, *blocks: str, colour: int = COLORS["primary"], icon: str = GROUPS,
-          rows: Sequence[ui.ActionRow] = ()) -> ui.LayoutView:
+def field(key: str, value: str, locale: str) -> str:
+    """``**Label:** value``: every fact of a card is on its own labelled line."""
+    return _t("fields.line", locale, label=_t(f"fields.{key}", locale), value=value)
+
+
+def _words(key: str, text: str, locale: str) -> str:
+    """Someone's own words: after the label when short, quoted under it when long."""
+    text = text.strip()
+    if len(text) <= 150 and "\n" not in text:
+        return field(key, discord.utils.escape_mentions(text), locale)
+    return field(key, "", locale).rstrip() + "\n" + _quote(text)
+
+
+def _card(title: str, *blocks: str, colour: int = COLORS["primary"], icon: str = "",
+          rows: Sequence[ui.ActionRow] = (), above: str = "",
+          thumbnail: Optional[str] = None) -> ui.LayoutView:
+    """One card. ``rows`` (buttons, menus) go under the container, never inside;
+    ``above``: a line over it (mentions)."""
     view = ui.LayoutView(timeout=None)
+    if above:
+        view.add_item(ui.TextDisplay(above))
     container = ui.Container(accent_colour=discord.Colour(colour))
-    container.add_item(ui.TextDisplay(f"### {icon} {title}" if icon else f"### {title}"))
-    for block in blocks:
-        if block:
-            container.add_item(ui.TextDisplay(block))
-    for row in rows:
-        container.add_item(row)
+    head = ui.TextDisplay(f"### {icon} {title}" if icon else f"### {title}")
+    texts = [ui.TextDisplay(block) for block in blocks if block]
+    if thumbnail:
+        container.add_item(ui.Section(head, *texts[:2], accessory=ui.Thumbnail(thumbnail)))
+        texts = texts[2:]
+    else:
+        container.add_item(head)
+    for text in texts:
+        container.add_item(text)
     view.add_item(container)
+    for row in rows:
+        view.add_item(row)
     return view
 
 
@@ -101,64 +129,82 @@ def result_card(result, locale: str) -> ui.LayoutView:
 # Public cards
 # --------------------------------------------------------------------------- #
 
+def _rank(event: Dict[str, Any], side: str) -> Optional[str]:
+    """The rank before (``from``) or after (``to``): its role while it exists."""
+    if event.get(f"{side}_role_id"):
+        return f"<@&{event[f'{side}_role_id']}>"
+    name = event.get(f"{side}_name")
+    return f"**{discord.utils.escape_mentions(name)}**" if name else None
+
+
 def _change_line(event: Dict[str, Any]) -> str:
-    """``@old → @new`` with what exists of the two."""
-    names = [discord.utils.escape_mentions(n) for n in
-             (event.get("from_name"), event.get("to_name")) if n]
-    line = " → ".join(f"**{n}**" for n in names)
+    """``old → new`` with what exists of the two."""
+    return " → ".join(r for r in (_rank(event, "from"), _rank(event, "to")) if r)
+
+
+def _event_lines(event: Dict[str, Any], locale: str) -> List[str]:
+    lines = [field("staff", f"<@{event['user_id']}>", locale)]
+    change = _change_line(event)
+    if change:
+        lines.append(field("rank", change, locale))
     if event.get("pole_name"):
-        line += f"  ·  {discord.utils.escape_markdown(event['pole_name'])}"
-    return line
+        lines.append(field("pole", discord.utils.escape_markdown(event["pole_name"]), locale))
+    return lines
 
 
-def announcement_card(event: Dict[str, Any], locale: str) -> ui.LayoutView:
-    return _card(_t(f"announce.{event['kind']}", locale),
-                 f"<@{event['user_id']}>\n{_change_line(event)}", colour=COLORS["success"])
+def announcement_card(event: Dict[str, Any], locale: str,
+                      avatar_url: Optional[str] = None) -> ui.LayoutView:
+    kind = event["kind"]
+    return _card(_t(f"announce.{kind}", locale), "\n".join(_event_lines(event, locale)),
+                 icon=staff_icon(kind), colour=EVENT_COLOURS[kind], thumbnail=avatar_url)
 
 
 def log_card(event: Dict[str, Any], locale: str) -> ui.LayoutView:
-    lines = [f"**{_t('fields.member', locale)}** <@{event['user_id']}>"]
-    change = _change_line(event)
-    if change:
-        lines.append(f"**{_t('fields.post', locale)}** {change}")
+    kind = event["kind"]
+    lines = _event_lines(event, locale)
     if event.get("actor_id"):
-        lines.append(f"**{_t('fields.by', locale)}** <@{event['actor_id']}>")
-    reason = event.get("reason")
-    if reason:
-        lines.append(f"**{_t('fields.reason', locale)}**\n{_quote(reason)}")
-    return _card(_t(f"log.{event['kind']}", locale), "\n".join(lines), icon=HISTORY,
-                 colour=COLORS["neutral"])
+        lines.append(field("by", f"<@{event['actor_id']}>", locale))
+    if event.get("reason"):
+        lines.append(_words("reason", event["reason"], locale))
+    return _card(_t(f"log.{kind}", locale), "\n".join(lines), icon=staff_icon(kind),
+                 colour=EVENT_COLOURS[kind])
 
 
-_ABSENCE_STYLE = {
-    "pending": (COLORS["primary"], PENDING), "approved": (COLORS["success"], DONE),
-    "refused": (COLORS["error"], UNDONE), "cancelled": (COLORS["neutral"], UNDONE),
-    "ended": (COLORS["neutral"], DONE),
+_ABSENCE_COLOURS = {
+    "pending": COLORS["warning"], "approved": COLORS["success"], "refused": COLORS["error"],
+    "cancelled": COLORS["neutral"], "ended": COLORS["neutral"],
 }
+
+
+def _period(row: Dict[str, Any], locale: str) -> str:
+    return _t("absence.period", locale, start=_day(row["starts_at"]),
+              end=_day(row["ends_at"], end=True))
+
+
+def absence_status(status: str, locale: str) -> str:
+    return f"{staff_icon(status)} {_t(f'absence.status.{status}', locale)}"
 
 
 def absence_card(row: Dict[str, Any], locale: str,
                  manager_role_ids: Sequence[int] = ()) -> ui.LayoutView:
     """The request in the absence channel, redrawn at each step."""
     status = row["status"]
-    colour, icon = _ABSENCE_STYLE[status]
-    lines = [f"<@{row['user_id']}>",
-             _t("absence.period", locale, start=_day(row["starts_at"]),
-                end=_day(row["ends_at"], end=True))]
+    lines = [field("staff", f"<@{row['user_id']}>", locale),
+             field("period", _period(row, locale), locale)]
     if row.get("reason"):
-        lines.append(_quote(row["reason"]))
-    state = f"{icon} **{_t(f'absence.status.{status}', locale)}**"
+        lines.append(_words("reason", row["reason"], locale))
+    lines.append(field("status", absence_status(status, locale), locale))
     if row.get("decided_by") and status in ("approved", "refused"):
-        state += f"  ·  <@{row['decided_by']}>"
+        lines.append(field("by", f"<@{row['decided_by']}>", locale))
     if row.get("decision_reason"):
-        state += f"\n{_quote(row['decision_reason'])}"
+        lines.append(_words("answer", row["decision_reason"], locale))
     rows = []
     if status == "pending":
         rows.append(ui.ActionRow(AbsenceDecision("yes", str(row["id"]), locale=locale),
                                  AbsenceDecision("no", str(row["id"]), locale=locale)))
-    pings = " ".join(f"<@&{r}>" for r in manager_role_ids)
-    return _card(_t("absence.card_title", locale), "\n".join(lines), state,
-                 f"-# {pings}" if pings else "", colour=colour, icon=EVENT_BUSY, rows=rows)
+    return _card(_t("absence.card_title", locale), "\n".join(lines), icon=EVENT_BUSY,
+                 colour=_ABSENCE_COLOURS[status], rows=rows,
+                 above=" ".join(f"<@&{r}>" for r in manager_role_ids))
 
 
 class AbsenceDecision(ui.DynamicItem[ui.Button],
@@ -213,204 +259,115 @@ class RefuseAbsenceModal(BaseModal):
 # /rank and /derank
 # --------------------------------------------------------------------------- #
 
-def rank_choices(service, guild, config, actor, target, mode: str) -> List[Dict[str, Any]]:
-    """What ``actor`` may do to ``target``: ``{key, ladder, post, grades}``."""
-    role_ids = [r.id for r in target.roles]
-    posts = {p.ladder["id"]: p for p in rules.posts_of(config, role_ids)}
-    choices = []
-    for ladder in config["ladders"]:
-        post = posts.get(ladder["id"])
-
-        def allowed(grade, kind):
-            return service.check_change(guild, config, actor, target, kind,
-                                        ladder_id=ladder["id"], grade_id=grade["id"]).code is None
-
-        if post is None:
-            if mode == PROMOTE_MODE:
-                grades = [g for g in ladder["grades"] if allowed(g, rules.ADD_POST)]
-                if grades:
-                    choices.append({"key": f"a.{ladder['id']}", "ladder": ladder,
-                                    "post": None, "grades": grades})
-        elif mode == PROMOTE_MODE:
-            grades = [g for g in ladder["grades"][:post.index] if allowed(g, rules.PROMOTE)]
-            if grades:
-                choices.insert(0, {"key": f"p.{ladder['id']}", "ladder": ladder,
-                                   "post": post, "grades": grades})
-        else:
-            grades = [g for g in ladder["grades"][post.index + 1:] if allowed(g, rules.DEMOTE)]
-            removable = service.check_change(guild, config, actor, target, rules.REMOVE_POST,
-                                             ladder_id=ladder["id"], grade_id=None).code is None
-            if grades or removable:
-                choices.append({"key": f"p.{ladder['id']}", "ladder": ladder, "post": post,
-                                "grades": grades, "removable": removable})
-    if mode == DEMOTE_MODE and posts and service.check_change(
-            guild, config, actor, target, rules.DISMISS,
-            ladder_id=None, grade_id=None).code is None:
-        choices.append({"key": "x", "ladder": None, "post": None, "grades": []})
-    return choices
+def givable_roles(service, guild, config, actor, target) -> List[int]:
+    """The rank roles ``actor`` may give to ``target``, highest first."""
+    held = [r.id for r in target.roles]
+    found = []
+    for role_id in (g["role_id"] for l in config["ladders"] for g in l["grades"]):
+        change = rules.deduce(config, held, role_id)
+        if change[0] != rules.REMOVE_POST and service.check_change(
+                guild, config, actor, target, change[0], ladder_id=change[1],
+                grade_id=change[2]).code is None:
+            found.append(role_id)
+    return found
 
 
-def default_grade(choice: Dict[str, Any], mode: str) -> str:
-    """The neighbour: one up, one down; the lowest grade for a new post."""
-    if choice["key"] == "x":
-        return "-"
-    if choice["post"] is None:
-        return choice["grades"][-1]["id"]
-    if mode == PROMOTE_MODE:
-        return choice["grades"][-1]["id"]
-    return choice["grades"][0]["id"] if choice["grades"] else "remove"
-
-
-def _refusal(service, guild, config, actor, target, mode: str) -> str:
-    """Why there is nothing to do, as precisely as possible."""
-    kind = rules.DISMISS if mode == DEMOTE_MODE else rules.ADD_POST
-    ladder = config["ladders"][0]["id"] if config["ladders"] else None
-    code = service.check_change(guild, config, actor, target, kind,
-                                ladder_id=None if kind == rules.DISMISS else ladder,
-                                grade_id=None).code
-    if code in ("self", "target_owner", "target_bot", "not_in_team", "missing_manage_roles"):
-        return code
-    posts = rules.posts_of(config, [r.id for r in target.roles])
-    if mode == PROMOTE_MODE and len(posts) == len(config["ladders"]) and all(
-            p.index == 0 for p in posts):
-        return "no_higher"
-    return "not_manager"
-
-
-def _role_name(guild, grade) -> str:
-    role = guild.get_role(grade["role_id"])
-    return role.name if role else str(grade["role_id"])
-
-
-def rank_screen(service, guild, config, actor, target, mode: str, locale: str,
-                key: Optional[str] = None, grade_id: Optional[str] = None) -> ui.LayoutView:
-    paused_or_off = not config["ladders"] or not config["ranks"]["enabled"]
-    if paused_or_off:
+def rank_screen(service, guild, config, actor, target, locale: str,
+                role_id: Optional[int] = None) -> ui.LayoutView:
+    """Pick a role; Moddy works out what it means for this person (promotion,
+    demotion, new post, removal) and asks to confirm."""
+    if not config["ladders"] or not config["ranks"]["enabled"]:
         return error_card("inactive", locale)
-    choices = rank_choices(service, guild, config, actor, target, mode)
-    if not choices:
-        return error_card(_refusal(service, guild, config, actor, target, mode), locale)
-    choice = next((c for c in choices if c["key"] == key), None)
-    if choice is None and len(choices) == 1:
-        choice = choices[0]
+    held = [r.id for r in target.roles]
+    posts = rules.posts_of(config, held)
 
-    posts = rules.posts_of(config, [r.id for r in target.roles])
-    held = "  ".join(f"<@&{p.grade['role_id']}>" for p in posts) or _t("rank.no_post", locale)
-    blocks = [f"{target.mention}\n-# {_t('rank.current', locale)} {held}"]
-    rows: List[ui.ActionRow] = []
+    def check(kind, ladder_id=None, grade_id=None):
+        return service.check_change(guild, config, actor, target, kind,
+                                    ladder_id=ladder_id, grade_id=grade_id)
 
-    def pole_name(ladder):
-        pole = rules.pole_by_id(config, ladder["pole_id"])
-        return pole["name"] if pole else None
+    can_dismiss = bool(posts) and check(rules.DISMISS).code is None
+    if role_id is None:  # nothing possible whatever the role: say why at once
+        first = rules.deduce(config, held, config["ladders"][0]["grades"][0]["role_id"])
+        code = check(*first).code
+        if code in ("self", "target_owner", "target_bot", "missing_manage_roles"):
+            return error_card(code, locale)
 
-    def label(c):
-        if c["key"] == "x":
-            return _t("rank.dismiss", locale), None
-        if c["post"] is None:
-            return (_t("rank.add", locale, role=_role_name(guild, c["ladder"]["grades"][-1])),
-                    pole_name(c["ladder"]))
-        return _role_name(guild, c["post"].grade), pole_name(c["ladder"])
-
-    if len(choices) > 1:
-        options = []
-        for c in choices[:25]:
-            text, hint = label(c)
-            options.append(discord.SelectOption(
-                label=text[:100], value=c["key"], description=hint and hint[:100],
-                default=choice is not None and c["key"] == choice["key"]))
-        rows.append(ui.ActionRow(RankSelect("post", mode, target.id, "-", options=options,
-                                            placeholder=_t("rank.pick_post", locale))))
-
-    if choice is not None:
-        if grade_id in (None, "-") or not (
-                grade_id == "remove" and choice.get("removable")
-                or any(g["id"] == grade_id for g in choice["grades"])):
-            grade_id = default_grade(choice, mode)
-        options = [discord.SelectOption(label=_role_name(guild, g)[:100], value=g["id"],
-                                        default=g["id"] == grade_id)
-                   for g in choice["grades"][-24:]]
-        if choice.get("removable"):
-            options.append(discord.SelectOption(
-                label=_t("rank.remove_post", locale), value="remove",
-                default=grade_id == "remove"))
-        if options:
-            rows.append(ui.ActionRow(RankSelect(
-                "grade", mode, target.id, choice["key"], options=options,
-                placeholder=_t("rank.pick_grade", locale))))
-
-        nothing = _t("rank.no_post", locale)
-        if choice["key"] == "x":
-            kind = rules.DISMISS
-            before, after = held, _t("rank.out_of_team", locale)
-        elif grade_id == "remove":
-            kind = rules.REMOVE_POST
-            before, after = f"<@&{choice['post'].grade['role_id']}>", nothing
+    current = " ".join(f"<@&{p.grade['role_id']}>" for p in posts) or _t("rank.no_post", locale)
+    lines = [field("staff", target.mention, locale), field("current", current, locale)]
+    title, icon, colour = _t("rank.title", locale), MILITARY_TECH, COLORS["primary"]
+    buttons: List[ui.Item] = []
+    note = f"-# {_t('rank.hint', locale)}"
+    if role_id is not None:
+        change = rules.deduce(config, held, role_id)
+        plan = check(*change) if change else None
+        if plan is None or plan.code:
+            text = (_t(f"errors.{plan.code}", locale) if plan
+                    else _t("rank.not_a_rank", locale, role=f"<@&{role_id}>"))
+            note = f"{WARNING} {text}"
+            givable = givable_roles(service, guild, config, actor, target)[:20]
+            if givable:
+                note += "\n-# " + _t("rank.givable", locale,
+                                     roles=" ".join(f"<@&{r}>" for r in givable))
+            colour = COLORS["warning"]
         else:
-            new = next(g for g in choice["grades"] if g["id"] == grade_id)
-            kind = (rules.ADD_POST if choice["post"] is None
-                    else rules.PROMOTE if mode == PROMOTE_MODE else rules.DEMOTE)
-            before = (f"<@&{choice['post'].grade['role_id']}>" if choice["post"] else nothing)
-            after = f"<@&{new['role_id']}>"
-        blocks_after = f"**{before}**  →  **{after}**"
-        rows.append(ui.ActionRow(RankConfirm(
-            target.id, kind, choice["ladder"]["id"] if choice["ladder"] else "-",
-            grade_id if grade_id not in ("remove", "-") else "-", locale=locale)))
-    else:
-        blocks_after = ""
+            kind = plan.kind
+            if plan.from_grade and len(posts) == 1:
+                lines.pop()  # the change already says what they hold
+            title, icon, colour = _t(f"log.{kind}", locale), staff_icon(kind), EVENT_COLOURS[kind]
+            before = f"<@&{plan.from_grade['role_id']}>" if plan.from_grade else None
+            after = f"<@&{plan.to_grade['role_id']}>" if plan.to_grade else None
+            lines.append(field("change", f"{before} → {after}" if before and after
+                               else after or _t("rank.removal", locale, role=before), locale))
+            pole = rules.pole_by_id(config, plan.ladder["pole_id"])
+            if pole:
+                lines.append(field("pole", discord.utils.escape_markdown(pole["name"]), locale))
+            if plan.common:
+                lines.append(field("common", " ".join(f"<@&{r}>" for r in plan.common), locale))
+            note = ""
+            buttons.append(RankConfirm(target.id, change[0], change[1], change[2] or "-",
+                                       locale=locale))
+    if can_dismiss and role_id is None:
+        buttons.append(RankConfirm(target.id, rules.DISMISS, "-", "-", locale=locale))
+    rows = [ui.ActionRow(RankRole(target.id, role_id=role_id,
+                                  placeholder=_t("rank.pick_role", locale)))]
+    if buttons:
+        rows.append(ui.ActionRow(*buttons))
+    return _card(title, "\n".join(lines), note, icon=icon, colour=colour, rows=rows)
 
-    view = _card(_t(f"rank.title_{mode}", locale), *blocks,
-                 icon=MILITARY_TECH,
-                 colour=COLORS["primary" if mode == PROMOTE_MODE else "warning"],
-                 rows=rows[:-1] if choice is not None else rows)
-    if choice is not None:
-        container = view.children[0]
-        container.add_item(ui.Separator())
-        container.add_item(ui.TextDisplay(blocks_after))
-        container.add_item(rows[-1])
-    return view
 
-
-async def _rank_context(interaction, user_id: int):
+async def rank_view(interaction, user_id: int, role_id: Optional[int] = None) -> ui.LayoutView:
+    locale = _locale(interaction)
     service = _service(interaction.client)
     config, paused = await service.config(interaction.guild_id)
-    target = await get_or_fetch_member(interaction.guild, user_id)
-    return service, config, paused, target
-
-
-async def rank_view(interaction, user_id: int, mode: str, key: Optional[str] = None,
-                    grade_id: Optional[str] = None) -> ui.LayoutView:
-    locale = _locale(interaction)
-    service, config, paused, target = await _rank_context(interaction, user_id)
     if paused:
         return error_card("inactive", locale)
+    target = await get_or_fetch_member(interaction.guild, user_id)
     if target is None:
         return error_card("not_member", locale)
-    return rank_screen(service, interaction.guild, config, interaction.user, target, mode,
-                       locale, key, grade_id)
+    return rank_screen(service, interaction.guild, config, interaction.user, target, locale,
+                       role_id)
 
 
-class RankSelect(ui.DynamicItem[ui.Select],
-                 template=rf"{_CID}:rk:(?P<part>post|grade):(?P<mode>[ud]):(?P<uid>\d+):"
-                          r"(?P<key>[a-z0-9_.\-]+)"):
-    def __init__(self, part: str, mode: str, user_id: int, key: str, *, options=None,
-                 placeholder: str = "", item: Optional[ui.Select] = None):
-        super().__init__(item or ui.Select(
-            custom_id=f"{_CID}:rk:{part}:{mode}:{user_id}:{key}",
-            placeholder=placeholder[:150] or None,
-            options=options or [discord.SelectOption(label="—", value="-")]))
-        self.part, self.mode, self.user_id, self.key = part, mode, user_id, key
+class RankRole(ui.DynamicItem[ui.RoleSelect], template=rf"{_CID}:rk:role:(?P<uid>\d+)"):
+    def __init__(self, user_id: int, *, role_id: Optional[int] = None, placeholder: str = "",
+                 item: Optional[ui.RoleSelect] = None):
+        super().__init__(item or ui.RoleSelect(
+            custom_id=f"{_CID}:rk:role:{user_id}", placeholder=placeholder[:150] or None,
+            default_values=[discord.SelectDefaultValue(
+                id=role_id, type=discord.SelectDefaultValueType.role)] if role_id else []))
+        self.user_id = user_id
 
     @classmethod
     async def from_custom_id(cls, interaction, item, match: re.Match):
-        return cls(match["part"], match["mode"], int(match["uid"]), match["key"], item=item)
+        return cls(int(match["uid"]), item=item)
 
     @_guarded
     async def callback(self, interaction: discord.Interaction):
-        value = ((interaction.data or {}).get("values") or ["-"])[0]
+        values = (interaction.data or {}).get("values") or []
         await interaction.response.defer()
-        key, grade_id = (value, None) if self.part == "post" else (self.key, value)
-        await interaction.edit_original_response(view=await rank_view(
-            interaction, self.user_id, self.mode, key, grade_id))
+        await interaction.edit_original_response(
+            view=await rank_view(interaction, self.user_id, int(values[0]) if values else None),
+            allowed_mentions=discord.AllowedMentions.none())
 
 
 class RankConfirm(ui.DynamicItem[ui.Button],
@@ -418,11 +375,10 @@ class RankConfirm(ui.DynamicItem[ui.Button],
                            r"(?P<lid>[a-z0-9_\-]+):(?P<gid>[a-z0-9_\-]+)"):
     def __init__(self, user_id: int, kind: str, ladder_id: str, grade_id: str,
                  *, locale: str = "en-US"):
-        danger = kind in (rules.DEMOTE, rules.REMOVE_POST, rules.DISMISS)
+        dismiss = kind == rules.DISMISS
         super().__init__(ui.Button(
-            label=_t("rank.confirm", locale),
-            emoji=discord.PartialEmoji.from_str(DONE),
-            style=discord.ButtonStyle.danger if danger else discord.ButtonStyle.primary,
+            label=_t("rank.dismiss" if dismiss else "rank.confirm", locale),
+            style=discord.ButtonStyle.danger if dismiss else discord.ButtonStyle.primary,
             custom_id=f"{_CID}:rk:go:{user_id}:{kind}:{ladder_id}:{grade_id}"))
         self.user_id, self.kind, self.ladder_id, self.grade_id = user_id, kind, ladder_id, grade_id
 
@@ -478,19 +434,18 @@ async def absence_screen(bot, guild_id: int, user_id: int, locale: str) -> ui.La
     if paused or not config["absences"]["enabled"]:
         return error_card("inactive", locale)
     rows = await bot.db.list_staff_absences(guild_id, user_id=user_id, limit=5)
-    view = _card(_t("absence.title", locale), icon=EVENT_BUSY)
-    container = view.children[0]
-    if not rows:
-        container.add_item(ui.TextDisplay(_t("absence.none", locale)))
+    view = _card(_t("absence.title", locale), "" if rows else _t("absence.none", locale),
+                 icon=EVENT_BUSY,
+                 rows=[ui.ActionRow(AbsenceButton("new", "-", locale=locale))])
     for row in rows:
-        _, icon = _ABSENCE_STYLE[row["status"]]
-        text = _t("absence.period", locale, start=_day(row["starts_at"]),
-                  end=_day(row["ends_at"], end=True))
-        status = _t(f"absence.status.{row['status']}", locale)
-        container.add_item(ui.Section(
-            ui.TextDisplay(f"{text}\n-# {icon} {status}"),
+        lines = [field("period", _period(row, locale), locale),
+                 field("status", absence_status(row["status"], locale), locale)]
+        if row.get("reason"):
+            lines.insert(1, field("reason", discord.utils.escape_mentions(
+                " ".join(row["reason"].split()))[:150], locale))
+        view.children[0].add_item(ui.Section(
+            ui.TextDisplay("\n".join(lines)),
             accessory=AbsenceButton("cancel", str(row["id"]), locale=locale)))
-    container.add_item(ui.ActionRow(AbsenceButton("new", "-", locale=locale)))
     return view
 
 
@@ -562,7 +517,7 @@ def team_blocks(config, team, away: set, locale: str) -> List[str]:
     holders: Dict[str, List[str]] = {}
     for member, posts in team:
         for post in posts:
-            mark = f" {PENDING}" if member.id in away else ""
+            mark = f" {EVENT_BUSY}" if member.id in away else ""
             holders.setdefault(post.grade["id"], []).append(f"<@{member.id}>{mark}")
     poles = [(p["id"], p["name"]) for p in config["poles"]] + [(None, "")]
     blocks = []
@@ -591,11 +546,10 @@ async def team_screen(bot, guild, locale: str, screen: str = "team",
         placeholder=_t("team.pick_member", locale)))]
     if screen == "absents":
         absences = await bot.db.list_staff_absences(guild.id, limit=30)
-        lines = [f"<@{r['user_id']}>  ·  "
-                 + _t("absence.period", locale, start=_day(r["starts_at"]),
-                      end=_day(r["ends_at"], end=True))
+        lines = [f"<@{r['user_id']}>\n-# {_period(r, locale)}"
                  for r in absences if r["status"] == "approved"]
-        title, blocks = _t("team.absents", locale), ["\n".join(lines) or _t("team.no_absent", locale)]
+        title, icon = _t("team.absents", locale), EVENT_BUSY
+        blocks = ["\n".join(lines) or _t("team.no_absent", locale)]
         rows.append(ui.ActionRow(TeamButton("team", 0, label=_t("team.back", locale))))
     else:
         team = await service.team_members(guild, config)
@@ -614,7 +568,7 @@ async def team_screen(bot, guild, locale: str, screen: str = "team",
             pages[-1].append(block[:BUDGET])
             size += len(block)
         page = min(max(page, 0), len(pages) - 1)
-        title, blocks = _t("team.title", locale), pages[page]
+        title, icon, blocks = _t("team.title", locale), staff_icon("tools"), pages[page]
         blocks = [f"-# {_t('team.count', locale, count=len(team))}"] + blocks
         row = ui.ActionRow()
         if config["absences"]["enabled"]:
@@ -626,7 +580,7 @@ async def team_screen(bot, guild, locale: str, screen: str = "team",
                                     disabled=page >= len(pages) - 1, key="next"))
         if row.children:
             rows.append(row)
-    return _card(title, *blocks, rows=rows)
+    return _card(title, *blocks, icon=icon, rows=rows)
 
 
 async def member_screen(bot, guild, viewer, user_id: int, locale: str) -> ui.LayoutView:
@@ -641,35 +595,37 @@ async def member_screen(bot, guild, viewer, user_id: int, locale: str) -> ui.Lay
         return error_card("not_member", locale)
     role_ids = [r.id for r in member.roles]
     posts = rules.posts_of(config, role_ids)
-    lines = []
+    ranks = []
     for post in posts:
         pole = rules.pole_by_id(config, post.ladder["pole_id"])
-        lines.append(f"<@&{post.grade['role_id']}>"
-                     + (f"  ·  {discord.utils.escape_markdown(pole['name'])}" if pole else ""))
-    blocks = [f"{member.mention}\n" + ("\n".join(lines) or _t("rank.no_post", locale))]
+        ranks.append(f"<@&{post.grade['role_id']}>"
+                     + (f" ({discord.utils.escape_markdown(pole['name'])})" if pole else ""))
+    lines = [field("staff", member.mention, locale),
+             field("rank", ", ".join(ranks) or _t("rank.no_post", locale), locale)]
     private = viewer.id == user_id or service.manages_person(guild, viewer, config, role_ids)
     absences = [r for r in await bot.db.list_staff_absences(guild.id, user_id=user_id, limit=3)
                 if r["status"] == "approved"]
     if absences:
-        blocks.append(f"{PENDING} " + "\n".join(_t(
-            "absence.period", locale, start=_day(r["starts_at"]),
-            end=_day(r["ends_at"], end=True)) for r in absences))
+        lines.append(field("absence", ", ".join(_period(r, locale) for r in absences), locale))
+    blocks = ["\n".join(lines)]
     if private:
         events = await bot.db.list_staff_events(guild.id, user_id=user_id, limit=8)
         history = []
         for event in events:
             label = _t(f"log.{event['kind']}", locale)
-            line = f"<t:{int(event['created_at'].timestamp())}:d>  {label}"
+            line = f"{staff_icon(event['kind'])} **{label}**"
             change = _change_line(event)
             if change:
-                line += f"  {change}"
+                line += f" · {change}"
+            line += f" · <t:{int(event['created_at'].timestamp())}:d>"
             if event.get("reason"):
                 line += "\n-# " + discord.utils.escape_mentions(
                     " ".join(event["reason"].split()))[:150]
             history.append(line)
         blocks.append(f"**{HISTORY} {_t('team.history', locale)}**\n"
                       + ("\n".join(history) or _t("team.no_history", locale)))
-    return _card(_t("team.member_title", locale), *blocks,
+    return _card(_t("team.member_title", locale), *blocks, icon=staff_icon("tools"),
+                 thumbnail=member.display_avatar.url,
                  rows=[ui.ActionRow(TeamButton("team", 0, label=_t("team.back", locale)))])
 
 
@@ -714,7 +670,7 @@ class TeamMemberSelect(ui.DynamicItem[ui.UserSelect], template=rf"{_CID}:team:me
                 _locale(interaction)), allowed_mentions=discord.AllowedMentions.none())
 
 
-DYNAMIC_ITEMS = (AbsenceDecision, RankSelect, RankConfirm, AbsenceButton, TeamButton,
+DYNAMIC_ITEMS = (AbsenceDecision, RankRole, RankConfirm, AbsenceButton, TeamButton,
                  TeamMemberSelect)
 
 

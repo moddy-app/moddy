@@ -1080,6 +1080,10 @@
         "member": {
           "name": "lid",
           "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "lid",
           "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
         }
       }
     },

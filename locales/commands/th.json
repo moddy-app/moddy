@@ -1080,6 +1080,10 @@
         "member": {
           "name": "สมาชิก",
           "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "สมาชิก",
           "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
         }
       }
     },

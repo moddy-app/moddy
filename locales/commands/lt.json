@@ -1080,6 +1080,10 @@
         "member": {
           "name": "narys",
           "description": "Narys"
+        },
+        "role": {
+          "name": "role",
+          "description": "Naujas rangas"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "narys",
           "description": "Narys"
+        },
+        "role": {
+          "name": "role",
+          "description": "Naujas rangas"
         }
       }
     },

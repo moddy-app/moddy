@@ -26,10 +26,9 @@ from discord import ui
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from core.recruitment import rules
-from utils.emojis import (
-    DONE, PENDING, PERSON_ADD, RED_STATUS, UNDONE, WARNING, format_verification_badge,
-)
+from utils.emojis import DONE, PERSON_ADD, UNDONE, WARNING, format_verification_badge
 from utils.i18n import i18n, t
+from utils.staff_icons import icon as staff_icon
 
 logger = logging.getLogger("moddy.recruitment_views")
 
@@ -44,13 +43,11 @@ MESSAGE_ITEMS = 30
 PANEL_ENTRY_BUDGET = 260
 
 ACCENTS = {
-    "pending": COLORS["primary"],
+    "pending": COLORS["warning"],
     "accepted": COLORS["success"],
     "refused": COLORS["error"],
 }
-STATUS_ICONS = {"pending": PENDING, "accepted": DONE, "refused": UNDONE}
 CLOSED_WITHOUT_DECISION = ("expired", "withdrawn")
-CONDITION_ICONS = {"met": DONE, "unmet": UNDONE}
 
 
 def _guarded(callback):
@@ -102,6 +99,12 @@ def _name(text: str) -> str:
 
 def _container(*items, accent: int) -> ui.Container:
     return ui.Container(*items, accent_colour=discord.Colour(accent))
+
+
+def _field(key: str, value: str, locale: str) -> str:
+    """``**Label:** value``: every fact of a card is on its own labelled line."""
+    return t("modules.staff.fields.line", locale=locale,
+             label=t(f"{_P}.card.fields.{key}", locale=locale), value=value)
 
 
 def _separator() -> ui.Separator:
@@ -211,12 +214,13 @@ def condition_line(entry: Dict[str, Any], locale: str, *, candidate: bool) -> st
         key = {"confirm": "to_confirm" if candidate else "confirmed",
                "unmet": "not_confirmed"}.get(status)
         note = f" · {t(f'{_P}.conditions.{key}', locale=locale)}" if key else ""
-        icon = ""
+        icon = {"confirm": "" if candidate else staff_icon("met"),
+                "unmet": staff_icon("unmet")}.get(status, "")
     else:
         note = _current(entry, locale, candidate=candidate)
         if status == "unknown":
             note += f" · {t(f'{_P}.conditions.unknown', locale=locale)}"
-        icon = CONDITION_ICONS.get(status, "")
+        icon = staff_icon(status)
     if status == "unmet" and not entry.get("strict", True):
         note += f" · {t(f'{_P}.conditions.optional', locale=locale)}"
     line = f"{icon} {text}" if icon else text
@@ -234,33 +238,29 @@ def _conditions_block(entries: Sequence[Dict[str, Any]], locale: str, *,
 # The announcement
 # --------------------------------------------------------------------------- #
 
-def _facts_line(position: Dict[str, Any], locale: str, *, open_: bool,
-                show_closed: bool = True) -> Optional[str]:
-    """``2 places · closes <date>``, or ``Closed``."""
+def _facts(position: Dict[str, Any], locale: str, *, open_: bool) -> List[str]:
+    """``2 places``, ``closes <date>``."""
     facts = []
-    places = position.get("places")
-    if places:
-        facts.append(t(f"{_P}.panel.places", locale=locale, count=places))
+    if position.get("places"):
+        facts.append(t(f"{_P}.panel.places", locale=locale, count=position["places"]))
     closes = _date(position.get("closes_at"), "d")
     if open_ and closes:
         facts.append(t(f"{_P}.panel.closes", locale=locale, date=closes))
-    if not open_ and show_closed:
-        facts.append(f"{RED_STATUS} {t(f'{_P}.panel.closed', locale=locale)}")
-    return f"-# {' · '.join(facts)}" if facts else None
+    return facts
 
 
-def _panel_entry(position: Dict[str, Any], locale: str, *, open_: bool,
-                 show_closed: bool = True) -> str:
-    """One position: its name, what it is, how many places. ``show_closed``:
-    false when a disabled button next to it already says so."""
-    lines = [f"**{_name(position['name'])}**"]
+def _panel_entry(position: Dict[str, Any], locale: str, *, open_: bool) -> str:
+    """One position: whether it is open, its name, what it is, how many places."""
+    lines = [f"{staff_icon('open' if open_ else 'closed')} **{_name(position['name'])}**"]
     if position.get("description"):
         rows = [row for row in _truncate(position["description"],
                                          PANEL_ENTRY_BUDGET - 60).splitlines() if row.strip()]
         lines.append(discord.utils.escape_mentions(" ".join(rows)))
-    facts = _facts_line(position, locale, open_=open_, show_closed=show_closed)
+    facts = _facts(position, locale, open_=open_)
+    if not open_:
+        facts.insert(0, t(f"{_P}.panel.closed", locale=locale))
     if facts:
-        lines.append(facts)
+        lines.append(f"-# {' · '.join(facts)}")
     return "\n".join(lines)
 
 
@@ -279,37 +279,25 @@ def build_announcement(config: Dict[str, Any], *, locale: str,
     items.append(ui.TextDisplay(discord.utils.escape_mentions(description)))
     if panel["image_url"]:
         items.append(ui.MediaGallery(discord.MediaGalleryItem(panel["image_url"])))
-    # A line between two positions while the message has room for them.
-    spaced = len(positions) <= 6
-
-    if panel["style"] == "select":
+    if positions:
         items.append(_separator())
-        for index, position in enumerate(positions):
-            if index and spaced:
-                items.append(_separator())
-            items.append(ui.TextDisplay(
-                _panel_entry(position, locale, open_=position in opened)))
-        if opened:
-            items.append(ui.ActionRow(PositionSelect(
-                opened, placeholder=panel["placeholder"]
-                or t(f"{_P}.panel.placeholder", locale=locale))))
-    else:
-        label = panel["button_label"] or t(f"{_P}.panel.apply", locale=locale)
-        closed = t(f"{_P}.panel.closed", locale=locale)
-        items.append(_separator())
-        for index, position in enumerate(positions):
-            open_ = position in opened
-            if index and spaced:
-                items.append(_separator())
-            items.append(ui.Section(
-                ui.TextDisplay(_panel_entry(position, locale, open_=open_, show_closed=False)),
-                accessory=ApplyButton(position["id"], label=label if open_ else closed,
-                                      disabled=not open_)))
+    items += [ui.TextDisplay(_panel_entry(p, locale, open_=p in opened)) for p in positions]
     if not opened:
         items.append(ui.TextDisplay(f"-# {t(f'{_P}.panel.nothing_open', locale=locale)}"))
 
     view = ui.LayoutView(timeout=None)
     view.add_item(_container(*items, accent=color))
+    if opened and panel["style"] == "select":
+        view.add_item(ui.ActionRow(PositionSelect(
+            opened, placeholder=panel["placeholder"]
+            or t(f"{_P}.panel.placeholder", locale=locale))))
+    elif opened:
+        # One position: "Apply". Several: each button says which one.
+        alone = panel["button_label"] or t(f"{_P}.panel.apply", locale=locale)
+        buttons = [ApplyButton(p["id"], label=alone if len(opened) == 1 else p["name"])
+                   for p in opened]
+        for start in range(0, len(buttons), 5):
+            view.add_item(ui.ActionRow(*buttons[start:start + 5]))
     return view
 
 
@@ -318,32 +306,25 @@ def apply_card(position: Dict[str, Any], url: str, *, locale: str,
                report: Sequence[Dict[str, Any]] = ()) -> ui.LayoutView:
     """Private answer to a click: the position, where the member stands on each
     condition, their own link. ``icon_url``: the server's icon."""
-    header = [f"### {_name(position['name'])}"]
+    header = [f"### {PERSON_ADD} {_name(position['name'])}"]
     if position.get("description"):
         header.append(discord.utils.escape_mentions(position["description"]))
-    sections = rules.form_sections(position)
-    questions = sum(len(s["questions"]) for s in sections)
-    facts = [t(f"{_P}.panel.{key}{'_one' if count == 1 else ''}", locale=locale, count=count)
-             for key, count in (("steps", len(sections)), ("questions", questions))]
-    line = _facts_line(position, locale, open_=True)
-    if line:
-        facts.append(line[3:])
+    questions = sum(len(s["questions"]) for s in rules.form_sections(position))
+    facts = [t(f"{_P}.panel.questions{'_one' if questions == 1 else ''}", locale=locale,
+               count=questions), *_facts(position, locale, open_=True)]
     header.append(f"-# {' · '.join(facts)}")
     head = ui.TextDisplay("\n".join(header))
     items: List[ui.Item] = [
         ui.Section(head, accessory=ui.Thumbnail(icon_url)) if icon_url else head]
     if report:
-        items += [_separator(),
-                  ui.TextDisplay(_conditions_block(report, locale, candidate=True))]
-    items.append(_separator())
+        items.append(ui.TextDisplay(_conditions_block(report, locale, candidate=True)))
     blocked = any(e["strict"] and e["status"] == "unmet" for e in report)
-    if blocked:
-        items.append(ui.TextDisplay(t(f"{_P}.panel.blocked", locale=locale)))
-    else:
-        items += [ui.TextDisplay(f"-# {t(f'{_P}.panel.link_hint', locale=locale)}"),
-                  ui.ActionRow(_link(url, t(f"{_P}.panel.open_form", locale=locale)))]
+    items.append(ui.TextDisplay(
+        "-# " + t(f"{_P}.panel.{'blocked' if blocked else 'link_hint'}", locale=locale)))
     view = BaseView()
-    view.add_item(_container(*items, accent=COLORS["primary"]))
+    view.add_item(_container(*items, accent=COLORS["warning" if blocked else "primary"]))
+    if not blocked:
+        view.add_item(ui.ActionRow(_link(url, t(f"{_P}.panel.open_form", locale=locale))))
     return view
 
 
@@ -423,7 +404,12 @@ def answer_text(question: Dict[str, Any], answer: Any, locale: str) -> str:
     if question.get("type") == "yes_no" and text in rules.YES_NO:
         return t(f"{_P}.answers.{text}", locale=locale)
     if question.get("type") == "scale" and text:
-        return f"{text} / 5"
+        return f"{text} / {question.get('max') or rules.DEFAULT_SCALE}"
+    if question.get("type") == "date" and text:
+        moment = rules.read_moment(text, question.get("format"))
+        if moment is not None:
+            shape = question.get("format") or "date"
+            return moment.strftime(t(f"{_P}.answers.format_{shape}", locale=locale))
     return text
 
 
@@ -433,14 +419,14 @@ def _plain(text: str) -> str:
 
 
 def _answer_blocks(section: Dict[str, Any], locale: str) -> List[str]:
-    """The question in small grey, the answer under it."""
+    """The question in bold, the answer under it."""
     blocks = []
     answers = section.get("answers") or []
     for index, question in enumerate(section.get("questions") or []):
         answer = answer_text(question, answers[index] if index < len(answers) else "", locale)
         label = " ".join(str(question.get("label") or "").split())
         value = _truncate(_plain(answer), MESSAGE_BUDGET - 300) if answer else "—"
-        blocks.append(f"-# {_name(label)}\n{value}")
+        blocks.append(f"**{_name(label)}**\n{value}")
     return blocks
 
 
@@ -451,27 +437,26 @@ def member_name(member: Dict[str, Any], user_id: int) -> str:
     return f"**{discord.utils.escape_markdown(name)}**{format_verification_badge(badge)}"
 
 
-def _reason_lines(reason: str, locale: str) -> List[str]:
-    """The recruiter's own words, quoted under their label."""
-    return [f"**{t(f'{_P}.card.fields.decision_reason', locale=locale)}**",
-            _quote(_truncate(reason, 1000))]
+def _reason(reason: str, locale: str) -> str:
+    """The recruiter's own words: after the label when short, quoted when long."""
+    text = _truncate(reason.strip(), 1000)
+    if len(text) <= 150 and "\n" not in text:
+        return _field("decision_reason", discord.utils.escape_mentions(text), locale)
+    return _field("decision_reason", "", locale).rstrip() + "\n" + _quote(text)
 
 
 def status_lines(application: Dict[str, Any], locale: str) -> List[str]:
     status = application.get("status") or "pending"
-    label = t(f"{_P}.card.status.{status}", locale=locale)
-    icon = STATUS_ICONS.get(status)
-    lines = [f"{icon} **{label}**" if icon else f"**{label}**"]
+    label = f"{staff_icon(status)} {t(f'{_P}.card.status.{status}', locale=locale)}"
     decided_at = _date(application.get("decided_at"), "R")
+    if status in CLOSED_WITHOUT_DECISION and decided_at:
+        label += f" · {decided_at}"
+    lines = [_field("status", label, locale)]
     if status in ("accepted", "refused") and application.get("decided_by"):
-        lines[0] += " · " + t(f"{_P}.card.by", locale=locale,
-                              user=f"<@{application['decided_by']}>",
-                              date=decided_at or "")
-    elif status in CLOSED_WITHOUT_DECISION and decided_at:
-        lines[0] += f" · {decided_at}"
-    reason = application.get("decision_reason")
-    if reason:
-        lines += _reason_lines(reason, locale)
+        lines.append(_field("decided_by", f"<@{application['decided_by']}>"
+                            + (f" · {decided_at}" if decided_at else ""), locale))
+    if application.get("decision_reason"):
+        lines.append(_reason(application["decision_reason"], locale))
     return lines
 
 
@@ -484,12 +469,12 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
     status = application.get("status") or "pending"
 
     who = [f"### {member_name(member, user_id)}",
-           f"<@{user_id}> · `{user_id}`",
-           f"{t(f'{_P}.card.title', locale=locale)} · "
-           f"**{_name(position_of(application).get('name') or '—')}**"]
+           _field("member", f"<@{user_id}> (`{user_id}`)", locale),
+           _field("position", _name(position_of(application).get("name") or "—"), locale)]
     received = _date(application.get("submitted_at"), "R")
     if received:
-        who[-1] += f" · {received}"
+        who.append(_field("received", received, locale))
+    who += status_lines(application, locale)
     avatar = member.get("avatar_url")
     head = ui.TextDisplay("\n".join(who))
     items: List[ui.Item] = [
@@ -498,7 +483,6 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
     if entries:
         items += [_separator(),
                   ui.TextDisplay(_conditions_block(entries, locale, candidate=False))]
-    items += [_separator(), ui.TextDisplay("\n".join(status_lines(application, locale)))]
 
     view = ui.LayoutView(timeout=None)
     if mention_role_ids:
@@ -528,8 +512,10 @@ def answer_views(application: Dict[str, Any], *, locale: str) -> List[ui.LayoutV
 
     sections = sections_of(application)
     for number, section in enumerate(sections, start=1):
-        head = [f"-# {t(f'{_P}.card.step', locale=locale, index=number, total=len(sections))}",
-                f"### {_name(section.get('title') or '')}"]
+        head = [f"### {_name(section.get('title') or '')}"]
+        if len(sections) > 1:
+            step = t(f"{_P}.card.step", locale=locale, index=number, total=len(sections))
+            head.append(f"-# {step}")
         if section.get("description"):
             head.append(discord.utils.escape_mentions(
                 " ".join(section["description"].split())))
@@ -572,26 +558,21 @@ def decision_dm(application: Dict[str, Any], *, locale: str, guild_name: str,
     status = application.get("status")
     key = status if status in ("accepted", "expired") else "refused"
     guild_id = int(application["guild_id"])
-    icon = STATUS_ICONS.get(key)
-    title = t(f"{_P}.dm.{key}_title", locale=locale)
-    body = t(f"{_P}.dm.{key}_body", locale=locale,
-             server=_name(guild_name),
-             position=_name(position_of(application).get("name") or "—"))
-    items: List[ui.Item] = [
-        ui.TextDisplay(f"### {f'{icon} ' if icon else ''}{title}\n{body}")]
-    reason = application.get("decision_reason")
-    if reason:
-        items += [_separator(), ui.TextDisplay("\n".join(_reason_lines(reason, locale)))]
-    items += [
-        _separator(),
-        ui.TextDisplay("-# " + t("commands.moderation.dm.sent_by", locale=locale,
-                                 guild=guild_name, guild_id=guild_id,
-                                 guild_url=f"https://discord.com/channels/{guild_id}")),
-    ]
-    if url:
-        items.append(ui.ActionRow(_link(url, t(f"{_P}.dm.open_page", locale=locale))))
+    lines = [f"### {staff_icon(key)} {t(f'{_P}.dm.{key}_title', locale=locale)}",
+             _field("position", _name(position_of(application).get("name") or "—"), locale)]
+    if application.get("decision_reason"):
+        lines.append(_reason(application["decision_reason"], locale))
+    if key == "expired":
+        lines.append(t(f"{_P}.dm.expired_body", locale=locale))
+    # The server is named once, here.
+    lines.append("-# " + t("commands.moderation.dm.sent_by", locale=locale, guild=guild_name,
+                           guild_id=guild_id,
+                           guild_url=f"https://discord.com/channels/{guild_id}"))
     view = BaseView()
-    view.add_item(_container(*items, accent=ACCENTS.get(key, COLORS["neutral"])))
+    view.add_item(_container(ui.TextDisplay("\n".join(lines)),
+                             accent=ACCENTS.get(key, COLORS["neutral"])))
+    if url:
+        view.add_item(ui.ActionRow(_link(url, t(f"{_P}.dm.open_page", locale=locale))))
     return view
 
 

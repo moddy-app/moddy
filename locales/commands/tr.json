@@ -1080,6 +1080,10 @@
         "member": {
           "name": "üye",
           "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "üye",
           "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
         }
       }
     },

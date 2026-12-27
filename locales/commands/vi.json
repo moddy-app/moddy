@@ -1080,6 +1080,10 @@
         "member": {
           "name": "thành-viên",
           "description": "Thành viên"
+        },
+        "role": {
+          "name": "role",
+          "description": "Cấp bậc mới"
         }
       }
     },
@@ -1090,6 +1094,10 @@
         "member": {
           "name": "thành-viên",
           "description": "Thành viên"
+        },
+        "role": {
+          "name": "role",
+          "description": "Cấp bậc mới"
         }
       }
     },
