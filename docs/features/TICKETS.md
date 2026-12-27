@@ -906,6 +906,33 @@ else.
 
 ---
 
+## Opening hours
+
+A panel may only open tickets on some days and hours (`panel.schedule`, logic in
+`modules/ticket_schedule.py`). Not the modmail: a DM is accepted at any time.
+
+```jsonc
+"schedule": {                 // null = always open (every day, all day)
+  "days": [0, 1, 2, 3, 4],    // 0 = Monday … 6 = Sunday
+  "start": 18,                // whole hour, 0-23
+  "end": 10,                  // excluded ; lower than start = overnight
+  "timezone": "Europe/Paris"  // IANA
+}
+```
+
+- No on/off switch: narrowing the days or the hours is what turns it on.
+- `start == end` means the whole day.
+- An overnight window belongs to the day it starts on (Friday 18 → 10 is open
+  until Saturday 10:00).
+- Checked in `TicketService.open_ticket`; the refusal gives the next opening as a
+  Discord timestamp. Open tickets are not affected.
+- `/config`: day order and clock follow the **server** language (English:
+  Sunday first, AM/PM), the words follow the reader's.
+
+**Backend:** `PUT` of the tickets config must accept and keep
+`panels[].schedule` (the object above or `null`) and return it on `GET`.
+Stripping it would reopen the panel on the next dashboard save.
+
 ## Module settings
 
 Three features and a log channel, stored in

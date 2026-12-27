@@ -55,6 +55,9 @@ from modules.configs.tickets_config import (
     save_config,
     setting_line,
 )
+from modules.ticket_schedule import (
+    ALL_DAYS, TIMEZONES, default_timezone, format_hour, normalize_schedule, week,
+)
 from modules.tickets import (
     MODMAIL_PANEL_ID,
     PANEL_CHANNEL_TYPES,
@@ -70,7 +73,9 @@ from utils.emojis import (
     ADD, BACK, DELETE, EDIT, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, SYNC,
     TICKET_STAFF_SERVER, WARNING,
 )
+from utils.guild_language import guild_locale_cached
 from utils.i18n import i18n, t
+from utils.transcription_views import bounded_guild_locale
 
 logger = logging.getLogger('moddy.modules.tickets_panel_config')
 
@@ -79,7 +84,7 @@ _SERVER = 'modules.tickets.staff_server'
 
 # One template per component *type*, with disjoint action alternations, so no
 # two DynamicItem classes can ever cross-match (see docs/guides/PERSISTENT_VIEWS.md).
-_BUTTON_ACTIONS = "back|edit|rename|addcat|repost|toggle|delete|delconfirm|delcancel|server"
+_BUTTON_ACTIONS = "back|edit|rename|addcat|repost|toggle|delete|delconfirm|delcancel|server|hours"
 _SELECT_ACTIONS = "category"
 # The "..." menu of the panel screen carries the occasional actions; each one
 # runs the matching TicketPanelButton handler (same auth, same logic).
@@ -148,6 +153,88 @@ def _known_manager(guild: discord.Guild, user_id: int) -> bool:
     return member is not None and member.guild_permissions.manage_guild
 
 
+_HOURS = 'modules.tickets.hours'
+_PANEL_CATEGORY_BLOCKS = 13
+
+
+def schedule_summary(schedule: Optional[Dict[str, Any]], locale: str,
+                     server_locale: str) -> str:
+    """``Monday, Friday · 18h → 10h (Europe/Paris)``. Words follow the reader,
+    the day order and the clock follow the server language."""
+    if not schedule:
+        return t(f'{_HOURS}.always', locale=locale)
+    if schedule['days'] == ALL_DAYS:
+        days = t(f'{_HOURS}.every_day', locale=locale)
+    else:
+        days = ", ".join(t(f'{_HOURS}.days.{d}', locale=locale)
+                         for d in week(server_locale) if d in schedule['days'])
+    if schedule['start'] == schedule['end']:
+        hours = t(f'{_HOURS}.all_day', locale=locale)
+    else:
+        hours = (f"{format_hour(schedule['start'], server_locale)} → "
+                 f"{format_hour(schedule['end'], server_locale)}")
+    return f"{days} · {hours} (`{schedule['timezone']}`)"
+
+
+class PanelHoursModal(BaseModal):
+    """Days and hours during which a panel opens tickets.
+
+    Five top-level components, the most a modal holds: the days, the "Hours"
+    heading, the two hours and the timezone they are read in.
+    """
+
+    def __init__(self, locale: str, server_locale: str, panel: Dict[str, Any],
+                 callback_func):
+        super().__init__(title=t(f'{_HOURS}.title', locale=locale)[:45], timeout=None)
+        self.callback_func = callback_func
+        schedule = panel.get('schedule') or {}
+        chosen = schedule.get('days', ALL_DAYS)
+
+        self.days_group = ui.CheckboxGroup(
+            min_values=1, max_values=7, required=True,
+            options=[discord.CheckboxGroupOption(
+                label=t(f'{_HOURS}.days.{d}', locale=locale)[:100], value=str(d),
+                default=d in chosen) for d in week(server_locale)])
+        self.add_item(ui.Label(
+            text=t(f'{_HOURS}.dates_label', locale=locale)[:45],
+            component=self.days_group))
+
+        self.add_item(ui.TextDisplay(
+            f"### {t(f'{_HOURS}.hours_title', locale=locale)}\n"
+            f"-# {t(f'{_HOURS}.hours_hint', locale=locale)}"))
+
+        self.start_select = self._hour_select(server_locale, schedule.get('start', 0))
+        self.end_select = self._hour_select(server_locale, schedule.get('end', 0))
+        for key, select in (('start', self.start_select), ('end', self.end_select)):
+            self.add_item(ui.Label(
+                text=t(f'{_HOURS}.{key}_label', locale=locale)[:45], component=select))
+
+        zone = schedule.get('timezone') or default_timezone(server_locale)
+        # A zone set on the dashboard outside the list must survive a save here.
+        zones = TIMEZONES if zone in TIMEZONES else (zone, *TIMEZONES[:24])
+        self.zone_select = ui.Select(
+            options=[discord.SelectOption(label=z, value=z, default=z == zone)
+                     for z in zones])
+        self.add_item(ui.Label(
+            text=t(f'{_HOURS}.timezone_label', locale=locale)[:45],
+            component=self.zone_select))
+
+    @staticmethod
+    def _hour_select(server_locale: str, current: int) -> ui.Select:
+        return ui.Select(options=[
+            discord.SelectOption(label=format_hour(h, server_locale), value=str(h),
+                                 default=h == current)
+            for h in range(24)])
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await self.callback_func(interaction, {'schedule': normalize_schedule({
+            'days': [int(d) for d in self.days_group.values],
+            'start': self.start_select.values[0],
+            'end': self.end_select.values[0],
+            'timezone': self.zone_select.values[0],
+        })})
+
+
 # =========================================================================== #
 # Dynamic items
 # =========================================================================== #
@@ -212,6 +299,26 @@ class TicketPanelButton(
             await _update_panel(inner, self.panel_id, fields, repost=repost)
 
         modal = form(i18n.get_user_locale(interaction), panel, apply)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
+
+    async def _on_hours(self, interaction: discord.Interaction):
+        # A modal must be the first response: bounded reads for the pre-fill.
+        ok, panel = await load_before_modal(
+            interaction, _fetch_panel(interaction, self.panel_id))
+        if not ok:
+            return
+        if panel is None:
+            await render_root(interaction)
+            return
+        server_locale = await bounded_guild_locale(interaction)
+
+        async def apply(inner: discord.Interaction, fields: Dict[str, Any]):
+            # The panel message does not change: nothing to re-post.
+            await _update_panel(inner, self.panel_id, fields, repost=False)
+
+        modal = PanelHoursModal(
+            i18n.get_user_locale(interaction), server_locale, panel, apply)
         modal.bot = interaction.client
         await interaction.response.send_modal(modal)
 
@@ -482,6 +589,10 @@ class TicketPanelConfigView(BaseView):
     def __init__(self, bot, guild_id: int, locale: str, panel: Dict[str, Any],
                  limits: Dict[str, Any], side: StaffSide = LOCAL):
         super().__init__()  # timeout=None
+        # Day order and clock of the opening hours.
+        get_guild = getattr(bot, 'get_guild', None)
+        guild = get_guild(guild_id) if get_guild else None
+        self.server_locale = guild_locale_cached(bot, guild) if guild else locale
         self.side = side
         self.bot = bot
         self.guild_id = guild_id
@@ -544,8 +655,24 @@ class TicketPanelConfigView(BaseView):
         # 3. Categories.
         self._build_categories(container)
 
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+
+        # 4. Opening hours.
+        self._build_hours(container)
+
         self.add_item(container)
         self._build_buttons()
+
+    def _build_hours(self, container: ui.Container):
+        summary = schedule_summary(
+            self.panel.get('schedule'), self.locale, self.server_locale)
+        container.add_item(ui.Section(
+            ui.TextDisplay(
+                f"**{t(f'{_HOURS}.title', locale=self.locale)}**\n"
+                f"-# {t(f'{_HOURS}.description', locale=self.locale)}\n{summary}"),
+            accessory=TicketPanelButton(
+                'hours', self.panel['id'],
+                label=t(f'{_HOURS}.configure', locale=self.locale))))
 
     def _build_staff_server(self, container: ui.Container):
         if not self.side.remote:
@@ -591,7 +718,9 @@ class TicketPanelConfigView(BaseView):
     def _build_category_picker(self, container: ui.Container, categories):
         add_entries(container, [
             f"**{self._category_name(category)}**\n"
-            f"-# {self._category_summary(category)}" for category in categories])
+            f"-# {self._category_summary(category)}" for category in categories],
+            # The opening hours take four of the 40 components of the screen.
+            **({} if self.modmail else {'max_blocks': _PANEL_CATEGORY_BLOCKS}))
         row = ui.ActionRow()
         row.add_item(TicketPanelSelect(
             'category', self.panel['id'],

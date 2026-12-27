@@ -39,6 +39,7 @@ from weakref import WeakValueDictionary
 
 import discord
 
+from modules.ticket_schedule import is_open, next_opening
 from modules.tickets import (
     BTN_CLOSE,
     BTN_PARTICIPANTS,
@@ -992,6 +993,12 @@ class TicketService:
             raise TicketError('modules.tickets.errors.category_disabled')
         if not can_open(member, category):
             raise TicketError('modules.tickets.errors.cannot_open')
+        schedule = None if modmail else panel.get('schedule')
+        if not is_open(schedule):
+            # A Discord timestamp: each member reads it in their own time.
+            opens = int(next_opening(schedule).timestamp())
+            raise TicketError('modules.tickets.errors.closed_hours',
+                              opens=f"<t:{opens}:F> (<t:{opens}:R>)")
 
         # Everything about the channel happens on `host`, the rest on `guild`.
         host = guild

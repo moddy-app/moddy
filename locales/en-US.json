@@ -4678,7 +4678,8 @@
         "claimed_by_someone_else": "{user} is handling this ticket, and you cannot take it off them.",
         "not_closed": "This ticket is not closed.",
         "missing_bot_permissions_category": "Moddy can't create tickets in the category **{category}**: it is missing {permissions} there. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels. Server-wide permissions are not enough, because the category's own permissions take precedence.",
-        "cannot_create_channel_category": "Discord refused to create the ticket channel in the category **{category}**. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels."
+        "cannot_create_channel_category": "Discord refused to create the ticket channel in the category **{category}**. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels.",
+        "closed_hours": "Tickets are closed right now. They reopen {opens}."
       },
       "buttons": {
         "label": "Buttons under the message",
@@ -4943,6 +4944,29 @@
           "not_there": "Moddy is not on that server. Add it first.",
           "no_rights": "You need the **Manage Server** permission on the staff server too.",
           "open_conversations": "Some DM tickets are still open. Close them before changing the staff server."
+        }
+      },
+      "hours": {
+        "title": "Opening hours",
+        "description": "When members can open a ticket from this panel.",
+        "configure": "Configure",
+        "always": "Always open (24/7)",
+        "every_day": "Every day",
+        "all_day": "24 hours",
+        "dates_label": "Days",
+        "hours_title": "Hours",
+        "hours_hint": "Same start and end = 24 hours. An end before the start runs overnight.",
+        "start_label": "Start",
+        "end_label": "End",
+        "timezone_label": "Timezone",
+        "days": {
+          "0": "Monday",
+          "1": "Tuesday",
+          "2": "Wednesday",
+          "3": "Thursday",
+          "4": "Friday",
+          "5": "Saturday",
+          "6": "Sunday"
         }
       }
     },

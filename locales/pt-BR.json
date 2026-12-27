@@ -4678,7 +4678,8 @@
         "claimed_by_someone_else": "{user} está cuidando deste ticket e você não pode tirá-lo dele.",
         "not_closed": "Este ticket não está fechado.",
         "missing_bot_permissions_category": "O Moddy não pode criar tickets na categoria **{category}**: falta {permissions} nela. Abra as permissões da categoria e permita ao cargo do Moddy: Ver canal e Gerenciar canais. As permissões do servidor não bastam, porque as da categoria têm prioridade.",
-        "cannot_create_channel_category": "O Discord recusou criar o canal do ticket na categoria **{category}**. Abra as permissões da categoria e permita ao cargo do Moddy: Ver canal e Gerenciar canais."
+        "cannot_create_channel_category": "O Discord recusou criar o canal do ticket na categoria **{category}**. Abra as permissões da categoria e permita ao cargo do Moddy: Ver canal e Gerenciar canais.",
+        "closed_hours": "Os tickets estão fechados agora. Reabrem: {opens}."
       },
       "buttons": {
         "label": "Botões abaixo da mensagem",
@@ -4943,6 +4944,29 @@
           "not_there": "O Moddy não está nesse servidor. Adicione-o primeiro.",
           "no_rights": "Você também precisa da permissão **Gerenciar servidor** no servidor da equipe.",
           "open_conversations": "Ainda há tickets por MD abertos. Feche-os antes de mudar o servidor da equipe."
+        }
+      },
+      "hours": {
+        "title": "Horário de funcionamento",
+        "description": "Quando os membros podem abrir um ticket por este painel.",
+        "configure": "Configurar",
+        "always": "Sempre aberto (24/7)",
+        "every_day": "Todos os dias",
+        "all_day": "24 horas",
+        "dates_label": "Dias",
+        "hours_title": "Horas",
+        "hours_hint": "Início igual ao fim = 24 horas. Um fim antes do início atravessa a noite.",
+        "start_label": "Início",
+        "end_label": "Fim",
+        "timezone_label": "Fuso horário",
+        "days": {
+          "0": "Segunda",
+          "1": "Terça",
+          "2": "Quarta",
+          "3": "Quinta",
+          "4": "Sexta",
+          "5": "Sábado",
+          "6": "Domingo"
         }
       }
     },
