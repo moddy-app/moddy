@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Retire les preuves d'un dossier"
+    },
+    "surveillance": {
+      "name": "surveillance",
+      "description": "Surveiller un membre pendant une durée limitée"
+    },
+    "surveillance open": {
+      "name": "ouvrir",
+      "description": "Démarrer la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à surveiller"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi ce membre est surveillé"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Pendant combien de temps, ex. 7d ou 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Mettre en pause la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "reprendre",
+      "description": "Reprendre la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "terminer",
+      "description": "Terminer la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Les membres actuellement surveillés"
     }
   },
   "choices": {

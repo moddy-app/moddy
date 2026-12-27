@@ -165,6 +165,15 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'surveillance':
+        from modules.configs.surveillance_config import SurveillanceConfigView
+        config_view = SurveillanceConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'temp_voice':
         from modules.configs.temp_voice_config import TempVoiceConfigView
         config_view = TempVoiceConfigView(

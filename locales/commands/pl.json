@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Usuwa dowody ze sprawy"
+    },
+    "surveillance": {
+      "name": "nadzór",
+      "description": "Obserwuj członka przez ograniczony czas"
+    },
+    "surveillance open": {
+      "name": "otwórz",
+      "description": "Rozpocznij obserwację członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Członek do obserwacji"
+        },
+        "reason": {
+          "name": "powód",
+          "description": "Dlaczego ten członek jest obserwowany"
+        },
+        "duration": {
+          "name": "czas",
+          "description": "Jak długo, np. 7d lub 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "wstrzymaj",
+      "description": "Wstrzymaj obserwację członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Obserwowany członek"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "wznów",
+      "description": "Wznów obserwację członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Obserwowany członek"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "zakończ",
+      "description": "Zakończ obserwację członka",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Obserwowany członek"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Obecnie obserwowani członkowie"
     }
   },
   "choices": {

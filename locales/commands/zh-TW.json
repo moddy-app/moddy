@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "移除案件的證據"
+    },
+    "surveillance": {
+      "name": "監控",
+      "description": "在限定時間內監控成員"
+    },
+    "surveillance open": {
+      "name": "開啟",
+      "description": "開始監控成員",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要監控的成員"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "監控該成員的原因"
+        },
+        "duration": {
+          "name": "時長",
+          "description": "時長，例如 7d 或 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "暫停",
+      "description": "暫停對成員的監控",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "被監控的成員"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "繼續",
+      "description": "繼續對成員的監控",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "被監控的成員"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "結束",
+      "description": "結束對成員的監控",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "被監控的成員"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "列表",
+      "description": "目前被監控的成員"
     }
   },
   "choices": {

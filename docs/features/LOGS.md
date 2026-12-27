@@ -1,6 +1,6 @@
 # Advanced Server Logs
 
-> Records **168 events across 18 categories** into the server's own log
+> Records **172 events across 18 categories** into the server's own log
 > channels — who did what, to whom, and what changed.
 >
 > Read this before touching `core/serverlogs/`, `modules/logs.py`,
@@ -112,7 +112,7 @@ await service.submit(member.guild, entry)
 
 `open()` returns `None` immediately when the server does not log the event.
 On a server that logs nothing, every listener costs one dict lookup — that
-is what makes 168 events affordable.
+is what makes 172 events affordable.
 
 **Every value goes through a formatter** (`fmt_user`, `fmt_channel`,
 `fmt_role`, `fmt_time`, `fmt_duration`, `fmt_bool`, `fmt_number`,
@@ -177,7 +177,7 @@ An event's icon is resolved in two steps (`registry.event_emoji`):
    ban looks like a ban in `server` and in `moderation`);
 2. failing that, its category's `log_icon`.
 
-All 168 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
+All 172 events of the catalogue are listed in `_EVENT_ICONS`; the fallback is
 there for a future event, not as the normal case (a test asserts both).
 
 **Prefer the official log icons.** The set's `create*` / `update*` / `remove*`
@@ -214,7 +214,7 @@ generic verb — `permissions`, `locked`, `timedout`, `ban`, `kick`, `pickcolor`
 
 A **category is the unit a channel is bound to** — you cannot send two
 events of the same category to two different channels. That is deliberate:
-168 individual routes would be unusable in a config panel.
+172 individual routes would be unusable in a config panel.
 
 The same real-world occurrence can live in **two** categories: a ban is both
 `server.ban_add` and `moderation.ban_add`. They are two distinct keys with

@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Elimină dovezile unui caz"
+    },
+    "surveillance": {
+      "name": "supraveghere",
+      "description": "Supraveghează un membru pentru o durată limitată"
+    },
+    "surveillance open": {
+      "name": "deschide",
+      "description": "Începe supravegherea unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul de supravegheat"
+        },
+        "reason": {
+          "name": "motiv",
+          "description": "De ce este supravegheat acest membru"
+        },
+        "duration": {
+          "name": "durată",
+          "description": "Cât timp, ex. 7d sau 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pauză",
+      "description": "Pune pe pauză supravegherea unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul supravegheat"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "reluare",
+      "description": "Reia supravegherea unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul supravegheat"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "încheie",
+      "description": "Încheie supravegherea unui membru",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul supravegheat"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "listă",
+      "description": "Membrii supravegheați acum"
     }
   },
   "choices": {

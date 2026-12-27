@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import io
 from datetime import datetime, timezone
-from typing import Any, Iterable, List, Optional, Sequence, Tuple, Union
+from typing import Set, Any, Iterable, List, Optional, Sequence, Tuple, Union
 
 import discord
 
@@ -181,7 +181,7 @@ class LogEntry:
     __slots__ = ("event", "locale", "kind", "subject_id", "_lines", "_blocks",
                  "_files", "_thumbnail", "_image", "_footer_text",
                  "_footer_icon", "_timestamp", "_title_override", "_url",
-                 "_merged")
+                 "_merged", "logged", "involved", "_extra_events")
 
     def __init__(self, event: str, locale: str, *, kind: Optional[str] = None):
         self.event = event
@@ -203,6 +203,36 @@ class LogEntry:
         self._title_override: Optional[str] = None
         self._url: Optional[str] = None
         self._merged: List[str] = []
+        #: False when the server does not log it: built for a surveillance only.
+        self.logged: bool = True
+        #: Every member the entry is about or done by (surveillance matching).
+        self.involved: Set[int] = set()
+        self._extra_events: Set[str] = set()
+
+    # -- surveillance ------------------------------------------------------ #
+
+    def involves(self, *user_ids: Optional[int]) -> "LogEntry":
+        """Name members the entry concerns beyond its subject and actor."""
+        self.involved.update(i for i in user_ids if isinstance(i, int))
+        return self
+
+    @property
+    def events(self) -> Set[str]:
+        """The bare event names this entry says, merged ones included."""
+        return {self.event.rsplit(".", 1)[-1]} | self._extra_events
+
+    def files_copy(self) -> List[discord.File]:
+        """The attachments again: a ``discord.File`` is sent only once."""
+        clones = []
+        for file in self._files:
+            try:
+                file.fp.seek(0)
+                data = file.fp.read()
+                file.fp.seek(0)
+            except (OSError, ValueError):
+                continue
+            clones.append(discord.File(io.BytesIO(data), filename=file.filename))
+        return clones
 
     # -- content ---------------------------------------------------------- #
 
@@ -246,6 +276,7 @@ class LogEntry:
         if user is None:
             return self
         self.subject_id = getattr(user, "id", None)
+        self.involves(self.subject_id)
         self.line(label, fmt_user(user))
         if with_id:
             self.line("id", fmt_user_id(user.id))
@@ -257,6 +288,7 @@ class LogEntry:
     def actor(self, user: Optional[Union[discord.abc.User, discord.Member]],
               reason: Optional[str] = None) -> "LogEntry":
         """Who did it — rendered in the footer, plus the audit-log reason."""
+        self.involves(getattr(user, "id", None))
         if reason:
             self.line("reason", escape(truncate(reason, 400)))
         if user is not None:
@@ -328,6 +360,8 @@ class LogEntry:
         service decides what belongs together (see
         ``registry.merge_family``).
         """
+        self.involved |= other.involved
+        self._extra_events |= other.events
         known = self.labels
         for label, rendered in other._lines:  # noqa: SLF001 — same class
             if label and label not in known:

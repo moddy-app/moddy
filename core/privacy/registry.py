@@ -183,6 +183,15 @@ SOURCES: Tuple[Source, ...] = (
            ("guild_id", "channel_id", "action", "created_at"), AUTO),
     Source("temp_voice_actions_about_you", "temp_voice_logs", f"target_id = {ME}",
            ("guild_id", "channel_id", "action", "created_at"), AUTO),
+    # Watched by a server's moderators. Deleted by itself after the retention
+    # the server chose (docs/features/SURVEILLANCE.md). The opener is left out.
+    Source("surveillances_of_you", "surveillances",
+           f"target_id = {ME} AND status <> 'draft'",
+           ("guild_id", "reason", "status", "mode", "actions", "started_at", "ends_at",
+            "ended_at"), AUTO),
+    Source("surveillances_opened", "surveillances",
+           f"opened_by = {ME} AND status <> 'draft'",
+           ("guild_id", "status", "started_at", "ended_at"), AUTO),
     Source("saved_roles", "saved_roles", f"user_id = {ME}",
            ("guild_id", "roles", "username", "saved_at")),
     Source("member_applications", "member_applications", f"user_id = {ME}",

@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Verwijder het bewijs van een zaak"
+    },
+    "surveillance": {
+      "name": "toezicht",
+      "description": "Volg een lid voor een beperkte tijd"
+    },
+    "surveillance open": {
+      "name": "openen",
+      "description": "Begin een lid te volgen",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het te volgen lid"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom dit lid gevolgd wordt"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang, bijv. 7d of 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pauzeren",
+      "description": "Pauzeer het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "hervatten",
+      "description": "Hervat het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "beëindigen",
+      "description": "Beëindig het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lijst",
+      "description": "Leden die nu gevolgd worden"
     }
   },
   "choices": {

@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Retira las pruebas de un caso"
+    },
+    "surveillance": {
+      "name": "vigilancia",
+      "description": "Vigilar a un miembro durante un tiempo limitado"
+    },
+    "surveillance open": {
+      "name": "abrir",
+      "description": "Empezar a vigilar a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro a vigilar"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué se vigila a este miembro"
+        },
+        "duration": {
+          "name": "duración",
+          "description": "Durante cuánto tiempo, p. ej. 7d o 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pausar",
+      "description": "Pausar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "reanudar",
+      "description": "Reanudar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "terminar",
+      "description": "Terminar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Los miembros vigilados ahora"
     }
   },
   "choices": {

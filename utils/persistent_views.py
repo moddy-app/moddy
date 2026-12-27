@@ -128,6 +128,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.economy_views import OrderView, ShopView
     from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
+    from utils.surveillance_views import SetupView
+    from modules.configs.surveillance_config import SurveillanceConfigView
     from utils.mass_action_views import MassActionView
     from utils.custom_message_views import CustomMessagePersistence
 
@@ -189,6 +191,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         OrderView,
         LeaderboardView,
         MassActionView,
+        # /surveillance: setup card (dynamic items) and /config panel
+        SetupView,
+        SurveillanceConfigView,
         CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —

@@ -1072,6 +1072,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Poista tapauksen todisteet"
+    },
+    "surveillance": {
+      "name": "valvonta",
+      "description": "Valvo jäsentä rajoitetun ajan"
+    },
+    "surveillance open": {
+      "name": "aloita",
+      "description": "Aloita jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottava jäsen"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi tätä jäsentä valvotaan"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan, esim. 7d tai 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "keskeytä",
+      "description": "Keskeytä jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "jatka",
+      "description": "Jatka jäsenen valvontaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "lopeta",
+      "description": "Lopeta jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Tällä hetkellä valvotut jäsenet"
     }
   },
   "choices": {

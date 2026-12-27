@@ -51,6 +51,7 @@ from db.repositories.custom_messages import CustomMessageRepository
 from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.log_forum_posts import LogForumPostRepository
+from db.repositories.surveillance import SurveillanceRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.sanction_appeals import SanctionAppealRepository
@@ -163,6 +164,7 @@ def _install_resilient_acquire(pool) -> None:
 
 class ModdyDatabase(
     ErrorRepository,
+    SurveillanceRepository,
     UserRepository,
     GuildRepository,
     AttributeRepository,
@@ -1243,6 +1245,39 @@ class ModdyDatabase(
                     PRIMARY KEY (forum_id, category)
                 )
             """)
+
+            # surveillances — members under watch (docs/features/SURVEILLANCE.md).
+            # 'draft' rows are setup cards; ended rows are purged, with their
+            # forum post, once purge_after passes.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS surveillances (
+                    id            BIGSERIAL   PRIMARY KEY,
+                    guild_id      BIGINT      NOT NULL,
+                    target_id     BIGINT      NOT NULL,
+                    opened_by     BIGINT      NOT NULL,
+                    reason        TEXT        NOT NULL,
+                    duration_days INTEGER     NOT NULL,
+                    status        TEXT        NOT NULL DEFAULT 'draft',
+                    mode          TEXT        NOT NULL DEFAULT 'forum',
+                    ping          BOOLEAN     NOT NULL DEFAULT false,
+                    actions       TEXT[]      NOT NULL DEFAULT '{}',
+                    forum_id      BIGINT,
+                    thread_id     BIGINT,
+                    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    started_at    TIMESTAMPTZ,
+                    ends_at       TIMESTAMPTZ,
+                    ended_at      TIMESTAMPTZ,
+                    ended_by      BIGINT,
+                    purge_after   TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_surveillances_running "
+                "ON surveillances (guild_id, target_id) "
+                "WHERE status IN ('active', 'paused')")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_surveillances_guild "
+                "ON surveillances (guild_id, status)")
 
             # mass_actions — the mass action running on a server (roles, unban,
             # ban, kick): exact targets, progress, and the lease that lets a

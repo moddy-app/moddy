@@ -48,6 +48,8 @@ WARN_INTERVAL = 600.0
 
 
 def _label(destination: Destination) -> str:
+    if isinstance(destination, discord.Thread):
+        return f"thread {destination.id}"
     if isinstance(destination, ForumPost):
         return f"post {destination.category} of forum {destination.forum_id}"
     return f"channel {destination}"
@@ -64,17 +66,19 @@ def _is_gone(channel, error: discord.NotFound) -> bool:
 class _Payload:
     """One queued log message: its embed and any attachments."""
 
-    __slots__ = ("embed", "files")
+    __slots__ = ("embed", "files", "ping")
 
-    def __init__(self, embed: discord.Embed, files: List[discord.File]):
+    def __init__(self, embed: discord.Embed, files: List[discord.File],
+                 ping: Optional[str] = None):
         self.embed = embed
         self.files = files
+        self.ping = ping
 
     @property
     def batchable(self) -> bool:
         # Files are per-message, so an entry carrying a transcript is sent on
         # its own rather than merged into a batch.
-        return not self.files
+        return not self.files and not self.ping
 
 
 class LogDispatcher:
@@ -97,14 +101,15 @@ class LogDispatcher:
     # ------------------------------------------------------------------ #
 
     def enqueue(self, destination: Destination, embed: discord.Embed,
-                files: Optional[List[discord.File]] = None) -> None:
+                files: Optional[List[discord.File]] = None, *,
+                ping: Optional[str] = None) -> None:
         """Hand one rendered log to its destination's worker. Never blocks."""
         queue = self._queues.get(destination)
         if queue is None:
             queue = asyncio.Queue(maxsize=QUEUE_MAXSIZE)
             self._queues[destination] = queue
 
-        payload = _Payload(embed, files or [])
+        payload = _Payload(embed, files or [], ping)
         try:
             queue.put_nowait(payload)
         except asyncio.QueueFull:
@@ -213,13 +218,18 @@ class LogDispatcher:
         for chunk in chunks:
             files = chunk[0].files  # only a standalone entry has any
             try:
-                await self._send_to(destination, [p.embed for p in chunk], files)
+                if chunk[0].ping:
+                    await self._send_to(destination, [chunk[0].embed], files,
+                                        ping=chunk[0].ping)
+                else:
+                    await self._send_to(destination, [p.embed for p in chunk], files)
             except Exception as e:  # noqa: BLE001
                 logger.error(f"[Logs] Could not deliver in {_label(destination)}: {e}",
                              exc_info=True)
 
     async def _send_to(self, destination: Destination, embeds: List[discord.Embed],
-                       files: List[discord.File]) -> None:
+                       files: List[discord.File], *,
+                       ping: Optional[str] = None) -> None:
         """Send to a channel, or to the post of a category in a forum."""
         # A second round only happens for a post deleted since the last log.
         for _attempt in range(2):
@@ -227,7 +237,12 @@ class LogDispatcher:
             if channel is None:
                 return
             try:
-                await self._send(channel, embeds, files)
+                if ping:
+                    # A role is pinged by the bot itself: what it may mention
+                    # follows its own permissions, a webhook's would not.
+                    await self._fallback_send(channel, embeds, files, ping=ping)
+                else:
+                    await self._send(channel, embeds, files)
                 return
             except _ThreadGone:
                 if not isinstance(destination, ForumPost):
@@ -239,6 +254,8 @@ class LogDispatcher:
 
     async def _resolve(self, destination: Destination):
         """The channel or thread behind a destination, ``None`` when unusable."""
+        if isinstance(destination, discord.Thread):  # a surveillance post
+            return destination
         if not isinstance(destination, ForumPost):
             return self.bot.get_channel(destination)
         forum = self.bot.get_channel(destination.forum_id)
@@ -291,7 +308,8 @@ class LogDispatcher:
         self.invalidate_webhook(target.id)
 
     async def _fallback_send(self, channel, embeds: List[discord.Embed],
-                             files: List[discord.File]) -> None:
+                             files: List[discord.File], *,
+                             ping: Optional[str] = None) -> None:
         """Plain ``channel.send`` when no webhook is usable."""
         from utils.bot_permissions import channel_missing, is_obfuscated
         me = channel.guild.me if getattr(channel, "guild", None) else None
@@ -310,7 +328,11 @@ class LogDispatcher:
         if files and me is not None and channel_missing(channel, me, ["attach_files"]):
             files = []
         try:
-            await channel.send(embeds=embeds, files=files or discord.utils.MISSING)
+            options = {}
+            if ping:
+                options = {"content": ping, "allowed_mentions":
+                           discord.AllowedMentions(everyone=False, users=False, roles=True)}
+            await channel.send(embeds=embeds, files=files or discord.utils.MISSING, **options)
         except discord.NotFound as e:
             if _is_gone(channel, e):
                 raise _ThreadGone from e

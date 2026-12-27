@@ -118,6 +118,10 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("sanction_appeals", "modules.sanction_appeals", "SanctionAppealsModule",
                  ("appeal", "appel de sanction", "recours", "débannissement", "unban request",
                   "apelación", "apelação", "einspruch"), risk=Risk.HIGH),
+    # Watches members: a staff power.
+    Configurable("surveillance", "modules.surveillance", "SurveillanceModule",
+                 ("surveillance", "surveiller", "watch member", "vigilancia", "vigilância",
+                  "überwachung"), risk=Risk.HIGH),
 )
 
 

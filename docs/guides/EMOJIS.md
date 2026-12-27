@@ -486,6 +486,12 @@ checklist of a long task, only through `utils/step_icons.py`. Bright colours tha
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
+## Surveillance
+
+| Constant | Emoji |
+|---|---|
+| `SURVEILLANCE` (module) | `<:visibility:1586731517395075228>` |
+
 ## Button colours
 
 `button_blue`, `button_grey`, `button_green`, `button_red` (`assets/emojis/buttons/`):

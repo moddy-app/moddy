@@ -71,6 +71,12 @@ class LogService:
     # Configuration
     # ------------------------------------------------------------------ #
 
+    @property
+    def surveillance(self):
+        """``bot.surveillance`` (docs/features/SURVEILLANCE.md), or ``None``."""
+        service = getattr(self.bot, "surveillance", None)
+        return service if getattr(type(service), "IS_SURVEILLANCE", False) is True else None
+
     async def module(self, guild: Optional[discord.Guild]):
         """The guild's :class:`~modules.logs.LogsModule`, or ``None``."""
         if guild is None or not getattr(self.bot, "module_manager", None):
@@ -147,15 +153,21 @@ class LogService:
         server-wide ignore lists here, so no listener has to remember to.
         """
         module = await self.module(guild)
-        if module is None or not module.is_event_logged(event):
+        logged = module is not None and module.is_event_logged(event) and not (
+            (channel is not None and module.is_ignored_channel(channel))
+            or any(u is not None and module.is_ignored_actor(u) for u in (subject, actor)))
+        # A forum surveillance relays what the logs do not say, ignore lists
+        # included (they are the logs' own setting).
+        surveillance = self.surveillance
+        watched = (guild is not None and surveillance is not None
+                   and surveillance.wants(guild.id, event)
+                   and not surveillance.is_surveillance_channel(guild.id, channel))
+        if not logged and not watched:
             return None
-        if channel is not None and module.is_ignored_channel(channel):
-            return None
-        for user in (subject, actor):
-            if user is not None and module.is_ignored_actor(user):
-                return None
 
         entry = LogEntry(event, await self.locale_for(guild))
+        entry.logged = logged
+        entry.involves(getattr(subject, "id", None), getattr(actor, "id", None))
         if subject is not None:
             entry.subject(subject)
         return entry
@@ -171,18 +183,40 @@ class LogService:
         if entry is None or entry.is_empty:
             return
         module = await self.module(guild)
-        if module is None:
+        if module is None and self.surveillance is None:
             return
+        if entry.subject_id is not None:
+            entry.involves(entry.subject_id)
 
         family = registry.merge_family(entry.event)
-        if (getattr(module, "merge_duplicates", False) and family is not None
-                and entry.subject_id is not None):
+        # An unlogged entry only exists for a surveillance: its duplicates are
+        # folded whatever the logs say.
+        merge = (getattr(module, "merge_duplicates", False) if entry.logged else True)
+        if merge and family is not None and entry.subject_id is not None:
             self._hold(guild, entry, family[0])
             return
 
-        self._dispatch(module, entry, module.destinations_for(entry.event))
+        await self._deliver(guild, module, entry, self._destinations(module, entry))
 
-    def _dispatch(self, module, entry: LogEntry, destinations) -> None:
+    @staticmethod
+    def _destinations(module, entry: LogEntry):
+        if module is None or not entry.logged:
+            return []
+        return module.destinations_for(entry.event)
+
+    async def _deliver(self, guild, module, entry: LogEntry, destinations) -> None:
+        """Relay to the surveillance posts, then write the server log."""
+        ping = None
+        surveillance = self.surveillance
+        if surveillance is not None:
+            try:
+                ping = await surveillance.deliver(self, guild, entry, destinations)
+            except Exception as e:  # noqa: BLE001 - never costs the server its log
+                logger.warning(f"[Logs] Surveillance delivery failed: {e}", exc_info=True)
+        self._dispatch(module, entry, destinations, ping=ping)
+
+    def _dispatch(self, module, entry: LogEntry, destinations, *,
+                  ping: Optional[str] = None) -> None:
         """Render once and queue the result for each destination."""
         if not destinations:
             return
@@ -200,7 +234,10 @@ class LogService:
             # discord.File objects are single-use streams; re-read them for
             # every destination so a fan-out doesn't send empty attachments.
             files = entry.files if index == 0 else _clone_files(entry.files)
-            self.dispatcher.enqueue(destination, embed, files)
+            if ping and index == 0:  # one ping per act, not one per channel
+                self.dispatcher.enqueue(destination, embed, files, ping=ping)
+            else:
+                self.dispatcher.enqueue(destination, embed, files)
 
     # ------------------------------------------------------------------ #
     # Merging one act told several times
@@ -239,26 +276,24 @@ class LogService:
         if not entries:
             return
         module = await self.module(guild)
-        if module is None:
-            return
 
         # Highest priority first; ties keep their arrival order, so the entry
         # that opened the group wins.
         entries.sort(key=lambda item: -_priority(item.event))
         winner, siblings = entries[0], entries[1:]
-        winner_destinations = module.destinations_for(winner.event)
+        winner_destinations = self._destinations(module, winner)
 
         for sibling in siblings:
-            destinations = module.destinations_for(sibling.event)
+            destinations = self._destinations(module, sibling)
             elsewhere = [d for d in destinations if d not in winner_destinations]
             if elsewhere:
-                self._dispatch(module, sibling, elsewhere)
-            if len(elsewhere) != len(destinations):
+                await self._deliver(guild, module, sibling, elsewhere)
+            if not destinations or len(elsewhere) != len(destinations):
                 # They share at least one destination: that is the duplicate the
                 # reader complained about.
                 winner.absorb(sibling)
 
-        self._dispatch(module, winner, winner_destinations)
+        await self._deliver(guild, module, winner, winner_destinations)
 
     # ------------------------------------------------------------------ #
     # Audit log

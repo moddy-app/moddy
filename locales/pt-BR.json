@@ -3936,7 +3936,11 @@
           "reports_ignore": "Denúncia ignorada",
           "reports_accept": "Denúncia aceita",
           "user_note_add": "Anotação adicionada",
-          "user_note_remove": "Anotação removida"
+          "user_note_remove": "Anotação removida",
+          "surveillance_open": "Vigilância aberta",
+          "surveillance_pause": "Vigilância pausada",
+          "surveillance_resume": "Vigilância retomada",
+          "surveillance_end": "Vigilância encerrada"
         },
         "channels": {
           "channel_create": "Canal criado",
@@ -4142,7 +4146,11 @@
           "reports_ignore": "Uma denúncia foi ignorada",
           "reports_accept": "Uma denúncia foi aceita",
           "user_note_add": "Uma anotação foi adicionada a um usuário",
-          "user_note_remove": "Uma anotação foi removida de um usuário"
+          "user_note_remove": "Uma anotação foi removida de um usuário",
+          "surveillance_open": "Uma vigilância foi aberta",
+          "surveillance_pause": "Uma vigilância foi pausada",
+          "surveillance_resume": "Uma vigilância foi retomada",
+          "surveillance_end": "Uma vigilância foi encerrada"
         },
         "channels": {
           "channel_create": "Canal criado",
@@ -5913,6 +5921,148 @@
         "title": "Recusar a apelação",
         "label": "Motivo da recusa",
         "description": "O membro vai ler."
+      }
+    },
+    "surveillance": {
+      "name": "Vigilância",
+      "description": "Acompanhe a atividade de um membro por tempo limitado",
+      "config": {
+        "title": "Vigilância",
+        "description": "Acompanhe um membro com `/vigilancia abrir`: um cargo é mencionado nos logs que o envolvem, ou tudo o que ele faz é escrito em uma publicação de fórum.",
+        "forum": {
+          "title": "Fórum",
+          "description": "Uma publicação por membro vigiado. Reserve-o para a equipe.",
+          "placeholder": "Escolha um fórum"
+        },
+        "staff_roles": {
+          "title": "Cargos autorizados",
+          "description": "Podem usar /surveillance, além de quem gerencia o servidor.",
+          "placeholder": "Apenas Gerenciar servidor"
+        },
+        "max_duration": {
+          "title": "Duração máxima",
+          "description": "Uma vigilância termina sozinha no máximo após esse prazo."
+        },
+        "retention": {
+          "title": "Retenção após o fim",
+          "description": "Depois a vigilância e a publicação são excluídas."
+        },
+        "days": "{days} dias",
+        "privacy_notice": "Você é responsável pelos dados pessoais coletados: só vigie um membro por um motivo específico e legítimo.",
+        "ping_roles": {
+          "title": "Cargos a mencionar",
+          "description": "Necessários para mencionar nos logs (módulo Logs), opcionais no fórum.",
+          "placeholder": "Sem menção"
+        }
+      },
+      "errors": {
+        "title": "Vigilância",
+        "nothing_set": "Escolha um fórum ou um cargo a mencionar.",
+        "too_many_roles": "No máximo {max} cargos.",
+        "forum_type": "Escolha um canal de fórum.",
+        "role_not_found": "Este cargo não pode ser mencionado.",
+        "staff_only": "Reservado aos cargos autorizados ou a Gerenciar servidor.",
+        "bot": "Não é possível vigiar um bot.",
+        "self": "Você não pode vigiar a si mesmo.",
+        "duration": "Informe uma duração em dias ou semanas (`7d`, `2w`), no máximo {max} dias.",
+        "nothing_usable": "Nada para vigiar: configure um fórum, ou um cargo a mencionar com o módulo Logs.",
+        "module_off": "O módulo Vigilância está pausado ou não configurado.",
+        "already_watched": "Este membro já está sendo vigiado.",
+        "too_many": "No máximo {max} vigilâncias ao mesmo tempo.",
+        "no_action": "Escolha ao menos uma ação.",
+        "no_ping_role": "Nenhum cargo a mencionar está configurado.",
+        "logs_needed": "Os logs do servidor não registram nenhuma dessas ações.",
+        "no_forum": "Nenhum fórum de vigilância configurado.",
+        "post_failed": "O Discord recusou a publicação em <#{channel}>. Verifique as permissões do Moddy.",
+        "expired": "Esta preparação expirou: use `/vigilancia abrir` novamente.",
+        "not_watched": "Este membro não está sendo vigiado.",
+        "already_paused": "A vigilância já está pausada.",
+        "not_paused": "A vigilância não está pausada.",
+        "role_not_pingable": "{role} não é mencionável: torne-o mencionável para a menção funcionar.",
+        "hierarchy": "Você não pode vigiar o dono do servidor nem um membro com cargo igual ou superior ao seu."
+      },
+      "setup": {
+        "title": "Nova vigilância",
+        "days": "{days} dias",
+        "mode": "Como ser avisado",
+        "modes": {
+          "ping": "Menção nos logs",
+          "ping_description": "O cargo é mencionado em cada log do membro",
+          "forum": "Uma publicação de fórum",
+          "forum_description": "Uma publicação com tudo o que ele faz"
+        },
+        "forum_only": "Uma publicação de fórum. A menção nos logs exige um cargo e logs que registrem essas ações.",
+        "forum_only_no_logs": "Uma publicação de fórum. Os logs não estão configurados, é a única forma.",
+        "actions": "Ações",
+        "ping_note": "{roles}: mencionados nos logs que registram essas ações.",
+        "ping": "Menção",
+        "ping_no": "Sem menção",
+        "ping_yes": "Mencionar {roles} em cada mensagem",
+        "start": "Iniciar vigilância",
+        "cancelled": "Vigilância cancelada."
+      },
+      "started": {
+        "title": "Vigilância iniciada",
+        "body": "{user} está sendo vigiado até {date}."
+      },
+      "mode_line": {
+        "ping": "Menção nos logs",
+        "forum": "Publicação de fórum, sem menção",
+        "forum_ping": "Publicação de fórum, com menção"
+      },
+      "post": {
+        "title": "Membro vigiado",
+        "member": "Membro",
+        "opened_by": "Aberta por",
+        "reason": "Motivo",
+        "actions": "Ações",
+        "ends": "Termina"
+      },
+      "status": {
+        "paused": "Vigilância pausada por {moderator}.",
+        "resumed": "Vigilância retomada por {moderator}.",
+        "ended": "Vigilância encerrada por {moderator}.",
+        "ended_auto": "Vigilância encerrada: a duração acabou."
+      },
+      "tags": {
+        "active": "Ativa",
+        "paused": "Pausada",
+        "ended": "Encerrada"
+      },
+      "list": {
+        "title": "Membros vigiados",
+        "empty": "Ninguém está sendo vigiado.",
+        "ends": "termina {date}"
+      },
+      "actions": {
+        "messages_sent": "Mensagens enviadas",
+        "messages_edited": "Mensagens editadas",
+        "messages_deleted": "Mensagens excluídas",
+        "reactions": "Reações",
+        "voice": "Canais de voz",
+        "roles": "Cargos",
+        "profile": "Apelido e avatar",
+        "arrivals": "Entradas e saídas",
+        "sanctions": "Sanções",
+        "commands": "Comandos usados",
+        "messages_published": "Mensagens publicadas",
+        "channels": "Canais",
+        "threads": "Tópicos",
+        "role_management": "Gestão de cargos",
+        "server_settings": "Configurações do servidor",
+        "invites": "Convites",
+        "expressions": "Emojis, figurinhas e sons",
+        "events": "Eventos e palcos",
+        "polls": "Enquetes",
+        "integrations": "Webhooks e aplicativos",
+        "automod_rules": "Regras do AutoMod",
+        "cases": "Casos e denúncias",
+        "all": "Todas as ações"
+      },
+      "events": {
+        "message_send": "Uma mensagem foi enviada",
+        "reaction_add": "Uma reação foi adicionada",
+        "reaction_remove": "Uma reação foi removida"
       }
     }
   },
@@ -8895,6 +9045,7 @@
       "no_warning": "Não há nenhum aviso ativo para remover.",
       "no_proof": "Não há nenhuma prova.",
       "lock_duration": "Um trancamento dura entre `1m` e `30d`.",
+      "surveillance_staff_only": "Reservado aos cargos autorizados ou a Gerenciar servidor.",
       "custom_message_unavailable": "As mensagens personalizadas não estão disponíveis no momento.",
       "custom_message_channel_type": "Não posso publicar uma mensagem neste tipo de canal.",
       "custom_message_invalid_message": "A mensagem não é válida ({field}).",
@@ -9280,6 +9431,33 @@
       "decide": {
         "description": "Aceita (a sanção é retirada) ou recusa uma apelação pendente.",
         "human": "Decidir uma apelação"
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Inicia a vigilância de um membro (apenas equipe).",
+        "human": "Vigilância de <@{user}> iniciada."
+      },
+      "pause": {
+        "description": "Pausa a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> pausada."
+      },
+      "resume": {
+        "description": "Retoma a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> retomada."
+      },
+      "end": {
+        "description": "Encerra a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> encerrada."
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo Vigilância (fórum, cargo mencionado, cargos autorizados, durações): estado, ajustes e o que pode ser alterado. Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Vigilância (fórum, cargo mencionado, cargos autorizados, durações), com as mesmas verificações do /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Vigilância. Para quem gerencia o servidor."
       }
     },
     "custom_messages": {
