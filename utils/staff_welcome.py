@@ -62,6 +62,6 @@ async def welcome_staff_member(bot, user_id: int, roles: List[str], actor_id: in
         await bot.notifications.send_dm(
             user, content=content, view=view, locale=locale,
             source=NotificationSource.service(
-                "moddy_team", author=ContentAuthor.MODDY, actor_id=actor_id))
+                "moddy", author=ContentAuthor.MODDY, actor_id=actor_id))
     except Exception as exc:  # noqa: BLE001 - closed DMs or no service: the rank stands
         logger.info("Welcome DM to %s not sent: %s", user_id, exc)

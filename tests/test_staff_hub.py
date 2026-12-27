@@ -627,7 +627,7 @@ async def test_joining_the_team_sends_the_welcome_dm():
     assert "`@Moddy t.help`" in _texts(kwargs["view"])
     assert "Moddy Max" in _texts(kwargs["view"])
     assert f"moddy:staffpage:open:{TARGET}" in _ids(kwargs["view"].children)
-    assert kwargs["source"].service_id == "moddy_team"
+    assert kwargs["source"].service_id == "moddy"
 
 
 async def test_a_closed_dm_does_not_undo_the_rank():

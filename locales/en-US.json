@@ -8299,9 +8299,9 @@
       "title": "Welcome to the Moddy Team",
       "intro": "You are now part of the team behind Moddy. Glad to have you with us!",
       "roles": "Your roles",
-      "tools": "Write `{bot} t.help` to see everything you can do.",
-      "page": "You also have your page on moddy.app/team: introduce yourself and add your links.",
-      "max": "You also have **Moddy Max**, free for everyone in the team."
+      "tools": "To see what you can do, write `{bot} t.help`.",
+      "page": "Introduce yourself on your moddy.app/team page and add your links.",
+      "max": "**Moddy Max** is free for everyone in the team."
     }
   },
   "transcription": {

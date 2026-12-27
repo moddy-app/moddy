@@ -39,7 +39,7 @@ themselves (`m.unrank`, `mod.interserver_delete`) still do.
 ## Welcome message
 
 Someone entering the team (`m.rank` or the member panel, not a role change) gets
-a DM from the Moddy Team (`utils/staff_welcome.py`): their roles, `t.help`, and a
+a DM from Moddy (`utils/staff_welcome.py`): their roles, `t.help`, and a
 button opening their page on moddy.app/team.
 
 ## Roles
