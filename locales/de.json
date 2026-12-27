@@ -6431,6 +6431,8 @@
           "manager": "Verwaltet von",
           "no_manager": "Nur Administratoren",
           "whole_card": "Gilt für die ganze Karte.",
+          "pole_roles": "Gemeinsame Rollen der Abteilung",
+          "pole_roles_note": "Alle in der Abteilung erhalten sie und verlieren sie beim Verlassen.",
           "pole": "Abteilung",
           "change_role": "Andere Rolle wählen",
           "remove": "Diesen Rang entfernen"
@@ -6443,7 +6445,8 @@
           "reason": "Begründung Pflicht",
           "announce": "Ankündigungskanal (Neuzugänge und Beförderungen)",
           "log": "Protokollkanal (alle Änderungen)",
-          "staff_role": "Gemeinsame Rolle des Teams"
+          "staff_roles": "Gemeinsame Rollen des Teams",
+          "staff_roles_note": "Jedes Teammitglied erhält sie und verliert sie beim Verlassen des Teams."
         },
         "absences": {
           "title": "Abwesenheiten",

@@ -20,6 +20,7 @@ MAX_ABSENCE_DAYS = 365
 DEFAULT_MAX_DAYS = 60
 MAX_REASON = 500
 MAX_POSITION = 20_000
+MAX_COMMON_ROLES = 5          # shared by the whole team, or by one pole
 
 ADD_POST, PROMOTE, DEMOTE, REMOVE_POST, DISMISS = (
     "add_post", "promote", "demote", "remove_post", "dismiss")
@@ -37,6 +38,11 @@ def _int(value: Any) -> Optional[int]:
         return None
 
 
+def _role_list(raw: Any) -> List[int]:
+    values = raw if isinstance(raw, list) else [raw]
+    return list(dict.fromkeys(r for r in map(_int, values) if r))[:MAX_COMMON_ROLES]
+
+
 def default_config() -> Dict[str, Any]:
     return normalize_config(None)
 
@@ -45,7 +51,8 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
     """The stored JSON with every key present and snowflakes as ints."""
     raw = raw if isinstance(raw, dict) else {}
     poles = [{"id": str(p["id"]), "name": str(p.get("name") or "")[:MAX_NAME],
-              "color": p.get("color") if isinstance(p.get("color"), int) else None}
+              "color": p.get("color") if isinstance(p.get("color"), int) else None,
+              "role_ids": _role_list(p.get("role_ids"))}
              for p in raw.get("poles") or [] if isinstance(p, dict) and p.get("id")]
     ladders = []
     for item in raw.get("ladders") or []:
@@ -71,7 +78,8 @@ def normalize_config(raw: Any) -> Dict[str, Any]:
     return {
         "poles": poles,
         "ladders": ladders,
-        "staff_role_id": _int(raw.get("staff_role_id")),
+        # ``staff_role_id``: the single role of the first version.
+        "staff_role_ids": _role_list(raw.get("staff_role_ids") or raw.get("staff_role_id")),
         "ranks": {
             "enabled": ranks.get("enabled", True) is not False,
             "announce_channel_id": _int(ranks.get("announce_channel_id")),
@@ -111,6 +119,18 @@ def find_grade(config, grade_id) -> Optional[Tuple[Dict[str, Any], Dict[str, Any
 
 def grade_role_ids(config) -> Set[int]:
     return {g["role_id"] for l in config["ladders"] for g in l["grades"]}
+
+
+def common_role_ids(config, ladders: Iterable[Dict[str, Any]]) -> List[int]:
+    """Roles someone with a post in each of ``ladders`` has on top of their
+    grades: those of the whole team, and those of every pole they are in."""
+    ladders = list(ladders)
+    if not ladders:
+        return []
+    poles = {l["pole_id"] for l in ladders}
+    roles = [*config["staff_role_ids"],
+             *(r for p in config["poles"] if p["id"] in poles for r in p["role_ids"])]
+    return list(dict.fromkeys(roles))
 
 
 @dataclass(frozen=True)
@@ -226,27 +246,11 @@ def set_next(config, grade_id: str, next_id: Optional[str]) -> None:
     at = find_grade(config, next_id)[2] + 1
     host["grades"][at:at] = moved
     _drop_empty(config)
-    _make_room(config, host, len(moved))
     under = grades_under(config, [g["id"] for g in moved])
     for other in config["ladders"]:
         if (host["pole_id"] and other["grades"][0]["id"] in under
                 and other["pole_id"] in (None, ladder["pole_id"])):
             other["pole_id"] = host["pole_id"]
-
-
-def _make_room(config, host, added: int) -> None:
-    """A card put by hand that grew pushes down the ones it would now cover.
-
-    Row, card and gap sizes are those of the chart (core/staff/chart.py)."""
-    if "x" not in host:
-        return
-    old_bottom = host["y"] + (len(host["grades"]) - added) * 56
-    below = [l for l in config["ladders"] if l is not host and "x" in l
-             and abs(l["x"] - host["x"]) < 272 and l["y"] >= old_bottom]
-    push = added * 56 + 16 - (min((l["y"] for l in below), default=0) - old_bottom)
-    if below and push > 0:
-        for ladder in below:
-            ladder["y"] += push
 
 
 def set_manager(config, ladder, grade_id: Optional[str]) -> None:
@@ -273,6 +277,26 @@ def set_pole(config, ladder, pole_id: Optional[str]) -> None:
     for other in config["ladders"]:
         if other is ladder or (other["grades"][0]["id"] in under and other["pole_id"] in before):
             other["pole_id"] = pole_id
+
+
+def join_pole(config, ladder, pole_id: Optional[str], position) -> None:
+    """``set_pole``, but a grade on its own takes its place among the grades of
+    the pole, in the order of the Discord roles (``position(role_id)``)."""
+    alone = (len(ladder["grades"]) == 1 and not ladder["manager_grade_id"]
+             and not any(l["manager_grade_id"] == ladder["grades"][0]["id"]
+                         for l in config["ladders"]))
+    others = [(position(g["role_id"]), l, g) for l in config["ladders"]
+              if l is not ladder and pole_id and l["pole_id"] == pole_id for g in l["grades"]]
+    if not alone or not others:
+        set_pole(config, ladder, pole_id)
+        return
+    grade = ladder["grades"][0]
+    height = position(grade["role_id"])
+    lower = [o for o in others if o[0] < height]
+    _, host, near = (max(lower, key=lambda o: o[0]) if lower
+                     else min(others, key=lambda o: o[0]))
+    config["ladders"].remove(ladder)
+    host["grades"].insert(host["grades"].index(near) + (0 if lower else 1), grade)
 
 
 def remove_grade(config, grade_id: str) -> None:
@@ -302,6 +326,13 @@ def config_problem(config) -> Optional[str]:
             if grade["role_id"] in roles:
                 return "staff_duplicate_role"
             roles.add(grade["role_id"])
+    # Two poles may share a role; nothing else can be used twice.
+    shared = {r for p in config["poles"] for r in p["role_ids"]}
+    for group in (config["staff_role_ids"], shared,
+                  [r for r in (config["absences"]["absent_role_id"],) if r]):
+        if roles & set(group):
+            return "staff_duplicate_role"
+        roles |= set(group)
     for ladder in config["ladders"]:
         seen = {ladder["id"]}
         current = ladder
@@ -321,8 +352,8 @@ def config_problem(config) -> Optional[str]:
 def managed_roles_of_config(config) -> Set[int]:
     """Every role the config makes Moddy hand out."""
     roles = grade_role_ids(config)
-    roles |= {r for r in (config["staff_role_id"], config["absences"]["absent_role_id"]) if r}
-    return roles
+    roles |= {*config["staff_role_ids"], *(r for p in config["poles"] for r in p["role_ids"])}
+    return roles | {r for r in (config["absences"]["absent_role_id"],) if r}
 
 
 def added_role_ids(previous, new) -> Set[int]:
@@ -330,17 +361,21 @@ def added_role_ids(previous, new) -> Set[int]:
     before = {(g["id"], g["role_id"]) for l in previous["ladders"] for g in l["grades"]}
     added = {g["role_id"] for l in new["ladders"] for g in l["grades"]
              if (g["id"], g["role_id"]) not in before}
-    for old, cur in ((previous["staff_role_id"], new["staff_role_id"]),
-                     (previous["absences"]["absent_role_id"], new["absences"]["absent_role_id"])):
-        if cur and cur != old:
-            added.add(cur)
+    added |= set(new["staff_role_ids"]) - set(previous["staff_role_ids"])
+    poles = {p["id"]: p["role_ids"] for p in previous["poles"]}
+    for pole in new["poles"]:
+        added |= set(pole["role_ids"]) - set(poles.get(pole["id"], ()))
+    absent = new["absences"]["absent_role_id"]
+    if absent and absent != previous["absences"]["absent_role_id"]:
+        added.add(absent)
     return added
 
 
 def reshaped_role_ids(previous, new) -> Set[int]:
     """Roles of every new or modified ladder (grades, their order or role, its
     manager) and of the ladders below them (SPEC §8, same rule as the backend).
-    Names, colours, poles and the display order are free."""
+    Joining a pole counts for the common roles it brings. Names, colours and the
+    display order are free."""
     def shape(ladder):
         return (tuple((g["id"], g["role_id"]) for g in ladder["grades"]),
                 ladder["manager_grade_id"])
@@ -353,7 +388,11 @@ def reshaped_role_ids(previous, new) -> Set[int]:
         if below <= changed:
             break
         changed |= below
-    return {g["role_id"] for l in new["ladders"] if l["id"] in changed for g in l["grades"]}
+    brought = {l["id"]: set(common_role_ids(previous, [l])) for l in previous["ladders"]}
+    joined = {r for l in new["ladders"]
+              for r in set(common_role_ids(new, [l])) - brought.get(l["id"], set())}
+    return joined | {g["role_id"] for l in new["ladders"] if l["id"] in changed
+                     for g in l["grades"]}
 
 
 # ------------------------------------------------------------------ actions
@@ -369,6 +408,8 @@ class Plan:
     ladder: Optional[Dict[str, Any]] = None
     from_grade: Optional[Dict[str, Any]] = None
     to_grade: Optional[Dict[str, Any]] = None
+    #: Part of ``add`` shared by the team or a pole: a deleted one is skipped.
+    common: List[int] = field(default_factory=list)
     #: Ladders whose rank the actor must manage.
     ladders: List[Dict[str, Any]] = field(default_factory=list)
 
@@ -382,15 +423,19 @@ def plan(config, role_ids: Iterable[int], kind: str, *, ladder_id: Optional[str]
     """The role changes of ``kind`` for someone holding ``role_ids``."""
     role_ids = set(role_ids)
     posts = posts_of(config, role_ids)
-    staff_role = config["staff_role_id"]
+
+    def common(ladders) -> Tuple[List[int], List[int]]:
+        """Common roles to give and to take back once the posts are ``ladders``."""
+        after = common_role_ids(config, ladders)
+        before = common_role_ids(config, [p.ladder for p in posts])
+        return ([r for r in after if r not in role_ids],
+                [r for r in before if r in role_ids and r not in after])
 
     if kind == DISMISS:
         if not posts:
             return _refused("not_in_team")
         remove = [r for p in posts for r in (p.grade["role_id"], *p.extra_role_ids)]
-        if staff_role in role_ids:
-            remove.append(staff_role)
-        return Plan(kind="dismissed", remove=remove, ladders=[p.ladder for p in posts])
+        return Plan(kind="dismissed", remove=remove + common([])[1], ladders=[p.ladder for p in posts])
 
     target = find_grade(config, grade_id) if grade_id else None
     if grade_id and target is None:
@@ -405,21 +450,17 @@ def plan(config, role_ids: Iterable[int], kind: str, *, ladder_id: Optional[str]
             return _refused("already_has_post")
         index = target[2] if target else len(ladder["grades"]) - 1
         grade = ladder["grades"][index]
-        add = [grade["role_id"]]
-        if staff_role and staff_role not in role_ids:
-            add.append(staff_role)
-        return Plan(kind="post_added" if posts else "hired", add=add, ladder=ladder,
-                    to_grade=grade, ladders=[ladder])
+        shared, _ = common([ladder, *(p.ladder for p in posts)])
+        return Plan(kind="post_added" if posts else "hired", add=[grade["role_id"], *shared],
+                    common=shared, ladder=ladder, to_grade=grade, ladders=[ladder])
 
     if post is None:
         return _refused("not_in_team")
     current = [post.grade["role_id"], *post.extra_role_ids]
 
     if kind == REMOVE_POST:
-        remove = list(current)
-        if len(posts) == 1 and staff_role in role_ids:
-            remove.append(staff_role)
-        return Plan(kind="post_removed", remove=remove, ladder=ladder,
+        _, shared = common([p.ladder for p in posts if p is not post])
+        return Plan(kind="post_removed", remove=current + shared, ladder=ladder,
                     from_grade=post.grade, ladders=[ladder])
 
     if kind not in (PROMOTE, DEMOTE):
@@ -434,7 +475,9 @@ def plan(config, role_ids: Iterable[int], kind: str, *, ladder_id: Optional[str]
         if not 0 <= index < len(ladder["grades"]):
             return _refused("no_higher" if up else "no_lower")
     grade = ladder["grades"][index]
-    return Plan(kind="promoted" if up else "demoted", add=[grade["role_id"]],
+    shared, _ = common([p.ladder for p in posts])
+    return Plan(kind="promoted" if up else "demoted", add=[grade["role_id"], *shared],
+                common=shared,
                 remove=[r for r in current if r != grade["role_id"]], ladder=ladder,
                 from_grade=post.grade, to_grade=grade, ladders=[ladder])
 

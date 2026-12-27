@@ -20,7 +20,7 @@ covered: staff warnings, activity quotas, reviews (the history can host them).
 ## Config (`guilds.data.modules.staff`)
 
 `poles` (≤ 10), `ladders` (≤ 30, grades highest first, one role per grade, 50 grades
-in total, `manager_grade_id`, depth ≤ 8, no loop), `staff_role_id`, `ranks`,
+in total, `manager_grade_id`, depth ≤ 8, no loop), `staff_role_ids` and `poles[].role_ids` (common roles, 5 each: given with the first post of the team / of the department, taken back with the last; a role added later is given to the people already there, `give_common_roles`), `ranks`,
 `absences`. The module is active with at least one ladder. Roles are numbers in the
 database, strings in the API.
 

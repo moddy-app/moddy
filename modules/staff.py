@@ -43,6 +43,9 @@ class StaffPole(BaseModel):
     id: str = Field(..., max_length=16, description="Stable id (pl_xxxxxxxx).")
     name: str = Field("", max_length=rules.MAX_NAME, description="Name of the department.")
     color: Optional[int] = Field(None, ge=0, le=0xFFFFFF, description="Its colour.")
+    role_ids: List[cs.Snowflake] = Field(
+        default_factory=list, max_length=rules.MAX_COMMON_ROLES,
+        description="Roles shared by everyone in the department.")
 
 
 class StaffGrade(BaseModel):
@@ -98,8 +101,9 @@ class StaffConfig(BaseModel):
                                    description="Departments.")
     ladders: List[StaffLadder] = Field(default_factory=list, max_length=rules.MAX_LADDERS,
                                        description="Progressions, in display order.")
-    staff_role_id: Optional[cs.Snowflake] = Field(
-        None, description="Role shared by the whole staff.")
+    staff_role_ids: List[cs.Snowflake] = Field(
+        default_factory=list, max_length=rules.MAX_COMMON_ROLES,
+        description="Roles shared by the whole staff.")
     ranks: StaffRanks = Field(default_factory=StaffRanks, description="Rank changes.")
     absences: StaffAbsences = Field(default_factory=StaffAbsences, description="Absences.")
 
@@ -140,6 +144,10 @@ class StaffModule(ModuleBase):
             self.config = config_data
             self.settings = rules.normalize_config(config_data)
             self.enabled = bool(self.settings["ladders"])
+            if self.bot is not None:
+                from services.staff_service import get_service
+
+                get_service(self.bot).config_loaded(self.guild_id, self.settings)
             return True
         except Exception as e:
             logger.error(f"Error loading staff config: {e}", exc_info=True)

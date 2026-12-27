@@ -93,7 +93,7 @@ STORED = {
         "sections": [{"title": "Your sanction", "questions": ["What happened?"]}],
         "reviewer_role_ids": [ROLE_LOW], "ping_role_ids": [], "sanction_types": ["ban"]},
     "staff": {
-        "poles": [], "staff_role_id": None,
+        "poles": [], "staff_role_ids": [],
         "ladders": [{"id": "l_0a1b2c3d", "pole_id": None, "manager_grade_id": None,
                      "grades": [{"id": "g_0a1b2c3d", "role_id": ROLE_LOW}]}],
         "ranks": {"enabled": True, "announce_channel_id": None, "log_channel_id": None,

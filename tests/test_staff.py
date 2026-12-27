@@ -53,7 +53,7 @@ def test_plan(roles, kind, kwargs, code):
 
 
 def test_dismiss_removes_every_post_and_the_staff_role():
-    plan = rules.plan(_config(staff_role_id=99), [MOD, ANIM, 99], rules.DISMISS)
+    plan = rules.plan(_config(staff_role_ids=[99]), [MOD, ANIM, 99], rules.DISMISS)
     assert plan.code is None and set(plan.remove) == {MOD, ANIM, 99} and not plan.add
 
 
@@ -109,3 +109,95 @@ def test_absence_dates():
     assert rules.absence_period("28/12/2026", "27/12/2026", max_days=0, now=now)[0] \
         == "absence_invalid_dates"
     assert rules.absence_period("", "28/03/2027", max_days=60, now=now)[0] == "absence_too_long"
+
+
+def _with_common(**kwargs):
+    config = _config(staff_role_ids=[99], **kwargs)
+    config["poles"] = [{"id": "p1", "name": "A", "color": None, "role_ids": [70, 71]},
+                       {"id": "p2", "name": "B", "color": None, "role_ids": [71]}]
+    by_id = {l["id"]: l for l in config["ladders"]}
+    by_id["l_mod"]["pole_id"], by_id["l_anim"]["pole_id"] = "p1", "p2"
+    return config
+
+
+def test_common_roles_follow_the_team_and_the_poles():
+    config = _with_common()
+    hired = rules.plan(config, [], rules.ADD_POST, ladder_id="l_mod", grade_id="g_trial")
+    assert hired.add == [TRIAL, 99, 70, 71] and hired.common == [99, 70, 71]
+    # Leaving one pole keeps the role the other one shares, and the team's.
+    left = rules.plan(config, [MOD, ANIM, 99, 70, 71], rules.REMOVE_POST, ladder_id="l_mod")
+    assert set(left.remove) == {MOD, 70}
+    # A promotion gives back what is missing, and takes nothing common away.
+    up = rules.plan(config, [TRIAL, 99], rules.PROMOTE, ladder_id="l_mod")
+    assert set(up.add) == {MOD, 70, 71} and up.remove == [TRIAL]
+
+
+def test_common_roles_cannot_be_grades_but_two_poles_can_share_one():
+    assert rules.config_problem(_with_common()) is None
+    for role in (MOD, 99):
+        config = _with_common()
+        config["poles"][0]["role_ids"] = [role]
+        assert rules.config_problem(config) == "staff_duplicate_role"
+
+
+def test_joining_a_pole_concerns_the_roles_it_brings():
+    after = _with_common()
+    before = _with_common()
+    next(l for l in before["ladders"] if l["id"] == "l_anim")["pole_id"] = None
+    assert rules.reshaped_role_ids(before, after) == {71}
+
+
+def test_the_single_role_of_the_first_version_is_read():
+    assert rules.normalize_config({"staff_role_id": "5"})["staff_role_ids"] == [5]
+
+
+def test_a_new_common_role_is_given_to_the_current_team():
+    import asyncio
+    import types
+    from services.staff_service import StaffService
+
+    given, spawned = [], []
+
+    class Person:
+        bot, display_name, id = False, "a", 7
+        roles = [types.SimpleNamespace(id=MOD)]
+
+        async def add_roles(self, *roles, reason):
+            given.extend(r.id for r in roles)
+
+    guild = types.SimpleNamespace(
+        me=types.SimpleNamespace(guild_permissions=types.SimpleNamespace(manage_roles=True)),
+        # 71 was deleted on Discord: skipped.
+        get_role=lambda r: None if r == 71 else types.SimpleNamespace(id=r, is_assignable=lambda: True))
+    config = _with_common()
+    bot = types.SimpleNamespace(get_guild=lambda _: guild,
+                                spawn=lambda coro, name=None: spawned.append(coro))
+    service = StaffService(bot)
+
+    async def read(_):
+        return config, False
+
+    async def team(_guild, _config):
+        return [(Person(), rules.posts_of(config, [MOD]))]
+    service.config, service.team_members = read, team
+
+    before = _with_common()
+    before["poles"][0]["role_ids"] = []
+    service.config_loaded(1, before)
+    service.config_loaded(1, before)
+    assert not spawned                       # start-up and unrelated saves do nothing
+    service.config_loaded(1, config)
+    asyncio.run(spawned[0])
+    assert given == [99, 70]
+
+
+def test_a_grade_joining_a_pole_follows_the_discord_order():
+    config = _with_common()
+    for role in (8, 9):
+        rules.add_grades(config, [role])
+    heights = {LEAD: 30, MOD: 20, TRIAL: 10, 8: 15, 9: 5}
+    for role in (8, 9):
+        ladder = next(l for l in config["ladders"] if l["grades"][0]["role_id"] == role)
+        rules.join_pole(config, ladder, "p1", heights.get)
+    mod = rules.ladder_by_id(config, "l_mod")
+    assert [g["role_id"] for g in mod["grades"]] == [LEAD, MOD, 8, TRIAL, 9]

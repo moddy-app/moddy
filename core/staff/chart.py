@@ -151,6 +151,91 @@ def _auto_layout(config: Dict[str, Any]) -> Layout:
     return Layout(cards, rows, wires, boxes, 0, 0, edge if poles else right, bottom)
 
 
+def _overlap(a, b, gap: float) -> bool:
+    return (a[0] < b[0] + b[2] + gap and b[0] < a[0] + a[2] + gap
+            and a[1] < b[1] + b[3] + gap and b[1] < a[1] + a[3] + gap)
+
+
+def _frames(ladders, placed) -> List[Any]:
+    """(pole, members, box) of every branch of a pole: its cards, and the poles
+    inside it, which come after it (drawn over it)."""
+    owner = {g["id"]: l for l in ladders for g in l["grades"]}
+
+    def parent(ladder):
+        return owner.get(ladder["manager_grade_id"])
+
+    frames: List[Any] = []
+    seen = set()
+
+    def surround(roots, pole):
+        inside, members, at = [], [], len(frames)
+        frames.append(None)
+
+        def visit(ladder):
+            if ladder["id"] in seen:
+                return
+            seen.add(ladder["id"])
+            members.append(ladder["id"])
+            inside.append(placed[ladder["id"]])
+            under = [l for l in ladders if parent(l) is ladder and l["id"] not in seen]
+            for child in under:
+                if child["pole_id"] == pole:
+                    visit(child)
+            for other in dict.fromkeys(l["pole_id"] for l in under):
+                if other and other != pole:
+                    _, nested, box = surround([l for l in under if l["pole_id"] == other], other)
+                    inside.append(box)
+                    members.extend(nested)
+
+        for root in roots:
+            visit(root)
+        x, y = min(b[0] for b in inside) - PAD, min(b[1] for b in inside) - POLE_TOP
+        frames[at] = (pole, members, (x, y, max(b[0] + b[2] for b in inside) + PAD - x,
+                                      max(b[1] + b[3] for b in inside) + PAD - y))
+        return frames[at]
+
+    def depth(ladder):
+        level = 0
+        while (ladder := parent(ladder)) and level < 50:
+            level += 1
+        return level
+
+    starts = [l for l in ladders if l["pole_id"]
+              and (parent(l) or {}).get("pole_id") != l["pole_id"]]
+    for ladder in sorted(starts, key=depth):
+        if ladder["id"] not in seen:
+            surround([l for l in starts if l["pole_id"] == ladder["pole_id"]
+                      and parent(l) is parent(ladder) and l["id"] not in seen], ladder["pole_id"])
+    return frames
+
+
+def _spread(ladders, placed) -> None:
+    """Nothing overlaps: the lower of two blocks (a card, or a pole with all it
+    holds) goes down. Port of ``spread``; the dashboard saves clean positions, so
+    this only acts after a change made from ``/config``."""
+    for _ in range(300):
+        frames = _frames(ladders, placed)
+        units = [(members, box, True) for _, members, box in frames]
+        units += [([l["id"]], placed[l["id"]], False) for l in ladders]
+
+        def container(unit):
+            own = set(unit[0])
+            around = [i for i, f in enumerate(frames) if own <= set(f[1])
+                      and (not unit[2] or len(f[1]) > len(own))]
+            return min(around, key=lambda i: len(frames[i][1]), default=None)
+
+        units = sorted(((u, container(u)) for u in units), key=lambda pair: pair[0][1][1])
+        hit = next(((a, b) for i, (a, inside) in enumerate(units) for b, other in units[i + 1:]
+                    if inside == other and _overlap(a[1], b[1], GAP - 1)), None)
+        if hit is None:
+            return
+        upper, lower = hit
+        down = upper[1][1] + upper[1][3] + GAP - lower[1][1]
+        for ident in lower[0]:
+            x, y, w, h = placed[ident]
+            placed[ident] = (x, y + down, w, h)
+
+
 def _free_layout(config: Dict[str, Any]) -> Layout:
     """Every card where it was put; the new ones next to their manager."""
     ladders = config["ladders"]
@@ -182,7 +267,8 @@ def _free_layout(config: Dict[str, Any]) -> Layout:
             y = hit[1] + hit[3] + GAP
         placed[ladder["id"]] = (x, y, CARD, h)
 
-    wires = []
+    _spread(ladders, placed)
+    wires, detour = [], float("inf")
     for ladder in ladders:
         manager = parent(ladder)
         if manager is None or manager is ladder:
@@ -190,6 +276,15 @@ def _free_layout(config: Dict[str, Any]) -> Layout:
         ax, ay, aw, ah = placed[manager["id"]]
         bx, by, bw, bh = placed[ladder["id"]]
         if bx < ax + aw and ax < bx + bw:            # one under the other
+            start, stop = sorted((ax + aw / 2, bx + bw / 2))
+            between = any(c[0] < stop and start < c[0] + c[2] and min(ay, by) < c[1] < max(ay, by)
+                          for i, c in placed.items() if i not in (manager["id"], ladder["id"]))
+            if ax == bx or between:                  # around, by the left
+                y1 = ay + owner[ladder["manager_grade_id"]][1] * ROW + ROW / 2
+                y2 = by + bh / 2
+                detour = min(detour, ax - 36, bx - 36)
+                wires.append((ax, y1, ax - 44, y1, bx - 44, y2, bx, y2))
+                continue
             top, end = (ay + ah, by) if by > ay else (ay, by + bh)
             middle = (top + end) / 2
             wires.append((ax + aw / 2, top, ax + aw / 2, middle, bx + bw / 2, middle,
@@ -200,51 +295,9 @@ def _free_layout(config: Dict[str, Any]) -> Layout:
                                 ay + owner[ladder["manager_grade_id"]][1] * ROW + ROW / 2,
                                 bx if right else bx + bw, by + bh / 2))
 
-    poles: List[Any] = []
-    seen = set()
-
-    def surround(roots, pole):
-        """A rectangle around these cards, what they manage in the pole and the
-        poles inside it (drawn after, over it)."""
-        inside, at = [], len(poles)
-        poles.append(None)
-
-        def visit(ladder):
-            if ladder["id"] in seen:
-                return
-            seen.add(ladder["id"])
-            inside.append(placed[ladder["id"]])
-            under = [l for l in ladders if parent(l) is ladder and l["id"] not in seen]
-            for child in under:
-                if child["pole_id"] == pole:
-                    visit(child)
-            for other in dict.fromkeys(l["pole_id"] for l in under):
-                if other and other != pole:
-                    inside.append(surround([l for l in under if l["pole_id"] == other], other))
-
-        for root in roots:
-            visit(root)
-        x, y = min(b[0] for b in inside) - PAD, min(b[1] for b in inside) - POLE_TOP
-        box = (x, y, max(b[0] + b[2] for b in inside) + PAD - x,
-               max(b[1] + b[3] for b in inside) + PAD - y)
-        poles[at] = (pole, *box, False)
-        return box
-
-    def depth(ladder):
-        level = 0
-        while (ladder := parent(ladder)) and level < 50:
-            level += 1
-        return level
-
-    starts = [l for l in ladders if l["pole_id"]
-              and (parent(l) or {}).get("pole_id") != l["pole_id"]]
-    for ladder in sorted(starts, key=depth):
-        if ladder["id"] not in seen:
-            surround([l for l in starts if l["pole_id"] == ladder["pole_id"]
-                      and parent(l) is parent(ladder) and l["id"] not in seen], ladder["pole_id"])
-
+    poles = [(pole, *box, False) for pole, _, box in _frames(ladders, placed)]
     boxes = [*placed.values(), *(p[1:5] for p in poles)]
-    left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    left, top = min(detour, *(b[0] for b in boxes)), min(b[1] for b in boxes)
     right, bottom = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
     used = {l["pole_id"] for l in ladders}
     for pole in config["poles"]:

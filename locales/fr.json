@@ -6431,6 +6431,8 @@
           "manager": "Géré par",
           "no_manager": "Les administrateurs seulement",
           "whole_card": "Vaut pour toute la carte.",
+          "pole_roles": "Rôles communs du pôle",
+          "pole_roles_note": "Donnés à tous les membres du pôle, retirés quand ils le quittent.",
           "pole": "Pôle",
           "change_role": "Choisir un autre rôle",
           "remove": "Retirer ce grade"
@@ -6443,7 +6445,8 @@
           "reason": "Motif obligatoire",
           "announce": "Salon des annonces (arrivées et promotions)",
           "log": "Salon du journal (tous les changements)",
-          "staff_role": "Rôle commun à toute l'équipe"
+          "staff_roles": "Rôles communs à toute l'équipe",
+          "staff_roles_note": "Donnés à chaque staff, retirés quand il quitte l'équipe."
         },
         "absences": {
           "title": "Absences",

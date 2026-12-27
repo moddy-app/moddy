@@ -6431,6 +6431,8 @@
           "manager": "Gestionado por",
           "no_manager": "Solo los administradores",
           "whole_card": "Se aplica a toda la tarjeta.",
+          "pole_roles": "Roles comunes del departamento",
+          "pole_roles_note": "Se dan a todos los miembros del departamento y se retiran cuando lo dejan.",
           "pole": "Departamento",
           "change_role": "Elegir otro rol",
           "remove": "Retirar este grado"
@@ -6443,7 +6445,8 @@
           "reason": "Motivo obligatorio",
           "announce": "Canal de anuncios (entradas y ascensos)",
           "log": "Canal de registro (todos los cambios)",
-          "staff_role": "Rol común a todo el equipo"
+          "staff_roles": "Roles comunes a todo el equipo",
+          "staff_roles_note": "Se dan a cada miembro del equipo y se retiran cuando lo deja."
         },
         "absences": {
           "title": "Ausencias",

@@ -75,6 +75,8 @@ class StaffService:
     def __init__(self, bot):
         self.bot = bot
         self._locks: Dict[Tuple[int, int], asyncio.Lock] = {}
+        #: Last known common roles of each ladder, to notice a new one.
+        self._common: Dict[int, Dict[str, set]] = {}
 
     @property
     def db(self):
@@ -166,7 +168,7 @@ class StaffService:
         for role_id in stake:
             role = guild.get_role(role_id)
             if role is None:
-                if role_id in plan.add:
+                if role_id in plan.add and role_id not in plan.common:
                     return rules.Plan(code="role_missing")
                 continue
             if not role.is_assignable():
@@ -221,7 +223,7 @@ class StaffService:
 
     async def _apply_roles(self, guild, target, plan: rules.Plan) -> Optional[str]:
         """New roles first, then the old ones. A refused removal is rolled back."""
-        add = [guild.get_role(r) for r in plan.add]
+        add = [r for r in (guild.get_role(r) for r in plan.add) if r is not None]
         remove = [r for r in (guild.get_role(r) for r in plan.remove) if r is not None]
         try:
             if add:
@@ -314,6 +316,43 @@ class StaffService:
                                          grade_id=grade_id, reason=reason, source="recruitment")
         return code
 
+    # ------------------------------------------------------- common roles
+
+    def config_loaded(self, guild_id: int, config) -> None:
+        """Called on every load of the config. A common role added since the last
+        one is given to the people already in the team."""
+        now = {l["id"]: set(rules.common_role_ids(config, [l])) for l in config["ladders"]}
+        before = self._common.get(guild_id)
+        self._common[guild_id] = now
+        if before is not None and any(roles - before.get(ident, roles)
+                                      for ident, roles in now.items()):
+            self.bot.spawn(self.give_common_roles(guild_id), name="staff-common-roles")
+
+    async def give_common_roles(self, guild_id: int) -> int:
+        """Give everyone in the team the common roles they lack. Never removes one:
+        a role taken out of the config may have been given for something else."""
+        guild = self.bot.get_guild(guild_id)
+        async with self._lock(guild_id, 0):
+            config, paused = await self.config(guild_id)
+            if paused or guild is None or not guild.me.guild_permissions.manage_roles:
+                return 0
+            given = 0
+            for member, posts in await self.team_members(guild, config) or []:
+                held = set(_role_ids(member))
+                roles = [guild.get_role(r)
+                         for r in rules.common_role_ids(config, [p.ladder for p in posts])
+                         if r not in held]
+                roles = [r for r in roles if r is not None and r.is_assignable()]
+                if not roles:
+                    continue
+                try:
+                    await member.add_roles(*roles, reason=AUDIT_REASON)
+                    given += 1
+                except discord.HTTPException as exc:
+                    logger.info("Common staff roles not given to %s in %s: %s",
+                                member.id, guild_id, exc)
+            return given
+
     # ----------------------------------------------------------- absences
 
     async def declare_absence(self, guild, member, *, start: str, end: str,
@@ -324,7 +363,7 @@ class StaffService:
                 absences["approval_required"] and not absences["channel_id"]):
             return "inactive", None
         roles = _role_ids(member)
-        if not rules.posts_of(config, roles) and config["staff_role_id"] not in roles:
+        if not rules.posts_of(config, roles) and not set(config["staff_role_ids"]) & set(roles):
             return "not_in_team", None
         code, starts, ends = rules.absence_period(start, end, max_days=absences["max_days"],
                                                   now=_now())

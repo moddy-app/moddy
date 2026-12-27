@@ -6431,6 +6431,8 @@
           "manager": "Managed by",
           "no_manager": "Administrators only",
           "whole_card": "Applies to the whole card.",
+          "pole_roles": "Roles shared by the department",
+          "pole_roles_note": "Given to everyone in the department, removed when they leave it.",
           "pole": "Department",
           "change_role": "Pick another role",
           "remove": "Remove this rank"
@@ -6443,7 +6445,8 @@
           "reason": "Reason required",
           "announce": "Announcement channel (arrivals and promotions)",
           "log": "Log channel (every change)",
-          "staff_role": "Role shared by the whole team"
+          "staff_roles": "Roles shared by the whole team",
+          "staff_roles_note": "Given to every staff member, removed when they leave the team."
         },
         "absences": {
           "title": "Absences",

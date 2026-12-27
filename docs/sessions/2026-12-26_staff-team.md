@@ -27,3 +27,9 @@
 The dashboard chart is now a mind map where cards are put anywhere. `rules.normalize_config` keeps
 `ladders[].x` / `y`, `chart.py` draws them (`_free_layout`), and a card that grows from `/config`
 pushes down the ones below it (`_make_room`). Not tried on a real Discord server.
+
+- Cards never overlap: `chart._spread` pushes blocks down (replaces `_make_room`), same as the dashboard.
+- Common roles: `staff_role_ids` (whole team) and `poles[].role_ids` (`rules.common_role_ids`). Given when
+  a post is added, given to the current team when the config gains one (`StaffService.config_loaded`; a
+  change made while the bot is down is only caught up at the next rank change), never removed by a config change.
+- A grade on its own joining a department takes its place in the order of the Discord roles (`rules.join_pole`).

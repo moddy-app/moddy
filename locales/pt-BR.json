@@ -6431,6 +6431,8 @@
           "manager": "Gerenciado por",
           "no_manager": "Somente os administradores",
           "whole_card": "Vale para o cartão inteiro.",
+          "pole_roles": "Cargos comuns do departamento",
+          "pole_roles_note": "Dados a todos os membros do departamento e retirados quando eles saem.",
           "pole": "Departamento",
           "change_role": "Escolher outro cargo",
           "remove": "Remover este nível"
@@ -6443,7 +6445,8 @@
           "reason": "Motivo obrigatório",
           "announce": "Canal de anúncios (entradas e promoções)",
           "log": "Canal de registro (todas as mudanças)",
-          "staff_role": "Cargo comum a toda a equipe"
+          "staff_roles": "Cargos comuns a toda a equipe",
+          "staff_roles_note": "Dados a cada membro da equipe e retirados quando ele sai."
         },
         "absences": {
           "title": "Ausências",

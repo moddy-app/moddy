@@ -287,6 +287,13 @@ def grade_screen(guild, config, grade_id: str, *, locale: str,
         choices.append(discord.SelectOption(label=f"{_t('ladder.rename_pole', locale)}…",
                                             value="rename"))
     _setting(container, _t("grade.pole", locale), CfgSelect("pole", grade_id, options=choices))
+    if pole:
+        _setting(container, _t("grade.pole_roles", locale), CfgRoleSelect(
+            "pole_roles", grade_id, defaults=pole["role_ids"],
+            max_values=rules.MAX_COMMON_ROLES), _t("grade.pole_roles_note", locale))
+        blocked = _role_warning(guild, pole["role_ids"], locale)
+        if blocked:
+            container.add_item(ui.TextDisplay(blocked))
     view.add_item(ui.ActionRow(
         _back("hierarchy", "-", locale),
         CfgButton("remove_grade", "grade", grade_id, label=_t("grade.remove", locale),
@@ -320,10 +327,10 @@ def ranks_screen(guild, config, *, locale: str) -> ui.LayoutView:
         "announce", "-", default=ranks["announce_channel_id"]))
     _picker(container, locale, "ranks.log", CfgChannelSelect(
         "log", "-", default=ranks["log_channel_id"]))
-    staff_role = config["staff_role_id"]
-    _picker(container, locale, "ranks.staff_role", CfgRoleSelect(
-        "staff_role", "-", defaults=[staff_role] if staff_role else None))
-    warning = _role_warning(guild, [staff_role] if staff_role else [], locale)
+    _setting(container, _t("ranks.staff_roles", locale), CfgRoleSelect(
+        "staff_roles", "-", defaults=config["staff_role_ids"],
+        max_values=rules.MAX_COMMON_ROLES), _t("ranks.staff_roles_note", locale))
+    warning = _role_warning(guild, config["staff_role_ids"], locale)
     if warning:
         container.add_item(ui.TextDisplay(warning))
     view.add_item(ui.ActionRow(_back("home", "-", locale)))
@@ -501,7 +508,10 @@ async def _select(interaction, action: str, arg: str, values: List[str]) -> None
             elif action == "manager":
                 rules.set_manager(config, ladder, choice)
             else:
-                rules.set_pole(config, ladder, choice)
+                def position(role_id):
+                    role = interaction.guild.get_role(role_id)
+                    return role.position if role else 0
+                rules.join_pole(config, ladder, choice, position)
         await save(interaction, _on_grade(arg, apply), "grade", arg)
 
 
@@ -527,7 +537,7 @@ async def _name_pole(interaction, grade_id: str, *, new: bool) -> None:
             if new:
                 if len(config["poles"]) >= rules.MAX_POLES:
                     return "limits"
-                pole = {"id": rules.new_id("pl"), "color": None}
+                pole = {"id": rules.new_id("pl"), "color": None, "role_ids": []}
                 config["poles"].append(pole)
                 rules.set_pole(config, ladder, pole["id"])
             if pole:
@@ -551,8 +561,15 @@ async def _role(interaction, action: str, arg: str, values: List[str]) -> None:
     elif action == "change_role" and role_id:
         await save(interaction, _on_grade(
             arg, lambda c, l, g, i: g.update(role_id=role_id)), "grade", arg)
-    elif action == "staff_role":
-        await save(interaction, lambda c: c.update(staff_role_id=role_id), "ranks", "-")
+    elif action == "staff_roles":
+        await save(interaction, lambda c: c.update(staff_role_ids=[int(v) for v in values]),
+                   "ranks", "-")
+    elif action == "pole_roles":
+        def share(config, ladder, grade, index):
+            pole = rules.pole_by_id(config, ladder["pole_id"])
+            if pole:
+                pole["role_ids"] = [int(v) for v in values]
+        await save(interaction, _on_grade(arg, share), "grade", arg)
     elif action == "absent_role":
         await save(interaction, lambda c: c["absences"].update(absent_role_id=role_id),
                    "absences", "-")
@@ -644,7 +661,7 @@ class CfgRoleSelect(ui.DynamicItem[ui.RoleSelect],
             # Settings can be emptied; adding or changing a grade needs a role.
             item = ui.RoleSelect(
                 custom_id=f"{_CID}:role:{action}:{arg}",
-                min_values=0 if action in ("staff_role", "absent_role") else 1,
+                min_values=0 if action in ("staff_roles", "pole_roles", "absent_role") else 1,
                 max_values=max_values, placeholder=placeholder[:150] or None)
             if defaults:
                 item.default_values = [discord.Object(id=r) for r in defaults]
