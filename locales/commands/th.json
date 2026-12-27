@@ -1041,6 +1041,10 @@
       "name": "สำรอง",
       "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
     },
+    "message": {
+      "name": "message",
+      "description": "ส่งและแก้ไขข้อความในนาม Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "ปลดแบนผู้ใช้"

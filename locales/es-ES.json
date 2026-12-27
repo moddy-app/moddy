@@ -1498,6 +1498,31 @@
         "bad_amount_title": "Número no válido",
         "bad_amount": "Elige entre `1` y `{max}` mensajes."
       }
+    },
+    "message": {
+      "open": {
+        "title": "Mensajes",
+        "body": "Escribe el mensaje, sus botones y lo que hacen en el dashboard, y envíalo al canal que quieras. Allí también puedes editar los ya enviados.",
+        "button": "Abrir los mensajes"
+      },
+      "effects": {
+        "done_title": "Hecho",
+        "partial_title": "Hecho en parte",
+        "stopped": "El resto no se ha hecho: {reason}",
+        "did_role_added": "Ahora tienes {target}.",
+        "did_role_removed": "Ya no tienes {target}.",
+        "did_role_kept": "Ya tenías {target}.",
+        "did_role_absent": "No tenías {target}.",
+        "did_message": "Mensaje enviado en {target}.",
+        "did_message_hidden": "Mensaje transmitido.",
+        "did_ticket": "Tu ticket está abierto: {target}.",
+        "attribution": "{user}, con «{label}»",
+        "no_label": "Botón"
+      },
+      "errors": {
+        "gone_title": "Mensaje no disponible",
+        "gone": "Este mensaje ya no tiene respuesta aquí."
+      }
     }
   },
   "errors": {
@@ -3598,7 +3623,8 @@
         "backup": "Copia",
         "backup_elements": "Elementos",
         "backup_applied": "Aplicado",
-        "backup_refused": "No aplicado"
+        "backup_refused": "No aplicado",
+        "message_link": "Enlace"
       },
       "values": {
         "yes": "Sí",
@@ -3880,7 +3906,9 @@
           "message_bulk_delete": "Eliminación masiva",
           "message_edit": "Mensaje editado",
           "message_publish": "Mensaje publicado",
-          "message_command_used": "Comando utilizado"
+          "message_command_used": "Comando utilizado",
+          "custom_message_send": "Mensaje personalizado enviado",
+          "custom_message_edit": "Mensaje personalizado editado"
         },
         "users": {
           "user_name_update": "Cambio de apodo",
@@ -4088,7 +4116,9 @@
           "message_bulk_delete": "Eliminación masiva de mensajes",
           "message_edit": "Mensaje editado",
           "message_publish": "Mensaje publicado en los servidores suscritos",
-          "message_command_used": "Se ha utilizado un comando"
+          "message_command_used": "Se ha utilizado un comando",
+          "custom_message_send": "Mensaje personalizado enviado",
+          "custom_message_edit": "Mensaje personalizado editado"
         },
         "users": {
           "user_name_update": "Se ha modificado el apodo de un usuario",
@@ -7400,7 +7430,7 @@
     },
     "install": {
       "title": "Bienvenido a Moddy",
-      "body": "¡Gracias por añadir **Moddy** a **{server}**!\n\nTodo se configura en un solo sitio: usa {config} en tu servidor o el panel en [**dashboard.moddy.app**]({dashboard}). Moderación, registros, mensajes de bienvenida, tickets: eliges un módulo, lo ajustas y listo.\n\n**Te regalamos un mes de premium** para este servidor, gratis y sin tarjeta. Entra en nuestro [**servidor de soporte**]({support}) y abre un ticket para activarlo.\n\n¿Prefieres no hacerlo tú? Pulsa el botón de abajo y alguien del equipo lo configurará contigo. Nuestra [**documentación**]({docs}) explica cada módulo.\n\nModdy está actualmente en **beta**, así que puedes encontrar errores. Es normal: cuéntanoslo con {bug_report} o en el servidor de soporte y lo corregimos."
+      "body": "¡Gracias por añadir **Moddy** a **{server}**!\n\nTodo se configura en un solo sitio: usa {config} en tu servidor o el panel en [**dashboard.moddy.app**]({dashboard}). Moderación, registros, mensajes de bienvenida, tickets: eliges un módulo, lo ajustas y listo.\n\n**Te regalamos un mes de premium** para este servidor, gratis y sin tarjeta. Entra en nuestro [**servidor de soporte**]({support}) y abre un ticket para activarlo.\n\n¿Prefieres no hacerlo tú? Pulsa el botón de abajo y alguien del equipo lo configurará contigo. Nuestra [**documentación**]({docs}) explica cada módulo.\n\n¿Has encontrado un error? Cuéntanoslo con {bug_report} o en el servidor de soporte y lo corregimos."
     }
   },
   "support": {
@@ -9003,7 +9033,28 @@
       "no_warning": "No hay ninguna advertencia activa que retirar.",
       "no_proof": "No hay ninguna prueba.",
       "lock_duration": "Un bloqueo dura entre `1m` y `30d`.",
-      "surveillance_staff_only": "Reservado a los roles autorizados o a Gestionar servidor."
+      "surveillance_staff_only": "Reservado a los roles autorizados o a Gestionar servidor.",
+      "custom_message_unavailable": "Los mensajes personalizados no están disponibles ahora mismo.",
+      "custom_message_channel_type": "No puedo publicar un mensaje en este tipo de canal.",
+      "custom_message_invalid_message": "El mensaje no es válido ({field}).",
+      "custom_message_not_custom": "Este mensaje no se publicó con `/message` ni con el panel: no puedo editarlo.",
+      "custom_message_message_gone": "Este mensaje fue eliminado.",
+      "custom_message_rejected": "Discord ha rechazado el mensaje. Revisa los enlaces de imágenes y los emojis.",
+      "custom_message_press_gone": "Este botón ya no hace nada: el mensaje ha cambiado.",
+      "custom_message_press_busy": "Tu clic anterior aún está en curso.",
+      "custom_message_press_cooldown": "Acabas de hacerlo. Inténtalo de nuevo en {seconds} s.",
+      "custom_message_press_role": "Moddy no puede gestionar este rol por ahora: avisa al equipo del servidor.",
+      "custom_message_press_channel": "Moddy no puede escribir en el canal previsto: avisa al equipo del servidor.",
+      "custom_message_role_unknown": "Un botón da un rol que ya no existe o que nadie puede dar.",
+      "custom_message_role_sensitive": "El rol {role} da permisos de gestión o moderación: un botón no puede darlo.",
+      "custom_message_role_author": "No puedes dar el rol {role} tú mismo: necesitas «Gestionar roles» y un rol más alto.",
+      "custom_message_role_bot": "Moddy no puede dar el rol {role}: necesita «Gestionar roles» y su rol por encima.",
+      "custom_message_effect_channel": "Un botón escribe en un canal donde tú o Moddy no podéis escribir.",
+      "custom_message_effect_ticket": "Un botón abre una categoría de tickets que ya no existe.",
+      "custom_message_webhook_author": "Para enviar con otro nombre, necesitas «Gestionar webhooks» en este canal.",
+      "custom_message_webhook_bot": "Para este mensaje enviado con otro nombre, Moddy necesita «Gestionar webhooks» en este canal.",
+      "custom_message_webhook_gone": "El webhook de este mensaje se ha eliminado: Discord ya no permite editarlo.",
+      "custom_message_webhook_limit": "Este canal ya tiene 15 webhooks, el máximo de Discord. Elimina uno e inténtalo de nuevo."
     },
     "slash": {
       "done": "Hecho",
@@ -9395,6 +9446,20 @@
       },
       "set_state": {
         "description": "Pausar o reactivar el módulo Vigilancia. Para quienes gestionan el servidor."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Publicar un mensaje en un canal"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Editar un mensaje ya publicado"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Hacer lo que promete un botón"
       }
     }
   },

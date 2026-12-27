@@ -131,6 +131,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.surveillance_views import SetupView
     from modules.configs.surveillance_config import SurveillanceConfigView
     from utils.mass_action_views import MassActionView
+    from utils.custom_message_views import CustomMessagePersistence
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -193,6 +194,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # /surveillance: setup card (dynamic items) and /config panel
         SetupView,
         SurveillanceConfigView,
+        CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)

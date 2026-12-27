@@ -1041,6 +1041,10 @@
       "name": "sao-lưu",
       "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
     },
+    "message": {
+      "name": "message",
+      "description": "Gửi và sửa tin nhắn dưới tên Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Gỡ cấm cho một người"

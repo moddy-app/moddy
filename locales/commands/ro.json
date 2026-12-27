@@ -1041,6 +1041,10 @@
       "name": "copie",
       "description": "Salvează acest server sau aplică-i o copie"
     },
+    "message": {
+      "name": "message",
+      "description": "Trimite și editează mesaje ca Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Ridică banul cuiva"

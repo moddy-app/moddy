@@ -1041,6 +1041,10 @@
       "name": "backup",
       "description": "Save this server, or apply a backup to it"
     },
+    "message": {
+      "name": "message",
+      "description": "Post and edit messages as Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Lift the ban of someone"

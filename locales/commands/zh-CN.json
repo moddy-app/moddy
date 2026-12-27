@@ -1041,6 +1041,10 @@
       "name": "备份",
       "description": "保存此服务器，或对其应用备份"
     },
+    "message": {
+      "name": "message",
+      "description": "以 Moddy 的名义发送和编辑消息"
+    },
     "unban": {
       "name": "unban",
       "description": "解除某人的封禁"

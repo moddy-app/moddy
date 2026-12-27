@@ -1041,6 +1041,10 @@
       "name": "cadangan",
       "description": "Simpan server ini, atau terapkan cadangan"
     },
+    "message": {
+      "name": "message",
+      "description": "Kirim dan ubah pesan sebagai Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Cabut ban seseorang"

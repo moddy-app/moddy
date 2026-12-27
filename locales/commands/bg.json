@@ -1041,6 +1041,10 @@
       "name": "архив",
       "description": "Запази сървъра или приложи архив към него"
     },
+    "message": {
+      "name": "message",
+      "description": "Изпращай и редактирай съобщения от името на Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Премахва бана на някого"

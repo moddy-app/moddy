@@ -1041,6 +1041,10 @@
       "name": "備份",
       "description": "儲存此伺服器，或對其套用備份"
     },
+    "message": {
+      "name": "message",
+      "description": "以 Moddy 的名義傳送和編輯訊息"
+    },
     "unban": {
       "name": "unban",
       "description": "解除某人的停權"

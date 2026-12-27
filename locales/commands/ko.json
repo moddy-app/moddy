@@ -1041,6 +1041,10 @@
       "name": "백업",
       "description": "서버를 저장하거나 백업을 적용합니다"
     },
+    "message": {
+      "name": "message",
+      "description": "Moddy 이름으로 메시지 보내기 및 수정"
+    },
     "unban": {
       "name": "unban",
       "description": "사용자의 차단을 해제합니다"

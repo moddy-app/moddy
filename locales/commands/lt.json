@@ -1041,6 +1041,10 @@
       "name": "kopija",
       "description": "Išsaugoti serverį arba pritaikyti jam kopiją"
     },
+    "message": {
+      "name": "message",
+      "description": "Siųsk ir redaguok žinutes Moddy vardu"
+    },
     "unban": {
       "name": "unban",
       "description": "Panaikinti kieno nors blokavimą"

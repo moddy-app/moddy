@@ -1498,6 +1498,31 @@
         "bad_amount_title": "Ungültige Anzahl",
         "bad_amount": "Wähle zwischen `1` und `{max}` Nachrichten."
       }
+    },
+    "message": {
+      "open": {
+        "title": "Nachrichten",
+        "body": "Schreibe die Nachricht, ihre Schaltflächen und deren Aktionen im Dashboard und sende sie in den gewünschten Kanal. Dort bearbeitest du auch bereits gesendete.",
+        "button": "Nachrichten öffnen"
+      },
+      "effects": {
+        "done_title": "Erledigt",
+        "partial_title": "Teilweise erledigt",
+        "stopped": "Der Rest wurde nicht erledigt: {reason}",
+        "did_role_added": "Du hast jetzt {target}.",
+        "did_role_removed": "Du hast {target} nicht mehr.",
+        "did_role_kept": "Du hattest {target} bereits.",
+        "did_role_absent": "Du hattest {target} nicht.",
+        "did_message": "Nachricht in {target} gesendet.",
+        "did_message_hidden": "Nachricht weitergeleitet.",
+        "did_ticket": "Dein Ticket ist offen: {target}.",
+        "attribution": "{user}, über „{label}“",
+        "no_label": "Schaltfläche"
+      },
+      "errors": {
+        "gone_title": "Nachricht nicht verfügbar",
+        "gone": "Diese Nachricht hat hier keine Antwort mehr."
+      }
     }
   },
   "errors": {
@@ -3598,7 +3623,8 @@
         "backup": "Sicherung",
         "backup_elements": "Elemente",
         "backup_applied": "Angewendet",
-        "backup_refused": "Nicht angewendet"
+        "backup_refused": "Nicht angewendet",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Ja",
@@ -3880,7 +3906,9 @@
           "message_bulk_delete": "Massenlöschung",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht veröffentlicht",
-          "message_command_used": "Befehl verwendet"
+          "message_command_used": "Befehl verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Nickname geändert",
@@ -4088,7 +4116,9 @@
           "message_bulk_delete": "Mehrere Nachrichten wurden gelöscht",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht in den abonnierten Servern veröffentlicht",
-          "message_command_used": "Ein Befehl wurde verwendet"
+          "message_command_used": "Ein Befehl wurde verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Der Nickname eines Nutzers wurde geändert",
@@ -7400,7 +7430,7 @@
     },
     "install": {
       "title": "Willkommen bei Moddy",
-      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nModdy ist derzeit in der **Beta**, es kann also Fehler geben. Das ist normal: sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben sie."
+      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nEinen Fehler gefunden? Sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben ihn."
     }
   },
   "support": {
@@ -9003,7 +9033,28 @@
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
       "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
-      "surveillance_staff_only": "Nur für berechtigte Rollen oder mit Server verwalten."
+      "surveillance_staff_only": "Nur für berechtigte Rollen oder mit Server verwalten.",
+      "custom_message_unavailable": "Eigene Nachrichten sind gerade nicht verfügbar.",
+      "custom_message_channel_type": "In dieser Art von Kanal kann ich keine Nachricht senden.",
+      "custom_message_invalid_message": "Die Nachricht ist ungültig ({field}).",
+      "custom_message_not_custom": "Diese Nachricht wurde nicht mit `/message` oder dem Dashboard gesendet: Ich kann sie nicht bearbeiten.",
+      "custom_message_message_gone": "Diese Nachricht wurde gelöscht.",
+      "custom_message_rejected": "Discord hat die Nachricht abgelehnt. Prüfe die Bildlinks und die Emojis.",
+      "custom_message_press_gone": "Diese Schaltfläche macht nichts mehr: Die Nachricht wurde geändert.",
+      "custom_message_press_busy": "Dein vorheriger Klick wird noch bearbeitet.",
+      "custom_message_press_cooldown": "Das hast du gerade getan. Versuche es in {seconds} s erneut.",
+      "custom_message_press_role": "Moddy kann diese Rolle gerade nicht verwalten: Sag dem Serverteam Bescheid.",
+      "custom_message_press_channel": "Moddy kann im vorgesehenen Kanal nicht schreiben: Sag dem Serverteam Bescheid.",
+      "custom_message_role_unknown": "Eine Schaltfläche vergibt eine Rolle, die es nicht mehr gibt oder die niemand vergeben kann.",
+      "custom_message_role_sensitive": "Die Rolle {role} gibt Verwaltungs- oder Moderationsrechte: Eine Schaltfläche kann sie nicht vergeben.",
+      "custom_message_role_author": "Du kannst die Rolle {role} selbst nicht vergeben: Nötig sind „Rollen verwalten“ und eine höhere Rolle.",
+      "custom_message_role_bot": "Moddy kann die Rolle {role} nicht vergeben: Nötig sind „Rollen verwalten“ und eine höher platzierte Moddy-Rolle.",
+      "custom_message_effect_channel": "Eine Schaltfläche schreibt in einen Kanal, in dem du oder Moddy nicht schreiben kann.",
+      "custom_message_effect_ticket": "Eine Schaltfläche öffnet eine Ticket-Kategorie, die es nicht mehr gibt.",
+      "custom_message_webhook_author": "Um unter einem anderen Namen zu senden, brauchst du in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_bot": "Für diese Nachricht unter anderem Namen braucht Moddy in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_gone": "Der Webhook dieser Nachricht wurde gelöscht: Discord lässt sie nicht mehr bearbeiten.",
+      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut."
     },
     "slash": {
       "done": "Erledigt",
@@ -9395,6 +9446,20 @@
       },
       "set_state": {
         "description": "Pausiert oder reaktiviert das Modul Überwachung. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Eine Nachricht in einem Kanal senden"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Eine gesendete Nachricht bearbeiten"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Tun, was eine Schaltfläche verspricht"
       }
     }
   },

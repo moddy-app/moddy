@@ -1041,6 +1041,10 @@
       "name": "yedek",
       "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
     },
+    "message": {
+      "name": "message",
+      "description": "Moddy adıyla mesaj gönder ve düzenle"
+    },
     "unban": {
       "name": "unban",
       "description": "Birinin yasağını kaldırır"
