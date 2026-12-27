@@ -32,6 +32,7 @@ ACTION_MODULES: tuple = (
     "services.levels_actions",
     "services.economy_actions",
     "services.backup_actions",
+    "services.custom_message_actions",
     "services.mass_actions",
     "services.privacy_actions",
     # <module>.get_config / configure / set_state for the modules with a
@@ -44,6 +45,7 @@ ACTION_MODULES: tuple = (
     "services.sanction_appeal_actions",
     "services.recruitment_actions",
     "services.staff_actions",
+    "services.surveillance_actions",
 )
 
 _ACTIONS: Dict[str, ActionSpec] = {}

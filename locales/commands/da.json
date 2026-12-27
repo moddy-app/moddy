@@ -1106,6 +1106,66 @@
           "description": "Personen"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Send og rediger beskeder som Moddy"
+    },
+    "surveillance": {
+      "name": "overvågning",
+      "description": "Overvåg et medlem i en begrænset periode"
+    },
+    "surveillance open": {
+      "name": "start",
+      "description": "Begynd at overvåge et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet der skal overvåges"
+        },
+        "reason": {
+          "name": "årsag",
+          "description": "Hvorfor medlemmet overvåges"
+        },
+        "duration": {
+          "name": "varighed",
+          "description": "Hvor længe, fx 7d eller 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Sæt overvågningen af et medlem på pause",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvågede medlem"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "genoptag",
+      "description": "Genoptag overvågningen af et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvågede medlem"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "afslut",
+      "description": "Afslut overvågningen af et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvågede medlem"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Medlemmer der overvåges nu"
     }
   },
   "choices": {

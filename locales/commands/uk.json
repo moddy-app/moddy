@@ -1106,6 +1106,66 @@
           "description": "Кого переглянути"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Надсилайте та редагуйте повідомлення від імені Moddy"
+    },
+    "surveillance": {
+      "name": "нагляд",
+      "description": "Стежити за учасником обмежений час"
+    },
+    "surveillance open": {
+      "name": "відкрити",
+      "description": "Почати нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для нагляду"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому за учасником наглядають"
+        },
+        "duration": {
+          "name": "тривалість",
+          "description": "На який строк, напр. 7d або 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "пауза",
+      "description": "Призупинити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "відновити",
+      "description": "Відновити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "завершити",
+      "description": "Завершити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "список",
+      "description": "Учасники під наглядом"
     }
   },
   "choices": {

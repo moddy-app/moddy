@@ -395,10 +395,18 @@
         "description": "Descrição",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Enviar meu flex"
+        "flex": "Enviar meu flex",
+        "team_page": "Página da equipe"
+      },
+      "sections": {
+        "account": "Conta",
+        "badges": "Insígnias",
+        "profile": "Perfil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Informações do Bot - {name}",
+        "title": "### <:extension:1519792289625538713> Informações do bot - **{name}**",
         "fields": {
           "description": "Descrição",
           "server_count": "Número de Servidores",
@@ -408,7 +416,11 @@
           "support_server_id": "ID do Servidor de Suporte",
           "http_interactions": "Interações HTTP",
           "global_commands": "Comandos Globais",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "ID do bot",
+          "terms": "Termos de Serviço",
+          "privacy": "Política de Privacidade",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presença",
@@ -1485,6 +1497,31 @@
         "bad_link": "A prova deve ser um link `http` ou `https`, ou um arquivo anexado.",
         "bad_amount_title": "Número inválido",
         "bad_amount": "Escolha entre `1` e `{max}` mensagens."
+      }
+    },
+    "message": {
+      "open": {
+        "title": "Mensagens",
+        "body": "Escreva a mensagem, os botões e o que eles fazem no dashboard e envie para o canal que quiser. Lá você também edita as já enviadas.",
+        "button": "Abrir as mensagens"
+      },
+      "effects": {
+        "done_title": "Pronto",
+        "partial_title": "Feito em parte",
+        "stopped": "O resto não foi feito: {reason}",
+        "did_role_added": "Agora você tem {target}.",
+        "did_role_removed": "Você não tem mais {target}.",
+        "did_role_kept": "Você já tinha {target}.",
+        "did_role_absent": "Você não tinha {target}.",
+        "did_message": "Mensagem enviada em {target}.",
+        "did_message_hidden": "Mensagem transmitida.",
+        "did_ticket": "Seu ticket está aberto: {target}.",
+        "attribution": "{user}, com “{label}”",
+        "no_label": "Botão"
+      },
+      "errors": {
+        "gone_title": "Mensagem indisponível",
+        "gone": "Esta mensagem não tem mais resposta aqui."
       }
     }
   },
@@ -3586,7 +3623,8 @@
         "backup": "Backup",
         "backup_elements": "Elementos",
         "backup_applied": "Aplicado",
-        "backup_refused": "Não aplicado"
+        "backup_refused": "Não aplicado",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Sim",
@@ -3868,7 +3906,9 @@
           "message_bulk_delete": "Exclusão em massa",
           "message_edit": "Mensagem editada",
           "message_publish": "Mensagem publicada",
-          "message_command_used": "Comando utilizado"
+          "message_command_used": "Comando utilizado",
+          "custom_message_send": "Mensagem personalizada enviada",
+          "custom_message_edit": "Mensagem personalizada editada"
         },
         "users": {
           "user_name_update": "Alteração de apelido",
@@ -3896,7 +3936,11 @@
           "reports_ignore": "Denúncia ignorada",
           "reports_accept": "Denúncia aceita",
           "user_note_add": "Anotação adicionada",
-          "user_note_remove": "Anotação removida"
+          "user_note_remove": "Anotação removida",
+          "surveillance_open": "Vigilância aberta",
+          "surveillance_pause": "Vigilância pausada",
+          "surveillance_resume": "Vigilância retomada",
+          "surveillance_end": "Vigilância encerrada"
         },
         "channels": {
           "channel_create": "Canal criado",
@@ -4072,7 +4116,9 @@
           "message_bulk_delete": "Exclusão de mensagens em massa",
           "message_edit": "Mensagem editada",
           "message_publish": "Mensagem publicada nos servidores inscritos",
-          "message_command_used": "Um comando foi utilizado"
+          "message_command_used": "Um comando foi utilizado",
+          "custom_message_send": "Mensagem personalizada enviada",
+          "custom_message_edit": "Mensagem personalizada editada"
         },
         "users": {
           "user_name_update": "Alteração do apelido de um usuário",
@@ -4100,7 +4146,11 @@
           "reports_ignore": "Uma denúncia foi ignorada",
           "reports_accept": "Uma denúncia foi aceita",
           "user_note_add": "Uma anotação foi adicionada a um usuário",
-          "user_note_remove": "Uma anotação foi removida de um usuário"
+          "user_note_remove": "Uma anotação foi removida de um usuário",
+          "surveillance_open": "Uma vigilância foi aberta",
+          "surveillance_pause": "Uma vigilância foi pausada",
+          "surveillance_resume": "Uma vigilância foi retomada",
+          "surveillance_end": "Uma vigilância foi encerrada"
         },
         "channels": {
           "channel_create": "Canal criado",
@@ -6466,6 +6516,148 @@
           "description": "Vagas e candidaturas."
         }
       }
+    },
+    "surveillance": {
+      "name": "Vigilância",
+      "description": "Acompanhe a atividade de um membro por tempo limitado",
+      "config": {
+        "title": "Vigilância",
+        "description": "Acompanhe um membro com `/vigilancia abrir`: um cargo é mencionado nos logs que o envolvem, ou tudo o que ele faz é escrito em uma publicação de fórum.",
+        "forum": {
+          "title": "Fórum",
+          "description": "Uma publicação por membro vigiado. Reserve-o para a equipe.",
+          "placeholder": "Escolha um fórum"
+        },
+        "staff_roles": {
+          "title": "Cargos autorizados",
+          "description": "Podem usar /surveillance, além de quem gerencia o servidor.",
+          "placeholder": "Apenas Gerenciar servidor"
+        },
+        "max_duration": {
+          "title": "Duração máxima",
+          "description": "Uma vigilância termina sozinha no máximo após esse prazo."
+        },
+        "retention": {
+          "title": "Retenção após o fim",
+          "description": "Depois a vigilância e a publicação são excluídas."
+        },
+        "days": "{days} dias",
+        "privacy_notice": "Você é responsável pelos dados pessoais coletados: só vigie um membro por um motivo específico e legítimo.",
+        "ping_roles": {
+          "title": "Cargos a mencionar",
+          "description": "Necessários para mencionar nos logs (módulo Logs), opcionais no fórum.",
+          "placeholder": "Sem menção"
+        }
+      },
+      "errors": {
+        "title": "Vigilância",
+        "nothing_set": "Escolha um fórum ou um cargo a mencionar.",
+        "too_many_roles": "No máximo {max} cargos.",
+        "forum_type": "Escolha um canal de fórum.",
+        "role_not_found": "Este cargo não pode ser mencionado.",
+        "staff_only": "Reservado aos cargos autorizados ou a Gerenciar servidor.",
+        "bot": "Não é possível vigiar um bot.",
+        "self": "Você não pode vigiar a si mesmo.",
+        "duration": "Informe uma duração em dias ou semanas (`7d`, `2w`), no máximo {max} dias.",
+        "nothing_usable": "Nada para vigiar: configure um fórum, ou um cargo a mencionar com o módulo Logs.",
+        "module_off": "O módulo Vigilância está pausado ou não configurado.",
+        "already_watched": "Este membro já está sendo vigiado.",
+        "too_many": "No máximo {max} vigilâncias ao mesmo tempo.",
+        "no_action": "Escolha ao menos uma ação.",
+        "no_ping_role": "Nenhum cargo a mencionar está configurado.",
+        "logs_needed": "Os logs do servidor não registram nenhuma dessas ações.",
+        "no_forum": "Nenhum fórum de vigilância configurado.",
+        "post_failed": "O Discord recusou a publicação em <#{channel}>. Verifique as permissões do Moddy.",
+        "expired": "Esta preparação expirou: use `/vigilancia abrir` novamente.",
+        "not_watched": "Este membro não está sendo vigiado.",
+        "already_paused": "A vigilância já está pausada.",
+        "not_paused": "A vigilância não está pausada.",
+        "role_not_pingable": "{role} não é mencionável: torne-o mencionável para a menção funcionar.",
+        "hierarchy": "Você não pode vigiar o dono do servidor nem um membro com cargo igual ou superior ao seu."
+      },
+      "setup": {
+        "title": "Nova vigilância",
+        "days": "{days} dias",
+        "mode": "Como ser avisado",
+        "modes": {
+          "ping": "Menção nos logs",
+          "ping_description": "O cargo é mencionado em cada log do membro",
+          "forum": "Uma publicação de fórum",
+          "forum_description": "Uma publicação com tudo o que ele faz"
+        },
+        "forum_only": "Uma publicação de fórum. A menção nos logs exige um cargo e logs que registrem essas ações.",
+        "forum_only_no_logs": "Uma publicação de fórum. Os logs não estão configurados, é a única forma.",
+        "actions": "Ações",
+        "ping_note": "{roles}: mencionados nos logs que registram essas ações.",
+        "ping": "Menção",
+        "ping_no": "Sem menção",
+        "ping_yes": "Mencionar {roles} em cada mensagem",
+        "start": "Iniciar vigilância",
+        "cancelled": "Vigilância cancelada."
+      },
+      "started": {
+        "title": "Vigilância iniciada",
+        "body": "{user} está sendo vigiado até {date}."
+      },
+      "mode_line": {
+        "ping": "Menção nos logs",
+        "forum": "Publicação de fórum, sem menção",
+        "forum_ping": "Publicação de fórum, com menção"
+      },
+      "post": {
+        "title": "Membro vigiado",
+        "member": "Membro",
+        "opened_by": "Aberta por",
+        "reason": "Motivo",
+        "actions": "Ações",
+        "ends": "Termina"
+      },
+      "status": {
+        "paused": "Vigilância pausada por {moderator}.",
+        "resumed": "Vigilância retomada por {moderator}.",
+        "ended": "Vigilância encerrada por {moderator}.",
+        "ended_auto": "Vigilância encerrada: a duração acabou."
+      },
+      "tags": {
+        "active": "Ativa",
+        "paused": "Pausada",
+        "ended": "Encerrada"
+      },
+      "list": {
+        "title": "Membros vigiados",
+        "empty": "Ninguém está sendo vigiado.",
+        "ends": "termina {date}"
+      },
+      "actions": {
+        "messages_sent": "Mensagens enviadas",
+        "messages_edited": "Mensagens editadas",
+        "messages_deleted": "Mensagens excluídas",
+        "reactions": "Reações",
+        "voice": "Canais de voz",
+        "roles": "Cargos",
+        "profile": "Apelido e avatar",
+        "arrivals": "Entradas e saídas",
+        "sanctions": "Sanções",
+        "commands": "Comandos usados",
+        "messages_published": "Mensagens publicadas",
+        "channels": "Canais",
+        "threads": "Tópicos",
+        "role_management": "Gestão de cargos",
+        "server_settings": "Configurações do servidor",
+        "invites": "Convites",
+        "expressions": "Emojis, figurinhas e sons",
+        "events": "Eventos e palcos",
+        "polls": "Enquetes",
+        "integrations": "Webhooks e aplicativos",
+        "automod_rules": "Regras do AutoMod",
+        "cases": "Casos e denúncias",
+        "all": "Todas as ações"
+      },
+      "events": {
+        "message_send": "Uma mensagem foi enviada",
+        "reaction_add": "Uma reação foi adicionada",
+        "reaction_remove": "Uma reação foi removida"
+      }
     }
   },
   "languages": {
@@ -6775,6 +6967,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Sua página pública",
+        "visible": "Visível para todo mundo. O banner é o do perfil do Discord.",
+        "name": "Nome exibido",
+        "bio": "Texto",
+        "links": "Links",
+        "none": "Nenhum",
+        "edit": "Editar",
+        "view": "Ver a página",
+        "denied": "Só os membros da equipe têm página, e cada um edita apenas a sua.",
+        "modal_title": "Minha página no moddy.app",
+        "address": {
+          "label": "Endereço da página",
+          "description": "O que vem depois de moddy.app/team/: letras, números, - e _."
+        },
+        "name_field": {
+          "label": "Nome exibido",
+          "description": "Vazio: seu nome no Discord."
+        },
+        "bio_field": {
+          "label": "Texto",
+          "description": "Algumas linhas sobre você. O markdown do Discord funciona."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Um por linha: Nome | https://... (no máximo 5)."
+        },
+        "rejected_title": "Uma parte não foi salva",
+        "errors": {
+          "slug_invalid": "Endereço recusado: de 2 a 32 caracteres entre a-z, 0-9, - e _.",
+          "slug_taken": "O endereço {address} já está em uso.",
+          "link_invalid": "Links recusados (é esperado um endereço https://): {lines}.",
+          "too_many_links": "Só os primeiros {max} links são mantidos."
+        }
+      },
       "server_notfound_title": "Servidor Não Encontrado",
       "server_notfound": "O Moddy não está em um servidor com o id {id}.",
       "user_notfound_title": "Usuário Não Encontrado",
@@ -6869,7 +7096,9 @@
         "roles": {
           "developer": "desenvolvedor",
           "manager": "gerente",
-          "mod_supervisor": "supervisor de moderação",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "membro",
           "support": "agente de suporte",
           "moderator": "moderador"
@@ -7206,7 +7435,25 @@
         "import_fail_title": "Erro de Importação",
         "import_bad_json": "JSON inválido — esperava-se um array de entradas.",
         "import_summary": "{ok} ok, {err} erro(s)",
-        "import_title": "Importação de Emblema"
+        "import_title": "Importação de Emblema",
+        "panel_title": "Emblemas do usuário",
+        "panel_hint": "O que está selecionado é o que o usuário tem. Os emblemas da equipe são automáticos.",
+        "placeholder": "Nenhum emblema",
+        "orgs_label": "Organizações",
+        "orgs_button": "Editar",
+        "orgs_description": "Nomes separados por vírgulas.",
+        "no_org": "Nenhuma organização",
+        "names": {
+          "verified": "Verificado",
+          "verified_org": "Organização verificada",
+          "org_member": "Membro de uma organização verificada",
+          "user": "Usuário",
+          "partner": "Parceiro",
+          "contributor": "Contribuidor",
+          "max": "Max",
+          "bughunter": "Caçador de bugs",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Cache de Assinatura Atualizado",
@@ -7790,7 +8037,7 @@
     },
     "install": {
       "title": "Bem-vindo ao Moddy",
-      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e alguém da equipe configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nO Moddy está atualmente em **beta**, então você pode encontrar bugs. É esperado: conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
+      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e alguém da equipe configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nEncontrou um bug? Conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
     }
   },
   "support": {
@@ -9392,7 +9639,29 @@
       "case_unknown": "Esse caso não existe neste servidor ou é de outra pessoa.",
       "no_warning": "Não há nenhum aviso ativo para remover.",
       "no_proof": "Não há nenhuma prova.",
-      "lock_duration": "Um trancamento dura entre `1m` e `30d`."
+      "lock_duration": "Um trancamento dura entre `1m` e `30d`.",
+      "surveillance_staff_only": "Reservado aos cargos autorizados ou a Gerenciar servidor.",
+      "custom_message_unavailable": "As mensagens personalizadas não estão disponíveis no momento.",
+      "custom_message_channel_type": "Não posso publicar uma mensagem neste tipo de canal.",
+      "custom_message_invalid_message": "A mensagem não é válida ({field}).",
+      "custom_message_not_custom": "Esta mensagem não foi publicada com `/message` nem pelo painel: não posso editá-la.",
+      "custom_message_message_gone": "Esta mensagem foi excluída.",
+      "custom_message_rejected": "O Discord recusou a mensagem. Verifique os links das imagens e os emojis.",
+      "custom_message_press_gone": "Este botão não faz mais nada: a mensagem mudou.",
+      "custom_message_press_busy": "Seu clique anterior ainda está em andamento.",
+      "custom_message_press_cooldown": "Você acabou de fazer isso. Tente de novo em {seconds} s.",
+      "custom_message_press_role": "O Moddy não consegue gerenciar este cargo agora: avise a equipe do servidor.",
+      "custom_message_press_channel": "O Moddy não consegue escrever no canal previsto: avise a equipe do servidor.",
+      "custom_message_role_unknown": "Um botão dá um cargo que não existe mais ou que ninguém pode dar.",
+      "custom_message_role_sensitive": "O cargo {role} dá permissões de gestão ou moderação: um botão não pode dá-lo.",
+      "custom_message_role_author": "Você não pode dar o cargo {role}: é preciso “Gerenciar cargos” e um cargo mais alto.",
+      "custom_message_role_bot": "O Moddy não pode dar o cargo {role}: precisa de “Gerenciar cargos” e do cargo dele acima.",
+      "custom_message_effect_channel": "Um botão escreve em um canal onde você ou o Moddy não pode escrever.",
+      "custom_message_effect_ticket": "Um botão abre uma categoria de tickets que não existe mais.",
+      "custom_message_webhook_author": "Para enviar com outro nome, você precisa de “Gerenciar webhooks” neste canal.",
+      "custom_message_webhook_bot": "Para esta mensagem enviada com outro nome, o Moddy precisa de “Gerenciar webhooks” neste canal.",
+      "custom_message_webhook_gone": "O webhook desta mensagem foi excluído: o Discord não permite mais editá-la.",
+      "custom_message_webhook_limit": "Este canal já tem 15 webhooks, o máximo do Discord. Exclua um e tente de novo."
     },
     "slash": {
       "done": "Feito",
@@ -9807,6 +10076,47 @@
       },
       "set_state": {
         "description": "Pausar ou reativar o módulo Equipe (sempre com confirmação). Para quem gerencia o servidor."
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Inicia a vigilância de um membro (apenas equipe).",
+        "human": "Vigilância de <@{user}> iniciada."
+      },
+      "pause": {
+        "description": "Pausa a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> pausada."
+      },
+      "resume": {
+        "description": "Retoma a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> retomada."
+      },
+      "end": {
+        "description": "Encerra a vigilância de um membro.",
+        "human": "Vigilância de <@{user}> encerrada."
+      },
+      "get_config": {
+        "description": "Ler a configuração do módulo Vigilância (fórum, cargo mencionado, cargos autorizados, durações): estado, ajustes e o que pode ser alterado. Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Vigilância (fórum, cargo mencionado, cargos autorizados, durações), com as mesmas verificações do /config. Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Vigilância. Para quem gerencia o servidor."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Publicar uma mensagem em um canal"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Editar uma mensagem já publicada"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Fazer o que um botão promete"
       }
     }
   },

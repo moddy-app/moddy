@@ -30,7 +30,7 @@ TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
             "economy", "adaptive_slowmode",
             "music_links", "translate_button", "ai_detector", "tickets", "sanction_appeals",
-            "staff", "recruitment")
+            "staff", "recruitment", "surveillance")
 VERBS = ("get_config", "configure", "set_state")
 
 
@@ -114,6 +114,9 @@ STORED = {
                 {"label": "Time zone", "type": "single", "required": False,
                  "choices": ["UTC", "CET"]}]}]}],
         "state": "active", "app": "moddy"},
+    "surveillance": {
+        "forum_channel_id": GENERAL, "ping_role_ids": [ROLE_LOW], "staff_role_ids": [ROLE_LOW],
+        "max_duration_days": 14, "retention_days": 30},
 }
 
 
@@ -133,7 +136,7 @@ def test_three_actions_per_targeted_module_with_their_risk():
         assert registry.get(f"{module_id}.get_config").sensitivity == "manage_guild"
         expected = Risk.HIGH if module_id in ("auto_role", "levels", "economy",
                                               "sanction_appeals", "staff",
-                                              "recruitment") else Risk.MEDIUM
+                                              "recruitment", "surveillance") else Risk.MEDIUM
         for verb in ("configure", "set_state"):
             spec = registry.get(f"{module_id}.{verb}")
             assert spec.risk == expected and spec.risk >= Risk.MEDIUM

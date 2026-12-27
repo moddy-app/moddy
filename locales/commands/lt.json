@@ -1106,6 +1106,66 @@
           "description": "Asmuo"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Siųsk ir redaguok žinutes Moddy vardu"
+    },
+    "surveillance": {
+      "name": "stebėjimas",
+      "description": "Stebėti narį ribotą laiką"
+    },
+    "surveillance open": {
+      "name": "pradėti",
+      "description": "Pradėti stebėti narį",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Stebėtinas narys"
+        },
+        "reason": {
+          "name": "priežastis",
+          "description": "Kodėl šis narys stebimas"
+        },
+        "duration": {
+          "name": "trukmė",
+          "description": "Kiek laiko, pvz., 7d arba 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pristabdyti",
+      "description": "Pristabdyti nario stebėjimą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Stebimas narys"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "tęsti",
+      "description": "Tęsti nario stebėjimą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Stebimas narys"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "baigti",
+      "description": "Baigti nario stebėjimą",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Stebimas narys"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "sąrašas",
+      "description": "Šiuo metu stebimi nariai"
     }
   },
   "choices": {

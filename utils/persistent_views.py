@@ -72,6 +72,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from staff.commands.team.help import HelpView
     from staff.commands.dev.serverlist import ServerListView
     from staff.commands.manage.staff import StaffManagerPanel
+    from staff.commands.team.page import StaffPageCard
+    from staff.commands.manage.badge import BadgePanel
     from utils.team_access_views import TeamAccessPickerView, TeamAccessRequestView
     from utils.staff_config_views import StaffConfigLauncherView
     from utils.staff_flex import UserFlexPersistence
@@ -130,7 +132,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.economy_views import OrderView, ShopView
     from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
+    from utils.surveillance_views import SetupView
+    from modules.configs.surveillance_config import SurveillanceConfigView
     from utils.mass_action_views import MassActionView
+    from utils.custom_message_views import CustomMessagePersistence
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -190,6 +195,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         OrderView,
         LeaderboardView,
         MassActionView,
+        # /surveillance: setup card (dynamic items) and /config panel
+        SetupView,
+        SurveillanceConfigView,
+        CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)
@@ -341,7 +350,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 15 — /manage staff panel (owner-scoped dynamic items).
         # HIGH PRIVILEGE — grants/revokes staff roles. See
         # docs/guides/PERSISTENT_VIEWS.md Step 15: requires human review before merge.
-        StaffManagerPanel,
+        StaffManagerPanel, StaffPageCard, BadgePanel,
         # Group 16 — /team access: the staffer's permission picker
         # (requester-scoped dynamic items) and the request card an
         # administrator answers (dynamic items carrying the requested

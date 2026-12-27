@@ -71,22 +71,13 @@
 <notifications:1519793619861508147>
 <eye_m:1519793508695933130>
 <ModdyDAicon:1416120507782139955>
-<communication_supervisor_badge:1437514333763535068>
-<dev_badge:1437514335009247274>
-<manager_badge:1437514336355483749>
-<moddyteam_badge:1437514344467398837>
-<supervisor_badge:1437514346476470405>
-<support_supervisor_badge:1437514347923636435>
-<Blacklisted_badge:1437514349152571452>
-<BugHunter_badge:1437514350406668318>
-<Certif_badge:1437514351774011392>
-<comunication_badge:1437514353304670268>
-<contributor_badge:1437514354802036940>
-<mod_supervisor_badge:1437514356135821322>
-<moderator_badge:1437514357230796891>
-<partener_badge:1437514359294263388>
-<premium_badge:1437514360758075514>
-<supportagent_badge:1437514361861177350>
+<Bughunter:1586526896961626122>
+<VerifiedBadge:1586528449235779906>
+<Contributor:1586526911243223182>
+<Partner:1586526913080336545>
+<Max:1586526909020508362>
+<User:1586526914825297971>
+<ManageLegacy:1586526535358095531>
 <send:1519793414185553940>
 <webhook:1519793325329219675>
 <face:1519793231699775578>
@@ -503,11 +494,28 @@ checklist of a long task, only through `utils/step_icons.py`. Bright colours tha
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
+## Surveillance
+
+| Constant | Emoji |
+|---|---|
+| `SURVEILLANCE` (module) | `<:visibility:1586731517395075228>` |
+
 ## Button colours
 
 `button_blue`, `button_grey`, `button_green`, `button_red` (`assets/emojis/buttons/`):
 the colour options of a ticket button, only through `utils/button_color_icons.py`. They
 read on both themes: no `_dark` twin. Uploaded by Moddy.
+
+## Staff role badges
+
+Each one is named after its role, as Discord shows that name on hover.
+
+`Admin`, `Manager`, `Moderator`, `Support`, `Developer`, `Communication`,
+`Tester`, `Docs`, `Compliance`, `Team`, `Recruit`
+(`assets/emojis/staff/`): the internal roles, only through
+`utils/staff_badges.py` (`role_badge`, `team_badge`). They replace the former
+`*_badge` staff emojis. Coloured, no `_dark` twin, uploaded by Moddy.
+See [STAFF_SYSTEM.md](STAFF_SYSTEM.md).
 
 ## Oddie coin
 

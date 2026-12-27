@@ -62,6 +62,9 @@ SOURCES: Tuple[Source, ...] = (
            ("server_id", "added_at")),
     Source("staff_permissions", "staff_permissions", f"user_id = {ME}",
            ("roles", "denied_commands", "role_permissions", "created_at", "updated_at")),
+    # A team member's public page, written by them (/team page).
+    Source("team_page", "staff_profiles", f"user_id = {ME}",
+           ("slug", "display_name", "bio", "links", "updated_at"), ERASE),
     # What the user saved
     Source("reminders", "reminders", f"user_id = {ME}",
            ("id", "message", "remind_at", "guild_id", "channel_id", "send_in_channel", "sent",
@@ -187,6 +190,15 @@ SOURCES: Tuple[Source, ...] = (
            ("guild_id", "channel_id", "action", "created_at"), AUTO),
     Source("temp_voice_actions_about_you", "temp_voice_logs", f"target_id = {ME}",
            ("guild_id", "channel_id", "action", "created_at"), AUTO),
+    # Watched by a server's moderators. Deleted by itself after the retention
+    # the server chose (docs/features/SURVEILLANCE.md). The opener is left out.
+    Source("surveillances_of_you", "surveillances",
+           f"target_id = {ME} AND status <> 'draft'",
+           ("guild_id", "reason", "status", "mode", "actions", "started_at", "ends_at",
+            "ended_at"), AUTO),
+    Source("surveillances_opened", "surveillances",
+           f"opened_by = {ME} AND status <> 'draft'",
+           ("guild_id", "status", "started_at", "ended_at"), AUTO),
     Source("saved_roles", "saved_roles", f"user_id = {ME}",
            ("guild_id", "roles", "username", "saved_at")),
     Source("member_applications", "member_applications", f"user_id = {ME}",
@@ -202,6 +214,8 @@ SOURCES: Tuple[Source, ...] = (
            ("guild_id", "source", "utm", "first_seen_at", "confirmed_at")),
     Source("server_backups", "guild_backups", f"author_id = {ME}",
            ("code", "guild_id", "guild_name", "name", "kind", "created_at")),
+    Source("custom_messages", "custom_messages", f"author_id = {ME}",
+           ("guild_id", "channel_id", "message_id", "payload", "created_at")),
     # Technical
     Source("errors", "errors", f"user_id = {ME}",
            ("error_code", "error_type", "message", "guild_id", "command", "timestamp"),
@@ -232,7 +246,7 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
     "level_card_images": _SERVER, "economy_item_images": _SERVER, "economy_secrets": _SERVER,
     "guild_backup_assets": _SERVER, "guild_backup_jobs": _SERVER, "log_forum_posts": _SERVER,
     "channel_locks": _SERVER, "channel_slowmode_holds": _SERVER, "app_guilds": _SERVER,
-    "guild_events": _SERVER,
+    "guild_events": _SERVER, "custom_message_templates": _SERVER,
     "recruitment_panels": _SERVER,
     "mass_actions": "deleted as soon as the action ends",
     "privacy_erasures": "deleted as soon as the erasure is complete",
@@ -290,6 +304,7 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         "attributes = COALESCE(attributes, '{}'::jsonb) - 'DEFAULT_INCOGNITO', "
         "email = CASE WHEN stripe_customer_id IS NULL THEN NULL ELSE email END, "
         f"updated_at = now() WHERE user_id = {ME}",
+        f"DELETE FROM staff_profiles WHERE user_id = {ME}",
     ),
     "reminders": (
         f"DELETE FROM reminders WHERE user_id = {ME}",

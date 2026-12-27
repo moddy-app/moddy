@@ -1106,6 +1106,66 @@
           "description": "The staff member to look at"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Post and edit messages as Moddy"
+    },
+    "surveillance": {
+      "name": "surveillance",
+      "description": "Watch a member for a limited time"
+    },
+    "surveillance open": {
+      "name": "open",
+      "description": "Start watching a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to watch"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why this member is watched"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long, e.g. 7d or 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Pause the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "resume",
+      "description": "Resume the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "end",
+      "description": "End the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "list",
+      "description": "Members currently watched"
     }
   },
   "choices": {

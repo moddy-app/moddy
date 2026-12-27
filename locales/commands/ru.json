@@ -1106,6 +1106,66 @@
           "description": "Кого посмотреть"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Отправляйте и изменяйте сообщения от имени Moddy"
+    },
+    "surveillance": {
+      "name": "наблюдение",
+      "description": "Наблюдать за участником ограниченное время"
+    },
+    "surveillance open": {
+      "name": "открыть",
+      "description": "Начать наблюдение за участником",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник для наблюдения"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Почему за участником наблюдают"
+        },
+        "duration": {
+          "name": "длительность",
+          "description": "На какой срок, напр. 7d или 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "пауза",
+      "description": "Приостановить наблюдение за участником",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник под наблюдением"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "возобновить",
+      "description": "Возобновить наблюдение за участником",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник под наблюдением"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "завершить",
+      "description": "Завершить наблюдение за участником",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Участник под наблюдением"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "список",
+      "description": "Участники под наблюдением"
     }
   },
   "choices": {

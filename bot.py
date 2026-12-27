@@ -1016,6 +1016,10 @@ class ModdyBot(ModdyFrameworkBot):
             self.spawn(self._process_backup_task(task_type, guild_id, payload),
                        name=f"task-{task_type}-{guild_id}")
 
+        elif task_type.startswith("custom_message_"):
+            # Custom messages composed on the dashboard: posted by the bot.
+            await self._process_custom_message_task(task_type, guild_id, payload)
+
         else:
             logger.warning(f"[Stream] Unknown task type: {task_type}")
 
@@ -1197,6 +1201,31 @@ class ModdyBot(ModdyFrameworkBot):
         if cog is not None:
             await cog.service.publish({"type": f"{task_type}_result", "guild_id": guild_id,
                                        "request_id": payload.get("request_id"), **result})
+
+    async def _process_custom_message_task(self, task_type: str, guild_id: int, payload: dict):
+        """Post or edit a message composed on the dashboard and publish
+        ``<type>_result`` on `moddy:dashboard` (docs/features/CUSTOM_MESSAGES.md)."""
+        import json
+        cog = self.get_cog("CustomMessages")
+        if cog is None or not cog.handles(task_type):
+            result = {"ok": False, "error": "unknown_task" if cog else "unavailable"}
+        else:
+            try:
+                result = await cog.handle_backend_task(task_type, guild_id, payload)
+            except Exception as e:
+                logger.error(f"[Stream] Message task '{task_type}' failed: {e}", exc_info=True)
+                result = {"ok": False, "error": "bot_error"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish message task result: {e}")
 
     async def setup_hook(self):
         """Called once on bot startup.

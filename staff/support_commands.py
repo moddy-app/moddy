@@ -1,6 +1,6 @@
 """
 Support Commands (sup. prefix)
-Commands for support staff (Manager, Supervisor_Sup, Support)
+Commands for support staff (Manager, Team_Manager, Support)
 """
 
 import discord

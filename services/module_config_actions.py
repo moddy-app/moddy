@@ -126,6 +126,10 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("recruitment", "modules.recruitment", "RecruitmentModule",
                  ("recruitment", "recrutement", "candidature", "poste", "recruiting",
                   "reclutamiento", "recrutamento", "bewerbung"), risk=Risk.HIGH),
+    # Watches members: a staff power.
+    Configurable("surveillance", "modules.surveillance", "SurveillanceModule",
+                 ("surveillance", "surveiller", "watch member", "vigilancia", "vigilância",
+                  "überwachung"), risk=Risk.HIGH),
 )
 
 

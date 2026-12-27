@@ -395,10 +395,18 @@
         "description": "Beschreibung",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Flex senden"
+        "flex": "Flex senden",
+        "team_page": "Teamseite"
+      },
+      "sections": {
+        "account": "Konto",
+        "badges": "Abzeichen",
+        "profile": "Profil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot-Informationen - {name}",
+        "title": "### <:extension:1519792289625538713> Bot-Informationen - **{name}**",
         "fields": {
           "description": "Beschreibung",
           "server_count": "Serveranzahl",
@@ -408,7 +416,11 @@
           "support_server_id": "Support-Server-ID",
           "http_interactions": "HTTP-Interaktionen",
           "global_commands": "Globale Befehle",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot-ID",
+          "terms": "Nutzungsbedingungen",
+          "privacy": "Datenschutzerklärung",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Präsenz",
@@ -1485,6 +1497,31 @@
         "bad_link": "Ein Beweis ist ein `http`- oder `https`-Link oder eine angehängte Datei.",
         "bad_amount_title": "Ungültige Anzahl",
         "bad_amount": "Wähle zwischen `1` und `{max}` Nachrichten."
+      }
+    },
+    "message": {
+      "open": {
+        "title": "Nachrichten",
+        "body": "Schreibe die Nachricht, ihre Schaltflächen und deren Aktionen im Dashboard und sende sie in den gewünschten Kanal. Dort bearbeitest du auch bereits gesendete.",
+        "button": "Nachrichten öffnen"
+      },
+      "effects": {
+        "done_title": "Erledigt",
+        "partial_title": "Teilweise erledigt",
+        "stopped": "Der Rest wurde nicht erledigt: {reason}",
+        "did_role_added": "Du hast jetzt {target}.",
+        "did_role_removed": "Du hast {target} nicht mehr.",
+        "did_role_kept": "Du hattest {target} bereits.",
+        "did_role_absent": "Du hattest {target} nicht.",
+        "did_message": "Nachricht in {target} gesendet.",
+        "did_message_hidden": "Nachricht weitergeleitet.",
+        "did_ticket": "Dein Ticket ist offen: {target}.",
+        "attribution": "{user}, über „{label}“",
+        "no_label": "Schaltfläche"
+      },
+      "errors": {
+        "gone_title": "Nachricht nicht verfügbar",
+        "gone": "Diese Nachricht hat hier keine Antwort mehr."
       }
     }
   },
@@ -3586,7 +3623,8 @@
         "backup": "Sicherung",
         "backup_elements": "Elemente",
         "backup_applied": "Angewendet",
-        "backup_refused": "Nicht angewendet"
+        "backup_refused": "Nicht angewendet",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Ja",
@@ -3868,7 +3906,9 @@
           "message_bulk_delete": "Massenlöschung",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht veröffentlicht",
-          "message_command_used": "Befehl verwendet"
+          "message_command_used": "Befehl verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Nickname geändert",
@@ -3896,7 +3936,11 @@
           "reports_ignore": "Meldung ignoriert",
           "reports_accept": "Meldung angenommen",
           "user_note_add": "Notiz hinzugefügt",
-          "user_note_remove": "Notiz entfernt"
+          "user_note_remove": "Notiz entfernt",
+          "surveillance_open": "Überwachung geöffnet",
+          "surveillance_pause": "Überwachung pausiert",
+          "surveillance_resume": "Überwachung fortgesetzt",
+          "surveillance_end": "Überwachung beendet"
         },
         "channels": {
           "channel_create": "Kanal erstellt",
@@ -4072,7 +4116,9 @@
           "message_bulk_delete": "Mehrere Nachrichten wurden gelöscht",
           "message_edit": "Nachricht bearbeitet",
           "message_publish": "Nachricht in den abonnierten Servern veröffentlicht",
-          "message_command_used": "Ein Befehl wurde verwendet"
+          "message_command_used": "Ein Befehl wurde verwendet",
+          "custom_message_send": "Eigene Nachricht gesendet",
+          "custom_message_edit": "Eigene Nachricht bearbeitet"
         },
         "users": {
           "user_name_update": "Der Nickname eines Nutzers wurde geändert",
@@ -4100,7 +4146,11 @@
           "reports_ignore": "Eine Meldung wurde ignoriert",
           "reports_accept": "Eine Meldung wurde angenommen",
           "user_note_add": "Zu einem Nutzer wurde eine Notiz hinzugefügt",
-          "user_note_remove": "Von einem Nutzer wurde eine Notiz entfernt"
+          "user_note_remove": "Von einem Nutzer wurde eine Notiz entfernt",
+          "surveillance_open": "Eine Überwachung wurde geöffnet",
+          "surveillance_pause": "Eine Überwachung wurde pausiert",
+          "surveillance_resume": "Eine Überwachung wurde fortgesetzt",
+          "surveillance_end": "Eine Überwachung wurde beendet"
         },
         "channels": {
           "channel_create": "Kanal erstellt",
@@ -6466,6 +6516,148 @@
           "description": "Stellen und Bewerbungen."
         }
       }
+    },
+    "surveillance": {
+      "name": "Überwachung",
+      "description": "Verfolge die Aktivität eines Mitglieds für eine begrenzte Zeit",
+      "config": {
+        "title": "Überwachung",
+        "description": "Verfolge ein Mitglied mit `/überwachung öffnen`: Entweder wird eine Rolle bei den zugehörigen Server-Logs erwähnt, oder alles wird in einen Forum-Beitrag geschrieben.",
+        "forum": {
+          "title": "Forum",
+          "description": "Ein Beitrag pro überwachtem Mitglied. Nur für das Team.",
+          "placeholder": "Forum wählen"
+        },
+        "staff_roles": {
+          "title": "Berechtigte Rollen",
+          "description": "Dürfen /surveillance nutzen, zusätzlich zu Mitgliedern mit Server verwalten.",
+          "placeholder": "Nur Server verwalten"
+        },
+        "max_duration": {
+          "title": "Höchstdauer",
+          "description": "Eine Überwachung endet spätestens nach dieser Zeit von selbst."
+        },
+        "retention": {
+          "title": "Aufbewahrung nach Ende",
+          "description": "Danach werden Überwachung und Beitrag gelöscht."
+        },
+        "days": "{days} Tage",
+        "privacy_notice": "Du bist für die erhobenen Daten verantwortlich: Überwache ein Mitglied nur aus einem konkreten, berechtigten Grund.",
+        "ping_roles": {
+          "title": "Zu erwähnende Rollen",
+          "description": "Nötig für Erwähnungen in den Logs (Logs-Modul), im Forum optional.",
+          "placeholder": "Keine Erwähnung"
+        }
+      },
+      "errors": {
+        "title": "Überwachung",
+        "nothing_set": "Wähle ein Forum oder eine Rolle.",
+        "too_many_roles": "Höchstens {max} Rollen.",
+        "forum_type": "Wähle einen Forum-Kanal.",
+        "role_not_found": "Diese Rolle kann nicht erwähnt werden.",
+        "staff_only": "Nur für berechtigte Rollen oder mit Server verwalten.",
+        "bot": "Bots können nicht überwacht werden.",
+        "self": "Du kannst dich nicht selbst überwachen.",
+        "duration": "Gib eine Dauer in Tagen oder Wochen an (`7d`, `2w`), höchstens {max} Tage.",
+        "nothing_usable": "Nichts zum Überwachen: Richte ein Forum oder eine Rolle mit dem Logs-Modul ein.",
+        "module_off": "Das Überwachungsmodul ist pausiert oder nicht eingerichtet.",
+        "already_watched": "Dieses Mitglied wird bereits überwacht.",
+        "too_many": "Höchstens {max} Überwachungen gleichzeitig.",
+        "no_action": "Wähle mindestens eine Aktion.",
+        "no_ping_role": "Keine Rolle zum Erwähnen eingerichtet.",
+        "logs_needed": "Die Server-Logs erfassen keine dieser Aktionen.",
+        "no_forum": "Kein Überwachungsforum eingerichtet.",
+        "post_failed": "Discord hat den Beitrag in <#{channel}> abgelehnt. Prüfe Moddys Rechte.",
+        "expired": "Diese Einrichtung ist abgelaufen: Nutze `/überwachung öffnen` erneut.",
+        "not_watched": "Dieses Mitglied wird nicht überwacht.",
+        "already_paused": "Die Überwachung ist bereits pausiert.",
+        "not_paused": "Die Überwachung ist nicht pausiert.",
+        "role_not_pingable": "{role} ist nicht erwähnbar: Mache sie erwähnbar, damit die Erwähnung wirkt.",
+        "hierarchy": "Du kannst weder den Serverinhaber noch ein Mitglied mit gleicher oder höherer Rolle überwachen."
+      },
+      "setup": {
+        "title": "Neue Überwachung",
+        "days": "{days} Tage",
+        "mode": "Wie benachrichtigen",
+        "modes": {
+          "ping": "Erwähnung in den Logs",
+          "ping_description": "Die Rolle wird bei jedem Log erwähnt",
+          "forum": "Ein Forum-Beitrag",
+          "forum_description": "Ein Beitrag mit allem, was er tut"
+        },
+        "forum_only": "Ein Forum-Beitrag. Für Erwähnungen braucht es eine Rolle und passende Logs.",
+        "forum_only_no_logs": "Ein Forum-Beitrag. Die Logs sind nicht eingerichtet, daher der einzige Weg.",
+        "actions": "Aktionen",
+        "ping_note": "{roles}: werden bei den Logs zu diesen Aktionen erwähnt.",
+        "ping": "Erwähnung",
+        "ping_no": "Ohne Erwähnung",
+        "ping_yes": "{roles} bei jeder Nachricht erwähnen",
+        "start": "Überwachung starten",
+        "cancelled": "Überwachung abgebrochen."
+      },
+      "started": {
+        "title": "Überwachung gestartet",
+        "body": "{user} wird bis {date} überwacht."
+      },
+      "mode_line": {
+        "ping": "Erwähnung in den Logs",
+        "forum": "Forum-Beitrag, ohne Erwähnung",
+        "forum_ping": "Forum-Beitrag, mit Erwähnung"
+      },
+      "post": {
+        "title": "Überwachtes Mitglied",
+        "member": "Mitglied",
+        "opened_by": "Geöffnet von",
+        "reason": "Grund",
+        "actions": "Aktionen",
+        "ends": "Endet"
+      },
+      "status": {
+        "paused": "Überwachung von {moderator} pausiert.",
+        "resumed": "Überwachung von {moderator} fortgesetzt.",
+        "ended": "Überwachung von {moderator} beendet.",
+        "ended_auto": "Überwachung beendet: Dauer abgelaufen."
+      },
+      "tags": {
+        "active": "Aktiv",
+        "paused": "Pausiert",
+        "ended": "Beendet"
+      },
+      "list": {
+        "title": "Überwachte Mitglieder",
+        "empty": "Niemand wird überwacht.",
+        "ends": "endet {date}"
+      },
+      "actions": {
+        "messages_sent": "Gesendete Nachrichten",
+        "messages_edited": "Bearbeitete Nachrichten",
+        "messages_deleted": "Gelöschte Nachrichten",
+        "reactions": "Reaktionen",
+        "voice": "Sprachkanäle",
+        "roles": "Rollen",
+        "profile": "Nickname und Avatar",
+        "arrivals": "Beitritte und Austritte",
+        "sanctions": "Sanktionen",
+        "commands": "Benutzte Befehle",
+        "messages_published": "Veröffentlichte Nachrichten",
+        "channels": "Kanäle",
+        "threads": "Threads",
+        "role_management": "Rollenverwaltung",
+        "server_settings": "Servereinstellungen",
+        "invites": "Einladungen",
+        "expressions": "Emojis, Sticker und Sounds",
+        "events": "Events und Stages",
+        "polls": "Umfragen",
+        "integrations": "Webhooks und Apps",
+        "automod_rules": "AutoMod-Regeln",
+        "cases": "Fälle und Meldungen",
+        "all": "Alle Aktionen"
+      },
+      "events": {
+        "message_send": "Eine Nachricht wurde gesendet",
+        "reaction_add": "Eine Reaktion wurde hinzugefügt",
+        "reaction_remove": "Eine Reaktion wurde entfernt"
+      }
     }
   },
   "languages": {
@@ -6775,6 +6967,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Deine öffentliche Seite",
+        "visible": "Für alle sichtbar. Das Banner ist das des Discord-Profils.",
+        "name": "Angezeigter Name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "Keine",
+        "edit": "Bearbeiten",
+        "view": "Seite ansehen",
+        "denied": "Nur Teammitglieder haben eine Seite, und jeder bearbeitet nur seine eigene.",
+        "modal_title": "Meine moddy.app-Seite",
+        "address": {
+          "label": "Adresse der Seite",
+          "description": "Was nach moddy.app/team/ folgt: Buchstaben, Ziffern, - und _."
+        },
+        "name_field": {
+          "label": "Angezeigter Name",
+          "description": "Leer: dein Discord-Name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "Ein paar Zeilen über dich. Discord-Markdown funktioniert."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Einer pro Zeile: Name | https://... (höchstens 5)."
+        },
+        "rejected_title": "Ein Teil wurde nicht gespeichert",
+        "errors": {
+          "slug_invalid": "Adresse abgelehnt: 2 bis 32 Zeichen aus a-z, 0-9, - und _.",
+          "slug_taken": "Die Adresse {address} ist schon vergeben.",
+          "link_invalid": "Abgelehnte Links (eine https://-Adresse wird erwartet): {lines}.",
+          "too_many_links": "Nur die ersten {max} Links werden behalten."
+        }
+      },
       "server_notfound_title": "Server nicht gefunden",
       "server_notfound": "Moddy ist nicht auf einem Server mit der ID {id}.",
       "user_notfound_title": "Nutzer nicht gefunden",
@@ -6869,7 +7096,9 @@
         "roles": {
           "developer": "Entwickler",
           "manager": "Manager",
-          "mod_supervisor": "Moderationsleiter",
+          "admin": "Admin",
+          "team_manager": "Team Manager",
+          "community_manager": "Community Manager",
           "member": "Mitglied",
           "support": "Support-Mitarbeiter",
           "moderator": "Moderator"
@@ -7206,7 +7435,25 @@
         "import_fail_title": "Importfehler",
         "import_bad_json": "Ungültiges JSON — ein Array von Einträgen wird erwartet.",
         "import_summary": "{ok} ok, {err} Fehler",
-        "import_title": "Abzeichenimport"
+        "import_title": "Abzeichenimport",
+        "panel_title": "Abzeichen des Nutzers",
+        "panel_hint": "Die Auswahl ist das, was der Nutzer hat. Team-Abzeichen werden automatisch vergeben.",
+        "placeholder": "Kein Abzeichen",
+        "orgs_label": "Organisationen",
+        "orgs_button": "Bearbeiten",
+        "orgs_description": "Namen durch Kommas getrennt.",
+        "no_org": "Keine Organisation",
+        "names": {
+          "verified": "Verifiziert",
+          "verified_org": "Verifizierte Organisation",
+          "org_member": "Mitglied einer verifizierten Organisation",
+          "user": "Nutzer",
+          "partner": "Partner",
+          "contributor": "Mitwirkender",
+          "max": "Max",
+          "bughunter": "Bugjäger",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Abonnement-Cache aktualisiert",
@@ -7790,7 +8037,7 @@
     },
     "install": {
       "title": "Willkommen bei Moddy",
-      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nModdy ist derzeit in der **Beta**, es kann also Fehler geben. Das ist normal: sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben sie."
+      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nEinen Fehler gefunden? Sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben ihn."
     }
   },
   "support": {
@@ -9392,7 +9639,29 @@
       "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
-      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`."
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
+      "surveillance_staff_only": "Nur für berechtigte Rollen oder mit Server verwalten.",
+      "custom_message_unavailable": "Eigene Nachrichten sind gerade nicht verfügbar.",
+      "custom_message_channel_type": "In dieser Art von Kanal kann ich keine Nachricht senden.",
+      "custom_message_invalid_message": "Die Nachricht ist ungültig ({field}).",
+      "custom_message_not_custom": "Diese Nachricht wurde nicht mit `/message` oder dem Dashboard gesendet: Ich kann sie nicht bearbeiten.",
+      "custom_message_message_gone": "Diese Nachricht wurde gelöscht.",
+      "custom_message_rejected": "Discord hat die Nachricht abgelehnt. Prüfe die Bildlinks und die Emojis.",
+      "custom_message_press_gone": "Diese Schaltfläche macht nichts mehr: Die Nachricht wurde geändert.",
+      "custom_message_press_busy": "Dein vorheriger Klick wird noch bearbeitet.",
+      "custom_message_press_cooldown": "Das hast du gerade getan. Versuche es in {seconds} s erneut.",
+      "custom_message_press_role": "Moddy kann diese Rolle gerade nicht verwalten: Sag dem Serverteam Bescheid.",
+      "custom_message_press_channel": "Moddy kann im vorgesehenen Kanal nicht schreiben: Sag dem Serverteam Bescheid.",
+      "custom_message_role_unknown": "Eine Schaltfläche vergibt eine Rolle, die es nicht mehr gibt oder die niemand vergeben kann.",
+      "custom_message_role_sensitive": "Die Rolle {role} gibt Verwaltungs- oder Moderationsrechte: Eine Schaltfläche kann sie nicht vergeben.",
+      "custom_message_role_author": "Du kannst die Rolle {role} selbst nicht vergeben: Nötig sind „Rollen verwalten“ und eine höhere Rolle.",
+      "custom_message_role_bot": "Moddy kann die Rolle {role} nicht vergeben: Nötig sind „Rollen verwalten“ und eine höher platzierte Moddy-Rolle.",
+      "custom_message_effect_channel": "Eine Schaltfläche schreibt in einen Kanal, in dem du oder Moddy nicht schreiben kann.",
+      "custom_message_effect_ticket": "Eine Schaltfläche öffnet eine Ticket-Kategorie, die es nicht mehr gibt.",
+      "custom_message_webhook_author": "Um unter einem anderen Namen zu senden, brauchst du in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_bot": "Für diese Nachricht unter anderem Namen braucht Moddy in diesem Kanal „Webhooks verwalten“.",
+      "custom_message_webhook_gone": "Der Webhook dieser Nachricht wurde gelöscht: Discord lässt sie nicht mehr bearbeiten.",
+      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut."
     },
     "slash": {
       "done": "Erledigt",
@@ -9807,6 +10076,47 @@
       },
       "set_state": {
         "description": "Das Modul Team pausieren oder fortsetzen (immer mit Bestätigung). Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Startet die Überwachung eines Mitglieds (nur Team).",
+        "human": "Überwachung von <@{user}> gestartet."
+      },
+      "pause": {
+        "description": "Pausiert die Überwachung eines Mitglieds.",
+        "human": "Überwachung von <@{user}> pausiert."
+      },
+      "resume": {
+        "description": "Setzt die Überwachung eines Mitglieds fort.",
+        "human": "Überwachung von <@{user}> fortgesetzt."
+      },
+      "end": {
+        "description": "Beendet die Überwachung eines Mitglieds.",
+        "human": "Überwachung von <@{user}> beendet."
+      },
+      "get_config": {
+        "description": "Liest die Konfiguration des Moduls Überwachung (Forum, erwähnte Rolle, berechtigte Rollen, Dauern): Status, Einstellungen und was änderbar ist. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Ändert die Konfiguration des Moduls Überwachung (Forum, erwähnte Rolle, berechtigte Rollen, Dauern), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Pausiert oder reaktiviert das Modul Überwachung. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Eine Nachricht in einem Kanal senden"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Eine gesendete Nachricht bearbeiten"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Tun, was eine Schaltfläche verspricht"
       }
     }
   },

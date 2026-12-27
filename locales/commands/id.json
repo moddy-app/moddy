@@ -1106,6 +1106,66 @@
           "description": "Orang yang dilihat"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Kirim dan ubah pesan sebagai Moddy"
+    },
+    "surveillance": {
+      "name": "pengawasan",
+      "description": "Awasi anggota selama waktu terbatas"
+    },
+    "surveillance open": {
+      "name": "buka",
+      "description": "Mulai mengawasi anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang akan diawasi"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Alasan anggota ini diawasi"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama, mis. 7d atau 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "jeda",
+      "description": "Jeda pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "lanjutkan",
+      "description": "Lanjutkan pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "akhiri",
+      "description": "Akhiri pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "daftar",
+      "description": "Anggota yang sedang diawasi"
     }
   },
   "choices": {

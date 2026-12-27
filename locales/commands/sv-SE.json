@@ -1106,6 +1106,66 @@
           "description": "Personen att visa"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Skicka och redigera meddelanden som Moddy"
+    },
+    "surveillance": {
+      "name": "övervakning",
+      "description": "Övervaka en medlem under begränsad tid"
+    },
+    "surveillance open": {
+      "name": "starta",
+      "description": "Börja övervaka en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen att övervaka"
+        },
+        "reason": {
+          "name": "orsak",
+          "description": "Varför medlemmen övervakas"
+        },
+        "duration": {
+          "name": "varaktighet",
+          "description": "Hur länge, t.ex. 7d eller 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pausa",
+      "description": "Pausa övervakningen av en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Den övervakade medlemmen"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "återuppta",
+      "description": "Återuppta övervakningen av en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Den övervakade medlemmen"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "avsluta",
+      "description": "Avsluta övervakningen av en medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Den övervakade medlemmen"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Medlemmar som övervakas just nu"
     }
   },
   "choices": {

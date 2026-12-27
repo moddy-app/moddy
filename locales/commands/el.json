@@ -1106,6 +1106,66 @@
           "description": "Το άτομο"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Στείλε και επεξεργάσου μηνύματα ως Moddy"
+    },
+    "surveillance": {
+      "name": "επιτήρηση",
+      "description": "Παρακολούθηση μέλους για περιορισμένο χρόνο"
+    },
+    "surveillance open": {
+      "name": "έναρξη",
+      "description": "Ξεκινά την παρακολούθηση ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος προς παρακολούθηση"
+        },
+        "reason": {
+          "name": "λόγος",
+          "description": "Γιατί παρακολουθείται το μέλος"
+        },
+        "duration": {
+          "name": "διάρκεια",
+          "description": "Για πόσο, π.χ. 7d ή 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "παύση",
+      "description": "Παύση της παρακολούθησης ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που παρακολουθείται"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "συνέχιση",
+      "description": "Συνέχιση της παρακολούθησης ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που παρακολουθείται"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "λήξη",
+      "description": "Τερματισμός της παρακολούθησης ενός μέλους",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος που παρακολουθείται"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "λίστα",
+      "description": "Τα μέλη που παρακολουθούνται τώρα"
     }
   },
   "choices": {

@@ -4,6 +4,7 @@ import discord
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id
 from staff.framework import badges
+from utils.staff_badges import team_badge
 from utils import emojis
 from utils.i18n import t
 from utils.staff_permissions import StaffRole
@@ -60,7 +61,7 @@ class StaffInfoCommand(StaffCommand):
             role_lines.append(f"{badges.role_badge(role.value)} {get_role_display_name(role.value)}")
 
         fields = [{
-            "name": f"{emojis.MODDYTEAM_BADGE} {t('staff.manage.info.roles', locale=locale)}",
+            "name": f"{team_badge()} {t('staff.manage.info.roles', locale=locale)}",
             "value": "\n".join(role_lines) if role_lines else f"-# {t('staff.manage.info.no_roles', locale=locale)}",
         }]
 
@@ -85,6 +86,6 @@ class StaffInfoCommand(StaffCommand):
             t("staff.manage.info.title", locale=locale),
             f"{rendered} (`{user.id}`)",
             fields=fields,
-            emoji=emojis.MODDYTEAM_BADGE,
+            emoji=team_badge(),
             accent="primary",
         ))

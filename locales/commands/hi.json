@@ -1106,6 +1106,66 @@
           "description": "जिसे देखना है"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy के नाम से संदेश भेजें और बदलें"
+    },
+    "surveillance": {
+      "name": "निगरानी",
+      "description": "सीमित समय के लिए किसी सदस्य पर नज़र रखें"
+    },
+    "surveillance open": {
+      "name": "शुरू",
+      "description": "किसी सदस्य की निगरानी शुरू करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य पर नज़र रखनी है"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "इस सदस्य पर नज़र क्यों"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "कितने समय तक, जैसे 7d या 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "रोकें",
+      "description": "किसी सदस्य की निगरानी रोकें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "जारी",
+      "description": "किसी सदस्य की निगरानी फिर शुरू करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "समाप्त",
+      "description": "किसी सदस्य की निगरानी समाप्त करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "सूची",
+      "description": "अभी निगरानी में रखे गए सदस्य"
     }
   },
   "choices": {

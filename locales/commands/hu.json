@@ -1106,6 +1106,66 @@
           "description": "A személy"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Üzenetek küldése és szerkesztése Moddyként"
+    },
+    "surveillance": {
+      "name": "megfigyelés",
+      "description": "Tag megfigyelése korlátozott ideig"
+    },
+    "surveillance open": {
+      "name": "indítás",
+      "description": "Egy tag megfigyelésének indítása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelendő tag"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért figyelik ezt a tagot"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig, pl. 7d vagy 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "szüneteltetés",
+      "description": "Egy tag megfigyelésének szüneteltetése",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "folytatás",
+      "description": "Egy tag megfigyelésének folytatása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "lezárás",
+      "description": "Egy tag megfigyelésének lezárása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "A jelenleg megfigyelt tagok"
     }
   },
   "choices": {

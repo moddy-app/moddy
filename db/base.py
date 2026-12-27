@@ -17,6 +17,7 @@ from db.repositories.users import UserRepository
 from db.repositories.guilds import GuildRepository
 from db.repositories.attributes import AttributeRepository
 from db.repositories.staff import StaffRepository
+from db.repositories.staff_profiles import StaffProfileRepository
 from db.repositories.reminders import ReminderRepository
 from db.repositories.saved_messages import SavedMessageRepository
 from db.repositories.interserver import InterserverRepository
@@ -46,9 +47,11 @@ from db.repositories.notifications import NotificationRepository
 from db.repositories.support_requests import SupportRequestRepository
 from db.repositories.bump import BumpReminderRepository
 from db.repositories.channel_locks import ChannelLockRepository
+from db.repositories.custom_messages import CustomMessageRepository
 from db.repositories.mass_actions import MassActionRepository
 from db.repositories.slowmode_holds import SlowmodeHoldRepository
 from db.repositories.log_forum_posts import LogForumPostRepository
+from db.repositories.surveillance import SurveillanceRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.sanction_appeals import SanctionAppealRepository
@@ -163,10 +166,12 @@ def _install_resilient_acquire(pool) -> None:
 
 class ModdyDatabase(
     ErrorRepository,
+    SurveillanceRepository,
     UserRepository,
     GuildRepository,
     AttributeRepository,
     StaffRepository,
+    StaffProfileRepository,
     ReminderRepository,
     SavedMessageRepository,
     InterserverRepository,
@@ -196,6 +201,7 @@ class ModdyDatabase(
     SupportRequestRepository,
     BumpReminderRepository,
     ChannelLockRepository,
+    CustomMessageRepository,
     MassActionRepository,
     SlowmodeHoldRepository,
     LogForumPostRepository,
@@ -288,6 +294,7 @@ class ModdyDatabase(
 
             # Initialize tables
             await self._init_tables()
+            await self.migrate_staff_roles()
 
         except BaseException as e:
             # Never leave a half-initialised pool behind: the caller retries with
@@ -1243,6 +1250,43 @@ class ModdyDatabase(
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_guild_backup_jobs_running "
                 "ON guild_backup_jobs (guild_id) WHERE status = 'running'")
 
+            # custom messages, written on the dashboard: what was sent (and can
+            # therefore be edited) and the server's templates (written by the
+            # backend). docs/features/CUSTOM_MESSAGES.md
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS custom_messages (
+                    message_id  BIGINT      PRIMARY KEY,
+                    guild_id    BIGINT      NOT NULL,
+                    channel_id  BIGINT      NOT NULL,
+                    payload     JSONB       NOT NULL,
+                    author_id   BIGINT      NOT NULL,
+                    source      TEXT        NOT NULL DEFAULT 'command',
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_by  BIGINT,
+                    updated_at  TIMESTAMPTZ,
+                    deleted_at  TIMESTAMPTZ
+                )
+            """)
+            # Set when the message was posted under another name: only that
+            # webhook can edit it.
+            await conn.execute(
+                "ALTER TABLE custom_messages ADD COLUMN IF NOT EXISTS webhook_id BIGINT")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_custom_messages_guild "
+                "ON custom_messages (guild_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS custom_message_templates (
+                    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                    guild_id    BIGINT      NOT NULL,
+                    name        TEXT        NOT NULL,
+                    payload     JSONB       NOT NULL,
+                    created_by  BIGINT      NOT NULL,
+                    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    UNIQUE (guild_id, name)
+                )
+            """)
+
             # channel_locks — one row per channel Moddy has locked (/lock). The
             # snapshot holds what every touched permission overwrite said
             # before, so /unlock restores exactly that; unlock_at schedules the
@@ -1298,6 +1342,39 @@ class ModdyDatabase(
                     PRIMARY KEY (forum_id, category)
                 )
             """)
+
+            # surveillances — members under watch (docs/features/SURVEILLANCE.md).
+            # 'draft' rows are setup cards; ended rows are purged, with their
+            # forum post, once purge_after passes.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS surveillances (
+                    id            BIGSERIAL   PRIMARY KEY,
+                    guild_id      BIGINT      NOT NULL,
+                    target_id     BIGINT      NOT NULL,
+                    opened_by     BIGINT      NOT NULL,
+                    reason        TEXT        NOT NULL,
+                    duration_days INTEGER     NOT NULL,
+                    status        TEXT        NOT NULL DEFAULT 'draft',
+                    mode          TEXT        NOT NULL DEFAULT 'forum',
+                    ping          BOOLEAN     NOT NULL DEFAULT false,
+                    actions       TEXT[]      NOT NULL DEFAULT '{}',
+                    forum_id      BIGINT,
+                    thread_id     BIGINT,
+                    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    started_at    TIMESTAMPTZ,
+                    ends_at       TIMESTAMPTZ,
+                    ended_at      TIMESTAMPTZ,
+                    ended_by      BIGINT,
+                    purge_after   TIMESTAMPTZ
+                )
+            """)
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_surveillances_running "
+                "ON surveillances (guild_id, target_id) "
+                "WHERE status IN ('active', 'paused')")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_surveillances_guild "
+                "ON surveillances (guild_id, status)")
 
             # mass_actions — the mass action running on a server (roles, unban,
             # ban, kick): exact targets, progress, and the lease that lets a
@@ -1373,6 +1450,21 @@ class ModdyDatabase(
                     created_by BIGINT,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                     PRIMARY KEY (guild_id, entry_id)
+                )
+            """)
+
+            # staff_profiles — a staff member's page on moddy.app/team, written
+            # with /team page and read by the backend. `slug` is NULL when the
+            # page keeps the Discord username as its address.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS staff_profiles (
+                    user_id       BIGINT      PRIMARY KEY,
+                    slug          TEXT        UNIQUE,
+                    display_name  TEXT,
+                    bio           TEXT,
+                    links         JSONB       NOT NULL DEFAULT '[]'::jsonb,
+                    updated_by    BIGINT,
+                    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
             """)
 

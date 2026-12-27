@@ -1106,6 +1106,66 @@
           "description": "Osoba"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Šalji i uređuj poruke kao Moddy"
+    },
+    "surveillance": {
+      "name": "nadzor",
+      "description": "Nadziri člana na ograničeno vrijeme"
+    },
+    "surveillance open": {
+      "name": "otvori",
+      "description": "Počni nadzirati člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg treba nadzirati"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto se ovaj član nadzire"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo, npr. 7d ili 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pauziraj",
+      "description": "Pauziraj nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "nastavi",
+      "description": "Nastavi nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "završi",
+      "description": "Završi nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "popis",
+      "description": "Članovi koji su trenutno pod nadzorom"
     }
   },
   "choices": {

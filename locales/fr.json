@@ -395,10 +395,18 @@
         "description": "Description",
         "avatar": "Avatar",
         "banner": "Bannière",
-        "flex": "Envoyer mon flex"
+        "flex": "Envoyer mon flex",
+        "team_page": "Page d’équipe"
+      },
+      "sections": {
+        "account": "Compte",
+        "badges": "Badges",
+        "profile": "Profil",
+        "status": "Statut",
+        "links": "Liens"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Informations du bot - {name}",
+        "title": "### <:extension:1519792289625538713> Informations du bot - **{name}**",
         "fields": {
           "description": "Description",
           "server_count": "Nombre de serveurs",
@@ -408,12 +416,16 @@
           "support_server_id": "ID du serveur de support",
           "http_interactions": "Interactions HTTP",
           "global_commands": "Commandes globales",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "ID du bot",
+          "terms": "Conditions d’utilisation",
+          "privacy": "Politique de confidentialité",
+          "tags": "Tags"
         },
         "intents": {
-          "presence": "Presence",
-          "guild_members": "Guild Members",
-          "message_content": "Message Content"
+          "presence": "Présence",
+          "guild_members": "Membres du serveur",
+          "message_content": "Contenu des messages"
         }
       },
       "avatar": {
@@ -1485,6 +1497,31 @@
         "bad_link": "La preuve doit être un lien `http` ou `https`, ou un fichier joint.",
         "bad_amount_title": "Nombre invalide",
         "bad_amount": "Choisis entre `1` et `{max}` messages."
+      }
+    },
+    "message": {
+      "open": {
+        "title": "Messages",
+        "body": "Écris le message, ses boutons et leurs actions sur le dashboard, puis envoie-le dans le salon de ton choix. Tu peux aussi y modifier ceux déjà envoyés.",
+        "button": "Ouvrir les messages"
+      },
+      "effects": {
+        "done_title": "C'est fait",
+        "partial_title": "Fait en partie",
+        "stopped": "La suite n'a pas été faite : {reason}",
+        "did_role_added": "Tu as maintenant {target}.",
+        "did_role_removed": "Tu n'as plus {target}.",
+        "did_role_kept": "Tu avais déjà {target}.",
+        "did_role_absent": "Tu n'avais pas {target}.",
+        "did_message": "Message envoyé dans {target}.",
+        "did_message_hidden": "Message transmis.",
+        "did_ticket": "Ton ticket est ouvert : {target}.",
+        "attribution": "{user}, avec « {label} »",
+        "no_label": "Bouton"
+      },
+      "errors": {
+        "gone_title": "Message indisponible",
+        "gone": "Ce message n'a plus de réponse à cet endroit."
       }
     }
   },
@@ -3586,7 +3623,8 @@
         "backup": "Sauvegarde",
         "backup_elements": "Éléments",
         "backup_applied": "Appliqué",
-        "backup_refused": "Non appliqué"
+        "backup_refused": "Non appliqué",
+        "message_link": "Lien"
       },
       "values": {
         "yes": "Oui",
@@ -3868,7 +3906,9 @@
           "message_bulk_delete": "Suppression en masse",
           "message_edit": "Message modifié",
           "message_publish": "Message publié",
-          "message_command_used": "Commande utilisée"
+          "message_command_used": "Commande utilisée",
+          "custom_message_send": "Message perso envoyé",
+          "custom_message_edit": "Message perso modifié"
         },
         "users": {
           "user_name_update": "Changement de pseudo",
@@ -3896,7 +3936,11 @@
           "reports_ignore": "Signalement ignoré",
           "reports_accept": "Signalement accepté",
           "user_note_add": "Note ajoutée",
-          "user_note_remove": "Note retirée"
+          "user_note_remove": "Note retirée",
+          "surveillance_open": "Surveillance ouverte",
+          "surveillance_pause": "Surveillance en pause",
+          "surveillance_resume": "Surveillance reprise",
+          "surveillance_end": "Surveillance terminée"
         },
         "channels": {
           "channel_create": "Salon créé",
@@ -4072,7 +4116,9 @@
           "message_bulk_delete": "Suppression de messages en masse",
           "message_edit": "Message modifié",
           "message_publish": "Message publié dans les serveurs abonnés",
-          "message_command_used": "Une commande a été utilisée"
+          "message_command_used": "Une commande a été utilisée",
+          "custom_message_send": "Message perso envoyé",
+          "custom_message_edit": "Message perso modifié"
         },
         "users": {
           "user_name_update": "Modification du pseudo d'un(e) utilisateur(trice)",
@@ -4100,7 +4146,11 @@
           "reports_ignore": "Un signalement a été ignoré",
           "reports_accept": "Un signalement a été accepté",
           "user_note_add": "Une note a été ajoutée à un(e) utilisateur(trice)",
-          "user_note_remove": "Une note a été retirée d'un(e) utilisateur(trice)"
+          "user_note_remove": "Une note a été retirée d'un(e) utilisateur(trice)",
+          "surveillance_open": "Une surveillance a été ouverte",
+          "surveillance_pause": "Une surveillance a été mise en pause",
+          "surveillance_resume": "Une surveillance a été reprise",
+          "surveillance_end": "Une surveillance a été terminée"
         },
         "channels": {
           "channel_create": "Salon créé",
@@ -6466,6 +6516,148 @@
           "description": "Postes à pourvoir et candidatures."
         }
       }
+    },
+    "surveillance": {
+      "name": "Surveillance",
+      "description": "Suis l'activité d'un membre pendant une durée limitée",
+      "config": {
+        "title": "Surveillance",
+        "description": "Suis un membre avec `/surveillance ouvrir` : soit un rôle est pingué sur les logs qui le concernent, soit tout ce qu'il fait est écrit dans un post de forum.",
+        "forum": {
+          "title": "Forum",
+          "description": "Un post par membre surveillé. Réserve-le au staff.",
+          "placeholder": "Choisis un forum"
+        },
+        "staff_roles": {
+          "title": "Rôles autorisés",
+          "description": "Peuvent utiliser /surveillance, en plus des membres ayant Gérer le serveur.",
+          "placeholder": "Gérer le serveur uniquement"
+        },
+        "max_duration": {
+          "title": "Durée maximale",
+          "description": "Une surveillance se termine seule au plus tard après ce délai."
+        },
+        "retention": {
+          "title": "Conservation après la fin",
+          "description": "Ensuite la surveillance et son post sont supprimés."
+        },
+        "days": "{days} jours",
+        "privacy_notice": "Tu es responsable des données personnelles collectées : ne surveille un membre que pour un motif précis et légitime.",
+        "ping_roles": {
+          "title": "Rôles à pinguer",
+          "description": "Nécessaires pour le ping sur les logs (module Logs), facultatifs en forum.",
+          "placeholder": "Aucun ping"
+        }
+      },
+      "errors": {
+        "title": "Surveillance",
+        "nothing_set": "Choisis un forum ou un rôle à pinguer.",
+        "too_many_roles": "{max} rôles au maximum.",
+        "forum_type": "Choisis un salon forum.",
+        "role_not_found": "Ce rôle ne peut pas être pingué.",
+        "staff_only": "Réservé aux rôles autorisés de la surveillance, ou à la permission Gérer le serveur.",
+        "bot": "Un bot ne peut pas être surveillé.",
+        "self": "Tu ne peux pas te surveiller toi-même.",
+        "duration": "Indique une durée en jours ou semaines (`7d`, `2w`), {max} jours au maximum.",
+        "nothing_usable": "Rien pour surveiller : configure un forum, ou un rôle à pinguer avec le module Logs.",
+        "module_off": "Le module Surveillance est en pause ou non configuré.",
+        "already_watched": "Ce membre est déjà surveillé.",
+        "too_many": "{max} surveillances en même temps au maximum.",
+        "no_action": "Choisis au moins une action.",
+        "no_ping_role": "Aucun rôle à pinguer n'est configuré.",
+        "logs_needed": "Les logs du serveur n'enregistrent aucune de ces actions.",
+        "no_forum": "Aucun forum de surveillance n'est configuré.",
+        "post_failed": "Discord a refusé le post dans <#{channel}>. Vérifie les permissions de Moddy dans ce forum.",
+        "expired": "Cette préparation a expiré : relance `/surveillance ouvrir`.",
+        "not_watched": "Ce membre n'est pas surveillé.",
+        "already_paused": "La surveillance est déjà en pause.",
+        "not_paused": "La surveillance n'est pas en pause.",
+        "role_not_pingable": "{role} n'est pas mentionnable : rends-le mentionnable pour que le ping fonctionne.",
+        "hierarchy": "Tu ne peux pas surveiller le propriétaire du serveur, ni un membre dont le rôle est au niveau du tien ou plus haut."
+      },
+      "setup": {
+        "title": "Nouvelle surveillance",
+        "days": "{days} jours",
+        "mode": "Comment être prévenu",
+        "modes": {
+          "ping": "Ping sur les logs du serveur",
+          "ping_description": "Le rôle est pingué à chaque log qui concerne le membre",
+          "forum": "Un post de forum",
+          "forum_description": "Un post pour ce membre, avec tout ce qu'il fait"
+        },
+        "forum_only": "Un post de forum pour ce membre. Le ping sur les logs demande un rôle à pinguer et des logs qui enregistrent ces actions.",
+        "forum_only_no_logs": "Un post de forum pour ce membre. Les logs ne sont pas configurés, c'est donc la seule façon.",
+        "actions": "Actions",
+        "ping_note": "{roles} : pingués sur les logs du serveur qui enregistrent ces actions.",
+        "ping": "Ping",
+        "ping_no": "Sans ping",
+        "ping_yes": "Pinguer {roles} à chaque message",
+        "start": "Démarrer la surveillance",
+        "cancelled": "Surveillance annulée."
+      },
+      "started": {
+        "title": "Surveillance démarrée",
+        "body": "{user} est surveillé jusqu'au {date}."
+      },
+      "mode_line": {
+        "ping": "Ping sur les logs du serveur",
+        "forum": "Post de forum, sans ping",
+        "forum_ping": "Post de forum, avec ping"
+      },
+      "post": {
+        "title": "Membre sous surveillance",
+        "member": "Membre",
+        "opened_by": "Ouverte par",
+        "reason": "Motif",
+        "actions": "Actions",
+        "ends": "Fin prévue"
+      },
+      "status": {
+        "paused": "Surveillance mise en pause par {moderator}.",
+        "resumed": "Surveillance reprise par {moderator}.",
+        "ended": "Surveillance terminée par {moderator}.",
+        "ended_auto": "Surveillance terminée : sa durée est écoulée."
+      },
+      "tags": {
+        "active": "En cours",
+        "paused": "En pause",
+        "ended": "Terminée"
+      },
+      "list": {
+        "title": "Membres surveillés",
+        "empty": "Personne n'est surveillé.",
+        "ends": "fin {date}"
+      },
+      "actions": {
+        "messages_sent": "Messages envoyés",
+        "messages_edited": "Messages modifiés",
+        "messages_deleted": "Messages supprimés",
+        "reactions": "Réactions",
+        "voice": "Salons vocaux",
+        "roles": "Rôles",
+        "profile": "Pseudo et avatar",
+        "arrivals": "Arrivées et départs",
+        "sanctions": "Sanctions",
+        "commands": "Commandes utilisées",
+        "messages_published": "Messages publiés",
+        "channels": "Salons",
+        "threads": "Fils",
+        "role_management": "Gestion des rôles",
+        "server_settings": "Réglages du serveur",
+        "invites": "Invitations",
+        "expressions": "Emojis, stickers et sons",
+        "events": "Événements et conférences",
+        "polls": "Sondages",
+        "integrations": "Webhooks et applications",
+        "automod_rules": "Règles AutoMod",
+        "cases": "Dossiers et signalements",
+        "all": "Toutes les actions"
+      },
+      "events": {
+        "message_send": "Un message a été envoyé",
+        "reaction_add": "Une réaction a été ajoutée",
+        "reaction_remove": "Une réaction a été retirée"
+      }
     }
   },
   "languages": {
@@ -6775,6 +6967,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Ta page publique",
+        "visible": "Visible par tout le monde. La bannière est celle du profil Discord.",
+        "name": "Nom affiché",
+        "bio": "Texte",
+        "links": "Liens",
+        "none": "Aucun",
+        "edit": "Modifier",
+        "view": "Voir la page",
+        "denied": "Seuls les membres de l'équipe ont une page, et chacun ne modifie que la sienne.",
+        "modal_title": "Ma page moddy.app",
+        "address": {
+          "label": "Adresse de la page",
+          "description": "Ce qui suit moddy.app/team/ : lettres, chiffres, - et _."
+        },
+        "name_field": {
+          "label": "Nom affiché",
+          "description": "Vide : ton nom Discord."
+        },
+        "bio_field": {
+          "label": "Texte",
+          "description": "Quelques lignes sur toi. Le markdown Discord fonctionne."
+        },
+        "links_field": {
+          "label": "Liens",
+          "description": "Un par ligne : Nom | https://... (5 au plus)."
+        },
+        "rejected_title": "Une partie n'a pas été enregistrée",
+        "errors": {
+          "slug_invalid": "Adresse refusée : 2 à 32 caractères parmi a-z, 0-9, - et _.",
+          "slug_taken": "L'adresse {address} est déjà prise.",
+          "link_invalid": "Liens refusés (une adresse https:// est attendue) : {lines}.",
+          "too_many_links": "Seuls les {max} premiers liens sont gardés."
+        }
+      },
       "server_notfound_title": "Serveur introuvable",
       "server_notfound": "Moddy n'est pas dans un serveur avec l'id {id}.",
       "user_notfound_title": "Utilisateur introuvable",
@@ -6869,7 +7096,9 @@
         "roles": {
           "developer": "développeur",
           "manager": "manager",
-          "mod_supervisor": "superviseur de modération",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "membre",
           "support": "agent de support",
           "moderator": "modérateur"
@@ -7206,7 +7435,25 @@
         "import_fail_title": "Erreur d'import",
         "import_bad_json": "JSON invalide — un tableau d'entrées est attendu.",
         "import_summary": "{ok} ok, {err} erreur(s)",
-        "import_title": "Import de badges"
+        "import_title": "Import de badges",
+        "panel_title": "Badges de l’utilisateur",
+        "panel_hint": "La sélection est ce que l’utilisateur a. Les badges d’équipe sont automatiques.",
+        "placeholder": "Aucun badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Modifier",
+        "orgs_description": "Noms séparés par des virgules.",
+        "no_org": "Aucune organisation",
+        "names": {
+          "verified": "Vérifié",
+          "verified_org": "Organisation vérifiée",
+          "org_member": "Membre d’organisation",
+          "user": "Utilisateur",
+          "partner": "Partenaire",
+          "contributor": "Contributeur",
+          "max": "Max",
+          "bughunter": "Chasseur de bugs",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Cache d'abonnement rafraîchi",
@@ -7790,7 +8037,7 @@
     },
     "install": {
       "title": "Bienvenue chez Moddy",
-      "body": "Merci d'avoir ajouté **Moddy** sur **{server}** !\n\nTout se configure au même endroit : la commande {config} sur ton serveur, ou le dashboard sur [**dashboard.moddy.app**]({dashboard}). Modération, logs, messages de bienvenue, tickets : tu choisis un module, tu le règles, c'est fait.\n\n**Un mois de premium t'est offert** pour ce serveur, gratuitement et sans carte bancaire. Rejoins notre [**serveur support**]({support}) et ouvre un ticket pour l'activer.\n\nTu préfères ne pas t'en occuper ? Appuie sur le bouton ci-dessous et un membre de l'équipe le configurera avec toi. Notre [**documentation**]({docs}) détaille chaque module.\n\nModdy est actuellement en **bêta**, donc tu peux rencontrer des bugs. C'est normal : signale-les avec {bug_report} ou sur le serveur support, et on les corrige."
+      "body": "Merci d'avoir ajouté **Moddy** sur **{server}** !\n\nTout se configure au même endroit : la commande {config} sur ton serveur, ou le dashboard sur [**dashboard.moddy.app**]({dashboard}). Modération, logs, messages de bienvenue, tickets : tu choisis un module, tu le règles, c'est fait.\n\n**Un mois de premium t'est offert** pour ce serveur, gratuitement et sans carte bancaire. Rejoins notre [**serveur support**]({support}) et ouvre un ticket pour l'activer.\n\nTu préfères ne pas t'en occuper ? Appuie sur le bouton ci-dessous et un membre de l'équipe le configurera avec toi. Notre [**documentation**]({docs}) détaille chaque module.\n\nUn bug ? Signale-le avec {bug_report} ou sur le serveur support, et on le corrige."
     }
   },
   "support": {
@@ -9478,7 +9725,29 @@
       "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
       "no_warning": "Aucun avertissement actif à retirer.",
       "no_proof": "Aucune preuve à traiter.",
-      "lock_duration": "Un verrouillage dure entre `1m` et `30j`."
+      "lock_duration": "Un verrouillage dure entre `1m` et `30j`.",
+      "surveillance_staff_only": "Réservé aux rôles autorisés de la surveillance, ou à la permission Gérer le serveur.",
+      "custom_message_unavailable": "Les messages perso ne sont pas disponibles pour le moment.",
+      "custom_message_channel_type": "Je ne peux pas publier de message dans ce type de salon.",
+      "custom_message_invalid_message": "Le message n'est pas valide ({field}).",
+      "custom_message_not_custom": "Ce message n'a pas été envoyé avec `/message` ou le dashboard : je ne peux pas le modifier.",
+      "custom_message_message_gone": "Ce message a été supprimé.",
+      "custom_message_rejected": "Discord a refusé le message. Vérifie les liens d'images et les emojis.",
+      "custom_message_press_gone": "Ce bouton ne fait plus rien : le message a changé.",
+      "custom_message_press_busy": "Ton clic précédent est encore en cours.",
+      "custom_message_press_cooldown": "Tu viens de le faire. Réessaie dans {seconds} s.",
+      "custom_message_press_role": "Moddy ne peut pas gérer ce rôle pour l'instant : préviens l'équipe du serveur.",
+      "custom_message_press_channel": "Moddy ne peut pas écrire dans le salon prévu : préviens l'équipe du serveur.",
+      "custom_message_role_unknown": "Un bouton donne un rôle qui n'existe plus ou que personne ne peut donner.",
+      "custom_message_role_sensitive": "Le rôle {role} donne des permissions de gestion ou de modération : un bouton ne peut pas le donner.",
+      "custom_message_role_author": "Tu ne peux pas donner le rôle {role} toi-même : il faut « Gérer les rôles » et un rôle plus haut.",
+      "custom_message_role_bot": "Moddy ne peut pas donner le rôle {role} : il faut « Gérer les rôles » et placer son rôle au-dessus.",
+      "custom_message_effect_channel": "Un bouton écrit dans un salon où toi ou Moddy ne pouvez pas écrire.",
+      "custom_message_effect_ticket": "Un bouton ouvre une catégorie de tickets qui n'existe plus.",
+      "custom_message_webhook_author": "Pour envoyer sous un autre nom, il te faut la permission « Gérer les webhooks » dans ce salon.",
+      "custom_message_webhook_bot": "Pour ce message envoyé sous un autre nom, Moddy a besoin de la permission « Gérer les webhooks » dans ce salon.",
+      "custom_message_webhook_gone": "Le webhook de ce message a été supprimé : Discord ne permet plus de le modifier.",
+      "custom_message_webhook_limit": "Ce salon a déjà 15 webhooks, le maximum de Discord. Supprimes-en un, puis réessaie."
     },
     "slash": {
       "done": "C'est fait",
@@ -9893,6 +10162,47 @@
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Équipe (toujours confirmé). Pour les membres qui gèrent le serveur."
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Démarre la surveillance d'un membre (staff uniquement).",
+        "human": "Surveillance de <@{user}> démarrée."
+      },
+      "pause": {
+        "description": "Met en pause la surveillance d'un membre.",
+        "human": "Surveillance de <@{user}> en pause."
+      },
+      "resume": {
+        "description": "Reprend la surveillance d'un membre.",
+        "human": "Surveillance de <@{user}> reprise."
+      },
+      "end": {
+        "description": "Termine la surveillance d'un membre.",
+        "human": "Surveillance de <@{user}> terminée."
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Surveillance (forum, rôle pingué, rôles autorisés, durées) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Surveillance (forum, rôle pingué, rôles autorisés, durées), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Surveillance. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Poster un message dans un salon"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Modifier un message déjà posté"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Faire ce que promet un bouton"
       }
     }
   },

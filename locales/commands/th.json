@@ -1106,6 +1106,66 @@
           "description": "คนที่ต้องการดู"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "ส่งและแก้ไขข้อความในนาม Moddy"
+    },
+    "surveillance": {
+      "name": "เฝ้าระวัง",
+      "description": "เฝ้าระวังสมาชิกในระยะเวลาจำกัด"
+    },
+    "surveillance open": {
+      "name": "เริ่ม",
+      "description": "เริ่มเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่จะเฝ้าระวัง"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผลที่เฝ้าระวังสมาชิกนี้"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "นานเท่าใด เช่น 7d หรือ 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "พัก",
+      "description": "พักการเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "ต่อ",
+      "description": "เฝ้าระวังสมาชิกต่อ",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "จบ",
+      "description": "สิ้นสุดการเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "รายการ",
+      "description": "สมาชิกที่กำลังถูกเฝ้าระวัง"
     }
   },
   "choices": {

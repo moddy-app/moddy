@@ -1106,6 +1106,66 @@
           "description": "Koho zobrazit"
         }
       }
+    },
+    "message": {
+      "name": "message",
+      "description": "Posílej a upravuj zprávy jménem Moddyho"
+    },
+    "surveillance": {
+      "name": "dohled",
+      "description": "Sledovat člena po omezenou dobu"
+    },
+    "surveillance open": {
+      "name": "otevřít",
+      "description": "Začít sledovat člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého sledovat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč je tento člen sledován"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho, např. 7d nebo 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pozastavit",
+      "description": "Pozastavit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "obnovit",
+      "description": "Obnovit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "ukončit",
+      "description": "Ukončit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "seznam",
+      "description": "Právě sledovaní členové"
     }
   },
   "choices": {

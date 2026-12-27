@@ -2,12 +2,13 @@
 
 from staff.framework import StaffCommand, staff_command, design, CommandType
 from staff.framework import badges
-from utils import emojis
+from utils.staff_badges import team_badge
 from utils.i18n import t
 from utils.staff_role_permissions import get_role_display_name
 
-ROLE_ORDER = ["Manager", "Supervisor_Mod", "Supervisor_Com", "Supervisor_Sup",
-              "Moderator", "Communication", "Support"]
+ROLE_ORDER = ["Admin", "Manager", "Dev", "Product_Manager", "Team_Manager", "Community_Manager",
+              "Moderator", "Communication", "Support",
+              "Tester", "Docs", "Compliance", "Recruit", "Team"]
 
 
 @staff_command
@@ -46,6 +47,6 @@ class StaffListCommand(StaffCommand):
             t("staff.manage.list.title", locale=locale),
             f"**{t('staff.manage.list.total', locale=locale, count=len(members))}**",
             fields=fields,
-            emoji=emojis.MODDYTEAM_BADGE,
+            emoji=team_badge(),
             accent="primary",
         ))

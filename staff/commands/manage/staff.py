@@ -19,6 +19,7 @@ from discord import ui
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id
 from staff.framework import badges
+from utils.staff_badges import team_badge
 from utils import emojis
 from utils.i18n import i18n, t
 from utils.components_v2 import create_error_message
@@ -27,7 +28,8 @@ from services.staff_events import (
     notify_staff_change, EVENT_RANKED, EVENT_UNRANKED, EVENT_UPDATED,
 )
 from utils.staff_role_permissions import (
-    COMMON_PERMISSIONS, ROLE_PERMISSIONS_MAP, get_permission_label, get_role_display_name,
+    BADGE_ONLY_ROLES, COMMON_PERMISSIONS, ROLE_PERMISSIONS_MAP,
+    get_permission_label, get_role_display_name,
 )
 from cogs.error_handler import BaseView
 
@@ -35,8 +37,9 @@ logger = logging.getLogger("moddy.staff.manage.staff")
 
 # Roles that can be assigned through the panel (Dev is never assignable here).
 ASSIGNABLE_ROLES = [
-    StaffRole.MANAGER, StaffRole.SUPERVISOR_MOD, StaffRole.SUPERVISOR_COM,
-    StaffRole.SUPERVISOR_SUP, StaffRole.MODERATOR, StaffRole.COMMUNICATION, StaffRole.SUPPORT,
+    StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.DEV, StaffRole.PRODUCT_MANAGER, StaffRole.TEAM_MANAGER,
+    StaffRole.COMMUNITY_MANAGER, StaffRole.MODERATOR, StaffRole.COMMUNICATION, StaffRole.SUPPORT,
+    StaffRole.TESTER, StaffRole.DOCS, StaffRole.COMPLIANCE, StaffRole.RECRUIT, StaffRole.TEAM,
 ]
 
 # --------------------------------------------------------------------------- #
@@ -68,7 +71,7 @@ _CID_ACTION_TEMPLATE = r"moddy:staffpanel:(?P<action>save|remove):(?P<target>\d{
 # the wrong role.
 _CID_PERMS_TEMPLATE = r"moddy:staffpanel:permscope:(?P<scope>[a-z_]+):(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
 
-# StaffRole values are mixed-case ("Manager", "Supervisor_Mod"); custom_ids
+# StaffRole values are mixed-case ("Manager", "Team_Manager"); custom_ids
 # must stay lowercase (moddy:<cog>:<view>:<action> convention), so the perms
 # select's scope is lowercased on the way in and restored on the way out.
 _SCOPE_BY_LOWER = {"common": "common", **{r.value.lower(): r.value for r in ASSIGNABLE_ROLES}}
@@ -107,6 +110,24 @@ async def _reject_if_not_modifier(interaction: discord.Interaction, modifier_id:
     return True
 
 
+async def _reject_if_cannot_remove(interaction: discord.Interaction, modifier_id: int,
+                                   current_roles: List[str], kept: List[StaffRole]) -> bool:
+    """Taking a role away is as restricted as giving it, including from a panel
+    opened before the member got it."""
+    refused = [role for role in (StaffRole.ADMIN, StaffRole.DEV)
+               if role.value in current_roles and role not in kept
+               and not await staff_permissions.can_assign_role(modifier_id, role)]
+    if not refused:
+        return False
+    locale = i18n.get_user_locale(interaction)
+    await interaction.response.send_message(
+        t("staff.manage.staff.cannot_assign", locale=locale,
+          roles=", ".join(get_role_display_name(role.value) for role in refused)),
+        ephemeral=True,
+    )
+    return True
+
+
 async def _load_panel_state(bot, target_id: int):
     """Re-fetch everything a StaffManagerPanel needs to render, keyed only
     on target_id. Used both for the initial command and to rebuild after a
@@ -118,7 +139,7 @@ async def _load_panel_state(bot, target_id: int):
     user_data = await bot.db.get_user(target_id)
     is_staff = bool(user_data["attributes"].get("TEAM"))
     perms = await bot.db.get_staff_permissions(target_id)
-    roles = [StaffRole(r) for r in perms["roles"] if r != StaffRole.DEV.value]
+    roles = [StaffRole(r) for r in perms["roles"]]
     role_perms = {k: list(v) for k, v in (perms.get("role_permissions", {}) or {}).items() if k != "common"}
     common = list((perms.get("role_permissions", {}) or {}).get("common", []))
     return target, is_staff, roles, role_perms, common
@@ -187,7 +208,7 @@ class StaffManagerPanel(BaseView):
 
         container = design.make_container("primary")
         container.add_item(ui.TextDisplay(
-            f"{design.title_line(emojis.MODDYTEAM_BADGE, t('staff.manage.staff.title', locale=loc))}\n"
+            f"{design.title_line(team_badge(), t('staff.manage.staff.title', locale=loc))}\n"
             f"{self.target.mention} (`{self.target.id}`)\n"
             f"-# {t('staff.manage.staff.subtitle', locale=loc)}"
         ))
@@ -203,8 +224,8 @@ class StaffManagerPanel(BaseView):
         role_row.add_item(role_select)
         container.add_item(role_row)
 
-        # Permission configuration (only when roles are assigned).
-        if self.roles:
+        # Permission configuration (only for roles that grant something).
+        if any(role.value not in BADGE_ONLY_ROLES for role in self.roles):
             scope_options = [discord.SelectOption(
                 label=t("staff.manage.staff.common", locale=loc), value="common",
                 emoji=discord.PartialEmoji.from_str(emojis.SETTINGS), default=self.scope == "common",
@@ -245,7 +266,7 @@ class StaffManagerPanel(BaseView):
         # Action buttons.
         button_row = ui.ActionRow()
         button_row.add_item(StaffPanelActionButton("save", self.target.id, self.modifier.id, locale=loc))
-        if self.is_staff:
+        if self.is_staff or self.roles:
             button_row.add_item(StaffPanelActionButton("remove", self.target.id, self.modifier.id, locale=loc))
         self.add_item(button_row)
 
@@ -327,6 +348,9 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
         bot = interaction.client
         values = self.item.values
         new_roles = [StaffRole(v) for v in values]
+        # The developer team holds Dev automatically: unticking it changes nothing.
+        if bot.is_developer(self.target_id) and StaffRole.DEV not in new_roles:
+            new_roles.append(StaffRole.DEV)
 
         invalid = [r for r in new_roles if not await staff_permissions.can_assign_role(self.modifier_id, r)]
         if invalid:
@@ -338,6 +362,10 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
             return
 
         db = bot.db
+        current = (await db.get_staff_permissions(self.target_id))["roles"]
+        if await _reject_if_cannot_remove(interaction, self.modifier_id, current, new_roles):
+            return
+
         if not new_roles:
             await db.remove_staff_permissions(self.target_id)
             await db.set_attribute("user", self.target_id, "TEAM", False, self.modifier_id,
@@ -518,6 +546,9 @@ class StaffPanelActionButton(ui.DynamicItem[ui.Button], template=_CID_ACTION_TEM
         target = await bot.fetch_user(self.target_id)
 
         if self.action == "remove":
+            current = (await db.get_staff_permissions(self.target_id))["roles"]
+            if await _reject_if_cannot_remove(interaction, self.modifier_id, current, []):
+                return
             await db.remove_staff_permissions(self.target_id)
             await db.set_attribute("user", self.target_id, "TEAM", False, self.modifier_id,
                                     "Removed via /manage staff")
@@ -600,7 +631,7 @@ class StaffPanelCommand(StaffCommand):
             return
 
         perms = await bot.db.get_staff_permissions(uid)
-        roles = [StaffRole(r) for r in perms["roles"] if r != StaffRole.DEV.value]
+        roles = [StaffRole(r) for r in perms["roles"]]
         role_perms = {k: list(v) for k, v in (perms.get("role_permissions", {}) or {}).items() if k != "common"}
         common = list((perms.get("role_permissions", {}) or {}).get("common", []))
 
