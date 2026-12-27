@@ -8300,7 +8300,8 @@
       "intro": "Ya formas parte del equipo de Moddy. ¡Qué alegría tenerte aquí!",
       "roles": "Tus roles",
       "tools": "Escribe `{bot} t.help` para ver todo lo que puedes hacer.",
-      "page": "También tienes tu página en moddy.app/team: preséntate y añade tus enlaces."
+      "page": "También tienes tu página en moddy.app/team: preséntate y añade tus enlaces.",
+      "max": "También tienes **Moddy Max**, gratis para todo el equipo."
     }
   },
   "transcription": {

@@ -7755,7 +7755,7 @@
           "signature": {
             "label": "Signature",
             "moddy": "Envoyé par Moddy",
-            "moddy_team": "Envoyé par Moddy Team"
+            "moddy_team": "Envoyé par l'équipe Moddy"
           }
         },
         "confirm": {
@@ -8296,11 +8296,12 @@
       "bump_prospect": "Contacter les serveurs qui font des bumps"
     },
     "welcome": {
-      "title": "Bienvenue dans la Moddy Team",
+      "title": "Bienvenue dans l'équipe Moddy",
       "intro": "Tu fais maintenant partie de l'équipe de Moddy. Ravis de t'avoir avec nous !",
       "roles": "Tes rôles",
       "tools": "Écris `{bot} t.help` pour voir tout ce que tu peux faire.",
-      "page": "Tu as aussi ta page sur moddy.app/team : présente-toi et ajoute tes liens."
+      "page": "Tu as aussi ta page sur moddy.app/team : présente-toi et ajoute tes liens.",
+      "max": "Tu as aussi **Moddy Max**, offert à toute l'équipe."
     }
   },
   "transcription": {
@@ -8480,7 +8481,7 @@
       "global_sanctions": "Sanctions globales",
       "expirations": "Fin de sanction",
       "support": "Moddy Support",
-      "moddy_team": "Moddy Team",
+      "moddy_team": "l'équipe Moddy",
       "subscription": "Abonnement Moddy",
       "stripe": "Stripe",
       "minibots": "Moddy",
@@ -8889,7 +8890,7 @@
       "title": "Authentification impossible",
       "deleted": "Cette annonce a été supprimée.",
       "forbidden_title": "Action réservée",
-      "forbidden": "Seuls les managers et les développeurs de la Moddy Team peuvent authentifier une annonce."
+      "forbidden": "Seuls les managers et les développeurs de l'équipe Moddy peuvent authentifier une annonce."
     }
   },
   "ocr": {

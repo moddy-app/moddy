@@ -625,6 +625,7 @@ async def test_joining_the_team_sends_the_welcome_dm():
     await welcome_staff_member(bot, TARGET, ["Support"], STAFFER)
     kwargs = send_dm.await_args.kwargs
     assert "`@Moddy t.help`" in _texts(kwargs["view"])
+    assert "Moddy Max" in _texts(kwargs["view"])
     assert f"moddy:staffpage:open:{TARGET}" in _ids(kwargs["view"].children)
     assert kwargs["source"].service_id == "moddy_team"
 

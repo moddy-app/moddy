@@ -18,7 +18,7 @@ from staff.framework import badges, design
 from staff.framework.context import resolve_message_locale
 from utils import emojis
 from utils.i18n import t
-from utils.staff_role_permissions import get_role_display_name
+from utils.staff_role_permissions import BADGE_ONLY_ROLES, get_role_display_name
 
 logger = logging.getLogger("moddy.staff.welcome")
 
@@ -35,6 +35,9 @@ def build(bot, user_id: int, roles: List[str], locale: str):
         t("staff.welcome.tools", locale=locale, bot=mention),
         t("staff.welcome.page", locale=locale),
     ]
+    # Max comes with the TEAM attribute, which badge roles alone do not give.
+    if set(roles) - BADGE_ONLY_ROLES:
+        paragraphs.insert(2, f"{emojis.MAX_BADGE} {t('staff.welcome.max', locale=locale)}")
 
     view = BaseView()
     container = design.make_container("primary")
