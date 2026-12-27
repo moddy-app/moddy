@@ -116,12 +116,10 @@ def level_accent(level: GlobalLevel) -> int:
 
 def level_emoji(level: GlobalLevel) -> str:
     """Custom emoji announcing a global sanction level."""
-    from utils.emojis import WARNING, UNDONE, LEGAL, INFO
-    return {
-        GlobalLevel.WARN: WARNING,
-        GlobalLevel.LIMITED: UNDONE,
-        GlobalLevel.SUSPENDED: LEGAL,
-    }.get(level, INFO)
+    from utils.emojis import INFO
+    from utils.sanction_icons import icon
+    action = LEVEL_TO_ACTION.get(level)
+    return icon(action) if action else INFO
 
 
 # --------------------------------------------------------------------------- #

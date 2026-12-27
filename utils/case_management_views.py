@@ -111,7 +111,7 @@ class CaseCreationView(BaseView):
         self.clear_items()
         container = design.make_container("error")
         container.add_item(ui.TextDisplay(design.title_line(
-            emojis.BLACKLIST, t("staff.mod.case.create_title", locale=self.locale)
+            emojis.FOLDER, t("staff.mod.case.create_title", locale=self.locale)
         )))
         container.add_item(ui.TextDisplay(
             f"**{t('staff.mod.case.subject', locale=self.locale)}:** {self.subject_name}\n"

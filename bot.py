@@ -2819,6 +2819,13 @@ class ModdyBot(ModdyFrameworkBot):
             logger.error("Text command dispatch failed: %s", e, exc_info=True)
         await self.process_commands(message)
 
+    async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent) -> None:
+        """A deleted typed command takes its answer with it."""
+        await self.text_commands.replies.deleted([payload.message_id])
+
+    async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent) -> None:
+        await self.text_commands.replies.deleted(payload.message_ids)
+
     async def on_raw_app_command_permissions_update(self, payload) -> None:
         """Server Settings > Integrations changed: the text commands follow it."""
         self.text_commands.rules.forget(payload.guild.id)

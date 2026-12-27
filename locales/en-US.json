@@ -80,16 +80,15 @@
     },
     "ping": {
       "description": "Check the bot's latency and status",
-      "response": {
-        "title": "<:network_ping:1519792879613247540> Bot Status",
-        "main_info": "{status_emoji} **{status}**\n\n<:network_ping:1519792879613247540> **Discord API:** `{api_latency}ms`\n<:network_ping:1519792879613247540> **Response Time:** {message_latency}",
-        "system_details": "**Shard:** `{shard_id}/{total_shards}`\n**Uptime:** `{uptime}` {uptime_timestamp}\n**Version:** `{version}`\n**Servers:** `{guild_count}`\n**Users:** `{user_count}`"
+      "level": {
+        "good": "Excellent connection",
+        "fair": "Average connection",
+        "poor": "Slow connection"
       },
-      "status": {
-        "excellent": "Excellent Connection",
-        "good": "Good Connection",
-        "poor": "Poor Connection"
-      },
+      "delays": "**Moddy's response:** {response}\n**Connection to Discord:** {gateway}",
+      "measuring": "measuring…",
+      "unknown": "unknown",
+      "details": "-# Started {started} • `{servers}` servers • `{members}` members\n-# Shard `{shard}` • Version `{version}`",
       "buttons": {
         "support": "Support Server",
         "status": "Status Page"
@@ -396,10 +395,18 @@
         "description": "Description",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Send my flex"
+        "flex": "Send my flex",
+        "team_page": "Team page"
+      },
+      "sections": {
+        "account": "Account",
+        "badges": "Badges",
+        "profile": "Profile",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot Information - {name}",
+        "title": "### <:extension:1519792289625538713> Bot information - **{name}**",
         "fields": {
           "description": "Description",
           "server_count": "Server Count",
@@ -409,7 +416,11 @@
           "support_server_id": "Support Server ID",
           "http_interactions": "HTTP Interactions",
           "global_commands": "Global Commands",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot ID",
+          "terms": "Terms of Service",
+          "privacy": "Privacy Policy",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presence",
@@ -655,55 +666,62 @@
     "saved_messages": {
       "description": "Saved messages library",
       "modals": {
-        "add_note_title": "Add a note",
         "edit_note_title": "Edit note",
-        "view_title": "View a message",
         "note_label": "Note (optional)",
-        "note_placeholder": "Add a note to remember this message...",
-        "id_label": "Moddy message ID"
+        "note_placeholder": "E.g. Lea's recipe",
+        "save_title": "Save this message",
+        "note_hint": "It helps you find the message again, only you see it",
+        "search_title": "Search for a message",
+        "search_label": "What are you looking for?",
+        "search_hint": "A word from the message or your note, or the author's username"
       },
       "success": {
-        "saved": "<:done:1519800188925902881> Message saved successfully! ID: #{id}",
-        "deleted": "<:done:1519800188925902881> Message removed from your library.",
-        "note_updated": "<:done:1519800188925902881> Note updated successfully!",
-        "exported": "<:done:1519800188925902881> JSON data exported!"
+        "saved": "Find it anytime with `/library`.",
+        "exported": "<:done:1519800188925902881> JSON data exported!",
+        "saved_title": "Message saved"
       },
       "errors": {
-        "max_messages": "<:undone:1519800313324896327> You've reached the limit of 500 saved messages.",
-        "author_only": "Only the command author can use this interface.",
-        "not_found": "<:undone:1519800313324896327> Message not found in your library.",
-        "invalid_id": "<:undone:1519800313324896327> Invalid ID. Please enter a number."
+        "max_messages": "You've reached the limit of `{max}` saved messages. Delete one to add a new one.",
+        "not_found": "This message is no longer in your library.",
+        "full_title": "Library full"
       },
       "library": {
-        "title": "### <:message:1519790643784843416> Message Library ({count})",
-        "empty": "Your library is empty.\nUse the **Save Message** context menu on a message to save it!",
-        "page_label": "Page {page}/{total}"
+        "title": "Saved messages",
+        "empty": "You haven't saved anything yet.\n\n**To save a message**\nRight-click it (long press on mobile), then **Apps** and **Save message**.",
+        "subtitle": "Newest first.",
+        "results": "Search: {query}",
+        "empty_search": "No saved message contains these words.",
+        "attachments": "Attachments: {count}",
+        "no_text": "Message without text",
+        "dm": "Direct message"
       },
       "detail": {
-        "title": "**Message Details**",
-        "moddy_id": "MODDY ID",
-        "saved_date": "Saved Date",
-        "note": "Note",
-        "message_id": "Message ID",
-        "channel_id": "Channel ID",
-        "guild_id": "Guild ID",
-        "author_id": "Author ID",
-        "username": "Username",
-        "author_mention": "Author Mention",
-        "send_date": "Send Date",
-        "content": "Content",
+        "title": "Message from {author}",
+        "note": "Your note",
+        "message_id": "Message",
+        "channel_id": "Channel",
+        "guild_id": "Server",
+        "author_id": "Author",
         "attachments": "Attachments",
-        "embeds": "Embeds",
-        "message_url": "Message URL",
         "jump_to_message": "Jump to message",
-        "none": "None"
+        "sent": "Sent on {date}",
+        "ids": "IDs"
       },
       "buttons": {
         "edit_note": "Edit note",
         "delete": "Delete",
         "back": "Back",
-        "view_message": "View a message",
-        "export_json": "Export JSON"
+        "export_json": "Export as JSON",
+        "open": "Open",
+        "search": "Search",
+        "show_all": "Show all",
+        "open_library": "See my saved messages",
+        "add_note": "Add a note",
+        "keep": "Keep"
+      },
+      "confirm": {
+        "title": "Delete this saved message?",
+        "hint": "It leaves your library, along with your note. The original message stays on Discord."
       }
     },
     "cases": {
@@ -743,24 +761,20 @@
       "error": "An error occurred while fetching your cases. Please try again later.",
       "browser": {
         "title": "Cases",
-        "user_subtitle": "Every sanction linked to your account, across all servers.",
-        "server_subtitle": "Every sanction issued here.",
-        "reset": "Reset filters",
+        "user_subtitle": "Your sanctions, across all servers.",
+        "server_subtitle": "This server's sanctions, newest first.",
+        "reset": "Show all",
         "filters_button": "Filters",
         "filters_title": "Filter cases",
-        "active_filters": "Active filters",
         "status_label": "Status",
         "action_label": "Sanction type",
         "period_label": "Period",
-        "server_label": "Server",
-        "user_label": "User",
-        "user_label_hint": "Leave empty to show every user",
         "action_comment": "Comment",
         "action_edit": "Edit reason",
-        "action_close": "Close case",
-        "action_reopen": "Reopen case",
+        "action_close": "Close",
+        "action_reopen": "Reopen",
         "action_add_sanction": "Add sanction",
-        "action_revoke": "Revoke sanction",
+        "action_revoke": "Revoke",
         "comment_prompt": "Your comment",
         "reason_prompt": "Case reason",
         "add_sanction_title": "Add a sanction",
@@ -776,12 +790,6 @@
         "not_found": "No case matching {id} was found here. Check the reference and try again.",
         "no_permitted_actions": "You don't have the permission required for any sanction on this case.",
         "action_permission_denied": "You're missing the Discord permission required for this action (e.g. Ban Members to manage a ban).",
-        "status_placeholder": "Filter by status",
-        "action_placeholder": "Filter by sanction type",
-        "period_placeholder": "Filter by period",
-        "server_placeholder": "Filter by server",
-        "user_placeholder": "Filter by user",
-        "open_placeholder": "Open a case for full details",
         "all_status": "All statuses",
         "all_actions": "All sanction types",
         "all_periods": "All time",
@@ -792,14 +800,12 @@
           "30d": "Last 30 days",
           "90d": "Last 90 days"
         },
-        "results": "{count} case(s)",
-        "page": "Page {current}/{total}",
-        "empty": "No cases on record yet.",
-        "empty_filtered": "No cases match your filters.",
+        "empty": "No cases yet.\n-# This server's warnings, mutes and bans will show up here.",
+        "empty_filtered": "No case matches your search.",
         "back": "Back",
-        "action_evidence": "Evidence",
+        "action_evidence": "Evidence ({count})",
         "action_add_evidence": "Add evidence",
-        "evidence_title": "Evidence — Case {id}",
+        "evidence_title": "Evidence for case {id}",
         "no_evidence": "No evidence has been attached to this case.",
         "evidence_link_label": "Message link",
         "evidence_link_description": "Paste a Discord message link (right-click > Copy Message Link)",
@@ -809,12 +815,7 @@
         "evidence_go_to_message": "Go to message",
         "evidence_in_channel": "in <#{channel_id}>",
         "evidence_empty_message": "*(empty message)*",
-        "in_server": "In",
-        "subject_user": "User",
-        "issued_by": "Issued by",
-        "scope_field": "Server",
         "unknown_server": "Unknown server (`{id}`)",
-        "no_comments": "No public comments.",
         "more_items": "+{count} more…",
         "proof": "Offending message",
         "permission_denied_title": "Missing Permissions",
@@ -825,7 +826,19 @@
           "network": "Network",
           "platform": "Moddy",
           "external_service": "External"
-        }
+        },
+        "issuer_subtitle": "Cases opened by {user}.",
+        "open": "Open",
+        "pick_user": "See one member's cases",
+        "no_sanction": "No sanction",
+        "by": "by {user}",
+        "ends": "ends {when}",
+        "no_end": "no end date",
+        "other_sanctions": "Other sanctions in this case",
+        "note": "Note",
+        "comment_hint": "Only this server's moderators can see it",
+        "record_only_add": "Added to the case only: nothing is applied on Discord",
+        "record_only_revoke": "In the case only: lift the ban or mute on Discord too"
       },
       "appeals": {
         "title": "Appeal",
@@ -6210,6 +6223,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Your public page",
+        "visible": "Visible to everyone. The banner is the Discord profile one.",
+        "name": "Displayed name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "None",
+        "edit": "Edit",
+        "view": "View the page",
+        "denied": "Only team members have a page, and everyone edits only their own.",
+        "modal_title": "My moddy.app page",
+        "address": {
+          "label": "Page address",
+          "description": "What follows moddy.app/team/: letters, digits, - and _."
+        },
+        "name_field": {
+          "label": "Displayed name",
+          "description": "Empty: your Discord name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "A few lines about you. Discord markdown works."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "One per line: Name | https://... (5 at most)."
+        },
+        "rejected_title": "Some of it was not saved",
+        "errors": {
+          "slug_invalid": "Address refused: 2 to 32 characters among a-z, 0-9, - and _.",
+          "slug_taken": "The address {address} is already taken.",
+          "link_invalid": "Links refused (an https:// address is expected): {lines}.",
+          "too_many_links": "Only the first {max} links are kept."
+        }
+      },
       "server_notfound_title": "Server Not Found",
       "server_notfound": "Moddy is not in a server with id {id}.",
       "user_notfound_title": "User Not Found",
@@ -6304,7 +6352,9 @@
         "roles": {
           "developer": "developer",
           "manager": "manager",
-          "mod_supervisor": "moderation supervisor",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "member",
           "support": "support agent",
           "moderator": "moderator"
@@ -6504,7 +6554,10 @@
           "sanction_added": "Sanction added: **{action}**",
           "sanction_revoked": "Sanction revoked",
           "sanction_expired": "Sanction expired: **{action}**",
-          "status_change": "Status: `{frm}` → `{to}` (`{trigger}`)"
+          "status_change": "Status: {frm} → {to}",
+          "comment": "Comment",
+          "note": "Internal note",
+          "evidence": "Evidence"
         },
         "create_title": "Open Moderation Case",
         "create_hint": "Select a case type and a first sanction.",
@@ -6638,7 +6691,25 @@
         "import_fail_title": "Import Error",
         "import_bad_json": "Invalid JSON — expected an array of entries.",
         "import_summary": "{ok} ok, {err} error(s)",
-        "import_title": "Badge Import"
+        "import_title": "Badge Import",
+        "panel_title": "User badges",
+        "panel_hint": "What is selected is what the user has. Staff badges are automatic.",
+        "placeholder": "No badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Edit",
+        "orgs_description": "Names separated by commas.",
+        "no_org": "No organisation",
+        "names": {
+          "verified": "Verified",
+          "verified_org": "Verified organisation",
+          "org_member": "Organisation member",
+          "user": "User",
+          "partner": "Partner",
+          "contributor": "Contributor",
+          "max": "Max",
+          "bughunter": "Bug hunter",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Subscription Cache Refreshed",
@@ -7221,7 +7292,7 @@
     },
     "install": {
       "title": "Welcome to Moddy",
-      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and someone from the team will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nModdy is currently in **beta**, so you may run into bugs. That is expected: tell us with {bug_report} or on the support server, and we will fix them."
+      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and someone from the team will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nFound a bug? Tell us with {bug_report} or on the support server, and we will fix it."
     }
   },
   "support": {

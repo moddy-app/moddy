@@ -28,7 +28,7 @@ from staff.framework import (
 )
 from services import team_link_session as linking
 from staff.commands.team.team_role import SCOPES, SCOPE_TEAM, kinds_for_scope
-from utils import emojis
+from utils.staff_badges import team_badge
 from utils.i18n import t
 from utils.moddy_team_role import TeamRoleKind, find_team_role, remember_role
 from cogs.error_handler import BaseView
@@ -138,7 +138,7 @@ class TeamRoleDeleteCommand(StaffCommand):
         view = BaseView()
         container = design.make_container("success")
         container.add_item(ui.TextDisplay(
-            f"{design.title_line(emojis.STAFF, t('staff.team.role_delete.title', locale=locale))}\n"
+            f"{design.title_line(team_badge(), t('staff.team.role_delete.title', locale=locale))}\n"
             f"{t('staff.team.role_delete.done', locale=locale, roles=', '.join(f'**{n}**' for n, _, _ in deleted), guild=f'**{guild.name}**')}"
         ))
         for name, role_id, holders in deleted:

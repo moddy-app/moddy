@@ -80,16 +80,15 @@
     },
     "ping": {
       "description": "Prüft die Latenz und den Status des Bots",
-      "response": {
-        "title": "<:network_ping:1519792879613247540> Bot-Status",
-        "main_info": "{status_emoji} **{status}**\n\n<:network_ping:1519792879613247540> **Discord-API:** `{api_latency}ms`\n<:network_ping:1519792879613247540> **Antwortzeit:** {message_latency}",
-        "system_details": "**Shard:** `{shard_id}/{total_shards}`\n**Laufzeit:** `{uptime}` {uptime_timestamp}\n**Version:** `{version}`\n**Server:** `{guild_count}`\n**Nutzer:** `{user_count}`"
+      "level": {
+        "good": "Ausgezeichnete Verbindung",
+        "fair": "Mittelmäßige Verbindung",
+        "poor": "Langsame Verbindung"
       },
-      "status": {
-        "excellent": "Ausgezeichnete Verbindung",
-        "good": "Gute Verbindung",
-        "poor": "Schwache Verbindung"
-      },
+      "delays": "**Antwort von Moddy:** {response}\n**Verbindung zu Discord:** {gateway}",
+      "measuring": "wird gemessen…",
+      "unknown": "unbekannt",
+      "details": "-# Gestartet {started} • `{servers}` Server • `{members}` Mitglieder\n-# Shard `{shard}` • Version `{version}`",
       "buttons": {
         "support": "Support-Server",
         "status": "Statusseite"
@@ -396,10 +395,18 @@
         "description": "Beschreibung",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Flex senden"
+        "flex": "Flex senden",
+        "team_page": "Teamseite"
+      },
+      "sections": {
+        "account": "Konto",
+        "badges": "Abzeichen",
+        "profile": "Profil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot-Informationen - {name}",
+        "title": "### <:extension:1519792289625538713> Bot-Informationen - **{name}**",
         "fields": {
           "description": "Beschreibung",
           "server_count": "Serveranzahl",
@@ -409,7 +416,11 @@
           "support_server_id": "Support-Server-ID",
           "http_interactions": "HTTP-Interaktionen",
           "global_commands": "Globale Befehle",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot-ID",
+          "terms": "Nutzungsbedingungen",
+          "privacy": "Datenschutzerklärung",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Präsenz",
@@ -655,55 +666,62 @@
     "saved_messages": {
       "description": "Bibliothek gespeicherter Nachrichten",
       "modals": {
-        "add_note_title": "Notiz hinzufügen",
         "edit_note_title": "Notiz bearbeiten",
-        "view_title": "Nachricht ansehen",
         "note_label": "Notiz (optional)",
-        "note_placeholder": "Füge eine Notiz hinzu, um dich an diese Nachricht zu erinnern...",
-        "id_label": "Moddy-Nachrichten-ID"
+        "note_placeholder": "Z. B. Leas Rezept",
+        "save_title": "Diese Nachricht speichern",
+        "note_hint": "Hilft dir, die Nachricht wiederzufinden, nur du siehst sie",
+        "search_title": "Nachricht suchen",
+        "search_label": "Wonach suchst du?",
+        "search_hint": "Ein Wort aus der Nachricht, deiner Notiz oder der Name des Autors"
       },
       "success": {
-        "saved": "<:done:1519800188925902881> Nachricht erfolgreich gespeichert! ID: #{id}",
-        "deleted": "<:done:1519800188925902881> Nachricht aus deiner Bibliothek entfernt.",
-        "note_updated": "<:done:1519800188925902881> Notiz erfolgreich aktualisiert!",
-        "exported": "<:done:1519800188925902881> JSON-Daten exportiert!"
+        "saved": "Mit `/bibliothek` findest du sie jederzeit wieder.",
+        "exported": "<:done:1519800188925902881> JSON-Daten exportiert!",
+        "saved_title": "Nachricht gespeichert"
       },
       "errors": {
-        "max_messages": "<:undone:1519800313324896327> Du hast das Limit von 500 gespeicherten Nachrichten erreicht.",
-        "author_only": "Nur der Befehlsersteller kann diese Oberfläche verwenden.",
-        "not_found": "<:undone:1519800313324896327> Nachricht nicht in deiner Bibliothek gefunden.",
-        "invalid_id": "<:undone:1519800313324896327> Ungültige ID. Bitte gib eine Zahl ein."
+        "max_messages": "Du hast das Limit von `{max}` gespeicherten Nachrichten erreicht. Lösche eine, um eine neue hinzuzufügen.",
+        "not_found": "Diese Nachricht ist nicht mehr in deiner Bibliothek.",
+        "full_title": "Bibliothek voll"
       },
       "library": {
-        "title": "### <:message:1519790643784843416> Nachrichtenbibliothek ({count})",
-        "empty": "Deine Bibliothek ist leer.\nVerwende das Kontextmenü **Nachricht speichern** an einer Nachricht, um sie zu speichern!",
-        "page_label": "Seite {page}/{total}"
+        "title": "Gespeicherte Nachrichten",
+        "empty": "Du hast noch nichts gespeichert.\n\n**So speicherst du eine Nachricht**\nRechtsklick darauf (am Handy lange drücken), dann **Apps** und **Nachricht speichern**.",
+        "subtitle": "Die neuesten zuerst.",
+        "results": "Suche: {query}",
+        "empty_search": "Keine gespeicherte Nachricht enthält diese Wörter.",
+        "attachments": "Anhänge: {count}",
+        "no_text": "Nachricht ohne Text",
+        "dm": "Direktnachricht"
       },
       "detail": {
-        "title": "**Nachrichtendetails**",
-        "moddy_id": "MODDY-ID",
-        "saved_date": "Speicherdatum",
-        "note": "Notiz",
-        "message_id": "Nachrichten-ID",
-        "channel_id": "Kanal-ID",
-        "guild_id": "Server-ID",
-        "author_id": "Autor-ID",
-        "username": "Benutzername",
-        "author_mention": "Autor-Erwähnung",
-        "send_date": "Sendedatum",
-        "content": "Inhalt",
+        "title": "Nachricht von {author}",
+        "note": "Deine Notiz",
+        "message_id": "Nachricht",
+        "channel_id": "Kanal",
+        "guild_id": "Server",
+        "author_id": "Autor",
         "attachments": "Anhänge",
-        "embeds": "Embeds",
-        "message_url": "Nachrichten-URL",
         "jump_to_message": "Zur Nachricht springen",
-        "none": "Keine"
+        "sent": "Gesendet am {date}",
+        "ids": "IDs"
       },
       "buttons": {
         "edit_note": "Notiz bearbeiten",
         "delete": "Löschen",
         "back": "Zurück",
-        "view_message": "Nachricht ansehen",
-        "export_json": "JSON exportieren"
+        "export_json": "Als JSON exportieren",
+        "open": "Öffnen",
+        "search": "Suchen",
+        "show_all": "Alle anzeigen",
+        "open_library": "Meine gespeicherten Nachrichten",
+        "add_note": "Notiz hinzufügen",
+        "keep": "Behalten"
+      },
+      "confirm": {
+        "title": "Diese gespeicherte Nachricht löschen?",
+        "hint": "Sie verschwindet samt Notiz aus deiner Bibliothek. Die ursprüngliche Nachricht bleibt auf Discord."
       }
     },
     "cases": {
@@ -743,24 +761,20 @@
       "error": "Beim Abrufen deiner Fälle ist ein Fehler aufgetreten. Bitte versuche es später erneut.",
       "browser": {
         "title": "Fälle",
-        "user_subtitle": "Jede Sanktion, die mit deinem Konto verknüpft ist, über alle Server hinweg.",
-        "server_subtitle": "Jede hier verhängte Sanktion.",
-        "reset": "Filter zurücksetzen",
+        "user_subtitle": "Deine Sanktionen auf allen Servern.",
+        "server_subtitle": "Die Sanktionen dieses Servers, die neuesten zuerst.",
+        "reset": "Alle anzeigen",
         "filters_button": "Filter",
         "filters_title": "Fälle filtern",
-        "active_filters": "Aktive Filter",
         "status_label": "Status",
         "action_label": "Sanktionstyp",
         "period_label": "Zeitraum",
-        "server_label": "Server",
-        "user_label": "Nutzer",
-        "user_label_hint": "Leer lassen, um alle Nutzer anzuzeigen",
-        "action_comment": "Kommentar",
+        "action_comment": "Kommentieren",
         "action_edit": "Grund bearbeiten",
-        "action_close": "Fall schließen",
-        "action_reopen": "Fall wieder öffnen",
+        "action_close": "Schließen",
+        "action_reopen": "Wieder öffnen",
         "action_add_sanction": "Sanktion hinzufügen",
-        "action_revoke": "Sanktion widerrufen",
+        "action_revoke": "Widerrufen",
         "comment_prompt": "Dein Kommentar",
         "reason_prompt": "Fallgrund",
         "add_sanction_title": "Sanktion hinzufügen",
@@ -776,12 +790,6 @@
         "not_found": "Es wurde kein Fall gefunden, der {id} entspricht. Überprüfe die Referenz und versuche es erneut.",
         "no_permitted_actions": "Du hast nicht die erforderliche Berechtigung für eine Sanktion in diesem Fall.",
         "action_permission_denied": "Dir fehlt die für diese Aktion erforderliche Discord-Berechtigung (z. B. Mitglieder bannen, um einen Bann zu verwalten).",
-        "status_placeholder": "Nach Status filtern",
-        "action_placeholder": "Nach Sanktionstyp filtern",
-        "period_placeholder": "Nach Zeitraum filtern",
-        "server_placeholder": "Nach Server filtern",
-        "user_placeholder": "Nach Nutzer filtern",
-        "open_placeholder": "Öffne einen Fall für vollständige Details",
         "all_status": "Alle Status",
         "all_actions": "Alle Sanktionstypen",
         "all_periods": "Gesamter Zeitraum",
@@ -792,14 +800,12 @@
           "30d": "Letzte 30 Tage",
           "90d": "Letzte 90 Tage"
         },
-        "results": "{count} Fall/Fälle",
-        "page": "Seite {current}/{total}",
-        "empty": "Es sind noch keine Fälle registriert.",
-        "empty_filtered": "Keine Fälle entsprechen deinen Filtern.",
+        "empty": "Noch keine Fälle.\n-# Verwarnungen, Stummschaltungen und Banns dieses Servers erscheinen hier.",
+        "empty_filtered": "Kein Fall passt zu deiner Suche.",
         "back": "Zurück",
-        "action_evidence": "Beweise",
+        "action_evidence": "Beweise ({count})",
         "action_add_evidence": "Beweis hinzufügen",
-        "evidence_title": "Beweise — Fall {id}",
+        "evidence_title": "Beweise zu Fall {id}",
         "no_evidence": "Diesem Fall wurden keine Beweise angehängt.",
         "evidence_link_label": "Nachrichtenlink",
         "evidence_link_description": "Füge einen Discord-Nachrichtenlink ein (Rechtsklick > Nachrichtenlink kopieren)",
@@ -809,12 +815,7 @@
         "evidence_go_to_message": "Zur Nachricht",
         "evidence_in_channel": "in <#{channel_id}>",
         "evidence_empty_message": "*(leere Nachricht)*",
-        "in_server": "Auf",
-        "subject_user": "Nutzer",
-        "issued_by": "Ausgestellt von",
-        "scope_field": "Server",
         "unknown_server": "Unbekannter Server (`{id}`)",
-        "no_comments": "Keine öffentlichen Kommentare.",
         "more_items": "+{count} weitere…",
         "proof": "Beanstandete Nachricht",
         "permission_denied_title": "Fehlende Berechtigungen",
@@ -825,7 +826,19 @@
           "network": "Netzwerk",
           "platform": "Moddy",
           "external_service": "Extern"
-        }
+        },
+        "issuer_subtitle": "Von {user} eröffnete Fälle.",
+        "open": "Öffnen",
+        "pick_user": "Fälle eines Mitglieds ansehen",
+        "no_sanction": "Keine Sanktion",
+        "by": "von {user}",
+        "ends": "endet {when}",
+        "no_end": "ohne Enddatum",
+        "other_sanctions": "Weitere Sanktionen in diesem Fall",
+        "note": "Notiz",
+        "comment_hint": "Nur für die Moderatoren dieses Servers sichtbar",
+        "record_only_add": "Nur im Fall vermerkt: Auf Discord wird nichts angewendet",
+        "record_only_revoke": "Nur im Fall: Hebe Bann oder Stummschaltung auch auf Discord auf"
       },
       "appeals": {
         "title": "Einspruch",
@@ -6210,6 +6223,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Deine öffentliche Seite",
+        "visible": "Für alle sichtbar. Das Banner ist das des Discord-Profils.",
+        "name": "Angezeigter Name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "Keine",
+        "edit": "Bearbeiten",
+        "view": "Seite ansehen",
+        "denied": "Nur Teammitglieder haben eine Seite, und jeder bearbeitet nur seine eigene.",
+        "modal_title": "Meine moddy.app-Seite",
+        "address": {
+          "label": "Adresse der Seite",
+          "description": "Was nach moddy.app/team/ folgt: Buchstaben, Ziffern, - und _."
+        },
+        "name_field": {
+          "label": "Angezeigter Name",
+          "description": "Leer: dein Discord-Name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "Ein paar Zeilen über dich. Discord-Markdown funktioniert."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Einer pro Zeile: Name | https://... (höchstens 5)."
+        },
+        "rejected_title": "Ein Teil wurde nicht gespeichert",
+        "errors": {
+          "slug_invalid": "Adresse abgelehnt: 2 bis 32 Zeichen aus a-z, 0-9, - und _.",
+          "slug_taken": "Die Adresse {address} ist schon vergeben.",
+          "link_invalid": "Abgelehnte Links (eine https://-Adresse wird erwartet): {lines}.",
+          "too_many_links": "Nur die ersten {max} Links werden behalten."
+        }
+      },
       "server_notfound_title": "Server nicht gefunden",
       "server_notfound": "Moddy ist nicht auf einem Server mit der ID {id}.",
       "user_notfound_title": "Nutzer nicht gefunden",
@@ -6304,7 +6352,9 @@
         "roles": {
           "developer": "Entwickler",
           "manager": "Manager",
-          "mod_supervisor": "Moderationsleiter",
+          "admin": "Admin",
+          "team_manager": "Team Manager",
+          "community_manager": "Community Manager",
           "member": "Mitglied",
           "support": "Support-Mitarbeiter",
           "moderator": "Moderator"
@@ -6504,7 +6554,10 @@
           "sanction_added": "Sanktion hinzugefügt: **{action}**",
           "sanction_revoked": "Sanktion widerrufen",
           "sanction_expired": "Sanktion abgelaufen: **{action}**",
-          "status_change": "Status: `{frm}` → `{to}` (`{trigger}`)"
+          "status_change": "Status: {frm} → {to}",
+          "comment": "Kommentar",
+          "note": "Interne Notiz",
+          "evidence": "Beweis"
         },
         "create_title": "Moderationsfall eröffnen",
         "create_hint": "Wähle einen Falltyp und eine erste Sanktion.",
@@ -6638,7 +6691,25 @@
         "import_fail_title": "Importfehler",
         "import_bad_json": "Ungültiges JSON — ein Array von Einträgen wird erwartet.",
         "import_summary": "{ok} ok, {err} Fehler",
-        "import_title": "Abzeichenimport"
+        "import_title": "Abzeichenimport",
+        "panel_title": "Abzeichen des Nutzers",
+        "panel_hint": "Die Auswahl ist das, was der Nutzer hat. Team-Abzeichen werden automatisch vergeben.",
+        "placeholder": "Kein Abzeichen",
+        "orgs_label": "Organisationen",
+        "orgs_button": "Bearbeiten",
+        "orgs_description": "Namen durch Kommas getrennt.",
+        "no_org": "Keine Organisation",
+        "names": {
+          "verified": "Verifiziert",
+          "verified_org": "Verifizierte Organisation",
+          "org_member": "Mitglied einer verifizierten Organisation",
+          "user": "Nutzer",
+          "partner": "Partner",
+          "contributor": "Mitwirkender",
+          "max": "Max",
+          "bughunter": "Bugjäger",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Abonnement-Cache aktualisiert",
@@ -7221,7 +7292,7 @@
     },
     "install": {
       "title": "Willkommen bei Moddy",
-      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nModdy ist derzeit in der **Beta**, es kann also Fehler geben. Das ist normal: sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben sie."
+      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nEinen Fehler gefunden? Sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben ihn."
     }
   },
   "support": {

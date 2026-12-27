@@ -67,7 +67,7 @@ The person picks categories (`registry.CATEGORIES`) or everything, then confirms
 | `altguard` | everything AltGuard holds except the proof of consent; **the person must verify again** (below) |
 | `notifications` | stored DMs, except sanctions, payments, erasure receipts and reported ones |
 | `support` | closed requests, their exchange and the team's card, forms; ticket ratings become anonymous |
-| `preferences` | language, theme, timezone, incognito; the email when there is no Stripe customer |
+| `preferences` | language, theme, timezone, incognito; the email when there is no Stripe customer; a team member's page |
 | `technical` | errors, usage events; API calls become anonymous |
 
 Kept: cases, tickets, saved roles, billing, action log, running orders. The

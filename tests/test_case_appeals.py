@@ -55,8 +55,8 @@ def test_moderators_read_the_appeal_and_its_decision():
     assert "Appeal refused" in text and "<@7>" in text and "Can appeal again" in text
     assert "https://discord.com/channels/9/555" in text
     assert "> Too \\*early\\*" in text
-    # An appeal is not a comment: the comments section stays empty.
-    assert "No public comments" in text
+    # An appeal is not a comment: no comments section at all.
+    assert "**Comments**" not in text
     assert view.total_children_count <= 40
 
 

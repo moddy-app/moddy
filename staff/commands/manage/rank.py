@@ -25,9 +25,9 @@ logger = logging.getLogger("moddy.staff.manage.rank")
 def resolve_role(raw: str) -> Optional[StaffRole]:
     """Resolve a user-typed role name to an assignable :class:`StaffRole`.
 
-    Accepts the stored value (``Supervisor_Mod``), the display name
-    (``Moderation Supervisor``) and loose spacing/case variants of either,
-    so ``m.rank @user moderation supervisor`` works as well as the slash
+    Accepts the stored value (``Team_Manager``), the display name
+    (``Team Manager``) and loose spacing/case variants of either,
+    so ``m.rank @user team manager`` works as well as the slash
     choice list does.
     """
     key = " ".join((raw or "").split()).lower().replace("_", " ")

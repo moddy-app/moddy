@@ -26,6 +26,7 @@ ROBOT_WORKING = "<a:Robot:1535676980605878312>"
 GREEN_STATUS = "<:green_status:1450929035428495505>"
 YELLOW_STATUS = "<:yellow_status:1450929037542166669>"
 RED_STATUS = "<:red_status:1450929038758772940>"
+NETWORK_PING = "<:network_ping:1519792879613247540>"
 
 # Actions
 ADD = "<:add:1519791773235413022>"
@@ -103,10 +104,6 @@ BANNER = "<:banner:1519792732716007634>"
 TEXT = "<:text:1519791921462120601>"
 TRANSLATE = "<:translate:1519802660856008834>"
 WEBHOOK = "<:webhook:1519793325329219675>"
-# The `:staff:` artwork was deleted; the Moddy Team badge is the same idea
-# and is defined further down. Aliased rather than re-pointed at each call
-# site so a future dedicated icon is a one-line change again.
-STAFF = "<:moddyteam_badge:1437514344467398837>"
 FILTER = "<:filter:1520586655180783666>"
 FOLDER = "<:folder:1520590405043880107>"
 FOLDERS = "<:folders:1520590403533934713>"
@@ -327,27 +324,18 @@ def get_platform_emoji(platform: str) -> str:
     return PLATFORM_EMOJIS.get(platform, SOCIAL)
 
 # =============================================================================
-# STAFF & MODDY BADGES
+# MODDY USER BADGES (staff role badges: utils/staff_badges.py)
 # =============================================================================
 
-DEV_BADGE = "<:dev_badge:1437514335009247274>"
-MANAGER_BADGE = "<:manager_badge:1437514336355483749>"
-MODDYTEAM_BADGE = "<:moddyteam_badge:1437514344467398837>"
-SUPERVISOR_BADGE = "<:supervisor_badge:1437514346476470405>"
-SUPPORT_SUPERVISOR_BADGE = "<:support_supervisor_badge:1437514347923636435>"
-MOD_SUPERVISOR_BADGE = "<:mod_supervisor_badge:1437514356135821322>"
-COMMUNICATION_SUPERVISOR_BADGE = "<:communication_supervisor_badge:1437514333763535068>"
-MODERATOR_BADGE = "<:moderator_badge:1437514357230796891>"
-COMMUNICATION_BADGE = "<:comunication_badge:1437514353304670268>"
-SUPPORTAGENT_BADGE = "<:supportagent_badge:1437514361861177350>"
-
-# User badges
-PREMIUM_BADGE = "<:premium_badge:1437514360758075514>"
-PARTNER_BADGE = "<:partener_badge:1437514359294263388>"
-CONTRIBUTOR_BADGE = "<:contributor_badge:1437514354802036940>"
-CERTIF_BADGE = "<:Certif_badge:1437514351774011392>"
-BUGHUNTER_BADGE = "<:BugHunter_badge:1437514350406668318>"
-BLACKLISTED_BADGE = "<:Blacklisted_badge:1437514349152571452>"
+# Pictures of the "Moddy" line of /user. VERIFIED_BADGE is only that one: the
+# check mark written next to a name stays VERIFIED / VERIFIED_ORG.
+VERIFIED_BADGE = "<:VerifiedBadge:1586528449235779906>"
+USER_BADGE = "<:User:1586526914825297971>"
+PARTNER_BADGE = "<:Partner:1586526913080336545>"
+CONTRIBUTOR_BADGE = "<:Contributor:1586526911243223182>"
+MAX_BADGE = "<:Max:1586526909020508362>"
+BUGHUNTER_BADGE = "<:Bughunter:1586526896961626122>"
+MANAGE_LEGACY_BADGE = "<:ManageLegacy:1586526535358095531>"
 
 # =============================================================================
 # DISCORD BADGES (user public flags)
@@ -396,7 +384,6 @@ EMOJIS = {
     "moddy_square": MODDY_SQUARE,
     "moddy_square_min": MODDY_SQUARE_MIN,
     "developer": DEV,
-    "staff": STAFF,
     "ping": SUPPORT,
     # Extended
     "sync": SYNC,
@@ -455,24 +442,15 @@ EMOJIS = {
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
     "red_status": RED_STATUS,
-    # Staff badges
-    "supportagent_badge": SUPPORTAGENT_BADGE,
-    "moderator_badge": MODERATOR_BADGE,
-    "mod_supervisor_badge": MOD_SUPERVISOR_BADGE,
-    "comunication_badge": COMMUNICATION_BADGE,
-    "support_supervisor_badge": SUPPORT_SUPERVISOR_BADGE,
-    "supervisor_badge": SUPERVISOR_BADGE,
-    "moddyteam_badge": MODDYTEAM_BADGE,
-    "manager_badge": MANAGER_BADGE,
-    "dev_badge": DEV_BADGE,
-    "communication_supervisor_badge": COMMUNICATION_SUPERVISOR_BADGE,
-    # Other badges
-    "premium_badge": PREMIUM_BADGE,
+    "network_ping": NETWORK_PING,
+    # User badges
+    "verified_badge": VERIFIED_BADGE,
+    "user_badge": USER_BADGE,
     "partner_badge": PARTNER_BADGE,
     "contributor_badge": CONTRIBUTOR_BADGE,
-    "certif_badge": CERTIF_BADGE,
+    "max_badge": MAX_BADGE,
     "bughunter_badge": BUGHUNTER_BADGE,
-    "blacklisted_badge": BLACKLISTED_BADGE,
+    "manage_legacy_badge": MANAGE_LEGACY_BADGE,
 }
 
 # Discord user flags -> emoji mapping (for /user command)
@@ -493,52 +471,31 @@ DISCORD_BADGES = {
     "supports_commands": SUPPORTS_COMMANDS,
 }
 
-# Moddy attribute -> badge emoji mapping (for /user command)
+# Moddy attribute -> badge emoji mapping (for /user command), in display order.
+# The verification badge comes first and has its own rule (cogs/user.py); the
+# staff badges are automatic (utils/staff_badges.py).
 MODDY_BADGES = {
-    "PREMIUM": PREMIUM_BADGE,
+    "USER": USER_BADGE,
     "PARTNER": PARTNER_BADGE,
     "CONTRIBUTOR": CONTRIBUTOR_BADGE,
-    "CERTIF": CERTIF_BADGE,
+    "PREMIUM": MAX_BADGE,
     "BUGHUNTER": BUGHUNTER_BADGE,
-    "BLACKLISTED": BLACKLISTED_BADGE,
-    "DEVELOPER": DEV_BADGE,
-    "MODDYTEAM": MODDYTEAM_BADGE,
-    "MANAGER": MANAGER_BADGE,
-    "SUPERVISOR": SUPERVISOR_BADGE,
-    "SUPPORT_SUPERVISOR": SUPPORT_SUPERVISOR_BADGE,
-    "COMMUNICATION_SUPERVISOR": COMMUNICATION_SUPERVISOR_BADGE,
-    "MOD_SUPERVISOR": MOD_SUPERVISOR_BADGE,
-    "MODERATOR": MODERATOR_BADGE,
-    "COMMUNICATION": COMMUNICATION_BADGE,
-    "SUPPORTAGENT": SUPPORTAGENT_BADGE,
+    "MANAGE_LEGACY": MANAGE_LEGACY_BADGE,
 }
 
-# Auto-assigned badges based on attributes
-AUTO_MODDY_BADGES = {
-    "TEAM": MODDYTEAM_BADGE,
-    "SUPPORT": SUPPORTAGENT_BADGE,
-    "VERIFIED": CERTIF_BADGE,
-}
-
-# Sanction action emojis (moderation cases). Keyed by SanctionAction value.
+# The one icon of each sanction, everywhere in the bot, keyed by SanctionAction value
+# (plus "kick", which leaves no sanction behind). These are the fallbacks: the real
+# icons are uploaded and put here by utils/sanction_icons.py. Read them through
+# ``sanction_icons.icon(action)`` when the message is built, never at import time.
 SANCTION_ACTION_EMOJIS = {
     "warn": WARNING,
     "mute": TIME,
+    "kick": LOGOUT,
     "ban": LEGAL,
     "restrict": UNDONE,
     "revoke_access": DELETE,
 }
 SANCTION_ACTION_EMOJI_DEFAULT = NOTE
-
-# Sanction → title icon for member-facing DMs / server logs. Matches the manual
-# sanction DMs (cogs/moderation_commands.py) so automod looks identical.
-SANCTION_DM_EMOJIS = {
-    "warn": WARNING,
-    "mute": MIC_OFF,
-    "ban": LEGAL,
-    "restrict": UNDONE,
-    "revoke_access": DELETE,
-}
 
 # Sanction → accent colour for DM / log panels (same palette as manual
 # sanctions): orange for a warn, red for the punitive actions.
@@ -550,11 +507,6 @@ SANCTION_ACCENT_COLORS = {
     "revoke_access": 0xDA3E27,
 }
 SANCTION_ACCENT_DEFAULT = 0xF28500
-
-
-def get_sanction_dm_emoji(action: str) -> str:
-    """Title icon for a sanction action in a member-facing message."""
-    return SANCTION_DM_EMOJIS.get(action or "", WARNING)
 
 
 def get_sanction_accent(action: str) -> int:
@@ -723,11 +675,7 @@ def get_user_verification_badge(user_data: dict, moddy_attributes: dict, user_ve
 # and in the log messages themselves — the sole exception being the module icon
 # shown in the /config picker.
 #
-# Product-approved exception (the other direction): the Automod AI /config panel
-# (modules/configs/automod_ai_*.py) uses this set for its SANCTION ACTION icons
-# only — delete message ("messageremove"), warn ("Warn"), timeout ("timeout"),
-# kick ("kick") and ban ("ban"). Everything else in that panel keeps the regular
-# constants above.
+# The sanctions have their own white icons, drawn from this set: utils/sanction_icons.py.
 # =============================================================================
 
 LOG_EMOJIS = {

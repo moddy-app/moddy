@@ -848,9 +848,8 @@ the one mandatory setting and the first thing an admin looks for.
 Shared plumbing is `automod_ai_common.py`: `normalize_cfg` (the single place that
 turns the stored config — legacy keys included — into the edited dict),
 `save_cfg`, the plain-language sanction wording (`sanction_summary`), and `go()`
-navigation. Sanction **action** icons come from `utils/emojis.py::LOG_EMOJIS`
-(a documented, product-approved exception); all other icons are regular
-constants.
+navigation. Sanction **action** icons come from `utils/sanction_icons.py`,
+like everywhere else in the bot; all other icons are regular constants.
 
 Legacy `categories_desactivees` is folded into `sanctions[<id>].enabled = false`
 when the config is loaded (an explicit `sanctions[<id>].enabled` wins, exactly

@@ -37,11 +37,10 @@ from discord import ui
 from cogs.error_handler import BaseView, BaseModal
 from utils.i18n import t, i18n
 from utils.emojis import (
-    SHIELD, WARNING, DONE, ERROR, UNDONE, EDIT, TIME, GROUPS, MESSAGE, STAFF,
-    MODDY, INFO, LEGAL, BACK, HAND, LINK, PENDING, SANCTION_ACTION_EMOJIS,
-    get_sanction_dm_emoji, get_sanction_accent,
+    SHIELD, DONE, UNDONE, EDIT, MESSAGE, INFO, HAND, LINK, PENDING, get_sanction_accent,
 )
 from utils.automod_render import is_long, make_text_file
+from utils.sanction_icons import icon as sanction_icon
 
 logger = logging.getLogger("moddy.appeal_views")
 
@@ -71,10 +70,6 @@ _STATUS_ACCENT = {
     "transformed": 0xFEE75C,
     "cancelled": 0x99AAB5,
 }
-
-
-def _action_emoji(action: Optional[str]) -> str:
-    return SANCTION_ACTION_EMOJIS.get(action or "", WARNING)
 
 
 # =========================================================================== #
@@ -115,7 +110,7 @@ def build_sanction_dm_view(
     view = BaseView()
     files = []
     accent = get_sanction_accent(action)
-    icon = get_sanction_dm_emoji(action)
+    icon = sanction_icon(action)
     struck = (decided or {}).get("status") == "accepted"
 
     def _s(text: str) -> str:
@@ -452,7 +447,7 @@ class ModifyCaseModal(BaseModal):
                     discord.SelectOption(
                         label=t("modules.automod_ai.action." + a, locale=locale),
                         value=a,
-                        emoji=discord.PartialEmoji.from_str(_action_emoji(a)),
+                        emoji=discord.PartialEmoji.from_str(sanction_icon(a)),
                         default=(a == current_action),
                     )
                     for a in _TRANSFORM_ACTIONS

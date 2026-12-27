@@ -98,6 +98,7 @@ MODDY_AUTOMOD_LABEL_HOURLY_CAP: int = _int_or_zero(
 
 # Public Moddy URLs, referenced from panels, notifications and welcome cards.
 SUPPORT_URL: str = os.environ.get("MODDY_SUPPORT_URL", "https://moddy.app/support")
+WEBSITE_URL: str = os.environ.get("MODDY_WEBSITE_URL", "https://moddy.app").rstrip("/")
 DASHBOARD_URL: str = os.environ.get("MODDY_DASHBOARD_URL", "https://dashboard.moddy.app")
 # The public website, which hosts the sanction appeal page.
 WEBSITE_URL: str = os.environ.get("MODDY_WEBSITE_URL", "https://moddy.app").rstrip("/")

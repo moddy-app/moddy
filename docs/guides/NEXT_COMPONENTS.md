@@ -159,8 +159,8 @@ keeps working for messages already sent.
 | Module homes (19 `modules/configs/*_config.py`) | Active / Simulation / Paused (current one disabled), Delete configuration | `moddy:config:managemenu:<module>:<action>` |
 | Tickets panel editor | Edit (modmail), Rename, Repost, Pause / Resume, Delete | `moddy:tickets:pnlmenu:<action>:<panel>` |
 | Tickets category editor | Pause / Resume, Delete | `moddy:tickets:catmenu:<action>:<panel>:<category>` |
-| `/cases` detail (server mode) | Edit reason, Evidence, Add evidence | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
-| `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>` |
+| `/cases` detail (server mode) | Add a sanction, Add evidence, Edit reason | `moddy:cases:browser:menu_*:<mode>` (static, on the persistent shell) |
+| `/library` detail | Export JSON, Delete | `moddy:svm:menu:<action>:<owner>:<id>:<page>[:<search>]` |
 | Welcome home, one menu per message | Edit, Send a test, Pause / Resume, Delete (asks first) | `moddy:welcome:list:<action>:<kind>:<id>` |
 | `/reminders` card | History, Delete | `moddy:rem:menu:<action>:<owner>` |
 | Temporary voice panel | Two menus as Section accessories: Channel (Rename, Limit, Lock, Hide, Settings, Waiting room, Delete) and People (Invite, Remove, Block, Access list, Transfer), plus a *Details* Collapsible | `moddy:tempvoice:panel:<action>` (static, on the persistent shell) |

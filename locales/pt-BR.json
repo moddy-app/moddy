@@ -80,16 +80,15 @@
     },
     "ping": {
       "description": "Verifica a latência e o status do bot",
-      "response": {
-        "title": "<:network_ping:1519792879613247540> Status do Bot",
-        "main_info": "{status_emoji} **{status}**\n\n<:network_ping:1519792879613247540> **API do Discord:** `{api_latency}ms`\n<:network_ping:1519792879613247540> **Tempo de resposta:** {message_latency}",
-        "system_details": "**Shard:** `{shard_id}/{total_shards}`\n**Tempo ativo:** `{uptime}` {uptime_timestamp}\n**Versão:** `{version}`\n**Servidores:** `{guild_count}`\n**Usuários:** `{user_count}`"
+      "level": {
+        "good": "Conexão excelente",
+        "fair": "Conexão média",
+        "poor": "Conexão lenta"
       },
-      "status": {
-        "excellent": "Conexão Excelente",
-        "good": "Boa Conexão",
-        "poor": "Conexão Fraca"
-      },
+      "delays": "**Resposta do Moddy:** {response}\n**Conexão com o Discord:** {gateway}",
+      "measuring": "medindo…",
+      "unknown": "desconhecido",
+      "details": "-# Iniciado {started} • `{servers}` servidores • `{members}` membros\n-# Shard `{shard}` • Versão `{version}`",
       "buttons": {
         "support": "Servidor de Suporte",
         "status": "Página de Status"
@@ -396,10 +395,18 @@
         "description": "Descrição",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Enviar meu flex"
+        "flex": "Enviar meu flex",
+        "team_page": "Página da equipe"
+      },
+      "sections": {
+        "account": "Conta",
+        "badges": "Insígnias",
+        "profile": "Perfil",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Informações do Bot - {name}",
+        "title": "### <:extension:1519792289625538713> Informações do bot - **{name}**",
         "fields": {
           "description": "Descrição",
           "server_count": "Número de Servidores",
@@ -409,7 +416,11 @@
           "support_server_id": "ID do Servidor de Suporte",
           "http_interactions": "Interações HTTP",
           "global_commands": "Comandos Globais",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "ID do bot",
+          "terms": "Termos de Serviço",
+          "privacy": "Política de Privacidade",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presença",
@@ -655,55 +666,62 @@
     "saved_messages": {
       "description": "Biblioteca de mensagens salvas",
       "modals": {
-        "add_note_title": "Adicionar uma nota",
         "edit_note_title": "Editar nota",
-        "view_title": "Ver uma mensagem",
         "note_label": "Nota (opcional)",
-        "note_placeholder": "Adicione uma nota para lembrar desta mensagem...",
-        "id_label": "ID da mensagem Moddy"
+        "note_placeholder": "Ex.: receita da Lea",
+        "save_title": "Salvar esta mensagem",
+        "note_hint": "Ajuda você a encontrar a mensagem, só você a vê",
+        "search_title": "Buscar uma mensagem",
+        "search_label": "O que você procura?",
+        "search_hint": "Uma palavra da mensagem, da sua nota, ou o nome do autor"
       },
       "success": {
-        "saved": "<:done:1519800188925902881> Mensagem salva com sucesso! ID: #{id}",
-        "deleted": "<:done:1519800188925902881> Mensagem removida da sua biblioteca.",
-        "note_updated": "<:done:1519800188925902881> Nota atualizada com sucesso!",
-        "exported": "<:done:1519800188925902881> Dados JSON exportados!"
+        "saved": "Encontre-a quando quiser com `/biblioteca`.",
+        "exported": "<:done:1519800188925902881> Dados JSON exportados!",
+        "saved_title": "Mensagem salva"
       },
       "errors": {
-        "max_messages": "<:undone:1519800313324896327> Você atingiu o limite de 500 mensagens salvas.",
-        "author_only": "Apenas o autor do comando pode usar esta interface.",
-        "not_found": "<:undone:1519800313324896327> Mensagem não encontrada na sua biblioteca.",
-        "invalid_id": "<:undone:1519800313324896327> ID inválido. Digite um número."
+        "max_messages": "Você atingiu o limite de `{max}` mensagens salvas. Exclua uma para adicionar outra.",
+        "not_found": "Esta mensagem não está mais na sua biblioteca.",
+        "full_title": "Biblioteca cheia"
       },
       "library": {
-        "title": "### <:message:1519790643784843416> Biblioteca de Mensagens ({count})",
-        "empty": "Sua biblioteca está vazia.\nUse o menu de contexto **Salvar Mensagem** em uma mensagem para salvá-la!",
-        "page_label": "Página {page}/{total}"
+        "title": "Mensagens salvas",
+        "empty": "Você ainda não salvou nada.\n\n**Para salvar uma mensagem**\nClique nela com o botão direito (toque longo no celular), depois **Aplicativos** e **Salvar mensagem**.",
+        "subtitle": "Da mais recente à mais antiga.",
+        "results": "Busca: {query}",
+        "empty_search": "Nenhuma mensagem salva contém essas palavras.",
+        "attachments": "Anexos: {count}",
+        "no_text": "Mensagem sem texto",
+        "dm": "Mensagem direta"
       },
       "detail": {
-        "title": "**Detalhes da Mensagem**",
-        "moddy_id": "ID MODDY",
-        "saved_date": "Data de Salvamento",
-        "note": "Nota",
-        "message_id": "ID da Mensagem",
-        "channel_id": "ID do Canal",
-        "guild_id": "ID do Servidor",
-        "author_id": "ID do Autor",
-        "username": "Nome de Usuário",
-        "author_mention": "Menção do Autor",
-        "send_date": "Data de Envio",
-        "content": "Conteúdo",
+        "title": "Mensagem de {author}",
+        "note": "Sua nota",
+        "message_id": "Mensagem",
+        "channel_id": "Canal",
+        "guild_id": "Servidor",
+        "author_id": "Autor",
         "attachments": "Anexos",
-        "embeds": "Embeds",
-        "message_url": "URL da Mensagem",
         "jump_to_message": "Ir para a mensagem",
-        "none": "Nenhum"
+        "sent": "Enviada em {date}",
+        "ids": "Identificadores"
       },
       "buttons": {
         "edit_note": "Editar nota",
         "delete": "Excluir",
         "back": "Voltar",
-        "view_message": "Ver uma mensagem",
-        "export_json": "Exportar JSON"
+        "export_json": "Exportar em JSON",
+        "open": "Abrir",
+        "search": "Buscar",
+        "show_all": "Mostrar tudo",
+        "open_library": "Ver minhas mensagens salvas",
+        "add_note": "Adicionar uma nota",
+        "keep": "Manter"
+      },
+      "confirm": {
+        "title": "Excluir esta mensagem salva?",
+        "hint": "Ela sai da sua biblioteca, junto com a sua nota. A mensagem original continua no Discord."
       }
     },
     "cases": {
@@ -743,24 +761,20 @@
       "error": "Ocorreu um erro ao buscar seus casos. Tente novamente mais tarde.",
       "browser": {
         "title": "Casos",
-        "user_subtitle": "Todas as sanções vinculadas à sua conta, em todos os servidores.",
-        "server_subtitle": "Todas as sanções emitidas aqui.",
-        "reset": "Redefinir filtros",
+        "user_subtitle": "Suas sanções, em todos os servidores.",
+        "server_subtitle": "As sanções deste servidor, da mais recente à mais antiga.",
+        "reset": "Mostrar tudo",
         "filters_button": "Filtros",
         "filters_title": "Filtrar casos",
-        "active_filters": "Filtros ativos",
         "status_label": "Status",
         "action_label": "Tipo de sanção",
         "period_label": "Período",
-        "server_label": "Servidor",
-        "user_label": "Usuário",
-        "user_label_hint": "Deixe em branco para mostrar todos os usuários",
         "action_comment": "Comentar",
         "action_edit": "Editar motivo",
-        "action_close": "Fechar caso",
-        "action_reopen": "Reabrir caso",
+        "action_close": "Fechar",
+        "action_reopen": "Reabrir",
         "action_add_sanction": "Adicionar sanção",
-        "action_revoke": "Revogar sanção",
+        "action_revoke": "Revogar",
         "comment_prompt": "Seu comentário",
         "reason_prompt": "Motivo do caso",
         "add_sanction_title": "Adicionar uma sanção",
@@ -776,12 +790,6 @@
         "not_found": "Nenhum caso correspondente a {id} foi encontrado aqui. Verifique a referência e tente novamente.",
         "no_permitted_actions": "Você não tem a permissão necessária para nenhuma sanção deste caso.",
         "action_permission_denied": "Falta a você a permissão do Discord necessária para esta ação (ex: Banir Membros para gerenciar um banimento).",
-        "status_placeholder": "Filtrar por status",
-        "action_placeholder": "Filtrar por tipo de sanção",
-        "period_placeholder": "Filtrar por período",
-        "server_placeholder": "Filtrar por servidor",
-        "user_placeholder": "Filtrar por usuário",
-        "open_placeholder": "Abra um caso para ver todos os detalhes",
         "all_status": "Todos os status",
         "all_actions": "Todos os tipos de sanção",
         "all_periods": "Todo o período",
@@ -792,14 +800,12 @@
           "30d": "Últimos 30 dias",
           "90d": "Últimos 90 dias"
         },
-        "results": "{count} caso(s)",
-        "page": "Página {current}/{total}",
-        "empty": "Nenhum caso registrado ainda.",
-        "empty_filtered": "Nenhum caso corresponde aos seus filtros.",
+        "empty": "Nenhum caso ainda.\n-# As advertências, os silenciamentos e os banimentos deste servidor aparecerão aqui.",
+        "empty_filtered": "Nenhum caso corresponde à sua busca.",
         "back": "Voltar",
-        "action_evidence": "Evidências",
+        "action_evidence": "Evidências ({count})",
         "action_add_evidence": "Adicionar evidência",
-        "evidence_title": "Evidências — Caso {id}",
+        "evidence_title": "Evidências do caso {id}",
         "no_evidence": "Nenhuma evidência foi anexada a este caso.",
         "evidence_link_label": "Link da mensagem",
         "evidence_link_description": "Cole um link de mensagem do Discord (clique com o botão direito > Copiar Link da Mensagem)",
@@ -809,12 +815,7 @@
         "evidence_go_to_message": "Ir para a mensagem",
         "evidence_in_channel": "em <#{channel_id}>",
         "evidence_empty_message": "*(mensagem vazia)*",
-        "in_server": "Em",
-        "subject_user": "Usuário",
-        "issued_by": "Emitido por",
-        "scope_field": "Servidor",
         "unknown_server": "Servidor desconhecido (`{id}`)",
-        "no_comments": "Nenhum comentário público.",
         "more_items": "+{count} mais…",
         "proof": "Mensagem em questão",
         "permission_denied_title": "Permissões Insuficientes",
@@ -825,7 +826,19 @@
           "network": "Rede",
           "platform": "Moddy",
           "external_service": "Externo"
-        }
+        },
+        "issuer_subtitle": "Os casos abertos por {user}.",
+        "open": "Abrir",
+        "pick_user": "Ver os casos de um membro",
+        "no_sanction": "Sem sanção",
+        "by": "por {user}",
+        "ends": "termina {when}",
+        "no_end": "sem data de término",
+        "other_sanctions": "Outras sanções do caso",
+        "note": "Nota",
+        "comment_hint": "Visível apenas para os moderadores do servidor",
+        "record_only_add": "Adicionada apenas ao caso: nada é aplicado no Discord",
+        "record_only_revoke": "Apenas no caso: remova também o banimento ou silenciamento no Discord"
       },
       "appeals": {
         "title": "Apelação",
@@ -6210,6 +6223,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Sua página pública",
+        "visible": "Visível para todo mundo. O banner é o do perfil do Discord.",
+        "name": "Nome exibido",
+        "bio": "Texto",
+        "links": "Links",
+        "none": "Nenhum",
+        "edit": "Editar",
+        "view": "Ver a página",
+        "denied": "Só os membros da equipe têm página, e cada um edita apenas a sua.",
+        "modal_title": "Minha página no moddy.app",
+        "address": {
+          "label": "Endereço da página",
+          "description": "O que vem depois de moddy.app/team/: letras, números, - e _."
+        },
+        "name_field": {
+          "label": "Nome exibido",
+          "description": "Vazio: seu nome no Discord."
+        },
+        "bio_field": {
+          "label": "Texto",
+          "description": "Algumas linhas sobre você. O markdown do Discord funciona."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "Um por linha: Nome | https://... (no máximo 5)."
+        },
+        "rejected_title": "Uma parte não foi salva",
+        "errors": {
+          "slug_invalid": "Endereço recusado: de 2 a 32 caracteres entre a-z, 0-9, - e _.",
+          "slug_taken": "O endereço {address} já está em uso.",
+          "link_invalid": "Links recusados (é esperado um endereço https://): {lines}.",
+          "too_many_links": "Só os primeiros {max} links são mantidos."
+        }
+      },
       "server_notfound_title": "Servidor Não Encontrado",
       "server_notfound": "O Moddy não está em um servidor com o id {id}.",
       "user_notfound_title": "Usuário Não Encontrado",
@@ -6304,7 +6352,9 @@
         "roles": {
           "developer": "desenvolvedor",
           "manager": "gerente",
-          "mod_supervisor": "supervisor de moderação",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "membro",
           "support": "agente de suporte",
           "moderator": "moderador"
@@ -6504,7 +6554,10 @@
           "sanction_added": "Sanção adicionada: **{action}**",
           "sanction_revoked": "Sanção revogada",
           "sanction_expired": "Sanção expirada: **{action}**",
-          "status_change": "Status: `{frm}` → `{to}` (`{trigger}`)"
+          "status_change": "Status: {frm} → {to}",
+          "comment": "Comentário",
+          "note": "Nota interna",
+          "evidence": "Prova"
         },
         "create_title": "Abrir Caso de Moderação",
         "create_hint": "Selecione um tipo de caso e uma primeira sanção.",
@@ -6638,7 +6691,25 @@
         "import_fail_title": "Erro de Importação",
         "import_bad_json": "JSON inválido — esperava-se um array de entradas.",
         "import_summary": "{ok} ok, {err} erro(s)",
-        "import_title": "Importação de Emblema"
+        "import_title": "Importação de Emblema",
+        "panel_title": "Emblemas do usuário",
+        "panel_hint": "O que está selecionado é o que o usuário tem. Os emblemas da equipe são automáticos.",
+        "placeholder": "Nenhum emblema",
+        "orgs_label": "Organizações",
+        "orgs_button": "Editar",
+        "orgs_description": "Nomes separados por vírgulas.",
+        "no_org": "Nenhuma organização",
+        "names": {
+          "verified": "Verificado",
+          "verified_org": "Organização verificada",
+          "org_member": "Membro de uma organização verificada",
+          "user": "Usuário",
+          "partner": "Parceiro",
+          "contributor": "Contribuidor",
+          "max": "Max",
+          "bughunter": "Caçador de bugs",
+          "manage_legacy": "ManageLegacy"
+        }
       },
       "subrefresh": {
         "title": "Cache de Assinatura Atualizado",
@@ -7221,7 +7292,7 @@
     },
     "install": {
       "title": "Bem-vindo ao Moddy",
-      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e alguém da equipe configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nO Moddy está atualmente em **beta**, então você pode encontrar bugs. É esperado: conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
+      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e alguém da equipe configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nEncontrou um bug? Conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
     }
   },
   "support": {

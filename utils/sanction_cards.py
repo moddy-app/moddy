@@ -13,7 +13,7 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from utils import emojis
+from utils import emojis, sanction_icons
 from utils.i18n import t
 
 CONFIRM_ACCENT = 0x38B04B
@@ -47,8 +47,9 @@ def confirmation_card(lines: Sequence[str]) -> ui.LayoutView:
     return view
 
 
-def heading(text: str) -> str:
-    return f"### {emojis.CHECK} {text}"
+def heading(text: str, icon: Optional[str] = None) -> str:
+    """The title line: the sanction's own icon, or a check when one is lifted."""
+    return f"### {icon or emojis.CHECK} {text}"
 
 
 def sanction_confirmation(action: str, results: List[Any], reason: str,
@@ -61,14 +62,15 @@ def sanction_confirmation(action: str, results: List[Any], reason: str,
         user, case = results[0]["user"], results[0]["case"]
         mention = getattr(user, "mention", None) or f"<@{user.id}>"
         return confirmation_card([
-            heading(f"{mention} **{action_label}**"),
+            heading(f"{mention} **{action_label}**", sanction_icons.icon(action)),
             field("reason", reason, locale),
             field("duration", exp_text, locale),
             field("case_id", case_link(case["reference"] if case else "N/A"), locale),
         ])
 
     lines = [
-        heading(f"`{len(results)}` {t(f'{_NS}.users_sanctioned', locale=locale)} **{action_label}**"),
+        heading(f"`{len(results)}` {t(f'{_NS}.users_sanctioned', locale=locale)} **{action_label}**",
+                sanction_icons.icon(action)),
         field("reason", reason, locale),
         field("duration", exp_text, locale),
     ]

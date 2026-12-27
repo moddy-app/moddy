@@ -54,7 +54,7 @@ Mapping lives in [`config.py`](../../config.py) (`LOG_WEBHOOK_ENV` → `LOG_WEBH
 | Event | Source | Method |
 |---|---|---|
 | Guild join | `bot.on_guild_join` | `log_guild_join` |
-| Guild remove | `bot.on_guild_remove` | `log_guild_remove` |
+| Guild remove (not for a ghost guild: listed by Discord at startup, deleted before ever being available) | `bot.on_guild_remove` | `log_guild_remove` |
 | Blacklisted-owner join blocked | `bot.on_guild_join` | `log_security` |
 | Startup health report | `bot.run_startup_checks` | `log_startup` |
 | Shutdown | `bot.close` | `log_shutdown` |

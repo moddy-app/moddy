@@ -232,6 +232,7 @@ moddy/
 │   │   ├── config.py              #   Stored config: defaults, normalize, config_problems
 │   │   ├── template.py            #   Channel name from the template + sanitising
 │   │   └── rules.py               #   Permission overwrites, limit parsing, who may manage / claim, deletion due
+│   ├── teampage/                  # moddy.app/team personal pages: field rules, links (pure) — docs/features/TEAM_PAGE.md
 │   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -301,7 +302,8 @@ moddy/
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
 │   ├── commands/dev/          #   /dev commands (one file each; incl. /dev minibots, /dev minibot,
 │   │                          #   /dev vault — message vault status / erase / block / purge)
-│   ├── commands/team/         #   /team commands (incl. help, /team user — full
+│   ├── commands/team/         #   /team commands (incl. help, /team page — one's page on
+│   │                          #   moddy.app/team, /team user — full
 │   │                          #   user card: account, billing, cases, notifications;
 │   │                          #   /team role, /team access, /team ticket — the
 │   │                          #   two Moddy Team linked roles (team + manager),
@@ -351,6 +353,7 @@ moddy/
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
 │       ├── custom_messages.py    #   Messages posted for a server (custom_messages)
+│       ├── staff_profiles.py  #   Pages of the team on moddy.app/team (staff_profiles), read by the backend
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
@@ -382,6 +385,7 @@ moddy/
 │   ├── emojis.py              #   Emoji constants
 │   ├── components_v2.py       #   V2 helper functions (create_error_message, etc.)
 │   ├── staff_permissions.py   #   Permission system
+│   ├── staff_badges.py        #   Badge of each staff role (app emojis from assets/emojis/staff)
 │   ├── subscription.py        #   Subscription helper (is_subscribed, is_guild_premium…)
 │   ├── staff_logger.py        #   Staff action logging (also feeds technical webhook logs)
 │   ├── tech_logger.py         #   Technical staff logs via webhooks (Components V2, per-event channels)
@@ -437,6 +441,8 @@ moddy/
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
 │   ├── members.py             #   Member lookup without the startup chunk
 │   │                          #   (get_or_fetch_member / fetch_all_members)
+│   ├── connection_icons.py    #   Signal bars of /ping (good, fair, poor), uploaded from assets/emojis/connection
+│   ├── sanction_icons.py      #   The one icon of each sanction + the status icons (case, sanction), uploaded from assets/emojis/sanctions
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended
 │   ├── global_sanction_views.py #  Global sanction UI (notice DMs, staff panels, Modals V2)
@@ -598,7 +604,9 @@ moddy/
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
     ├── test_linked_roles.py   #   moddy:staff publication, /team access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card
+    ├── test_staff_jsk.py      #   d.jsk: every way of pasting code in a message, attached file, failure log, modal
     ├── test_staff_flex.py     #   Flex card, /user Flex button (owner-only, public, DM-only)
+    ├── test_user_card.py      #   /user: staff badges, team page button, flags, translated bot panel
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, beta card, welcome DM
@@ -613,6 +621,9 @@ moddy/
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
+    ├── test_cases_browser.py  #   /cases, /mycases, staff case panels: list, Open buttons, limits, sanction + status icons
+    ├── test_ping.py           #   /ping: level, unknown latency, timing, i18n
+    ├── test_saved_messages.py #   /library: search, private answers, confirmed deletion, i18n
     ├── test_case_appeals.py   #   Appeals on the case screens: /cases, /mycases, staff view, filter, i18n
     ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
@@ -639,6 +650,7 @@ moddy/
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
+    ├── test_staff_badge_command.py # /manage badge: selection = what the user has, /user shows each one
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_text_commands.py  #   Text commands (fakes in text_fakes.py): surfaces, parsing, permissions, Open button, !ban = /ban, /help, prefix
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
@@ -697,8 +709,9 @@ moddy/
   then. A glyph that fills the frame, or a bolder weight, looks oversized next
   to the others. A
   recoloured log icon is the last resort, when Material has nothing that fits.
-  Only existing exception: the
-  sanction icons of the Automod panel.
+  Only existing exception: the sanctions, redrawn in white from that set at the
+  owner's request. **Any message that shows a ban, a kick, a timeout, a warning or
+  the status of a case takes its icon from `utils/sanction_icons.py`**, nowhere else.
 - **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
   does it mean exactly this?* If not, or if it already means something else in
   Moddy, you **MUST**:
@@ -970,6 +983,25 @@ can use it without rewriting it:
 - `tests/` only holds automated tests; a script run by hand goes in `devtools/scripts/`.
   Never commit a wheel, an archive or a build output.
 
+### 17. Every command also works typed — **MANDATORY**
+Each slash command is also a text command (`@Moddy ban …`, or the server's
+prefix). Nothing to declare, but every new or changed command must:
+- live in a cog file that sets `HELP_CATEGORY`;
+- change nothing before a modal or a private answer with buttons (the click runs
+  the command again); call `answer_on_click()` before slow work in that case;
+- use `Duration` for durations, and accept a typed value wherever the slash
+  command offers autocomplete (text has none);
+- have its names and descriptions in **all 32** `locales/commands/*.json`;
+- never write `!` or any prefix in a text: the default is the mention, and
+  `await bot.guild_prefix(guild_id)` gives what to show.
+- A message listener that reads members' talk skips typed commands with
+  `await bot.text_commands.is_command(message)`.
+- answer through the interaction: deleting the typed line deletes those answers
+  (a message posted with `channel.send` stays);
+- Never write a prefix command or a parser for a feature (the staff commands are
+  the exception). Run `tests/test_text_commands.py` on Python 3.11.
+- See → [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md)
+
 ---
 
 ## Documentation Index
@@ -1040,6 +1072,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow, the beta-launch campaign |
 | [docs/features/TEXT_COMMANDS.md](docs/features/TEXT_COMMANDS.md) | **Moderation in text** — `!unban`, `!unmute`, `!unwarn`, `!caselist`, `!note`, `!proof`, and the aliases of `!ban`, `!clear`… |
+| [docs/features/TEAM_PAGE.md](docs/features/TEAM_PAGE.md) | **Team pages** — `/team page`, `moddy.app/team/<name>`, the `staff_profiles` table and the public routes |
 | [docs/features/TEXT_TOOLS.md](docs/features/TEXT_TOOLS.md) | AI text tools — `/fix`, `/rephrase`, `/summarize` (models, presets, mention stripping) |
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |

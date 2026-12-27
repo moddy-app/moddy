@@ -273,15 +273,16 @@ class TestCasesMenu:
         view = self._detail("server")
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
-            "moddy:cases:browser:menu_edit:server",
-            "moddy:cases:browser:menu_evidence:server",
+            "moddy:cases:browser:menu_add:server",
             "moddy:cases:browser:menu_evidence_add:server",
+            "moddy:cases:browser:menu_edit:server",
         ]
-        assert menu.children[1].disabled  # no evidence yet
         ids = [getattr(c, "custom_id", None) for c in view.walk_children()]
-        for primary in ("add", "revoke", "toggle", "comment"):
+        for primary in ("toggle", "comment"):
             assert f"moddy:cases:browser:{primary}:server" in ids
-        assert "moddy:cases:browser:edit:server" not in ids
+        # Nothing to revoke and no evidence on this case: no button for them.
+        for absent in ("edit", "revoke", "evidence"):
+            assert f"moddy:cases:browser:{absent}:server" not in ids
         _assert_menu_row_ok(view)
         assert view.total_children_count <= 40
 
@@ -291,9 +292,9 @@ class TestCasesMenu:
     def test_shell_registers_menu_and_old_ids(self):
         shell = cases_views.CasesBrowserView(mode="server")
         (menu,) = _menus(shell)
-        assert len(menu.children) == 3
+        assert len(menu.children) == 4
         ids = [getattr(c, "custom_id", None) for c in shell.walk_children()]
-        for old in ("edit", "evidence", "evidence_add"):
+        for old in ("add", "revoke", "open", "edit", "evidence", "evidence_add"):
             assert f"moddy:cases:browser:{old}:server" in ids
         store = _view.ViewStore(_FAKE())
         store.add_view(shell)  # no duplicate / unparsable ids
