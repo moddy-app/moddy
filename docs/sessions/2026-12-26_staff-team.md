@@ -8,3 +8,7 @@
   channel; the repository is `staff_team.py` (`staff.py` is Moddy's own staff).
 - Open: recruitment tables still to classify in `core/privacy/registry.py`; the
   recruitment screen's Back button should use `open_parent_config`.
+
+## Rank and absence icons
+
+`military_tech` and `event_busy` uploaded by the owner and wired in (rank and absence screens).

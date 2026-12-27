@@ -26,7 +26,3 @@
 ## Follow-ups
 - About 190 unused imports, the very large files (`automod_ai.py`, `bot.py`, `db/base.py`) and
   the legacy `sup.` / `com.` staff cogs are left alone while many pull requests are open.
-
-## Rank and absence icons
-
-`military_tech` and `event_busy` uploaded by the owner and wired in (rank and absence screens).
