@@ -170,6 +170,13 @@
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
 
+## Staff team icons
+
+| Use | Constant | Emoji | Light-theme twin |
+|---|---|---|---|
+| Ranks | `MILITARY_TECH` | `<:military_tech:1586753542285299903>` | `military_tech_dark` |
+| Absences | `EVENT_BUSY` | `<:event_busy:1586753537075978290>` | `event_busy_dark` |
+
 ## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
 
 White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):

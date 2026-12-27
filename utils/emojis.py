@@ -78,6 +78,8 @@ MESSAGE = "<:message:1519790643784843416>"
 SEND = "<:send:1519793414185553940>"  # "send a test message" buttons (/config)
 GROUPS = "<:groups:1519789805456724049>"
 STACKS = "<:stacks:1585108951593123911>"  # mass actions (/mass)
+MILITARY_TECH = "<:military_tech:1586753542285299903>"  # staff ranks
+EVENT_BUSY = "<:event_busy:1586753537075978290>"        # staff absences
 WAVING_HAND = "<:waving_hand:1519789691711393982>"
 FLAG = "<:flag:1519789496181461183>"
 AT = "<:at:1519789374898700289>"
@@ -431,6 +433,8 @@ EMOJIS = {
     "reply": REPLY,
     "groups": GROUPS,
     "stacks": STACKS,
+    "military_tech": MILITARY_TECH,
+    "event_busy": EVENT_BUSY,
     "waving_hand": WAVING_HAND,
     "flag": FLAG,
     "toggle_off": TOGGLE_OFF,
@@ -929,6 +933,9 @@ DARK_VARIANTS: Dict[str, int] = {
     "tune_dark": 1586441895201083392,
     # Mass actions
     "stacks_dark": 1585108948778754058,
+    # Staff team
+    "military_tech_dark": 1586753539584037098,
+    "event_busy_dark": 1586753533980446874,
     # Economy and Levels
     "gift_dark": 1584939779244691605,
     "shield_person_dark": 1584930603135008850,

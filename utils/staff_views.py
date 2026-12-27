@@ -19,7 +19,8 @@ from discord import ui
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from core.staff import rules
-from utils.emojis import DONE, GROUPS, HISTORY, PENDING, UNDONE, WARNING
+from utils.emojis import (DONE, EVENT_BUSY, GROUPS, HISTORY, MILITARY_TECH, PENDING,
+                          UNDONE, WARNING)
 from utils.i18n import i18n, t
 from utils.members import get_or_fetch_member
 
@@ -157,7 +158,7 @@ def absence_card(row: Dict[str, Any], locale: str,
                                  AbsenceDecision("no", str(row["id"]), locale=locale)))
     pings = " ".join(f"<@&{r}>" for r in manager_role_ids)
     return _card(_t("absence.card_title", locale), "\n".join(lines), state,
-                 f"-# {pings}" if pings else "", colour=colour, icon="", rows=rows)
+                 f"-# {pings}" if pings else "", colour=colour, icon=EVENT_BUSY, rows=rows)
 
 
 class AbsenceDecision(ui.DynamicItem[ui.Button],
@@ -358,6 +359,7 @@ def rank_screen(service, guild, config, actor, target, mode: str, locale: str,
         blocks_after = ""
 
     view = _card(_t(f"rank.title_{mode}", locale), *blocks,
+                 icon=MILITARY_TECH,
                  colour=COLORS["primary" if mode == PROMOTE_MODE else "warning"],
                  rows=rows[:-1] if choice is not None else rows)
     if choice is not None:
@@ -476,7 +478,7 @@ async def absence_screen(bot, guild_id: int, user_id: int, locale: str) -> ui.La
     if paused or not config["absences"]["enabled"]:
         return error_card("inactive", locale)
     rows = await bot.db.list_staff_absences(guild_id, user_id=user_id, limit=5)
-    view = _card(_t("absence.title", locale), icon="")
+    view = _card(_t("absence.title", locale), icon=EVENT_BUSY)
     container = view.children[0]
     if not rows:
         container.add_item(ui.TextDisplay(_t("absence.none", locale)))

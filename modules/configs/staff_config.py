@@ -29,7 +29,8 @@ from modules.configs._common import (
     ack, check_bot_perms, check_guild_perms, config_state, crumb, load_before_modal,
     merged_state, module_manage_button, open_main_config, say, show, state_accent,
 )
-from utils.emojis import ACCOUNT_TREE, BACK, GROUPS, PERSON_ADD, WARNING
+from utils.emojis import (ACCOUNT_TREE, BACK, EVENT_BUSY, GROUPS, MILITARY_TECH,
+                          PERSON_ADD, WARNING)
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.modules.staff_config")
@@ -123,8 +124,8 @@ def home_screen(config, *, state, mixed, recruitment, locale: str) -> ui.LayoutV
         ("hierarchy", ACCOUNT_TREE,
          _t("home.hierarchy_state", locale, ladders=len(config["ladders"]), grades=grades)
          if config["ladders"] else _t("home.hierarchy_empty", locale)),
-        ("ranks", "", (on if ranks["enabled"] else off) if config["ladders"] else needs),
-        ("absences", "", off if not absences["enabled"]
+        ("ranks", MILITARY_TECH, (on if ranks["enabled"] else off) if config["ladders"] else needs),
+        ("absences", EVENT_BUSY, off if not absences["enabled"]
          else on if config["ladders"] else needs),
         ("recruitment", PERSON_ADD,
          _t("home.recruitment_state", locale, total=len(positions),
@@ -303,7 +304,7 @@ def ranks_screen(guild, config, *, locale: str) -> ui.LayoutView:
     ranks = config["ranks"]
     view, container = _page(locale, _t("ranks.title", locale))
     container.add_item(ui.TextDisplay(
-        f"### {_t('ranks.title', locale)}\n{_t('ranks.description', locale)}"))
+        f"### {MILITARY_TECH} {_t('ranks.title', locale)}\n{_t('ranks.description', locale)}"))
     container.add_item(ui.ActionRow(
         _switch("ranks_enabled", "ranks", _t("ranks.enabled", locale), ranks["enabled"], locale),
         _switch("notify_member", "ranks", _t("ranks.notify", locale), ranks["notify_member"],
@@ -330,7 +331,7 @@ def absences_screen(guild, config, *, locale: str) -> ui.LayoutView:
     limit = (_t("absences.days", locale, count=absences["max_days"]) if absences["max_days"]
              else _t("absences.no_limit", locale))
     container.add_item(ui.TextDisplay(
-        f"### {_t('absences.title', locale)}\n{_t('absences.description', locale)}"))
+        f"### {EVENT_BUSY} {_t('absences.title', locale)}\n{_t('absences.description', locale)}"))
     container.add_item(ui.ActionRow(
         _switch("abs_enabled", "absences", _t("absences.enabled", locale), absences["enabled"],
                 locale),
