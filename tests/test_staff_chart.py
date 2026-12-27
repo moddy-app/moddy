@@ -177,3 +177,15 @@ def test_an_empty_pole_of_the_dashboard_survives_a_change():
     interaction = _interaction(stored)
     asyncio.run(sc._select(interaction, "pole", "g_3", ["none"]))
     assert [p["id"] for p in stored["config"]["poles"]] == ["pl_b"]
+
+
+def test_a_branch_with_its_own_pole_keeps_it():
+    config = rules.normalize_config(_config())
+    top, branch = config["ladders"][:2]
+    config["poles"].append({"id": "pl_b", "name": "B", "color": None})
+    own = branch["pole_id"]
+    rules.set_pole(config, top, "pl_b")
+    assert (top["pole_id"], branch["pole_id"]) == ("pl_b", own)
+    rules.set_pole(config, branch, "pl_b")
+    rules.set_pole(config, top, None)
+    assert (top["pole_id"], branch["pole_id"]) == (None, None)

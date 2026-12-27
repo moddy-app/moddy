@@ -229,7 +229,8 @@ def set_next(config, grade_id: str, next_id: Optional[str]) -> None:
     _make_room(config, host, len(moved))
     under = grades_under(config, [g["id"] for g in moved])
     for other in config["ladders"]:
-        if host["pole_id"] and other["grades"][0]["id"] in under:
+        if (host["pole_id"] and other["grades"][0]["id"] in under
+                and other["pole_id"] in (None, ladder["pole_id"])):
             other["pole_id"] = host["pole_id"]
 
 
@@ -265,10 +266,12 @@ def manager_options(config, ladder) -> List[str]:
 
 
 def set_pole(config, ladder, pole_id: Optional[str]) -> None:
-    """The ladder and everything it manages change pole."""
+    """The ladder changes pole, with what it manages in the same pole or in none:
+    a branch that has its own pole keeps it."""
+    before = (None, ladder["pole_id"])
     under = grades_under(config, [g["id"] for g in ladder["grades"]])
     for other in config["ladders"]:
-        if other is ladder or other["grades"][0]["id"] in under:
+        if other is ladder or (other["grades"][0]["id"] in under and other["pole_id"] in before):
             other["pole_id"] = pole_id
 
 
