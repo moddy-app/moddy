@@ -7234,7 +7234,7 @@
           "members": "qui fait quoi dans l'équipe"
         },
         "everyone": "Toute l'équipe",
-        "count": "{count} action(s)",
+        "count": "Voir les actions ({count})",
         "dev_hint": "À taper après {bot}.",
         "cards": {
           "case": "Fiche d'un dossier",

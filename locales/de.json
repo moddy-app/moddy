@@ -7234,7 +7234,7 @@
           "members": "wer im Team was macht"
         },
         "everyone": "Das ganze Team",
-        "count": "{count} Aktion(en)",
+        "count": "Aktionen ansehen ({count})",
         "dev_hint": "Nach {bot} eingeben.",
         "cards": {
           "case": "Karte eines Falls",

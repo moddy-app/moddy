@@ -7234,7 +7234,7 @@
           "members": "quem faz o quê na equipe"
         },
         "everyone": "Toda a equipe",
-        "count": "{count} ação(ões)",
+        "count": "Ver as ações ({count})",
         "dev_hint": "Digite depois de {bot}.",
         "cards": {
           "case": "Ficha de um caso",

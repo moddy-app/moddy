@@ -7234,7 +7234,7 @@
           "members": "who does what in the team"
         },
         "everyone": "The whole team",
-        "count": "{count} action(s)",
+        "count": "See the actions ({count})",
         "dev_hint": "Type them after {bot}.",
         "cards": {
           "case": "A case card",

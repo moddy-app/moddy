@@ -1,7 +1,7 @@
 """`@Moddy t.help` / `/team help` — everything I can do, by role.
 
-The typed commands first, written as they are typed by message, then one fold
-per role with every button its permissions open and the card it sits on.
+The typed commands first, written as they are typed by message, then, per role,
+its icon and a fold with every button its permissions open and the card it sits on.
 Nothing to click: the buttons are on the cards themselves.
 """
 
@@ -112,7 +112,6 @@ class HelpCommand(StaffCommand):
 
         buttons = buttons_by_fold(ctx, mention)
         dev = sorted(allowed_commands(ctx, CommandType.DEV), key=lambda c: c.name)
-        folds = []
         for fold in ROLE_FOLDS:
             lines = [f"{where}\n-# {' · '.join(labels)}"
                      for where, labels in buttons.get(fold, {}).items()]
@@ -128,18 +127,17 @@ class HelpCommand(StaffCommand):
                 count = len(dev)
             if not count:
                 continue
+            # A fold title is plain text: the icon and the name sit above it.
             if fold == EVERYONE:
-                label, head = t("staff.team.help.everyone", locale=locale), []
+                head = (f"{badges.role_badge('Team')} "
+                        f"**{t('staff.team.help.everyone', locale=locale)}**")
             else:
-                label = get_role_display_name(fold, locale)
-                head = [f"{badges.role_badge(fold)} **{label}** — "
-                        f"{get_role_summary(fold, locale)}".strip()]
-            folds.append(CollapsibleItem(
-                ui.TextDisplay("\n".join(head + lines)), label=label[:100],
-                description=t("staff.team.help.count", locale=locale, count=count)))
-        # No Separator around a Collapsible: Discord draws its own line.
-        if folds:
-            container.add_item(Collapsible(*folds))
+                head = (f"{badges.role_badge(fold)} **{get_role_display_name(fold, locale)}** — "
+                        f"{get_role_summary(fold, locale)}")
+            container.add_item(ui.TextDisplay(head.strip()))
+            container.add_item(Collapsible(CollapsibleItem(
+                ui.TextDisplay("\n".join(lines)),
+                label=t("staff.team.help.count", locale=locale, count=count)[:100])))
 
         container.add_item(ui.TextDisplay(
             f"-# {t('staff.team.help.mention', locale=locale, bot=mention)}"))
