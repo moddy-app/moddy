@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "joku",
+      "description": "Mainitsee satunnaisen palvelimen jäsenen"
+    },
     "invite": {
       "name": "kutsu",
       "description": "Näyttää tiedot Discord-kutsusta",
@@ -155,6 +159,10 @@
       "name": "asetukset",
       "description": "Hallitse henkilökohtaisia asetuksiasi"
     },
+    "privacy": {
+      "name": "tietosuoja",
+      "description": "Lataa tai poista henkilötietosi"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Lue lisää Moddysta"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "tapaukset",
-      "description": "Selaa tällä palvelimella luotuja moderointitapauksia"
+      "description": "Selaa tällä palvelimella luotuja moderointitapauksia",
+      "parameters": {
+        "user": {
+          "name": "käyttäjä",
+          "description": "Vain tämän henkilön tapaukset"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "tyhjennä-tallennetut-roolit",
@@ -208,6 +222,14 @@
         "user": {
           "name": "käyttäjä",
           "description": "Porttikiellon saava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan: 30m, 2h, 7d, 1w… (oletus: pysyvä)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "käyttäjä",
           "description": "Potkaistava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "käyttäjä",
           "description": "Mykistettävä käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan: 30m, 2h, 7d, 1w… (oletus ja enintään: 28 päivää)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "käyttäjä",
           "description": "Varoitettava käyttäjä (voit lisätä muita lomakkeella)"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi (jätä tyhjäksi täyttääksesi lomakkeen)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "ohje",
+      "description": "Näytä komennot, joita voit käyttää, ja miten niitä käytetään",
+      "parameters": {
+        "command": {
+          "name": "komento",
+          "description": "Näytä tämän komennon tiedot"
+        }
+      }
+    },
+    "backup": {
+      "name": "varmuuskopio",
+      "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Poista jonkun porttikielto"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Lopeta jäsenen jäähy"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Poista jonkun viimeisin varoitus"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Yhden valvojan avaamat tapaukset"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommentoi tapausta"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Lisää tapaukseen linkki tai tiedostoja todisteeksi"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Poista tapauksen todisteet"
+    },
+    "recruitment": {
+      "name": "rekrytointi",
+      "description": "Hallitse henkilöstön rekrytointia"
+    },
+    "rank": {
+      "name": "ylenna",
+      "description": "Ylennä henkilökunnan jäsen tai anna tehtävä",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Jäsen"
+        },
+        "role": {
+          "name": "rooli",
+          "description": "Uusi arvo"
+        }
+      }
+    },
+    "derank": {
+      "name": "alenna",
+      "description": "Alenna henkilökunnan jäsen tai poista tehtävästä",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Jäsen"
+        },
+        "role": {
+          "name": "rooli",
+          "description": "Uusi arvo"
+        }
+      }
+    },
+    "absence": {
+      "name": "poissaolo",
+      "description": "Ilmoita, katso tai peru poissaolosi"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddy-tiimin työkalut"
+      "name": "henkilokunta",
+      "description": "Katso palvelimen henkilökunta",
+      "parameters": {
+        "member": {
+          "name": "jasen",
+          "description": "Henkilö"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Lähetä ja muokkaa viestejä Moddyna"
+    },
+    "surveillance": {
+      "name": "valvonta",
+      "description": "Valvo jäsentä rajoitetun ajan"
+    },
+    "surveillance open": {
+      "name": "aloita",
+      "description": "Aloita jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottava jäsen"
+        },
+        "reason": {
+          "name": "syy",
+          "description": "Miksi tätä jäsentä valvotaan"
+        },
+        "duration": {
+          "name": "kesto",
+          "description": "Kuinka kauan, esim. 7d tai 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "keskeytä",
+      "description": "Keskeytä jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "jatka",
+      "description": "Jatka jäsenen valvontaa",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "lopeta",
+      "description": "Lopeta jäsenen valvonta",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Valvottu jäsen"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Tällä hetkellä valvotut jäsenet"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy-tiimin työkalut"
     }
   },
   "choices": {

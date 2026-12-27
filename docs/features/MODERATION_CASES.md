@@ -221,15 +221,15 @@ action (and DMs the member) but no longer opens/appends a case.
 
 ## 6. Staff actions (`mod.case`)
 
-*Cases* and *New case* are on the `/staff user` and `/staff server` cards →
+*Cases* and *New case* are on the `/team user` and `/team server` cards →
 **Moderation**; everything else is a button of the case card, which
-`/staff find <reference>` opens.
+`/team find <reference>` opens.
 
 | Action | Permission | Purpose |
 |---|---|---|
 | `create` | `case_create` | Open a case + first sanction (source-driven picker) |
-| `view <reference>` | `case_view` | Sidebar fields + timeline (Linear-style) |
-| `list <user\|guild>` | `case_list` | List a subject's cases |
+| `view <reference>` | `case_view` | Who, why, the sanctions, the appeals, then the timeline |
+| `list <user\|guild>` | `case_list` | The 10 latest cases of a subject |
 | `sanction <reference>` | `case_sanction` | Add a sanction to a case |
 | `revoke <reference>` | `case_sanction` | Revoke an active sanction |
 | `edit <reference>` | `case_edit` | Edit the case reason |
@@ -258,26 +258,34 @@ that opens straight to that case's detail screen. The reference is scope-checked
 caller's own), so it can never reach an out-of-scope case (a mismatch is
 reported as "not found").
 
-**List screen** — paginated overview (`PAGE_SIZE = 5`). A single *Filters*
-button opens a modal to set: status (open/closed), sanction type, period
-(24h / 7d / 30d / 90d), and a context filter (a server in `/mycases`, a user in
-`/cases`). A select opens any listed case ("zoom").
+**List screen** (`PAGE_SIZE = 5`) — each case is named after its sanction
+("Ban • @member"), then its reason, then status, date and reference, with its own
+**Open** button. The member (`/cases`) or the server (`/mycases`, when there are
+several) is picked straight from a select under the list; status, sanction type,
+period and appeal are behind **Filters** (a modal), and **Show all** clears
+everything. Arrows only appear with more than one page.
 
-**Detail screen** — the full folder (fields, reason, sanctions). In `/cases`
-the moderator additionally sees public comments and gets every case action — add
-sanction, revoke sanction, comment, edit reason, close/reopen — recorded with
-`author/issuer = discord_user` (the moderator), never `moddy_staff`. `/mycases`
-shows **no comments and no action buttons**: comments (`event_type = comment`)
-are private and only visible to guild moderators via `/cases`; internal
-Moddy-staff notes (`event_type = note`) are **never** shown in either command.
+**Case screen** — the sanction that applies (the latest active one, else the
+latest) is the title, with who or where, until when, and the picture of the member
+(`/cases`) or of the server (`/mycases`). Then the reason, the other sanctions, the
+appeals and the comments; an empty section is not shown. Actions, on one row:
+**Comment**, **Evidence (n)** when there is some, **Close / Reopen**, **Revoke** when
+a sanction is active, and a "…" menu with **Add a sanction**, **Add evidence** and
+**Edit the reason**. They are recorded with `author/issuer = discord_user`, never
+`moddy_staff`. Adding or revoking a sanction here only changes the case, **nothing on
+Discord**: the modals say so.
 
-**Detail layout (`/cases`)** — everyday actions stay buttons (Add sanction,
-Revoke, Close/Reopen, Comment); the rarer content actions live in a "…" Overflow
-Menu on the second row: **Edit reason**, **Evidence** (disabled while the case has
-none) and **Add evidence**. The menu actions have their own static ids
-(`moddy:cases:browser:menu_edit|menu_evidence|menu_evidence_add:<mode>`) and run
-the same callbacks (same guards) as the old buttons; the old button ids stay
-registered on the shell so detail screens sent before the change keep working.
+`/mycases` shows no comments, no case action and never which moderator acted:
+comments are only visible to the server's moderators, internal Moddy-staff notes to
+neither command.
+
+A detail screen is cut to `DETAIL_BUDGET` characters (Discord refuses over 4,000):
+the oldest comments go first, with a "+n more" line.
+
+**Icons** — `utils/sanction_icons.py`: one icon per sanction and one per status,
+shared by every message of the bot (see [EMOJIS.md](../guides/EMOJIS.md)). An open
+case is half-filled, a closed one ticked; an active sanction is green and fills up as
+its time goes by, a revoked or expired one is grey.
 
 **Permissions** — `/cases` is guild-only, gated by Discord's
 `default_permissions(manage_messages=True)` plus a bot-side check: viewing /
@@ -295,7 +303,11 @@ The view survives both inactivity (`timeout=None`) and bot restarts: a fresh
 shell rebuilds an empty list view from the interaction's user/guild context.
 Filter, page and detail state held in memory are lost on restart — this matches
 the documented "working-copy / pending edits" guidance and the user re-applies
-filters on the next click. Detail-screen mutations (comment, edit, revoke,
+filters on the next click. The **Open** buttons are handled by the dynamic item
+`CaseOpenButton` (`moddy:cases:browser:case:<mode>:<token>:<case id>`): the token finds
+the browser still in memory (`_LIVE`), otherwise the case is opened from the
+interaction, its scope checked again. The list holds the plain button on purpose, see
+[PERSISTENT_VIEWS.md](../guides/PERSISTENT_VIEWS.md). Detail-screen mutations (comment, edit, revoke,
 add sanction, close/reopen) require a live detail; the shell auto-rehydrates to
 the list view so the user can re-open the case.
 
@@ -418,3 +430,13 @@ schema change** (both effects are *derived* at read time):
   `non_sanctionnable`, **refuse** → `sanctionnable`. A **transform** ruling is
   ambiguous (the sanction changed, not the sanctionable/not call) and is **not**
   recorded. See [AUTOMOD.md](AUTOMOD.md) §2quinquies.
+
+---
+
+## `/ban`, `/kick`, `/mute`, `/warn`
+
+`cogs/moderation_commands.py`. `reason` (and `duration` for ban / mute) are
+optional. With a reason, the sanction applies at once; without one, the form
+opens, pre-filled. Both go through `Sanctioner`: same checks, case, DM and
+confirmation, in slash and in text (`!ban @user 7d spam`, see
+[TEXT_COMMANDS.md](../guides/TEXT_COMMANDS.md)).

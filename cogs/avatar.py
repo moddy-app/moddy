@@ -14,6 +14,9 @@ import aiohttp
 from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from utils.emojis import get_user_verification_badge, format_verification_badge
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "lookup"
 
 
 class AvatarView(BaseView):
@@ -82,7 +85,7 @@ class AvatarView(BaseView):
 
         # Add download links with different sizes
         container.add_item(
-            ui.TextDisplay(f"**Download:** [256]({avatar_url_base}?size=256) • [512]({avatar_url_base}?size=512) • [1024]({avatar_url_base}?size=1024) • [2048]({avatar_url_base}?size=2048)")
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [256]({avatar_url_base}?size=256) • [512]({avatar_url_base}?size=512) • [1024]({avatar_url_base}?size=1024) • [2048]({avatar_url_base}?size=2048)")
         )
 
         # Add container to view
@@ -99,6 +102,7 @@ class Avatar(commands.Cog):
         name="avatar",
         description="Display a user's avatar"
     )
+    @surfaces(aliases=("pp", "pfp"))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(

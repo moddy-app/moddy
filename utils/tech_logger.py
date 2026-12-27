@@ -32,8 +32,9 @@ import discord
 from discord import ui, SeparatorSpacing
 
 from config import LOG_WEBHOOKS, LOG_WEBHOOK_DEFAULT, ENV_MODE
+from utils.staff_badges import team_badge
 from utils.emojis import (
-    DONE, UNDONE, ADD, LOGOUT, MODDY, BUG, MODDYTEAM_BADGE, SETTINGS, COMMANDS,
+    DONE, UNDONE, ADD, LOGOUT, MODDY, BUG, SETTINGS, COMMANDS,
     SAVE, MANAGE_USER, BLACKLIST, TIME, PAUSE, CODE, MODDY_SQUARE, SYNC,
 )
 from utils.members import fetch_all_members
@@ -194,7 +195,7 @@ class TechLogger:
         if prefix_mention:
             container.add_item(ui.TextDisplay(prefix_mention))
 
-        container.add_item(ui.TextDisplay(f"### {emoji} {title}"))
+        container.add_item(ui.TextDisplay(" ".join(filter(None, ("###", emoji, title)))))
         if subtitle:
             container.add_item(ui.TextDisplay(subtitle))
 
@@ -267,6 +268,12 @@ class TechLogger:
             logger.warning("log_guild_join failed: %s", exc)
 
     async def log_guild_remove(self, guild: discord.Guild):
+        # A guild Discord keeps listing in READY although it is gone: each new
+        # session announces it (id only, unavailable) then deletes it. Nothing
+        # was left, and the card would come back at every restart.
+        if guild.unavailable and not guild.name:
+            logger.info("Guild %s removed without ever being available, not logged", guild.id)
+            return
         try:
             owner = f"`{guild.owner}`" if guild.owner else "unknown"
             lines = [
@@ -443,7 +450,7 @@ class TechLogger:
             if args:
                 lines.append(f"**Args** `{_trunc(args, 200)}`")
             lines.append(f"{_b(success)} **Executed**")
-            view = self._card("staff_command", MODDYTEAM_BADGE, "Staff Command", lines)
+            view = self._card("staff_command", team_badge(), "Staff Command", lines)
             await self._dispatch("staff_command", view)
         except Exception as exc:
             logger.warning("log_staff_command failed: %s", exc)

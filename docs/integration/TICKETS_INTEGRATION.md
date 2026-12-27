@@ -75,7 +75,7 @@ CREATE TABLE ticket_transcripts (
 | `ticket_number` | the human reference — "ticket #42" — unique per guild. This is the id shown when the ticket opens and in the ticket log. |
 | `category_name` | a **snapshot**. The category can be renamed or deleted from the config afterwards; the archive keeps the name it was closed under. |
 | `owner_id` | who opened the ticket. Also the authorisation subject — see §4. |
-| `participants` | everyone who had access, the opener included. |
+| `participants` | everyone who had access, the opener included. People who followed a modmail by DM are **not** in it: they only saw the conversation from when they joined, so they may not open the archive. They do appear as message authors. |
 | `claimed_by` / `closed_by` | who took the ticket in charge, and who closed it. `closed_by` is never NULL. |
 | `truncated` | the conversation was longer than 20 000 messages and only the **most recent** ones were kept. Show this to the reader; the beginning is genuinely gone. |
 | `payload_size` | the **uncompressed** size in bytes. `octet_length(payload)` gives the stored size; the ratio is normally 10–20×. |
@@ -179,6 +179,46 @@ it can be withheld. **The dashboard must not show `staff_thread` to the ticket's
 own author, nor to anyone who is not staff of that guild.** Merging it into
 `messages` would hand a member the thread the staff discussed them in. If your
 renderer cannot make that distinction, drop the key.
+
+### ⚠️ `internal` is staff-only content too
+
+Only in the transcript of a **modmail** (a ticket held by DM, `panel_id =
+"modmail"`):
+
+```jsonc
+"internal": { "messages": [ … ] }   // same entries as "messages"
+```
+
+`messages` then holds exactly what the member and the staff exchanged; the
+member's messages carry the member's own author id, although a webhook posted
+them. `internal` holds everything else in the channel: the staff's `//` notes and
+Moddy's cards. **Never show it to the ticket's author**, same rule as
+`staff_thread`. `message_count` counts `messages` only. `"v"` stays 1: the key is
+additive, but a renderer that ignores it hides the notes from the staff.
+
+### Modmail: the configuration and the live tables
+
+- `guilds.data.modules.tickets.modmail` — one panel-shaped object, described in
+  docs/features/TICKETS.md (Modmail). A write that omits it switches the modmail
+  off, so the dashboard must round-trip it. `message_id` belongs to the bot.
+- `modmail.staff_guild_id` — the server the staff answer from, `null` = this one.
+  `discord_category_id`, `permissions` and `ping_role_ids` of the modmail categories
+  are then ids **of that server**; everything else stays on this one. The bot does not
+  check a direct database write, so the backend has to:
+  1. Moddy is on that server, and the author has Manage Server **there too** when the
+     server changes or one of the three fields gains something (a role, a
+     permission, a category; removing is free);
+  2. ids of the previous server left in the three fields are refused (`/config` empties
+     them; the dashboard may send the new ones in the same write);
+  3. it is refused while `tickets` holds an open modmail of this server
+     (`source = 'modmail' AND status = 'open'`), unless Moddy left the previous one.
+- `tickets.source` — `'panel'` (default) or `'modmail'`.
+- `tickets.channel_guild_id` — the server of the channel, `NULL` = `guild_id`. A link
+  to the channel is built with `COALESCE(channel_guild_id, guild_id)`.
+- `tickets.dm_participants`, `tickets.participant_info` (`{"<id>": {"by", "at"}}`) — who
+  follows by DM, and who added each person.
+- Deleting the modmail puts `modmail` back to its defaults: no categories, disabled.
+- `modmail_messages` — which message is the copy of which; internal to the bot.
 
 ---
 
@@ -387,7 +427,7 @@ A server that wants its storage bounded sets `transcript_retention_days`.
 - [ ] Decompress on `codec`, supporting **both** `zstd` and `zlib`.
 - [ ] Reject a body whose `"v"` you do not know.
 - [ ] Treat every optional body key as absent, not as an error.
-- [ ] **Withhold `staff_thread` from non-staff**, the ticket's author included.
+- [ ] **Withhold `staff_thread` and `internal` from non-staff**, the ticket's author included.
 - [ ] Serve `GET /transcripts/<key>`; authorise opener **or** guild staff; 404
       for everything else, indistinguishably.
 - [ ] Join `"a"` to `ticket_transcript_authors`, and render the stored snapshot

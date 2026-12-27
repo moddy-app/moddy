@@ -31,7 +31,7 @@ moddy/
 ├── bot.py                     # ModdyBot class — core bot logic and events
 ├── config.py                  # Configuration from Railway env vars
 ├── database.py                # Database backward-compat shim
-├── moddy/                      # Internal discord.py-compatible framework
+├── moddy/                      # Internal discord.py-compatible framework (app_commands.py: surfaces, Duration)
 │   └── next_components.py      #   Collapsible, "…" Overflow Menu, Color Picker (not in discord.py 2.7.1 yet;
 │                               #   patches discord.py, exported by moddy.ui) — docs/guides/NEXT_COMPONENTS.md
 │
@@ -43,14 +43,17 @@ moddy/
 │   ├── module_events.py       #   Event handlers for modules
 │   ├── team_link_events.py    #   Gateway wiring + boot recovery for the linking window
 │   ├── server_tag_events.py   #   Gateway hooks: server tag text + Auto Role tag roles sync
+│   ├── help.py                #   /help, !help: every command, from the declarations
 │   ├── invite.py              #   /invite command
 │   ├── bug_report.py          #   /bug-report command (Modal V2 → team channel)
 │   ├── brocoli_chat.py        #   Brocoli in a channel (dev-guild gated, SSE → Components V2)
 │   ├── emoji.py               #   /emoji (one emoji, or several pasted from a message)
+│   ├── privacy.py             #   /privacy (personal data: download, delete) + loop that finishes interrupted erasures
 │   ├── reminder.py            #   /reminder-add, /reminders (through the reminders.* actions)
 │   ├── bump_reminder.py       #   Bump Reminder listener + 30s sweeper loop + directory-join offer
 │   ├── bump_prospects.py      #   Bump prospects: scan triggers + follow-up loop (internal, team-side)
 │   ├── member_applications.py #   Discord join requests: gateway parser hook + reconciliation poll
+│   ├── sanction_appeals.py    #   Sanction appeals: reminder loop (docs/features/SANCTION_APPEALS.md)
 │   ├── stats_events.py        #   Statistics emitters (commands, members, guild joins)
 │   ├── datadog_metrics.py     #   Bot health + activity → Datadog every 30 s (off without DD_API_KEY)
 │   ├── saved_messages.py      #   Message bookmarking
@@ -58,6 +61,7 @@ moddy/
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
 │   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
+│   ├── custom_messages.py     #   /message (link to the dashboard) + dashboard tasks (docs/features/CUSTOM_MESSAGES.md)
 │   ├── voice_transcription.py #   "Transcribe" context menu (Groq Whisper; images → OCR)
 │   ├── ocr.py                 #   /ocr (Google Vision document OCR)
 │   ├── ai_detector.py         #   /ai-check (C2PA + generation metadata + OpenAI SynthID check, image or message link)
@@ -78,16 +82,24 @@ moddy/
 │   ├── social_notifications.py #  Social notifications dispatch + feeds service wiring
 │   ├── altguard.py            #   AltGuard verdicts, membership events, /altguard verify|unverify
 │   ├── automod_profiles.py    #   Automod member profiles: periodic hold sweep (renew / lift timeouts)
+│   ├── modmail.py             #   Modmail: DM + ticket-channel gateway events → bot.modmail
 │   ├── tickets.py             #   /ticket group (module-gated) + channel cleanup + staff-thread guard
+│   ├── staff_team.py          #   /rank, /derank, /absence, /staff + absence sweeper (docs/features/STAFF_TEAM.md)
+│   ├── temp_voice.py          #   Temporary voice channels: voice/channel listeners + 15 s sweeper + boot recovery
 │   ├── interserver_commands.py #  Inter-server commands
 │   ├── ping.py, user.py, avatar.py, banner.py, roll.py, moddy.py
+│   ├── someone.py             #   /someone (public mention of a random member who already talked, via Discord's message search)
 │   ├── preferences.py         #   /preferences (timezone, Discord theme → icon colour, forced language)
 │   ├── blacklist_check.py     #   Global suspension gate for prefix commands (cases system)
 │   ├── cases_user.py          #   Personal cases browser (/mycases — all servers, filters, read-only)
 │   ├── cases_server.py        #   Server cases browser (/cases — guild scope, mod actions, perms)
 │   ├── case_sync.py           #   Auto-records guild sanctions as cases (audit log)
+│   ├── text_moderation.py     #   Text-only moderation commands (!unban, !unmute, !unwarn, !caselist, !note, !proof, !delproof) through the moderation.* actions (docs/features/TEXT_COMMANDS.md)
+│   ├── server_backups.py      #   /backup (sauvegarde), one command → one private message + loop for the runs a restart cut short + dashboard tasks
+│   ├── surveillance.py        #   /surveillance + message/reaction relay + sweeper (docs/features/SURVEILLANCE.md)
 │   ├── mass_actions.py        #   /mass add-role|remove-role|unban-all|ban|kick + the loop that continues them after a restart (docs/features/MASS_ACTIONS.md)
 │   ├── channel_moderation.py  #   /clear, /lock (verrouiller), /unlock (déverrouiller), /slowmode + the auto-unlock sweeper (docs/features/CHANNEL_MODERATION.md)
+│   ├── recruitment.py         #   /recruitment (module administrator roles) + retention purge (docs/features/RECRUITMENT.md)
 │   ├── auto_restore_roles_commands.py
 │   ├── cog_manager.py         #   Hot-reload / disable cogs
 │   ├── console_logger.py      #   Copies the logs to a Discord channel
@@ -114,13 +126,17 @@ moddy/
 │   ├── bump_reminder.py       #   Bump reminders (Disboard, DiscordL, French.gg…)
 │   ├── altguard.py            #   AltGuard anti multi-account verification gate
 │   ├── member_applications.py #   Member Applications (review Discord "Apply to Join" in a channel)
+│   ├── surveillance.py        #   Surveillance of one member (ping on logs, or a forum post)
+│   ├── sanction_appeals.py    #   Sanction Appeals (appeal link in the sanction DM, form on the website, forum decision)
+│   ├── recruitment.py         #   Staff recruitment (announcement, positions, forms, forums)
 │   ├── tickets.py             #   Tickets (panels, categories, permissions, claim)
+│   ├── temp_voice.py          #   Temporary voice channels ("join to create", panel in the channel chat, waiting room)
 │   ├── automod_ai.py          #   Automod (applies decisions, cases+evidence, scalable features,
 │   │                          #   member profiles: avatar / banner / names via apply_profile_decision)
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
 │   ├── voice_transcription.py #   Voice message transcription (button or automatic)
 │   ├── ai_detector.py         #   AI Detector: replies under C2PA-attested images (DEFAULT_ENABLED)
-│   ├── logs.py                #   Advanced server logs (config + routing, 163 events)
+│   ├── logs.py                #   Advanced server logs (config + routing, 172 events)
 │   ├── music_links.py         #   Music links: alternatives under Spotify links (DEFAULT_ENABLED)
 │   ├── translate_button.py    #   Translate button under foreign-language messages (opt-in)
 │   └── configs/               #   Components V2 config UIs per module
@@ -129,6 +145,8 @@ moddy/
 │       ├── adaptive_slowmode_config.py
 │       ├── altguard_config.py             # AltGuard gate (channel, roles, logs)
 │       ├── member_applications_config.py  # Member Applications (channel, roles, preset reasons Modal V2)
+│       ├── sanction_appeals_config.py     # Sanction appeals (forum, form steps, sanctions, roles)
+│       ├── recruitment_config.py          # Recruitment (announcement, positions, questions, roles)
 │       ├── social_notifications_config.py
 │       ├── bump_reminder_config.py        # Bump reminders list + Modal V2
 │       ├── automod_ai_config.py           # Automod: first-run wizard (+ Skip), home (instant save, generic state, delete)
@@ -140,6 +158,7 @@ moddy/
 │       │                                  # creation modal, image style menu + drawn preview
 │       ├── tickets_config.py              # Tickets: panel list (root screen)
 │       ├── tickets_panel_config.py        # Tickets: one panel (channel, style, categories)
+│       ├── temp_voice_config.py           # Temporary voice: main screen + advanced screen (draft + Save/Cancel)
 │       ├── tickets_category_config.py     # Tickets: one category + its per-role permissions
 │       │                                  # (tickets_config.py also holds the module-wide
 │       │                                  #  settings screen: transcripts, detection, ratings, logs)
@@ -191,6 +210,7 @@ moddy/
 │   │   └── prospects.py           #   Bump prospects: directory present, no reminder bot
 │   ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
 │   │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
+│   ├── custommessages/            # Custom message core (pure): block format, limits, validation — docs/features/CUSTOM_MESSAGES.md
 │   ├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
 │   ├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
 │   │   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
@@ -199,7 +219,12 @@ moddy/
 │   ├── massactions/               # Mass actions core (pure): kinds, targets, pasted lists, shared pacer — docs/features/MASS_ACTIONS.md
 │   ├── messagevault/              # Message vault core (pure): key hierarchy + scrypt(message id), records,
 │   │                              #   packet format, snowflake time — docs/features/MESSAGE_VAULT.md
+│   ├── privacy/                   # Personal data core (pure): every table classified (export, fate, erasure SQL), ZIP — docs/features/PRIVACY.md
+│   ├── recruitment/               # Recruitment rules: limits, config, answers, who may decide (pure) — docs/features/RECRUITMENT.md
+│   ├── serverbackup/              # Server backups core (pure; no Discord, no DB) — docs/features/SERVER_BACKUPS.md
+│   │                              #   elements, codes, snapshot, Discord template → snapshot, plan (what a restoration changes), id remap
 │   ├── serverlogs/                # Advanced server logs (the log messages themselves)
+│   │   ├── forum.py             #   Forum destinations: one post per category (created, reused, recreated)
 │   │   ├── registry.py            #   Single catalogue of categories + events (source of truth)
 │   │   ├── renderer.py            #   The only place deciding what a log looks like + formatters
 │   │   ├── dispatcher.py          #   Per-channel webhooks, 10-embed batching, bounded queues
@@ -209,6 +234,14 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
+│   ├── staff/                     # Staff team core (pure): rules.py (hierarchy, posts, editing), chart.py (the dashboard chart as a picture)
+│   ├── surveillance/              # Actions that can be watched + stored config (pure) — docs/features/SURVEILLANCE.md
+│   ├── textcmd/                   # Case references and links typed in the text moderation commands (pure)
+│   ├── tempvoice/                 # Temporary voice core (pure; no Discord, no DB) — docs/features/TEMP_VOICE.md
+│   │   ├── config.py              #   Stored config: defaults, normalize, config_problems
+│   │   ├── template.py            #   Channel name from the template + sanitising
+│   │   └── rules.py               #   Permission overwrites, limit parsing, who may manage / claim, deletion due
+│   ├── teampage/                  # moddy.app/team personal pages: field rules, links (pure) — docs/features/TEAM_PAGE.md
 │   └── tools/                     # Utility tools core (pure; no Discord, no DB) — docs/features/TOOLS.md
 │       ├── wiktionary.py, regex_test.py, diffing.py, textstats.py, text_escape.py   # text
 │       ├── hashing.py, generators.py, jwt_decode.py, color.py, data/                  # security & dev
@@ -230,7 +263,9 @@ moddy/
 │   │                          #   handler → audit in action_runs); resume() / decline() of pending requests
 │   ├── undo.py                #   actions.undo(run_id): 24 h, once, Redis lock, inverse through the runner
 │   ├── builtin.py             #   server.info, modules.status (READ)
-│   └── adapters/slash.py      #   run_from_interaction (ephemeral answer) / run_interaction (command answers)
+│   └── adapters/              #   slash.py: run_from_interaction (ephemeral answer) / run_interaction (command answers)
+│       └── text/              #   Text commands (!ban) from the slash declarations: catalogue, parser, permissions,
+│                              #   TextInteraction, dispatcher (bot.text_commands), Open button
 │
 ├── minibots/                  # Mini-bots core: single-feature Discord apps sharing Moddy's code + DB
 │   ├── ownership.py           #   Pure: who runs a module config (`app` key, absent = moddy), can_claim
@@ -272,16 +307,16 @@ moddy/
 │   │   ├── command.py         #     StaffCommand base + SlashOption + registry
 │   │   ├── context.py         #     StaffContext (unifies message + slash)
 │   │   ├── registry.py        #     Discovery + build of the two slash groups (/staff, /dev)
-│   │   ├── layout.py          #     THE table: which buttons are on which /staff card
+│   │   ├── layout.py          #     THE table: which buttons are on which /team card
 │   │   ├── cards.py           #     Draws and runs those buttons (persistent, rights re-read per click)
 │   │   ├── design.py          #     Standardized Components V2 panels (accents)
 │   │   └── parsing.py         #     Arg helpers (user/guild id)
-│   ├── commands/hub/          #   /staff find, site, team
-│   ├── commands/team/         #   /staff user, server, flex, help + the actions of the server card
+│   ├── commands/hub/          #   /team find, site, members
+│   ├── commands/team/         #   /team user, server, flex, help + the actions of the server card
 │   │                          #   (Moddy Team roles, access, staff ticket, /config: docs/features/LINKED_ROLES.md)
-│   ├── commands/com/          #   /staff send — notification to a user, a server, or a group
-│   ├── commands/mod/          #   /staff automod + case/, global_sanction/, altguard/, notification actions
-│   ├── commands/manage/       #   Actions: team member panel, badges, stripe/, redirect/, banner/…
+│   ├── commands/com/          #   /team send — notification to a user, a server, or a group
+│   ├── commands/mod/          #   /team automod + case/, global_sanction/, altguard/, notification actions
+│   ├── commands/manage/       #   Actions: team member panel, badges, privacy, stripe/, redirect/, banner/…
 │   └── commands/dev/          #   /dev commands (one file each, one permission node each)
 │
 ├── db/                        # Database layer (repository pattern)
@@ -291,10 +326,12 @@ moddy/
 │       ├── reminders.py, saved_messages.py, saved_roles.py
 │       ├── moderation.py, interserver.py, attributes.py
 │       ├── altguard.py          #   AltGuard verifications + gate state (altguard_*)
+│       ├── modmail.py           #   Copies of relayed modmail messages (modmail_messages)
 │       ├── economy.py           #   Balances, purchases, hidden contents (economy_*)
 │       ├── levels.py            #   Member XP, card backgrounds (member_levels, level_card_images)
 │       ├── activity.py          #   One-time gains + invitations (activity_claims, activity_invites)
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
+│       ├── temp_voice.py        #   Temporary voice channels, access lists, log (temp_voice_* tables)
 │       ├── ticket_transcripts.py #  Archived ticket conversations, compressed (ticket_transcripts)
 │       ├── ticket_ratings.py    #   Ticket handling ratings + staff aggregates (ticket_ratings)
 │       ├── welcome_images.py    #   Background pictures of welcome messages (welcome_images, BYTEA)
@@ -312,14 +349,22 @@ moddy/
 │       ├── social.py          #   Social notifications subscriptions
 │       ├── bump.py            #   Pending bump reminders (bump_reminders)
 │       ├── bump_prospects.py  #   Servers bumping without a reminder (bump_prospects)
+│       ├── surveillance.py      #   Surveillances: draft → active / paused → ended (surveillances)
 │       ├── mass_actions.py      #   Mass action running on a server: exact targets, progress, lease (mass_actions)
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
+│       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
+│       ├── custom_messages.py    #   Messages posted for a server (custom_messages)
+│       ├── staff_profiles.py  #   Pages of the team on moddy.app/team (staff_profiles), read by the backend
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
+│       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
 │       ├── member_applications.py # Review cards of Discord join requests (member_applications)
+│       ├── sanction_appeals.py  #   Manual sanction appeals (sanction_appeals)
+│       ├── recruitment.py       #   Applications + announcement message (recruitment_applications, recruitment_panels)
 │       ├── announcement_translations.py # Stored announcement translations
 │       ├── announcement_verifications.py # Authenticated announcements + their relayed copies
 │       ├── app_guilds.py      #   Which app (Moddy / mini-bot) is in which guild + module ownership CAS
 │       ├── actions.py         #   action_runs: every action run, refusals included — bot.db.actions
+│       ├── privacy.py         #   Everything about one user: export + erasure by category — bot.db.privacy
 │       ├── message_vault.py   #   Message vault keys (wrapped), blocks, storage channels, erasure audit — bot.db.vault
 │       ├── stats.py           #   Statistics: counters, snapshots, guild lifecycle,
 │       │                      #   acquisition (guild_installs), partitions
@@ -327,6 +372,8 @@ moddy/
 │
 ├── utils/                     # Utility modules
 │   ├── bot_permissions.py     #   Bot permission checks: guild vs channel scope (where Discord checks), obfuscated channels, role hierarchy, all gaps at once
+│   ├── prefix.py              #   How a server calls Moddy in text: mention (default), own prefix, disabled
+│   ├── help_views.py          #   /help cards + category menu (persistent)
 │   ├── background.py          #   spawn(): fire-and-forget tasks kept referenced + failures logged
 │   ├── i18n.py                #   Internationalization system (honours the /preferences language override)
 │   ├── loop_monitor.py        #   Event-loop lag monitor + watchdog stack dump + late-interaction logging (10062 diagnosis), notifies stalls > 2.5 s
@@ -340,11 +387,13 @@ moddy/
 │   ├── emojis.py              #   Emoji constants
 │   ├── components_v2.py       #   V2 helper functions (create_error_message, etc.)
 │   ├── staff_permissions.py   #   Permission system
+│   ├── staff_badges.py        #   Badge of each staff role (app emojis from assets/emojis/staff)
 │   ├── subscription.py        #   Subscription helper (is_subscribed, is_guild_premium…)
 │   ├── staff_logger.py        #   Staff action logging (also feeds technical webhook logs)
 │   ├── tech_logger.py         #   Technical staff logs via webhooks (Components V2, per-event channels)
 │   ├── staff_role_permissions.py
 │   ├── case_management_views.py #  Cases Views/Modals (create, sanction, comment…) — staff
+│   ├── case_appeals.py        #   Appeals of a case (server + automod) on every case screen: section, list tag, timeline
 │   ├── cases_views.py         #   /cases & /mycases browser (CasesBrowserView, persistent)
 │   ├── altguard_views.py      #   AltGuard panel (persistent), consent Modal V2, link + log cards
 │   ├── moddy_team_role.py     #   The two Moddy Team roles: kinds, find/create/remember, linked state
@@ -356,34 +405,48 @@ moddy/
 │   ├── automod_label_views.py #   Automod team labeling card, labels/category/terms (persistent) + Modal V2
 │   ├── ocr_views.py           #   /ocr cards (loading, result, error)
 │   ├── ai_detector_views.py   #   AI detector verdict card, details panel, persistent button
+│   ├── custom_message_views.py #  Custom message rendering, buttons that answer or act (persistent), /message card
 │   ├── sanction_reversal.py   #   Undo the Discord side of a sanction (appeals + labeling queue)
 │   ├── automod_render.py      #   Shared automod card helpers (barème breakdown, sanction name/accent)
 │   ├── notification_views.py  #   Notification abuse-report review panels (staff side)
 │   ├── support_request_views.py # Support requests: staff card, reply DM, modals, buttons
 │   ├── install_welcome.py     #   DM sent to whoever adds Moddy to a server
 │   ├── minibot_transfer.py    #   "Transfer to Moddy": DM offer on join, /config banner + screen, persistent button
+│   ├── privacy_staff_views.py #   m.privacy: the same screens for someone who asked the team (persistent)
+│   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
 │   ├── app_emojis.py          #   Emojis Moddy uploads to its own app from assets/emojis
 │   ├── ticket_views.py        #   Ticket panel, ticket message, cards, claim, participants modal
+│   ├── temp_voice_views.py    #   Temp voice panel, pickers, access list, delete confirm, waiting-room request card (persistent), log card
+│   ├── modmail_views.py       #   Modmail: DM pickers and cards, contact message (persistent)
 │   ├── ticket_rating_views.py #   Ticket rating Modal V2 + persistent DM "leave a review" button
 │   ├── ticket_stats_views.py  #   /ticket stats cards (team leaderboard, one staffer)
+│   ├── text_moderation_views.py # Cards of the moderation commands typed only: confirmations, refusals
+│   ├── surveillance_views.py  #   Surveillance: setup card (persistent), post cards, list
 │   ├── mass_action_views.py   #   Mass actions: preview, live checklist, result, list form (persistent)
+│   ├── button_color_icons.py  #   Dots of the button colour choices, uploaded from assets/emojis/buttons
+│   ├── staff_icons.py         #   Icons of Team and Recruitment (coloured statuses, question types), from assets/emojis/team
 │   ├── step_icons.py          #   Checklist icons of a long task (docs/guides/STEP_CHECKLIST.md)
 │   ├── clean_views.py         #   /clear answer card (deleted count, old messages, pins, refusals)
 │   ├── lock_views.py          #   /lock + /unlock cards: in-channel notices (server language) and moderator answers
+│   ├── backup_views.py        #   /backup screens: home, one backup, what applying it changes, checklist, discord.new link (persistent dynamic items)
 │   ├── slowmode_views.py      #   /slowmode answer card (value, previous, adaptive paused / resumed)
 │   ├── compression.py         #   zstd (fallback zlib) for stored blobs — one codec decision
 │   ├── transcription_views.py #   Voice transcription cards + persistent Transcribe button
 │   ├── bump_views.py          #   Bump thank-you + reminder cards, opt-in button
 │   ├── bump_prospect_views.py #   Bump prospect team card (Invite/Claim/Close, persistent) + scan summary
 │   ├── member_application_views.py # Application review card, Approve/Reject (persistent), reject Modal V2
+│   ├── sanction_appeal_views.py # Sanction appeals: forum post, decision buttons, DMs with the appeal link (persistent)
+│   ├── recruitment_views.py   #   Recruitment announcement, application post, decision DMs (persistent)
 │   ├── appeal_views.py        #   Automod appeal UI (DM buttons + reviewer panels, persistent)
 │   ├── expiration_views.py    #   Sanction-expiration DM (unban/unmute/unwarn + invite)
 │   ├── invites.py             #   Shared guild invite creation (appeals, expirations)
 │   ├── members.py             #   Member lookup without the startup chunk
 │   │                          #   (get_or_fetch_member / fetch_all_members)
+│   ├── connection_icons.py    #   Signal bars of /ping (good, fair, poor), uploaded from assets/emojis/connection
+│   ├── sanction_icons.py      #   The one icon of each sanction + the status icons (case, sanction), uploaded from assets/emojis/sanctions
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended
 │   ├── global_sanction_views.py #  Global sanction UI (notice DMs, staff panels, Modals V2)
@@ -428,15 +491,28 @@ moddy/
 │       └── provenance.py      #     bot.gateway.provenance (OpenAI C2PA + SynthID check)
 │
 ├── services/                  # External service clients
+│   ├── moderation_actions.py  #   Actions moderation.ban/kick/timeout/warn, lifts, case comment + proofs
+│   ├── channel_actions.py     #   Actions moderation.clean/lock/unlock/slowmode
+│   ├── sanction_service.py    #   One way to apply a sanction (case, audit reason, Discord, DM): slash modal + "!"
+│   ├── surveillance_service.py #  bot.surveillance: lifecycle, forum posts, delivery, purge (+ surveillance_actions.py)
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
+│   ├── custom_message_service.py # bot.custom_messages: post / edit a custom message, webhook for another name, allowed mentions, log
+│   ├── custom_message_actions.py # Actions custom_messages.send / edit (dashboard) / press (a click)
+│   ├── custom_message_effects.py # What a click does: roles, a message in a channel, a ticket + safety checks
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
+│   ├── privacy_actions.py     #   Actions privacy.export / erase (/privacy): every service, receipt DM, retries
+│   ├── backend_privacy_client.py # Personal data held by the backend: export / erase (signed HTTP)
+│   ├── altguard_reset.py      #   Back behind every AltGuard gate after an erasure (Moddy + mini-bot)
 │   ├── economy_service.py     #   Delivering purchases, orders, refunds, temporary roles
 │   ├── economy_actions.py     #   Actions economy.show/leaderboard/shop/buy/daily/purchases/handle_order/edit_balance
 │   ├── levels_actions.py      #   Actions levels.show/leaderboard/edit_xp
 │   ├── mass_action_service.py #   Mass actions (bot.mass_actions): plan (reads only), runner (pace, retries, stop, resume, one log)
 │   ├── mass_actions.py        #   Actions mass.preview / add_role / remove_role / unban_all / ban / kick / stop
 │   ├── ticket_actions.py      #   Actions tickets.open/close/add_participant/claim (panel, /ticket)
+│   ├── sanction_appeal_actions.py # Actions sanction_appeals.submit/decide
+│   ├── recruitment_service.py # Recruitment: announcement, application post, decision, website tasks, purge
+│   ├── recruitment_actions.py # Actions recruitment.apply/decide
 │   ├── module_config_actions.py # <module>.get_config/configure/set_state for the modules with a
 │   │                          #   CONFIG_SCHEMA (CONFIGURABLE list, snapshot) + module_config.restore (undo)
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
@@ -457,8 +533,11 @@ moddy/
 │   ├── automod_label_service.py # Moddy team labeling queue (learn + revoke bot sanctions)
 │   ├── ocr_service.py         #   Image → text for /ocr and the Transcribe menu
 │   ├── ai_detector_service.py #   AI detector: C2PA trust list (Redis 24 h), downloads, to_thread
+│   ├── modmail_service.py     #   Modmail relay DM ↔ ticket channel (bot.modmail)
 │   ├── ticket_service.py      #   Ticket lifecycle (open/close/escalate/move/participants)
+│   ├── temp_voice_service.py  #   Temporary voice: create/delete/recover, owner actions, waiting room, logs — bot.temp_voice
 │   ├── member_application_service.py # Join request API calls + review card lifecycle
+│   ├── sanction_appeal_service.py # Sanction appeals: the web page's requests, forum post, lift + revoke, reminders
 │   ├── ticket_transcript_service.py # Archives a closing ticket's conversation (compressed JSON)
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
@@ -468,6 +547,8 @@ moddy/
 │   ├── module_transfer.py     #   Mini-bot → Moddy handoff (lock, release, ownership CAS, adopt, logs)
 │   ├── bump_suggestion_service.py # DMs a one-pick Bump Reminder activation when a directory joins
 │   ├── channel_clean_service.py # /clear: history walk (newest first, stops at 14 days), 100-message bulk chunks, one run per channel
+│   ├── server_backup_service.py # bot.backups: capture, plan, restoration (Restorer), Discord template (discord.new)
+│   ├── backup_actions.py      #   Actions backups.create/show/list/delete/preview/restore/template*
 │   ├── channel_slowmode_service.py # /slowmode: set the delay, pause / resume Adaptive Slowmode (hold before the edit, rollback)
 │   ├── channel_lock_service.py # /lock + /unlock: snapshot → row → staff/Moddy allow → @everyone deny, exact restore, rollback, auto-unlock
 │   ├── transcription_service.py #  Voice/audio speech-to-text (shared by cog + module)
@@ -522,23 +603,40 @@ moddy/
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
     ├── test_tickets.py        #   Tickets: schema, permissions, claim, overwrites, screens, i18n
+    ├── test_temp_voice.py     #   Temporary voice: rules, config, service lifecycle with fakes (creation, sweep, recovery, waiting room), panel auth, views, i18n
+    ├── test_modmail_staff_server.py # Modmail answered from another server: rights, routing, selectors, people
+    ├── test_modmail.py        #   Modmail: relay, replies, edits, deletions, routing, transcript, opening
     ├── test_ticket_transcripts.py # Tickets: compression, export, closure detection,
     │                          #   settings, membership changes
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
     ├── test_linked_roles.py   #   moddy:staff publication, t.access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card
+    ├── test_staff_jsk.py      #   d.jsk: every way of pasting code in a message, attached file, failure log, modal
     ├── test_staff_flex.py     #   Flex card, /user Flex button (owner-only, public, DM-only)
+    ├── test_user_card.py      #   /user: staff badges, team page button, flags, translated bot panel
     ├── test_transcription.py  #   Voice transcription helpers, guard rails, cards
     ├── test_notifications.py  #   Notifications: hashing, attribution, report rules, i18n
     ├── test_support_requests.py #  Support requests: cards, buttons, welcome DM
+    ├── test_privacy.py        #   /privacy: every table classified, export, erasure, receipt, retries, AltGuard gates, screens, i18n
     ├── test_bump_reminder.py  #   Bump detection (real payloads + refusals), config, cards, i18n
+    ├── test_text_moderation.py #  Text-only moderation commands and moderation.* actions: permission matrix, Forbidden, cases, i18n
     ├── test_mass_actions.py   #   Mass actions: lists, plans, rights, retries, stop, restart, lease, logs, messages, i18n
+    ├── test_surveillance.py   #   Surveillance: rights, lifecycle, delivery, ping, purge, config
     ├── test_channel_clean.py  #   /clear: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
+    ├── test_custom_messages.py # Custom messages: format, rendering, send/edit permissions, dashboard tasks, texts
+    ├── test_server_backups.py #   /backup: codes, plan, restoration on a fake Discord, gates, template, dashboard, cards, i18n
     ├── test_channel_slowmode.py # /slowmode: duration + 6 h limit, adaptive hand-over (pause, resume, stale hold, restart), card, gates, i18n
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
     ├── test_bump_prospects.py #   Bump prospects: detection, one card per server, follow-up, card, i18n
     ├── test_member_applications.py # Member applications: card, dedupe, decisions, poll, gateway, i18n
+    ├── test_cases_browser.py  #   /cases, /mycases, staff case panels: list, Open buttons, limits, sanction + status icons
+    ├── test_ping.py           #   /ping: level, unknown latency, timing, i18n
+    ├── test_saved_messages.py #   /library: search, private answers, confirmed deletion, i18n
+    ├── test_case_appeals.py   #   Appeals on the case screens: /cases, /mycases, staff view, filter, i18n
+    ├── test_sanction_appeals.py # Sanction appeals: eligibility, form, decision, DM order, cards, i18n
+    ├── test_recruitment.py    #   Recruitment: rules, config, announcement, submission, decision, permissions, screens, i18n
     ├── test_logs.py           #   Server logs: registry, routing, rendering, delivery
+    ├── test_logs_forum.py     #   Server logs in a forum: posts lifecycle, routing, permissions, panel
     ├── test_logs_i18n.py      #   Server logs: i18n completeness on the 5 locales
     ├── test_message_vault.py  #   Message vault: crypto, packets, capture/flush/recover, erasures, blocks, retention
     ├── test_automod_ai_panel.py #  Automod /config panel: presets, state migration, drafts + Save, screens, persistence, i18n
@@ -553,15 +651,18 @@ moddy/
     │                          #   adapter, service, opt-in, cards, i18n
     ├── test_icon_theme.py     #   Icon theme: light→dark mapping, payload swap, discord.py patch guard
     ├── test_user_preferences.py # Preferences cache, language override, /preferences selects
-    ├── test_staff_hub.py      #   Staff: roles matrix, /staff cards layout + clicks, messages, member panel, find
-    ├── test_staff_user_command.py # /staff user: sections, personal-data gate, i18n (5 locales)
+    ├── test_staff_hub.py      #   Staff: roles matrix, /team cards layout + clicks, messages, member panel, find
+    ├── test_staff_user_command.py # /team user: sections, personal-data gate, i18n (5 locales)
     ├── test_tools_{text,security,web,lookup,media,inspect}.py # Utility tools per theme
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
+    ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
+    ├── test_staff_badge_command.py # m.badge: selection = what the user has, /user shows each one
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
+    ├── test_text_commands.py  #   Text commands (fakes in text_fakes.py): surfaces, parsing, permissions, Open button, !ban = /ban, /help, prefix
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
     ├── test_altguard_minibot.py # AltGuard mini-bot: spec/intents, departures, verdicts, standalone /config, Auto Role hand-off
     └── test_hardening_*.py    #   Chaos resilience + hostile permissions (Top.gg review setups):
@@ -591,7 +692,8 @@ moddy/
 - **New components** come from `moddy.ui` (`Collapsible`, `OverflowMenu`, `ColorPicker`):
   a colour asked in a modal is a `ColorPicker`, never a hex `TextInput`; secondary
   actions go in a "…" menu (each action persistent, like a button); long read-only
-  summaries fold in a `Collapsible`. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
+  summaries fold in a `Collapsible`. **Never put a `ui.Separator` right above or
+  below a `Collapsible`**: Discord draws its own line there, ours doubles it. See → [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md)
 
 ### 2. BaseView / BaseModal Required, Error Handling
 - **ALL** Views must inherit from `BaseView`
@@ -606,6 +708,22 @@ moddy/
 - **NEVER** use default Unicode emojis (except country flags)
 - Use custom emojis from `/utils/emojis.py`
 - Full list → [docs/guides/EMOJIS.md](docs/guides/EMOJIS.md)
+- **Never use the server-log icons (`LOG_EMOJIS` / `log_emoji()`) outside the log
+  messages and the logs `/config` panel**: they are grey and smaller, and clash
+  with the white set (module icon, panel, menu, button, title…). Copying the id
+  of one into a constant is the same mistake. Do not ask for one of them
+  redrawn in white either: take the **Material Symbols** icon (*Outlined*, filled,
+  weight 400) that means the same thing, ask for its upload in **white**
+  (`#FFFFFF`, 128 × 128 px, glyph 98–112 px on its longest side, centred) plus
+  its `_dark` twin (`#28282D`, not pure black), and leave the icon empty until
+  then. A glyph that fills the frame, or a bolder weight, looks oversized next
+  to the others. A
+  recoloured log icon is the last resort, when Material has nothing that fits.
+  The actions of the `/surveillance` setup card show the log icons, asked by the
+  owner (`core/surveillance/events.py::ACTION_ICONS`).
+  Other existing exception: the sanctions, redrawn in white from that set at the
+  owner's request. **Any message that shows a ban, a kick, a timeout, a warning or
+  the status of a case takes its icon from `utils/sanction_icons.py`**, nowhere else.
 - **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,
   does it mean exactly this?* If not, or if it already means something else in
   Moddy, you **MUST**:
@@ -877,6 +995,25 @@ can use it without rewriting it:
 - `tests/` only holds automated tests; a script run by hand goes in `devtools/scripts/`.
   Never commit a wheel, an archive or a build output.
 
+### 17. Every command also works typed — **MANDATORY**
+Each slash command is also a text command (`@Moddy ban …`, or the server's
+prefix). Nothing to declare, but every new or changed command must:
+- live in a cog file that sets `HELP_CATEGORY`;
+- change nothing before a modal or a private answer with buttons (the click runs
+  the command again); call `answer_on_click()` before slow work in that case;
+- use `Duration` for durations, and accept a typed value wherever the slash
+  command offers autocomplete (text has none);
+- have its names and descriptions in **all 32** `locales/commands/*.json`;
+- never write `!` or any prefix in a text: the default is the mention, and
+  `await bot.guild_prefix(guild_id)` gives what to show.
+- A message listener that reads members' talk skips typed commands with
+  `await bot.text_commands.is_command(message)`.
+- answer through the interaction: deleting the typed line deletes those answers
+  (a message posted with `channel.send` stays);
+- Never write a prefix command or a parser for a feature (the staff commands are
+  the exception). Run `tests/test_text_commands.py` on Python 3.11.
+- See → [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md)
+
 ---
 
 ## Documentation Index
@@ -890,6 +1027,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md) | **Actions** — declaring a feature once (`@action`), the Guard, the runner, the slash adapter, module config actions (`CONFIG_SCHEMA`), undo, the `action_runs` audit. Read before writing ANY module feature |
 | [docs/guides/AGENTS.md](docs/guides/AGENTS.md) | Agent system documentation |
 | [docs/guides/COMMANDS.md](docs/guides/COMMANDS.md) | Creating or modifying slash commands |
+| [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md) | **Text commands** — `!ban` from the `/ban` declaration: `@surfaces`, `HELP_CATEGORY`, parsing, Open button, prefix contract, comparison with `hybrid_command`. Read before writing any command |
 | [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md) | Translating slash command names/descriptions (32 Discord locales) |
 | [docs/guides/COMPONENTS_V2.md](docs/guides/COMPONENTS_V2.md) | Any code that creates Discord UI elements |
 | [docs/guides/DESIGN.md](docs/guides/DESIGN.md) | Any UI/UX work, configuration panels, interactive components |
@@ -901,7 +1039,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md) | **New components** — Collapsible, "…" Overflow Menu (module Manage menu), Color Picker in modals: usage, limits, persistence, the discord.py patch layer and its removal with 2.8 |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
 | [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) | Creating or modifying server modules (incl. `available_in`, `CONFIG_SCHEMA`, features as actions) |
-| [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/staff send`, `/staff find` |
+| [docs/guides/NOTIFICATIONS.md](docs/guides/NOTIFICATIONS.md) | **Centralized notifications** — every DM/mail/dashboard message, attribution buttons, abuse reports, `/team send`, `/team find` |
 | [docs/guides/PERSISTENT_VIEWS.md](docs/guides/PERSISTENT_VIEWS.md) | Any view that should survive a bot restart (most views) |
 | [docs/guides/DISCORD_PERMISSIONS.md](docs/guides/DISCORD_PERMISSIONS.md) | **Discord permission rules, quoted from the official docs** — computation, implicit denies, threads, timeouts, 2FA, per-endpoint "where is it checked", channel obfuscation (2026-11-16). Read before writing ANY permission check |
 | [docs/guides/PREMIUM.md](docs/guides/PREMIUM.md) | **Premium gating** — how to check whether a server (or a user) is premium |
@@ -926,25 +1064,35 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
+| [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — messages written on the dashboard: block format and limits, buttons that give roles / write / open tickets and their safety rules, another name and picture (webhook), pings, tables, task contract with the backend |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `t.role` / `t.access` / `t.ticket` |
-| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 163 events, registry, rendering, webhook delivery, stored config & dashboard contract |
+| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 172 events, registry, rendering, webhook delivery, **forum destinations (one post per category)**, stored config & dashboard contract |
 | [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |
 | [docs/features/CHANNEL_MODERATION.md](docs/features/CHANNEL_MODERATION.md) | **Channel moderation** — `/clear`: amount, member / bots / links / attachments filters, the 14-day bulk-delete limit, pins, permissions, logs; `/lock` / `/unlock` (verrouiller / déverrouiller): exact permission restore, staff keep writing, auto-unlock that survives a restart; `/slowmode`: 0–6 h, pauses Adaptive Slowmode on the channel |
 | [docs/features/MASS_ACTIONS.md](docs/features/MASS_ACTIONS.md) | **Mass actions** — `/mass add-role`, `remove-role`, `unban-all`, `ban`, `kick`: who may run each (roles: Manage Roles; the rest: server owner), preview, rate limits, restart, Stop, cases, logs |
 | [docs/features/MODERATION_CASES.md](docs/features/MODERATION_CASES.md) | Moderation cases/sanctions, the case service & sources, auto-sync |
+| [docs/features/SANCTION_APPEALS.md](docs/features/SANCTION_APPEALS.md) | **Sanction appeals** — the Appeal link of the sanction DM, the form on the website (backend ↔ bot tasks), e-mail of the decision, the forum decision, ban/kick DMs sent before the action |
+| [docs/features/RECRUITMENT.md](docs/features/RECRUITMENT.md) | **Recruitment** — announcement and positions, per-position forms and roles, `moddy.app/job/…`, forum post, accept/refuse, dashboard access, website tasks, retention |
 | [docs/features/OCR.md](docs/features/OCR.md) | **OCR** — `/ocr` and the Transcribe menu on images (Google Vision, monthly free tier) |
 | [docs/features/shades/](docs/features/shades/README.md) | **Shades** (plan, not implemented; implementation by AI-agent sessions on the **`shades`** branch — start with [README.md](docs/features/shades/README.md): branch rule, mandatory reading, P1 core / P2 optional session list and status; full plan in [PLAN.md](docs/features/shades/PLAN.md), one brief per session in `sessions/`) — Moddy as an AI character: one shade per server, embodied via `bot_customization` (Moddy by default), shareable across servers, personality system, wake by name + initiatives, normalized `actions/` layer (human / AI / dashboard), Action Guard + isolated judge (no confirmation popups by default), common charter (red lines + conduct rules, English), security (forbidden content, prompt-injection defence in depth, provider-agnostic guardrail detectors that stop conversations / alert the team), staff-command routing, opt-out + Shades-only erasure, retention then Discord archive, AI observability via Datadog LLM Observability (optional exporter), pay-as-you-go credits, one-shot/recurring wake-ups + Discord event subscriptions, wake/reply triggers with chance, conversation boundaries with bounded context, pinning, server quotas per member/role, mentions on explicit request, no hard length cap, server emojis + GIF bank, scalability rules, server message search, provider-agnostic LLM layer in the gateway with usage tiers, own API keys, delegation, skills, RAM/API frugality, structured member/guild/channel memory with scopes, per-language joke sources (Blagues API, JokeAPI) + LLM adaptation, phases |
+| [docs/features/PRIVACY.md](docs/features/PRIVACY.md) | **Personal data rights** — `/privacy`: download and delete across the bot, AltGuard and the backend, choice of categories, legal receipt + copy by DM, automatic retries, AltGuard re-verification; **classify every new table** in `core/privacy/registry.py` |
+| [docs/features/SERVER_BACKUPS.md](docs/features/SERVER_BACKUPS.md) | **Server backups** — `/backup` (sauvegarde): the path through the screens, what is saved, codes, applying a backup (add / replace), owner-only gates, automatic backup, `discord.new` template (what Discord allows), tables, dashboard contract |
 | [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) | Social Notifications module + `moddy-feeds` Redis contract (what the backend must mirror) |
 | [docs/features/SUPPORT_REQUESTS.md](docs/features/SUPPORT_REQUESTS.md) | **Support requests** — `/bug-report`, the "configure it for me" button, the staff card and its reply flow |
+| [docs/features/TEXT_COMMANDS.md](docs/features/TEXT_COMMANDS.md) | **Moderation in text** — `!unban`, `!unmute`, `!unwarn`, `!caselist`, `!note`, `!proof`, and the aliases of `!ban`, `!clear`… |
+| [docs/features/SURVEILLANCE.md](docs/features/SURVEILLANCE.md) | **Surveillance** — watching one member: ping on the server logs or a forum post, who may, retention, limits |
+| [docs/features/TEAM_PAGE.md](docs/features/TEAM_PAGE.md) | **Team pages** — `t.page`, `moddy.app/team/<name>`, the `staff_profiles` table and the public routes |
 | [docs/features/TEXT_TOOLS.md](docs/features/TEXT_TOOLS.md) | AI text tools — `/fix`, `/rephrase`, `/summarize` (models, presets, mention stripping) |
 | [docs/features/TOOLS.md](docs/features/TOOLS.md) | **Utility tools** — shared design contract (card anatomy, source phrase, Modals V2, secrets, persistence, network); per theme: [TOOLS_TEXT](docs/features/TOOLS_TEXT.md), [TOOLS_SECURITY](docs/features/TOOLS_SECURITY.md), [TOOLS_WEB](docs/features/TOOLS_WEB.md), [TOOLS_LOOKUP](docs/features/TOOLS_LOOKUP.md), [TOOLS_MEDIA](docs/features/TOOLS_MEDIA.md), [TOOLS_INSPECT](docs/features/TOOLS_INSPECT.md) |
 | [docs/features/MUSIC_LINKS.md](docs/features/MUSIC_LINKS.md) | **Music links** — module + `/music`: Spotify page → Deezer / Apple Music / YouTube Music |
 | [docs/features/TRANSLATE_BUTTON.md](docs/features/TRANSLATE_BUTTON.md) | **Translate button** — local language detection, server's usual languages, DeepL on click |
-| [docs/features/TICKETS.md](docs/features/TICKETS.md) | **Tickets** — panels, categories, per-role permissions, the claim system, escalation, transcripts, closure detection, ratings, module-gated `/ticket` commands |
+| [docs/features/STAFF_TEAM.md](docs/features/STAFF_TEAM.md) | **Staff team** — hierarchy, ranks (`/rank`, `/derank`), absences, `/team`, rights, dashboard tasks |
+| [docs/features/TEMP_VOICE.md](docs/features/TEMP_VOICE.md) | **Temporary voice channels** — "join to create" module: creator channels, panel in the channel's own chat, waiting room, sweeper + boot recovery, config schema, logs |
+| [docs/features/TICKETS.md](docs/features/TICKETS.md) | **Tickets** — panels, categories, per-role permissions, the claim system, escalation, transcripts, closure detection, ratings, **modmail** (tickets by DM), module-gated `/ticket` commands |
 | [docs/features/VOICE_TRANSCRIPTION.md](docs/features/VOICE_TRANSCRIPTION.md) | Voice transcription — context menu, module, Groq Whisper, cost control |
 | [docs/features/WELCOME_DM.md](docs/features/WELCOME_DM.md) | Welcome DM module (`welcome_dm`) — config schema, placeholders, backend/dashboard contract |
 | [docs/features/WELCOME_MESSAGES.md](docs/features/WELCOME_MESSAGES.md) | Welcome messages module (`welcome_channel`) — config schema, placeholders, backend/dashboard contract |
@@ -967,7 +1115,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | Document | When to Read |
 |---|---|
 | [docs/infra/API_GATEWAY.md](docs/infra/API_GATEWAY.md) | API Gateway — all external API calls (OpenAI, DeepL, Groq, Google Vision), quotas, provider rate limits (incl. calendar-month fail-closed), resilience, logging |
-| [docs/infra/DATABASE.md](docs/infra/DATABASE.md) | Database schema, queries, repository pattern |
+| [docs/infra/DATABASE.md](docs/infra/DATABASE.md) | Database schema, queries, repository pattern (a new table must also be classified in `core/privacy/registry.py`) |
 | [docs/infra/DATADOG.md](docs/infra/DATADOG.md) | **Datadog** — `moddy.bot.*` health and activity metrics, variables, dashboard behind `datadog.moddy.app` |
 | [docs/infra/HEALTH_MONITOR.md](docs/infra/HEALTH_MONITOR.md) | **Health Monitor heartbeats** — dead man's switch push to `moddy-health-monitor` (`HM_URL`/`HM_INGEST_TOKEN`) and the Better Stack cron ping (`BETTERSTACK_HEARTBEAT_URL`) |
 | [docs/infra/RAILWAY.md](docs/infra/RAILWAY.md) | Environment variables, deployment, troubleshooting, **memory footprint & Railway cost** |
@@ -985,6 +1133,7 @@ level.
 |---|---|
 | [docs/archive/SECURITY_AUDIT.md](docs/archive/SECURITY_AUDIT.md) | Security audit report (2026-08-20) — findings fixed and residual risks at that date |
 | [docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md](docs/archive/SOCIAL_NOTIFICATIONS_CHANGES_2026-06-14.md) | Backend/dashboard change spec (2026-06-14), now folded into [docs/features/SOCIAL_NOTIFICATIONS.md](docs/features/SOCIAL_NOTIFICATIONS.md) |
+| [docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md](docs/archive/PRIVACY_POLICY_CHANGES_2026-12-25.md) | What the public privacy policy still lacks (the vault and `/privacy` parts are written in `moddy-app/mintlify-docs`) |
 | [docs/archive/REDIRECTS_BANNERS_SCHEMA.md](docs/archive/REDIRECTS_BANNERS_SCHEMA.md) | `redirect_links`/banners DB schema note written for the backend team |
 | [docs/archive/UTILITY_TOOLS_PLAN.md](docs/archive/UTILITY_TOOLS_PLAN.md) | Utility tools plan (validated) + the agent brief [UTILITY_TOOLS_AGENT_BRIEF.md](docs/archive/UTILITY_TOOLS_AGENT_BRIEF.md) |
 | [docs/archive/AUTOMOD_V2_PLAN.md](docs/archive/AUTOMOD_V2_PLAN.md) | Automod v2 implementation plan/progress log — all sessions closed; design rationale still cited from `core/automod/` code comments |
@@ -1017,7 +1166,7 @@ Server features are implemented as modules in `modules/`:
 - See → [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md)
 
 ### Staff Command System
-- Two slash groups, on official servers only: `/staff` (9 commands opening cards with
+- Two slash groups, on official servers only: `/team` (9 commands opening cards with
   buttons) and `/dev` (precise developer commands). **A new staff feature is a button**
   (an `Action` in `staff/framework/layout.py`), not a new command.
 - By message, mention the bot: `@Moddy user @someone`, `@Moddy d.reload cog_name`. Each
@@ -1070,7 +1219,10 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 5. Use custom emojis only; no icon clearly fits → none, and propose one by name (rule 3)
 6. Add the command name/description to `/locales/commands/*.json`
    (see [docs/guides/COMMAND_LOCALIZATION.md](docs/guides/COMMAND_LOCALIZATION.md))
-7. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)
+7. Set `HELP_CATEGORY` in the cog file; the command also exists in text: change
+   nothing before a modal or a private answer with buttons
+   (see [docs/guides/TEXT_COMMANDS.md](docs/guides/TEXT_COMMANDS.md))
+8. Draw its messages with `python -m devtools.preview` and provide the PNGs (rule 15)
 
 ### New Server Module
 1. Read [docs/guides/MODULE_SYSTEM.md](docs/guides/MODULE_SYSTEM.md) and [docs/guides/ACTIONS.md](docs/guides/ACTIONS.md)

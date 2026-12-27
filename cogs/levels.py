@@ -22,6 +22,7 @@ from modules.levels import MODULE_ID
 from utils.components_v2 import create_success_message
 from utils.i18n import i18n, t
 from utils.levels_views import build_level_view, draw_level, level_file
+from moddy.app_commands import surfaces
 
 logger = logging.getLogger("moddy.cogs.levels")
 
@@ -30,6 +31,7 @@ Amount = app_commands.Range[int, 0, XP_CEILING]
 
 
 @app_commands.command(name="level", description="Show your level, or another member's")
+@surfaces(aliases=("rank", "lvl"))
 @app_commands.guild_only()
 @app_commands.describe(member="The member to look at (you by default)")
 async def level_command(interaction: discord.Interaction,

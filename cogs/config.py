@@ -33,6 +33,8 @@ from modules.configs._common import (
 )
 from modules.module_manager import STATUS_NOT_CONFIGURED
 
+HELP_CATEGORY = "server"
+
 logger = logging.getLogger('moddy.cogs.config')
 
 _CID_MODULE_SELECT = "moddy:config:main:module_select"
@@ -154,6 +156,45 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'sanction_appeals':
+        from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+        config_view = SanctionAppealsConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
+    elif module_id == 'surveillance':
+        from modules.configs.surveillance_config import SurveillanceConfigView
+        config_view = SurveillanceConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
+    elif module_id == 'temp_voice':
+        from modules.configs.temp_voice_config import TempVoiceConfigView
+        config_view = TempVoiceConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
+    elif module_id == 'staff':
+        from modules.configs.staff_config import build
+        config_view = await build(bot, guild_id, 'home', '-', locale)
+    elif module_id == 'recruitment':
+        from modules.configs.recruitment_config import RecruitmentConfigView
+        config_view = RecruitmentConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'altguard':
         from modules.configs.altguard_config import AltGuardConfigView
         config_view = AltGuardConfigView(
@@ -260,7 +301,7 @@ async def open_module_config(interaction: discord.Interaction, module_id: str) -
         channel_needs = {}  # malformed stored config: guild-level check still runs
     if module_class and not await check_bot_perms(
         interaction, module_class.required_permissions(),
-        module_name=module_class.MODULE_NAME, followup=True,
+        module_name=t(f"modules.{module_id}.name", locale=locale), followup=True,
         channel_requirements=channel_needs,
     ):
         return
@@ -448,7 +489,7 @@ class ConfigMainView(BaseView):
                 # so the list reads as a dashboard of what is running.
                 description = f"{state_label(status, self.locale)} · {description}"
             options.append(discord.SelectOption(
-                label=module_info['name'],
+                label=t(f"modules.{module_info['id']}.name", locale=self.locale)[:100],
                 value=module_info['id'],
                 description=description[:100],
                 emoji=module_info['emoji'] or None,  # an empty icon = no icon

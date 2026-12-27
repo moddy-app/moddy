@@ -32,18 +32,21 @@ from utils import staff_permissions as sp  # noqa: E402
 from utils.errors import InvalidInput, NotYours  # noqa: E402
 from utils.staff_permissions import CommandType, StaffAccess, StaffRole, normalize_roles  # noqa: E402
 from utils.staff_role_permissions import (  # noqa: E402
-    DEVELOPER_PERMISSIONS, SENSITIVE_DEVELOPER_PERMISSIONS,
+    DEVELOPER_COMMAND_PERMISSIONS, DEVELOPER_PERMISSIONS, ROLE_PERMISSIONS_MAP,
+    SENSITIVE_DEVELOPER_PERMISSIONS, default_permissions,
 )
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 STAFFER, OTHER, TARGET = 111111111111111111, 222222222222222222, 333333333333333333
 BIG = 1373916203814490194  # as long as ids get
 
-HUB = {"user", "server", "find", "send", "site", "automod", "team", "flex", "help"}
+HUB = {"user", "server", "find", "send", "site", "automod", "members", "flex", "help"}
 
 
 def _access(*roles, dev=(), denied=()):
-    return StaffAccess(team=True, roles=frozenset(roles), developer_nodes=frozenset(dev),
+    """Somebody holding ``roles`` with everything a new role starts with."""
+    granted = {node for role in roles for node in default_permissions(role)}
+    return StaffAccess(team=True, roles=frozenset(roles), granted=frozenset(granted | set(dev)),
                        denied=frozenset(denied))
 
 
@@ -156,12 +159,25 @@ class TestRoles:
     def test_the_hub_is_nine_commands_and_dev(self, router):
         typed = {(c.command_type, c.name) for c in router.actions.values() if c.exposed}
         assert {name for kind, name in typed if kind is CommandType.STAFF} == HUB
-        assert {group.name for group in router.groups} == {"staff", "dev"}
+        assert {group.name for group in router.groups} == {"team", "dev"}
 
-    def test_every_developer_command_can_be_given_and_nothing_else(self, router):
-        real = {f"dev_{c.name}" for c in router.actions.values() if c.command_type is CommandType.DEV}
-        assert real == set(DEVELOPER_PERMISSIONS)
-        assert SENSITIVE_DEVELOPER_PERMISSIONS <= real
+    def test_every_developer_command_has_a_permission(self, router):
+        real = {c.name for c in router.actions.values() if c.command_type is CommandType.DEV}
+        assert real == set(DEVELOPER_COMMAND_PERMISSIONS)
+        assert set(DEVELOPER_COMMAND_PERMISSIONS.values()) == set(DEVELOPER_PERMISSIONS)
+        assert SENSITIVE_DEVELOPER_PERMISSIONS <= set(DEVELOPER_PERMISSIONS)
+
+    def test_a_developer_starts_with_nothing(self):
+        assert default_permissions("Dev") == []
+        assert default_permissions("Support") == ROLE_PERMISSIONS_MAP["Support"]
+
+    def test_an_unpicked_permission_is_refused(self):
+        access = StaffAccess(team=True, roles=frozenset({"Moderator"}), granted=frozenset({"case_view"}))
+        assert access.has_node("case_view") and not access.has_node("global_sanction")
+
+    def test_picks_count_only_for_a_held_role(self):
+        picks = {"Moderator": ["case_view", "dev_code"], "Dev": ["dev_code"]}
+        assert sp.granted_permissions(["Moderator"], picks) == {"case_view"}
 
     @pytest.mark.parametrize("role, opens, closed", [
         ("Manager", ["staff.send", "staff.site", "staff.automod", "m.staff", "mod.global.apply",
@@ -172,7 +188,7 @@ class TestRoles:
          ["mod.case.create", "staff.send", "m.badge", "m.staff", "d.stats"]),
         ("Communication", ["staff.send", "staff.site", "m.banner.add", "m.redirect.add"],
          ["mod.case.create", "m.stripe.refund", "m.staff", "staff.automod", "d.stats"]),
-        ("Developer", ["staff.user", "staff.team"],
+        ("Dev", ["staff.user", "staff.members"],
          ["d.sql", "d.stats", "m.staff", "staff.send", "mod.case.create"]),
     ])
     def test_matrix(self, router, role, opens, closed):
@@ -189,11 +205,11 @@ class TestRoles:
             assert not ADMIN.refusal(command.command_type, command.name, command.permission)
 
     def test_a_developer_gets_only_what_was_picked(self):
-        access = _access("Developer", dev=["dev_sql"])
+        access = _access("Dev", dev=["dev_database"])
         assert not access.refusal(CommandType.DEV, "sql")
         assert access.refusal(CommandType.DEV, "eval") == "role"
         # Picks left behind by a role taken away open nothing.
-        assert _access("Support", dev=["dev_sql"]).refusal(CommandType.DEV, "sql") == "role"
+        assert _access("Support").refusal(CommandType.DEV, "sql") == "role"
 
     def test_a_denial_recorded_under_the_old_name_still_holds(self):
         access = _access("Communication", denied=["com.send"])
@@ -203,14 +219,14 @@ class TestRoles:
         assert StaffAccess().refusal(CommandType.STAFF, "user") == "not_staff"
 
     def test_former_roles_are_translated(self):
-        assert normalize_roles(["Supervisor_Mod", "Moderator"]) == ["Moderator"]
-        assert normalize_roles(["Supervisor_Com", "Supervisor_Sup"]) == ["Support", "Communication"] \
-            or set(normalize_roles(["Supervisor_Com", "Supervisor_Sup"])) == {"Support", "Communication"}
+        assert normalize_roles(["Supervisor_Mod", "Supervisor_Sup"]) == ["Team_Manager"]
+        assert normalize_roles(["Supervisor_Com", "Developer", "Admin"]) == \
+            ["Community_Manager", "Dev", "Manager"]
         assert normalize_roles(["nonsense"]) == []
 
     async def test_who_may_edit_whom(self, monkeypatch):
         row = lambda role: {"roles": [role], "role_permissions": {}, "denied_commands": []}  # noqa: E731
-        bot = _bot({1: row("Manager"), 2: row("Manager"), 3: row("Developer"), 4: row("Support")}, admins={9})
+        bot = _bot({1: row("Manager"), 2: row("Manager"), 3: row("Dev"), 4: row("Support")}, admins={9})
         perms = sp.StaffPermissionManager(bot)
         assert await perms.can_modify_user(1, 4)
         assert not await perms.can_modify_user(1, 2)      # another manager
@@ -220,8 +236,8 @@ class TestRoles:
         assert not await perms.can_modify_user(3, 4)      # a developer runs nobody
         assert await perms.can_modify_user(9, 3)
         assert await perms.can_assign_role(1, StaffRole.SUPPORT)
-        assert not await perms.can_assign_role(1, StaffRole.DEVELOPER)
-        assert await perms.can_assign_role(9, StaffRole.DEVELOPER)
+        assert not await perms.can_assign_role(1, StaffRole.DEV)
+        assert await perms.can_assign_role(9, StaffRole.DEV)
         assert not await perms.can_assign_role(9, StaffRole.ADMIN)
 
 
@@ -274,10 +290,11 @@ class TestLayout:
                     keys |= {f"staff.hub.options.{name}", f"staff.hub.option_hints.{name}"}
                     keys |= {f"staff.hub.choices.{c}" for c in options[name].choices or ()}
         keys |= {f"staff.team.help.lines.{name}" for name in HUB}
-        keys |= {f"staff.permissions.{node}" for node in DEVELOPER_PERMISSIONS}
+        keys |= {f"staff.permissions.{node}" for nodes in ROLE_PERMISSIONS_MAP.values() for node in nodes}
         keys |= {f"staff.roles.{role.value.lower()}.{part}" for role in StaffRole for part in ("name", "summary")}
         keys |= {f"staff.common.permission_denied.reasons.{r}" for r in ("not_staff", "role", "denied", "database")}
-        assert sorted(k for k in keys if not isinstance(_get(data, k), str)) == []
+        missing = sorted(k for k in keys if not isinstance(_get(data, k), str))
+        assert missing == [], " ".join(missing)
 
     @pytest.mark.parametrize("locale", LOCALES)
     def test_everything_fits(self, router, locale):
@@ -402,7 +419,7 @@ class TestMessages:
     async def test_help_by_mention(self, router):
         reply = await self._send(router, STAFFER, "<@42> help")
         text = _texts(reply.await_args.kwargs["view"])
-        assert "/staff user" in text and "/dev" not in text      # a manager has no /dev
+        assert "/team user" in text and "/dev" not in text      # a manager has no /dev
 
     @pytest.mark.parametrize("author, content", [
         (STAFFER, "<@42> hello"), (OTHER, "<@42> user 123"), (OTHER, "<@42> help")])
@@ -437,27 +454,38 @@ class TestMemberPanel:
         assert interaction.calls[0][0] == "edit_message"
 
     async def test_a_manager_cannot_make_a_developer(self, router):
-        await self._pick(router, self.panel.StaffPanelRolesSelect, ["Developer"])
+        await self._pick(router, self.panel.StaffPanelRolesSelect, ["Dev"])
         assert router.bot.db.written == []
         shown = self.panel.StaffPanelRolesSelect(
             TARGET, STAFFER, grantable=await self.panel.grantable_roles(STAFFER))
-        assert "Developer" not in [o.value for o in shown.item.options]
+        assert "Dev" not in [o.value for o in shown.item.options]
 
     async def test_no_role_left_leaves_the_team(self, router):
         router.bot.db._row(TARGET)["roles"] = ["Support"]
         await self._pick(router, self.panel.StaffPanelRolesSelect, [])
         assert ("removed", TARGET) in router.bot.db.written
 
-    async def test_an_admin_picks_the_commands_of_a_developer(self, router):
+    async def test_an_admin_picks_the_permissions_of_a_developer(self, router):
         router.bot.is_developer = lambda uid: uid == OTHER
-        router.bot.db._row(TARGET)["roles"] = ["Developer"]
-        await self._pick(router, self.panel.StaffPanelDeveloperSelect, ["dev_sql", "made_up"], by=OTHER)
-        assert router.bot.db.members[TARGET]["role_permissions"]["Developer"] == ["dev_sql"]
+        router.bot.db._row(TARGET)["roles"] = ["Dev"]
+        await self._perms(router, "Dev", ["dev_database", "made_up"], by=OTHER)
+        assert router.bot.db.members[TARGET]["role_permissions"]["Dev"] == ["dev_database"]
 
     async def test_a_forged_click_by_a_manager_picks_nothing(self, router):
         router.bot.db._row(TARGET)["roles"] = ["Support"]
-        await self._pick(router, self.panel.StaffPanelDeveloperSelect, ["dev_sql"])
+        router.bot.db._row(TARGET)["roles"] = ["Dev"]
+        await self._perms(router, "Dev", ["dev_database"])
         assert router.bot.db.written == []
+
+    async def test_a_new_role_starts_with_its_permissions(self, router):
+        await self._pick(router, self.panel.StaffPanelRolesSelect, ["Support"])
+        picks = router.bot.db.members[TARGET]["role_permissions"]
+        assert picks["Support"] == ROLE_PERMISSIONS_MAP["Support"]
+
+    async def _perms(self, router, role, values, by=STAFFER):
+        interaction = _interaction(router, by, values=values)
+        await self.panel.StaffPanelPermsSelect(TARGET, by, role).callback(interaction)
+        return interaction
 
 
 # --------------------------------------------------------------------------- #

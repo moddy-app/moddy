@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "noen",
+      "description": "Nevner et tilfeldig medlem av serveren"
+    },
     "invite": {
       "name": "invitasjon",
       "description": "Viser informasjon om en Discord-invitasjon",
@@ -155,6 +159,10 @@
       "name": "innstillinger",
       "description": "Administrer dine personlige innstillinger"
     },
+    "privacy": {
+      "name": "personvern",
+      "description": "Last ned eller slett dine personlige data"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Lær mer om Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "saker",
-      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren"
+      "description": "Bla gjennom moderasjonssaker opprettet på denne serveren",
+      "parameters": {
+        "user": {
+          "name": "bruker",
+          "description": "Bare sakene til denne personen"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "tøm-lagrede-roller",
@@ -208,6 +222,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal utestenges (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard: permanent)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal kastes ut (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal dempes (du kan legge til flere i skjemaet)"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge: 30m, 2h, 7d, 1w… (standard og maksimum: 28 dager)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "bruker",
           "description": "Bruker som skal advares (du kan legge til flere i skjemaet)"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor (la stå tomt for å fylle ut et skjema)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "hjelp",
+      "description": "Se kommandoene du kan bruke, og hvordan de brukes",
+      "parameters": {
+        "command": {
+          "name": "kommando",
+          "description": "Vis detaljer om denne kommandoen"
+        }
+      }
+    },
+    "backup": {
+      "name": "sikkerhetskopi",
+      "description": "Lagre serveren, eller bruk en kopi på den"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Opphev utestengelsen av noen"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Avslutt timeouten til et medlem"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Fjern noens siste advarsel"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Sakene én moderator har opprettet"
+    },
+    "note": {
+      "name": "note",
+      "description": "Kommenter en sak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Legg til en lenke eller filer i en sak som bevis"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Fjern bevisene fra en sak"
+    },
+    "recruitment": {
+      "name": "rekruttering",
+      "description": "Administrer rekrutteringen til teamet"
+    },
+    "rank": {
+      "name": "forfrem",
+      "description": "Forfrem et stabsmedlem eller gi en stilling",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rangen"
+        }
+      }
+    },
+    "derank": {
+      "name": "degrader",
+      "description": "Degrader et stabsmedlem eller fjern fra en stilling",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rangen"
+        }
+      }
+    },
+    "absence": {
+      "name": "fravaer",
+      "description": "Meld, se eller avbryt fraværet ditt"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddy-teamets verktøy"
+      "name": "stab",
+      "description": "Se serverens stab",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Personen"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Send og rediger meldinger som Moddy"
+    },
+    "surveillance": {
+      "name": "overvåking",
+      "description": "Overvåk et medlem i en begrenset periode"
+    },
+    "surveillance open": {
+      "name": "start",
+      "description": "Begynn å overvåke et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet som skal overvåkes"
+        },
+        "reason": {
+          "name": "årsak",
+          "description": "Hvorfor medlemmet overvåkes"
+        },
+        "duration": {
+          "name": "varighet",
+          "description": "Hvor lenge, f.eks. 7d eller 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Sett overvåkingen av et medlem på pause",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvåkede medlemmet"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "gjenoppta",
+      "description": "Gjenoppta overvåkingen av et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvåkede medlemmet"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "avslutt",
+      "description": "Avslutt overvåkingen av et medlem",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Det overvåkede medlemmet"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Medlemmer som overvåkes nå"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy-teamets verktøy"
     }
   },
   "choices": {

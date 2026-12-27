@@ -848,9 +848,8 @@ the one mandatory setting and the first thing an admin looks for.
 Shared plumbing is `automod_ai_common.py`: `normalize_cfg` (the single place that
 turns the stored config — legacy keys included — into the edited dict),
 `save_cfg`, the plain-language sanction wording (`sanction_summary`), and `go()`
-navigation. Sanction **action** icons come from `utils/emojis.py::LOG_EMOJIS`
-(a documented, product-approved exception); all other icons are regular
-constants.
+navigation. Sanction **action** icons come from `utils/sanction_icons.py`,
+like everywhere else in the bot; all other icons are regular constants.
 
 Legacy `categories_desactivees` is folded into `sanctions[<id>].enabled = false`
 when the config is loaded (an explicit `sanctions[<id>].enabled` wins, exactly
@@ -1533,7 +1532,7 @@ bounds the channel.
 
 **Learned data** is global and bounded: hashes (index in memory, 20 000 max),
 embedding references (1000 max, oldest evicted, near-duplicates cos ≥ 0.97
-skipped), blocklist terms. `/staff automod` shows the queue, the monthly Google
+skipped), blocklist terms. `/team automod` shows the queue, the monthly Google
 Vision budget and the learned sets, and purges a wrong entry by id.
 
 Tables: `automod_label_items`, `automod_image_hashes`,

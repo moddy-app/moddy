@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "someone",
+      "description": "Mention a random member of the server"
+    },
     "invite": {
       "name": "invite",
       "description": "Lookup information about a Discord invite",
@@ -155,6 +159,10 @@
       "name": "preferences",
       "description": "Manage your personal preferences"
     },
+    "privacy": {
+      "name": "privacy",
+      "description": "Download or delete your personal data"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Learn more about Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "cases",
-      "description": "Browse the moderation cases issued in this server"
+      "description": "Browse the moderation cases issued in this server",
+      "parameters": {
+        "user": {
+          "name": "user",
+          "description": "Only the cases of this person"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "clear-saved-roles",
@@ -208,6 +222,14 @@
         "user": {
           "name": "user",
           "description": "User to ban (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default: permanent)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "user",
           "description": "User to kick (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "user",
           "description": "User to timeout (you can add more in the modal)"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long: 30m, 2h, 7d, 1w… (default and maximum: 28 days)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "user",
           "description": "User to warn (you can add more in the modal)"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why (leave empty to fill in a form)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "help",
+      "description": "See the commands you can use and how to use them",
+      "parameters": {
+        "command": {
+          "name": "command",
+          "description": "Show the details of this command"
+        }
+      }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Save this server, or apply a backup to it"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Lift the ban of someone"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "End the timeout of a member"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Remove the latest warning of someone"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "The cases one moderator issued"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comment on a case"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Add a link or files to a case as proof"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Remove the proofs of a case"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Manage the server's staff recruitment"
+    },
+    "rank": {
+      "name": "rank",
+      "description": "Promote a staff member or give them a post",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member"
+        },
+        "role": {
+          "name": "role",
+          "description": "The new rank"
+        }
+      }
+    },
+    "derank": {
+      "name": "derank",
+      "description": "Demote a staff member or remove them from a post",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member"
+        },
+        "role": {
+          "name": "role",
+          "description": "The new rank"
+        }
+      }
+    },
+    "absence": {
+      "name": "absence",
+      "description": "Declare, see or cancel your absences"
+    },
     "staff": {
       "name": "staff",
-      "description": "Moddy team tools"
+      "description": "See the staff team",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The staff member to look at"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Post and edit messages as Moddy"
+    },
+    "surveillance": {
+      "name": "surveillance",
+      "description": "Watch a member for a limited time"
+    },
+    "surveillance open": {
+      "name": "open",
+      "description": "Start watching a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The member to watch"
+        },
+        "reason": {
+          "name": "reason",
+          "description": "Why this member is watched"
+        },
+        "duration": {
+          "name": "duration",
+          "description": "How long, e.g. 7d or 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Pause the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "resume",
+      "description": "Resume the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "end",
+      "description": "End the surveillance of a member",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "The watched member"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "list",
+      "description": "Members currently watched"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy team tools"
     }
   },
   "choices": {

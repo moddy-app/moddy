@@ -1,4 +1,4 @@
-"""`/staff send` — send a Moddy notification to a user, a server, or thousands.
+"""`/team send` — send a Moddy notification to a user, a server, or thousands.
 
 Four audiences from one command:
 

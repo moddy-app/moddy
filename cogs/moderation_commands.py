@@ -1,8 +1,10 @@
 """
 Moderation Commands — /ban, /kick, /mute, /warn
 
-Guild-only slash commands that open a V2 Modal to collect sanction details,
-then apply the Discord action and record a case via the case system.
+Guild-only commands. With a reason (``!ban @user 7d spam``, ``/ban`` with its
+options) the sanction is applied at once; without one, a V2 Modal collects the
+details. Both end in :class:`Sanctioner`, which applies the Discord action,
+records the case and sends the DM.
 """
 
 from __future__ import annotations
@@ -21,12 +23,22 @@ from discord.ext import commands
 
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
+from moddy.app_commands import (
+    Duration, answer_on_click, invocation_message, normalize_duration, surfaces,
+)
 from notifications.models import NotificationContent, NotificationSource
-from utils import emojis
+from services.sanction_service import apply_sanction
+from utils.sanction_cards import sanction_confirmation
+from utils import sanction_icons
 from utils.i18n import t, get_locale
 from utils.members import get_or_fetch_member
 
+HELP_CATEGORY = "moderation"
+
 logger = logging.getLogger("moddy.moderation_commands")
+
+#: Same limit as the form's.
+Reason = app_commands.Range[str, 1, 1000]
 
 MODDY_CASE_URL = "https://moddy.app/cases?{ref}"
 
@@ -34,8 +46,6 @@ MODDY_CASE_URL = "https://moddy.app/cases?{ref}"
 _DM_ACCENT_WARN = 0xF28500
 _DM_ACCENT_BAN = 0xDA3E27
 _DM_ACCENT_MUTE = 0xDA3E27
-# Accent colour for the moderator's confirmation panel
-_CONFIRM_ACCENT = 0x38B04B
 
 
 # ---------------------------------------------------------------------------
@@ -57,20 +67,20 @@ def _build_discord_reason(
 
 
 def _parse_duration(raw: str) -> Optional[timedelta]:
-    """Parse strings like '7d', '24h', '30m', '1w' into a timedelta.
+    """Parse strings like '7d', '7j', '24h', '30m', '1w' into a timedelta.
 
     Returns None for permanent ('', 'permanent', 'perm').
     Raises ValueError for unrecognised formats.
     """
     if not raw:
         return None
-    raw = raw.strip().lower()
+    raw = normalize_duration(raw).strip().lower()
     if raw in ("permanent", "perm", "∞"):
         return None
 
     total = timedelta()
     found = False
-    for amount_str, unit in re.findall(r"(\d+(?:\.\d+)?)\s*([wdhm])", raw):
+    for amount_str, unit in re.findall(r"(\d+(?:\.\d+)?)\s*([wdhms])", raw):
         amount = float(amount_str)
         if unit == "w":
             total += timedelta(weeks=amount)
@@ -80,6 +90,8 @@ def _parse_duration(raw: str) -> Optional[timedelta]:
             total += timedelta(hours=amount)
         elif unit == "m":
             total += timedelta(minutes=amount)
+        elif unit == "s":
+            total += timedelta(seconds=amount)
         found = True
 
     if not found:
@@ -89,13 +101,6 @@ def _parse_duration(raw: str) -> Optional[timedelta]:
             raise ValueError(f"Invalid duration: {raw!r}")
 
     return total if total.total_seconds() > 0 else None
-
-
-def _expires_text(expires_at: Optional[datetime], locale: str) -> str:
-    """Return a formatted expiry string for the confirmation panel."""
-    if expires_at is None:
-        return t("commands.moderation.confirm.permanent", locale=locale)
-    return f"<t:{int(expires_at.timestamp())}:R>"
 
 
 def _parse_iso(value: Optional[str]) -> Optional[datetime]:
@@ -121,7 +126,7 @@ async def _send_sanction_dm(
     reference: str,
     dm_locale: str,
     attachments: Optional[List[discord.Attachment]] = None,
-) -> None:
+) -> Optional[discord.Message]:
     """Send a sanction DM notification to the sanctioned user.
 
     Shared by the manual /ban /mute /warn modal and the backend-dashboard
@@ -137,13 +142,6 @@ async def _send_sanction_dm(
             "kick": _DM_ACCENT_BAN,
         }.get(action, _DM_ACCENT_BAN)
 
-        sanction_emoji = {
-            "ban": emojis.LEGAL,
-            "mute": emojis.MIC_OFF,
-            "warn": emojis.WARNING,
-            "kick": emojis.LOGOUT,
-        }.get(action, emojis.WARNING)
-
         title = t(f"commands.moderation.dm.{action}_title", locale=dm_locale)
 
         if expires_at:
@@ -156,7 +154,7 @@ async def _send_sanction_dm(
         guild_url = f"https://discord.com/channels/{guild_id}"
 
         text = (
-            f"### {sanction_emoji} {title}\n"
+            f"### {sanction_icons.icon(action)} {title}\n"
             f"> **{t('commands.moderation.dm.reason', locale=dm_locale)}:** {reason}\n"
             f"> **{t('commands.moderation.dm.responsible', locale=dm_locale)}:** <@{mod_id}>\n"
             f"> **{t('commands.moderation.dm.expires', locale=dm_locale)}:** {expires_text}\n"
@@ -179,15 +177,21 @@ async def _send_sanction_dm(
             )
             dm_view.add_item(gallery)
 
+        # Appeals module: the link to the member's appeal page.
+        from services.sanction_service import appeals_offered
+        if reference != "N/A" and await appeals_offered(bot, guild, action):
+            from utils.sanction_appeal_views import appeal_row
+            dm_view.add_item(appeal_row(guild_id, user.id, dm_locale))
+
         # Through the notification system: the wording (the reason) is the
         # moderator's own, so the DM is attributed to the server and is
         # reportable. See docs/guides/NOTIFICATIONS.md.
-        await bot.notifications.send_dm(
+        result = await bot.notifications.send_dm(
             user,
             content=NotificationContent(
                 title=title,
                 body=text,
-                icon=sanction_emoji,
+                icon=sanction_icons.icon(action),
                 accent_color=accent,
                 template_id=f"moderation.dm.{action}",
             ),
@@ -197,10 +201,12 @@ async def _send_sanction_dm(
             # The card already ends with its own `sent_by` line.
             attribution=False,
         )
+        return getattr(result, "message", None)
     except discord.Forbidden:
         pass  # DMs disabled
     except Exception as exc:
         logger.warning("Could not send DM to %s: %s", user.id, exc)
+    return None
 
 
 def _make_error_view(title: str, desc: str) -> ui.LayoutView:
@@ -532,26 +538,23 @@ async def _ai_reason_safe(
 
 
 # ---------------------------------------------------------------------------
-# V2 Modal
+# Applying a sanction
 # ---------------------------------------------------------------------------
 
-class SanctionModal(BaseModal):
-    """V2 Modal collecting sanction details for /ban, /mute, /warn."""
+class Sanctioner:
+    """One moderator sanctioning one or more users: checks, Discord action,
+    case, DM, confirmation. The form and the direct command share it."""
 
     def __init__(
         self,
         *,
         action: str,
-        initial_users: List[Union[discord.Member, discord.User]],
         incognito: bool,
         guild: discord.Guild,
         mod: Union[discord.Member, discord.User],
         bot,
         locale: str,
-        prefill_reason: Optional[str] = None,
     ):
-        modal_title = t(f"commands.moderation.modal.title_{action}", locale=locale)
-        super().__init__(title=modal_title[:45])
         self.action = action
         self.incognito = incognito
         self.guild = guild
@@ -559,76 +562,20 @@ class SanctionModal(BaseModal):
         self.bot = bot
         self.locale = locale
 
-        # ── 1. Target users ─────────────────────────────────────────────────
-        user_select = ui.UserSelect(min_values=1, max_values=10, required=True)
-        if initial_users:
-            user_select.default_values = initial_users
-        self.users_label = ui.Label(
-            text=t("commands.moderation.modal.users_label", locale=locale)[:45],
-            description=t("commands.moderation.modal.users_description", locale=locale)[:100],
-            component=user_select,
-        )
-        self.add_item(self.users_label)
-
-        # ── 2. Reason ────────────────────────────────────────────────────────
-        self.reason_label = ui.Label(
-            text=t("commands.moderation.modal.reason_label", locale=locale)[:45],
-            component=ui.TextInput(
-                style=discord.TextStyle.paragraph,
-                placeholder=t("commands.moderation.modal.reason_placeholder", locale=locale)[:100],
-                default=prefill_reason[:1000] if prefill_reason else None,
-                required=True,
-                max_length=1000,
-            ),
-        )
-        self.add_item(self.reason_label)
-
-        # ── 3. Duration (ban / mute only) ────────────────────────────────────
-        self.duration_label: Optional[ui.Label] = None
-        if action in ("ban", "mute"):
-            self.duration_label = ui.Label(
-                text=t("commands.moderation.modal.duration_label", locale=locale)[:45],
-                description=t("commands.moderation.modal.duration_description", locale=locale)[:100],
-                component=ui.TextInput(
-                    style=discord.TextStyle.short,
-                    placeholder=t("commands.moderation.modal.duration_placeholder", locale=locale)[:100],
-                    required=False,
-                    max_length=50,
-                ),
-            )
-            self.add_item(self.duration_label)
-
-        # ── 4. Evidence files ────────────────────────────────────────────────
-        self.evidence_label = ui.Label(
-            text=t("commands.moderation.modal.evidence_label", locale=locale)[:45],
-            description=t("commands.moderation.modal.evidence_description", locale=locale)[:100],
-            component=ui.FileUpload(min_values=0, max_values=10, required=False),
-        )
-        self.add_item(self.evidence_label)
-
-        # ── 5. Notify DM checkbox ────────────────────────────────────────────
-        self.notify_label = ui.Label(
-            text=t("commands.moderation.modal.notify_dm_label", locale=locale)[:45],
-            component=ui.Checkbox(default=True),
-        )
-        self.add_item(self.notify_label)
-
-    # ── Submit ───────────────────────────────────────────────────────────────
-
-    async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=self.incognito)
-
-        users: List[Union[discord.Member, discord.User]] = self.users_label.component.values
-        reason: str = self.reason_label.component.value.strip()
-        notify_dm: bool = self.notify_label.component.value
-        attachments: List[discord.Attachment] = self.evidence_label.component.values
-
-        # Duration
-        raw_duration = ""
-        if self.duration_label is not None:
-            raw_duration = self.duration_label.component.value or ""
+    async def run(
+        self,
+        interaction: discord.Interaction,
+        users: List[Union[discord.Member, discord.User]],
+        reason: str,
+        raw_duration: Optional[str] = None,
+        *,
+        notify_dm: bool = True,
+        attachments: Optional[List[discord.Attachment]] = None,
+    ) -> None:
+        """Sanction ``users`` and answer ``interaction`` (already deferred)."""
+        attachments = attachments or []
         try:
-            duration = _parse_duration(raw_duration)
+            duration = _parse_duration(raw_duration or "")
         except ValueError:
             await interaction.followup.send(
                 view=_make_error_view(
@@ -701,111 +648,16 @@ class SanctionModal(BaseModal):
         notify_dm: bool,
         attachments: List[discord.Attachment],
     ) -> dict:
-        """Record case, execute Discord action, optionally DM the user."""
-        # Mark as Moddy-initiated so case_sync does not double-record
-        if not hasattr(self.bot, "_moddy_initiated_sanctions"):
-            self.bot._moddy_initiated_sanctions = {}
-        self.bot._moddy_initiated_sanctions[(self.guild.id, user.id, self.action)] = time.time()
+        """Record case, execute Discord action, optionally DM the user.
 
-        # Kick is a plain Discord action — it is no longer recorded as a case.
-        case_result = None
-        if self.action != "kick":
-            try:
-                case_result = await self.bot.cases.record_sanction(
-                    "guild",
-                    subject_id=user.id,
-                    action=self.action,
-                    reason=reason,
-                    issuer_type="discord_user",
-                    issuer_id=self.mod.id,
-                    scope_id=self.guild.id,
-                    expires_at=expires_at,
-                    group_id=group_id,
-                )
-            except Exception as exc:
-                logger.error("Failed to record case for %s in guild %s: %s", user.id, self.guild.id, exc)
-
-        if case_result and attachments:
-            await self._attach_evidence(case_result["id"], attachments)
-
-        reference = case_result["reference"] if case_result else "N/A"
-        discord_reason = _build_discord_reason(reference, self.mod, expires_at, reason)
-        discord_ok = await self._discord_action(user, discord_reason, duration)
-
-        if notify_dm and discord_ok:
-            guild_locale = await _guild_locale(self.bot, self.guild)
-            await self._send_dm(user, reason, expires_at, reference, guild_locale, attachments)
-
-        return {"user": user, "case": case_result, "discord_ok": discord_ok}
-
-    async def _attach_evidence(self, case_id, attachments: List[discord.Attachment]) -> None:
-        """Record uploaded evidence files as `evidence` timeline events on the case."""
-        for att in attachments[:10]:
-            content_type = att.content_type or ""
-            if content_type.startswith("image/"):
-                kind = "image"
-            elif content_type.startswith("video/"):
-                kind = "video"
-            else:
-                kind = "evidence"
-            try:
-                await self.bot.db.add_event(
-                    case_id,
-                    "evidence",
-                    author_type="discord_user",
-                    author_id=self.mod.id,
-                    payload={"url": att.url, "kind": kind},
-                )
-            except Exception as exc:
-                logger.error("Failed to attach evidence to case %s: %s", case_id, exc)
-
-    async def _discord_action(
-        self,
-        user: Union[discord.Member, discord.User],
-        reason: str,
-        duration: Optional[timedelta],
-    ) -> bool:
-        """Execute the Discord-level sanction; returns True on success."""
-        try:
-            if self.action == "ban":
-                await self.guild.ban(
-                    discord.Object(id=user.id),
-                    reason=reason[:512],
-                    delete_message_seconds=0,
-                )
-            elif self.action == "mute":
-                if not isinstance(user, discord.Member):
-                    return False
-                # Discord timeout: max 28 days
-                effective = min(duration, timedelta(days=28)) if duration else timedelta(days=28)
-                await user.timeout(effective, reason=reason[:512])
-            elif self.action == "kick":
-                if not isinstance(user, discord.Member):
-                    return False
-                await user.kick(reason=reason[:512])
-            # warn: no Discord action — case + DM only
-            return True
-        except discord.Forbidden:
-            logger.warning("Missing permissions to %s %s in guild %s", self.action, user.id, self.guild.id)
-            return False
-        except Exception as exc:
-            logger.error("Error applying %s to %s: %s", self.action, user.id, exc)
-            return False
-
-    async def _send_dm(
-        self,
-        user: Union[discord.Member, discord.User],
-        reason: str,
-        expires_at: Optional[datetime],
-        reference: str,
-        dm_locale: str,
-        attachments: List[discord.Attachment],
-    ):
-        """Send a sanction DM notification to the sanctioned user."""
-        await _send_sanction_dm(
-            self.bot, self.guild, self.mod.id, self.action,
-            user, reason, expires_at, reference, dm_locale, attachments,
+        Shared with the ``!`` text commands (``services/sanction_service.py``).
+        """
+        outcome = await apply_sanction(
+            self.bot, self.guild, self.mod, user, self.action,
+            reason=reason, duration=duration, expires_at=expires_at, group_id=group_id,
+            notify_dm=notify_dm, attachments=attachments,
         )
+        return {"user": user, "case": outcome.case, "discord_ok": outcome.discord_ok}
 
     # ── Confirmation panel ───────────────────────────────────────────────────
 
@@ -816,41 +668,103 @@ class SanctionModal(BaseModal):
         reason: str,
         expires_at: Optional[datetime],
     ):
-        action_label = t(f"commands.moderation.confirm.action_{self.action}", locale=self.locale)
-        exp_text = _expires_text(expires_at, self.locale)
-
-        if len(results) == 1:
-            r = results[0]
-            user = r["user"]
-            case = r["case"]
-            ref = case["reference"] if case else "N/A"
-            text = (
-                f"### {emojis.CHECK} {user.mention} **{action_label}**\n"
-                f"> **{t('commands.moderation.confirm.reason', locale=self.locale)}:** {reason}\n"
-                f"> **{t('commands.moderation.confirm.duration', locale=self.locale)}:** {exp_text}\n"
-                f"> **{t('commands.moderation.confirm.case_id', locale=self.locale)}:** [``{ref}``]({MODDY_CASE_URL.format(ref=ref)})"
-            )
-        else:
-            lines = [
-                f"### {emojis.CHECK} `{len(results)}` "
-                f"{t('commands.moderation.confirm.users_sanctioned', locale=self.locale)} **{action_label}**\n"
-                f"> **{t('commands.moderation.confirm.reason', locale=self.locale)}:** {reason}\n"
-                f"> **{t('commands.moderation.confirm.duration', locale=self.locale)}:** {exp_text}",
-            ]
-            for r in results:
-                user = r["user"]
-                case = r["case"]
-                ref = case["reference"] if case else "N/A"
-                lines.append(f"- {user.mention} → [``{ref}``]({MODDY_CASE_URL.format(ref=ref)})")
-            text = "\n".join(lines)
-
-        view = BaseView()
-        container = ui.Container(
-            ui.TextDisplay(text),
-            accent_colour=discord.Colour(_CONFIRM_ACCENT),
-        )
-        view.add_item(container)
+        view = sanction_confirmation(self.action, results, reason, expires_at, self.locale)
         await interaction.followup.send(view=view, ephemeral=self.incognito)
+
+
+# ---------------------------------------------------------------------------
+# V2 Modal
+# ---------------------------------------------------------------------------
+
+class SanctionModal(BaseModal):
+    """V2 Modal collecting sanction details for /ban, /kick, /mute, /warn."""
+
+    def __init__(
+        self,
+        *,
+        action: str,
+        initial_users: List[Union[discord.Member, discord.User]],
+        incognito: bool,
+        guild: discord.Guild,
+        mod: Union[discord.Member, discord.User],
+        bot,
+        locale: str,
+        prefill_reason: Optional[str] = None,
+        prefill_duration: Optional[str] = None,
+    ):
+        modal_title = t(f"commands.moderation.modal.title_{action}", locale=locale)
+        super().__init__(title=modal_title[:45])
+        self.bot = bot
+        self.sanctioner = Sanctioner(action=action, incognito=incognito, guild=guild,
+                                     mod=mod, bot=bot, locale=locale)
+
+        # ── 1. Target users ─────────────────────────────────────────────────
+        user_select = ui.UserSelect(min_values=1, max_values=10, required=True)
+        if initial_users:
+            user_select.default_values = initial_users
+        self.users_label = ui.Label(
+            text=t("commands.moderation.modal.users_label", locale=locale)[:45],
+            description=t("commands.moderation.modal.users_description", locale=locale)[:100],
+            component=user_select,
+        )
+        self.add_item(self.users_label)
+
+        # ── 2. Reason ────────────────────────────────────────────────────────
+        self.reason_label = ui.Label(
+            text=t("commands.moderation.modal.reason_label", locale=locale)[:45],
+            component=ui.TextInput(
+                style=discord.TextStyle.paragraph,
+                placeholder=t("commands.moderation.modal.reason_placeholder", locale=locale)[:100],
+                default=prefill_reason[:1000] if prefill_reason else None,
+                required=True,
+                max_length=1000,
+            ),
+        )
+        self.add_item(self.reason_label)
+
+        # ── 3. Duration (ban / mute only) ────────────────────────────────────
+        self.duration_label: Optional[ui.Label] = None
+        if action in ("ban", "mute"):
+            self.duration_label = ui.Label(
+                text=t("commands.moderation.modal.duration_label", locale=locale)[:45],
+                description=t("commands.moderation.modal.duration_description", locale=locale)[:100],
+                component=ui.TextInput(
+                    style=discord.TextStyle.short,
+                    placeholder=t("commands.moderation.modal.duration_placeholder", locale=locale)[:100],
+                    default=prefill_duration[:50] if prefill_duration else None,
+                    required=False,
+                    max_length=50,
+                ),
+            )
+            self.add_item(self.duration_label)
+
+        # ── 4. Evidence files ────────────────────────────────────────────────
+        self.evidence_label = ui.Label(
+            text=t("commands.moderation.modal.evidence_label", locale=locale)[:45],
+            description=t("commands.moderation.modal.evidence_description", locale=locale)[:100],
+            component=ui.FileUpload(min_values=0, max_values=10, required=False),
+        )
+        self.add_item(self.evidence_label)
+
+        # ── 5. Notify DM checkbox ────────────────────────────────────────────
+        self.notify_label = ui.Label(
+            text=t("commands.moderation.modal.notify_dm_label", locale=locale)[:45],
+            component=ui.Checkbox(default=True),
+        )
+        self.add_item(self.notify_label)
+
+    # ── Submit ───────────────────────────────────────────────────────────────
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=self.sanctioner.incognito)
+        await self.sanctioner.run(
+            interaction,
+            self.users_label.component.values,
+            self.reason_label.component.value.strip(),
+            self.duration_label.component.value if self.duration_label is not None else None,
+            notify_dm=self.notify_label.component.value,
+            attachments=self.evidence_label.component.values,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -963,38 +877,46 @@ class ModerationCommands(commands.Cog):
             return
         _cache_deleted(message.guild.id, message.author.id, message.content)
 
-    # ── /ban ─────────────────────────────────────────────────────────────────
-
-    @app_commands.command(
-        name="ban",
-        description="Ban one or more users from the server.",
-    )
-    @app_commands.guild_only()
-    @app_commands.default_permissions(ban_members=True)
-    @app_commands.describe(
-        user="User to ban (you can add more in the modal)",
-        incognito="Show the confirmation only to you (default: True)",
-    )
-    async def ban(
+    async def _sanction(
         self,
         interaction: discord.Interaction,
+        action: str,
         user: discord.Member,
-        incognito: Optional[bool] = None,
-    ):
+        reason: Optional[str],
+        incognito: Optional[bool],
+        duration: Optional[str] = None,
+    ) -> None:
+        """Shared by the four commands: apply now with a reason, else ask for it."""
         locale = get_locale(interaction)
-        err = _hierarchy_check(interaction.guild, interaction.user, user, "ban", locale)
+        err = _hierarchy_check(interaction.guild, interaction.user, user, action, locale)
         if err is not None:
             await interaction.response.send_message(view=err, ephemeral=True)
+            return
+
+        if reason is not None and reason.strip():
+            if incognito is None:
+                incognito = await _resolve_incognito(self.bot, interaction.user.id, default=True)
+            await interaction.response.defer(ephemeral=incognito, thinking=True)
+            typed = invocation_message(interaction)
+            await Sanctioner(
+                action=action, incognito=incognito, guild=interaction.guild,
+                mod=interaction.user, bot=self.bot, locale=locale,
+            ).run(interaction, [user], reason.strip(), duration,
+                  attachments=list(typed.attachments) if typed else None)
+            return
+
+        # A typed command cannot open the form: it waits for a click.
+        if await answer_on_click(interaction):
             return
         if incognito is None:
             incognito, prefill_reason = await asyncio.gather(
                 _resolve_incognito(self.bot, interaction.user.id, default=True),
-                _ai_reason_safe(self.bot, interaction.guild, user, "ban"),
+                _ai_reason_safe(self.bot, interaction.guild, user, action),
             )
         else:
-            prefill_reason = await _ai_reason_safe(self.bot, interaction.guild, user, "ban")
-        modal = SanctionModal(
-            action="ban",
+            prefill_reason = await _ai_reason_safe(self.bot, interaction.guild, user, action)
+        await interaction.response.send_modal(SanctionModal(
+            action=action,
             initial_users=[user],
             incognito=incognito,
             guild=interaction.guild,
@@ -1002,134 +924,104 @@ class ModerationCommands(commands.Cog):
             bot=self.bot,
             locale=locale,
             prefill_reason=prefill_reason,
-        )
-        await interaction.response.send_modal(modal)
+            prefill_duration=duration,
+        ))
 
-    # ── /kick ────────────────────────────────────────────────────────────────
+    # ── /ban ─────────────────────────────────────────────────────────────────────
+
+    @app_commands.command(
+        name="ban",
+        description="Ban one or more users from the server.",
+    )
+    @surfaces(aliases=("bannir", "tempban"))
+    @app_commands.guild_only()
+    @app_commands.default_permissions(ban_members=True)
+    @app_commands.describe(
+        user="User to ban (you can add more in the modal)",
+        duration="How long: 30m, 2h, 7d, 1w… (default: permanent)",
+        reason="Why (leave empty to fill in a form)",
+        incognito="Show the confirmation only to you (default: True)",
+    )
+    async def ban(
+        self,
+        interaction: discord.Interaction,
+        user: discord.User,
+        duration: Optional[Duration] = None,
+        reason: Optional[Reason] = None,
+        incognito: Optional[bool] = None,
+    ):
+        await self._sanction(interaction, "ban", user, reason, incognito, duration)
+
+    # ── /kick ────────────────────────────────────────────────────────────────────
 
     @app_commands.command(
         name="kick",
         description="Kick one or more members from the server.",
     )
+    @surfaces(aliases=("expulser",))
     @app_commands.guild_only()
     @app_commands.default_permissions(kick_members=True)
     @app_commands.describe(
         user="User to kick (you can add more in the modal)",
+        reason="Why (leave empty to fill in a form)",
         incognito="Show the confirmation only to you (default: True)",
     )
     async def kick(
         self,
         interaction: discord.Interaction,
         user: discord.Member,
+        reason: Optional[Reason] = None,
         incognito: Optional[bool] = None,
     ):
-        locale = get_locale(interaction)
-        err = _hierarchy_check(interaction.guild, interaction.user, user, "kick", locale)
-        if err is not None:
-            await interaction.response.send_message(view=err, ephemeral=True)
-            return
-        if incognito is None:
-            incognito, prefill_reason = await asyncio.gather(
-                _resolve_incognito(self.bot, interaction.user.id, default=True),
-                _ai_reason_safe(self.bot, interaction.guild, user, "kick"),
-            )
-        else:
-            prefill_reason = await _ai_reason_safe(self.bot, interaction.guild, user, "kick")
-        modal = SanctionModal(
-            action="kick",
-            initial_users=[user],
-            incognito=incognito,
-            guild=interaction.guild,
-            mod=interaction.user,
-            bot=self.bot,
-            locale=locale,
-            prefill_reason=prefill_reason,
-        )
-        await interaction.response.send_modal(modal)
+        await self._sanction(interaction, "kick", user, reason, incognito)
 
-    # ── /mute ────────────────────────────────────────────────────────────────
+    # ── /mute ────────────────────────────────────────────────────────────────────
 
     @app_commands.command(
         name="mute",
         description="Timeout (mute) one or more members.",
     )
+    @surfaces(aliases=("timeout", "to", "exclure"))
     @app_commands.guild_only()
     @app_commands.default_permissions(moderate_members=True)
     @app_commands.describe(
         user="User to timeout (you can add more in the modal)",
+        duration="How long: 30m, 2h, 7d, 1w… (default and maximum: 28 days)",
+        reason="Why (leave empty to fill in a form)",
         incognito="Show the confirmation only to you (default: True)",
     )
     async def mute(
         self,
         interaction: discord.Interaction,
         user: discord.Member,
+        duration: Optional[Duration] = None,
+        reason: Optional[Reason] = None,
         incognito: Optional[bool] = None,
     ):
-        locale = get_locale(interaction)
-        err = _hierarchy_check(interaction.guild, interaction.user, user, "mute", locale)
-        if err is not None:
-            await interaction.response.send_message(view=err, ephemeral=True)
-            return
-        if incognito is None:
-            incognito, prefill_reason = await asyncio.gather(
-                _resolve_incognito(self.bot, interaction.user.id, default=True),
-                _ai_reason_safe(self.bot, interaction.guild, user, "mute"),
-            )
-        else:
-            prefill_reason = await _ai_reason_safe(self.bot, interaction.guild, user, "mute")
-        modal = SanctionModal(
-            action="mute",
-            initial_users=[user],
-            incognito=incognito,
-            guild=interaction.guild,
-            mod=interaction.user,
-            bot=self.bot,
-            locale=locale,
-            prefill_reason=prefill_reason,
-        )
-        await interaction.response.send_modal(modal)
+        await self._sanction(interaction, "mute", user, reason, incognito, duration)
 
-    # ── /warn ────────────────────────────────────────────────────────────────
+    # ── /warn ────────────────────────────────────────────────────────────────────
 
     @app_commands.command(
         name="warn",
         description="Warn one or more users.",
     )
+    @surfaces(aliases=("avertir",))
     @app_commands.guild_only()
     @app_commands.default_permissions(moderate_members=True)
     @app_commands.describe(
         user="User to warn (you can add more in the modal)",
+        reason="Why (leave empty to fill in a form)",
         incognito="Show the confirmation only to you (default: True)",
     )
     async def warn(
         self,
         interaction: discord.Interaction,
-        user: discord.Member,
+        user: discord.User,
+        reason: Optional[Reason] = None,
         incognito: Optional[bool] = None,
     ):
-        locale = get_locale(interaction)
-        err = _hierarchy_check(interaction.guild, interaction.user, user, "warn", locale)
-        if err is not None:
-            await interaction.response.send_message(view=err, ephemeral=True)
-            return
-        if incognito is None:
-            incognito, prefill_reason = await asyncio.gather(
-                _resolve_incognito(self.bot, interaction.user.id, default=True),
-                _ai_reason_safe(self.bot, interaction.guild, user, "warn"),
-            )
-        else:
-            prefill_reason = await _ai_reason_safe(self.bot, interaction.guild, user, "warn")
-        modal = SanctionModal(
-            action="warn",
-            initial_users=[user],
-            incognito=incognito,
-            guild=interaction.guild,
-            mod=interaction.user,
-            bot=self.bot,
-            locale=locale,
-            prefill_reason=prefill_reason,
-        )
-        await interaction.response.send_modal(modal)
+        await self._sanction(interaction, "warn", user, reason, incognito)
 
     # ── Backend dashboard tasks (moddy:tasks) ───────────────────────────────
     # A dashboard sanction on a guild case is executed here, exactly like a
@@ -1197,6 +1089,28 @@ class ModerationCommands(commands.Cog):
         if not hasattr(self.bot, "_moddy_initiated_sanctions"):
             self.bot._moddy_initiated_sanctions = {}
 
+        # A banned member often shares no server with Moddy any more: the DM
+        # leaves before the ban, and is taken back if Discord refuses it.
+        from services.sanction_service import take_back
+
+        async def send_dm():
+            target = member
+            if target is None:
+                try:
+                    target = await self.bot.fetch_user(subject_id)
+                except Exception:
+                    return None
+            if not issuer_id:
+                return None
+            return await _send_sanction_dm(
+                self.bot, guild, int(issuer_id), action, target,
+                case_row["reason"], expires_at, case_row["reference"],
+                await _guild_locale(self.bot, guild),
+            )
+
+        early = action == "ban" and bool(issuer_id)
+        early_dm = await send_dm() if early else None
+
         try:
             if action == "ban":
                 self.bot._moddy_initiated_sanctions[(guild_id, subject_id, "ban")] = time.time()
@@ -1211,8 +1125,10 @@ class ModerationCommands(commands.Cog):
                 await member.timeout(duration, reason=discord_reason)
             # warn: no Discord action
         except discord.Forbidden:
+            await take_back(early_dm)
             return {"ok": False, "error": "missing_permissions"}
         except discord.HTTPException:
+            await take_back(early_dm)
             return {"ok": False, "error": "discord_error"}
 
         try:
@@ -1224,18 +1140,8 @@ class ModerationCommands(commands.Cog):
             logger.error("Backend add_sanction failed for case %s: %s", case_uuid, exc)
             return {"ok": False, "error": "bot_error"}
 
-        dm_target = member
-        if dm_target is None:
-            try:
-                dm_target = await self.bot.fetch_user(subject_id)
-            except Exception:
-                dm_target = None
-        if dm_target is not None and issuer_id:
-            await _send_sanction_dm(
-                self.bot, guild, int(issuer_id), action, dm_target,
-                case_row["reason"], expires_at, case_row["reference"],
-                await _guild_locale(self.bot, guild),
-            )
+        if not early:
+            await send_dm()
 
         full = await self.bot.db.get_case_by_id(case_uuid)
         return {"ok": True, "case": full}

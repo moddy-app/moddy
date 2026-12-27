@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Dict, Optional, Set
 import os
 import sys
+import time
 from pathlib import Path
 import traceback
 import aiohttp
@@ -21,7 +22,6 @@ import math
 from config import (
     CHUNK_GUILDS_AT_STARTUP,
     DEBUG,
-    DEFAULT_PREFIX,
     DATABASE_URL,
     REDIS_URL,
     REDIS_PASSWORD,
@@ -54,6 +54,11 @@ from modules.module_manager import ModuleManager
 # Import du système de configuration des annonces
 from utils.announcement_setup import setup_announcement_channel
 from moddy import Bot as ModdyFrameworkBot
+from moddy.app_commands import CommandTree
+from utils.prefix import (
+    CUSTOM as PREFIX_CUSTOM, DISABLED as PREFIX_DISABLED, PREFIX_CACHE_TTL,
+    PREFIX_RETRY_TTL, TextSetting, read_setting,
+)
 
 logger = logging.getLogger('moddy')
 
@@ -99,6 +104,7 @@ class ModdyBot(ModdyFrameworkBot):
             command_prefix=self.get_prefix,
             intents=intents,
             help_command=None,  # We make our own help command
+            tree_cls=CommandTree,  # text-only commands never reach Discord
             activity=discord.CustomActivity(name=bot_status) if bot_status else None,
             status=discord.Status.online,
             case_insensitive=True,
@@ -167,12 +173,16 @@ class ModdyBot(ModdyFrameworkBot):
         self.altguard = AltGuardClient(self, bot_name=BOT_MODDY)
         from services.ticket_service import TicketService
         self.tickets = TicketService(self)  # ticket lifecycle (open/close/escalate…)
+        from services.temp_voice_service import TempVoiceService
+        self.temp_voice = TempVoiceService(self)  # temporary voice channels (docs/features/TEMP_VOICE.md)
         from services.ticket_transcript_service import TicketTranscriptService
         # Archives a ticket's conversation when it closes (docs/features/TICKETS.md)
         self.ticket_transcripts = TicketTranscriptService(self)
         from services.ticket_closure_detector import TicketClosureDetector
         # Spots a conversation that has run its course and offers to close it
         self.ticket_closure = TicketClosureDetector(self)
+        from services.modmail_service import ModmailService
+        self.modmail = ModmailService(self)  # tickets answered from Moddy's DMs
         from services.invoice_notifier import InvoiceNotifier
         # Stripe invoices (notify_invoice): one DM per invoice, trials included
         self.invoices = InvoiceNotifier(self)
@@ -228,8 +238,11 @@ class ModdyBot(ModdyFrameworkBot):
         self.maintenance_mode = False
         self.version = None  # Deployed commit (short SHA), see fetch_version
 
-        # Cache for server prefixes
-        self.prefix_cache = {}
+        # Server prefixes: guild id -> (prefix, expiry). See guild_prefix().
+        self.prefix_cache: Dict[int, tuple] = {}
+        # Prefix version of every slash command (docs/guides/TEXT_COMMANDS.md)
+        from actions.adapters.text.dispatcher import TextCommands
+        self.text_commands = TextCommands(self)
 
         # Gestionnaire de modules
         self.module_manager = None
@@ -716,6 +729,9 @@ class ModdyBot(ModdyFrameworkBot):
             # re-apply what the language is baked into (panels).
             await self._handle_settings_push(guild_id)
 
+        elif event_type == "prefix_updated":
+            self._drop_cached_prefix(guild_id)
+
         elif event_type in ("premium_activated", "premium_deactivated"):
             # Guild premium is cached in Redis (utils.subscription.is_guild_premium);
             # drop the entry so the next gate check sees the new state.
@@ -733,6 +749,13 @@ class ModdyBot(ModdyFrameworkBot):
 
         else:
             logger.debug(f"[PubSub] Unknown event type: {event_type}")
+
+    def _drop_cached_prefix(self, guild_id) -> None:
+        """The dashboard changed a prefix: read it again on the next message."""
+        try:
+            self.prefix_cache.pop(int(guild_id), None)
+        except (TypeError, ValueError):
+            logger.warning("[PubSub] prefix_updated without a guild id — ignored")
 
     async def _handle_settings_push(self, guild_id) -> None:
         """Apply server settings the dashboard wrote straight to the database.
@@ -753,6 +776,7 @@ class ModdyBot(ModdyFrameworkBot):
             return
 
         invalidate_guild_language(guild_id)
+        self._drop_cached_prefix(guild_id)
         logger.info(f"[PubSub] Server settings invalidated for guild {guild_id}")
 
         # The mini-bots process caches the language too, and does not listen
@@ -968,8 +992,106 @@ class ModdyBot(ModdyFrameworkBot):
             # stay in one place, exactly like a manual /ban /mute /warn.
             await self._process_case_task(task_type, guild_id, payload)
 
+        elif task_type in ("sanction_appeal_state", "sanction_appeal_submit"):
+            # The appeal page of the website. In the background: posting an
+            # appeal takes seconds and the stream is read one task at a time.
+            self.spawn(self._process_appeal_task(task_type, guild_id, payload),
+                       name=task_type)
+
+        elif task_type.startswith("recruitment_"):
+            # The application page and the dashboard. In the background, like
+            # the appeal page: posting an application takes seconds.
+            self.spawn(self._process_recruitment_task(task_type, guild_id, payload),
+                       name=task_type)
+
+        elif task_type.startswith("team_"):
+            # The dashboard's staff team screens. In the background: listing
+            # the team chunks the server's members.
+            self.spawn(self._process_team_task(task_type, guild_id, payload),
+                       name=task_type)
+
+        elif task_type.startswith("backup_"):
+            # Server backups: reading a whole server takes seconds, so the
+            # stream does not wait for it.
+            self.spawn(self._process_backup_task(task_type, guild_id, payload),
+                       name=f"task-{task_type}-{guild_id}")
+
+        elif task_type.startswith("custom_message_"):
+            # Custom messages composed on the dashboard: posted by the bot.
+            await self._process_custom_message_task(task_type, guild_id, payload)
+
         else:
             logger.warning(f"[Stream] Unknown task type: {task_type}")
+
+    async def _process_appeal_task(self, task_type: str, guild_id: int, payload: dict):
+        """Answer the sanction appeal page through the backend (``moddy:dashboard``)."""
+        import json
+
+        from services.sanction_appeal_service import get_service
+
+        try:
+            result = await get_service(self).handle_web_task(task_type, guild_id, payload)
+        except Exception as e:
+            logger.error(f"[Stream] Appeal task '{task_type}' failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish appeal task result: {e}")
+
+    async def _process_recruitment_task(self, task_type: str, guild_id: int, payload: dict):
+        """Answer the application page and the dashboard's recruitment screens
+        through the backend (``moddy:dashboard``)."""
+        import json
+
+        from services.recruitment_service import get_service
+
+        try:
+            result = await get_service(self).handle_web_task(task_type, guild_id, payload)
+        except Exception as e:
+            logger.error(f"[Stream] Recruitment task '{task_type}' failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish recruitment task result: {e}")
+
+    async def _process_team_task(self, task_type: str, guild_id: int, payload: dict):
+        """Answer the dashboard's staff team screens (``moddy:dashboard``)."""
+        import json
+
+        from services.staff_service import get_service
+
+        try:
+            result = await get_service(self).handle_web_task(task_type, guild_id, payload)
+        except Exception as e:
+            logger.error(f"[Stream] Team task '{task_type}' failed: {e}", exc_info=True)
+            result = {"ok": False, "error": "unavailable"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish team task result: {e}")
 
     async def _process_social_task(self, task_type: str, guild_id: int, payload: dict):
         """Run a Social Notifications action requested by the backend and
@@ -1063,6 +1185,47 @@ class ModdyBot(ModdyFrameworkBot):
                 }, default=str))
             except Exception as e:
                 logger.error(f"[Stream] Could not publish case task result: {e}")
+
+    async def _process_backup_task(self, task_type: str, guild_id: int, payload: dict):
+        """Run a server backup action requested by the dashboard and publish
+        ``<type>_result`` on `moddy:dashboard` (docs/features/SERVER_BACKUPS.md)."""
+        cog = self.get_cog("ServerBackups")
+        if cog is None or not cog.handles(task_type):
+            result = {"ok": False, "error": "unknown_task" if cog else "unavailable"}
+        else:
+            try:
+                result = await cog.handle_backend_task(task_type, guild_id, payload)
+            except Exception as e:
+                logger.error(f"[Stream] Backup task '{task_type}' failed: {e}", exc_info=True)
+                result = {"ok": False, "error": "bot_error"}
+        if cog is not None:
+            await cog.service.publish({"type": f"{task_type}_result", "guild_id": guild_id,
+                                       "request_id": payload.get("request_id"), **result})
+
+    async def _process_custom_message_task(self, task_type: str, guild_id: int, payload: dict):
+        """Post or edit a message composed on the dashboard and publish
+        ``<type>_result`` on `moddy:dashboard` (docs/features/CUSTOM_MESSAGES.md)."""
+        import json
+        cog = self.get_cog("CustomMessages")
+        if cog is None or not cog.handles(task_type):
+            result = {"ok": False, "error": "unknown_task" if cog else "unavailable"}
+        else:
+            try:
+                result = await cog.handle_backend_task(task_type, guild_id, payload)
+            except Exception as e:
+                logger.error(f"[Stream] Message task '{task_type}' failed: {e}", exc_info=True)
+                result = {"ok": False, "error": "bot_error"}
+
+        if self.redis:
+            try:
+                await self.redis.publish("moddy:dashboard", json.dumps({
+                    "type": f"{task_type}_result",
+                    "request_id": payload.get("request_id"),
+                    "guild_id": guild_id,
+                    **result,
+                }, default=str))
+            except Exception as e:
+                logger.error(f"[Stream] Could not publish message task result: {e}")
 
     async def setup_hook(self):
         """Called once on bot startup.
@@ -1384,7 +1547,8 @@ class ModdyBot(ModdyFrameworkBot):
                 if strict:
                     raise
                 continue
-            if module and module.enabled:
+            if (module and module.enabled) \
+                    or guild_id in self.module_manager.command_hosts(module_id):
                 enabled.add(module_id)
         return enabled
 
@@ -1669,34 +1833,48 @@ class ModdyBot(ModdyFrameworkBot):
         return user_id in self._dev_team_ids
 
     async def get_prefix(self, message: discord.Message):
-        """Gets the prefix for a message"""
-        # In DMs, use the default prefix
-        if not message.guild:
-            return [DEFAULT_PREFIX, f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
+        """Gets the prefixes for a message"""
+        setting = await self.text_setting(message.guild.id if message.guild else None)
+        # The mention is always listed: the developer commands rely on it.
+        mentions = [f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
+        return [setting.prefix, *mentions] if setting.mode == PREFIX_CUSTOM else mentions
 
-        # Check the cache
-        guild_id = message.guild.id
-        if guild_id in self.prefix_cache:
-            prefix = self.prefix_cache[guild_id]
-        else:
-            # Fetch from DB or use default
-            prefix = await self.get_guild_prefix(guild_id) or DEFAULT_PREFIX
-            self.prefix_cache[guild_id] = prefix
+    async def guild_prefix(self, guild_id: Optional[int]) -> str:
+        """What to write in front of a command name, to show a syntax."""
+        setting = await self.text_setting(guild_id)
+        if setting.mode == PREFIX_CUSTOM:
+            return setting.prefix
+        if setting.mode == PREFIX_DISABLED:
+            return "/"
+        return f"@{self.user.display_name} "
 
-        # Return the prefix and mentions
-        return [prefix, f'<@{self.user.id}> ', f'<@!{self.user.id}> ']
+    async def text_setting(self, guild_id: Optional[int]) -> TextSetting:
+        """How a server calls Moddy in text (the default one in DMs).
 
-    async def get_guild_prefix(self, guild_id: int) -> Optional[str]:
-        """Gets a server's prefix from the DB"""
-        if not self.db:
-            return None
-
+        Changes are announced on ``moddy:bot`` (``settings_updated``); the
+        expiry only covers a lost event.
+        """
+        if guild_id is None:
+            return TextSetting()
+        cached = self.prefix_cache.get(guild_id)
+        if cached is not None and cached[1] > time.monotonic():
+            return cached[0]
         try:
-            guild_data = await self.db.get_guild(guild_id)
-            return guild_data['data'].get('config', {}).get('prefix')
+            setting, ttl = await self._read_text_setting(guild_id), PREFIX_CACHE_TTL
         except Exception as e:
+            # Database down: the last known setting, asked again soon.
             logger.error(f"DB Error (prefix): {e}")
-            return None
+            setting, ttl = (cached[0] if cached else TextSetting()), PREFIX_RETRY_TTL
+        self.prefix_cache[guild_id] = (setting, time.monotonic() + ttl)
+        return setting
+
+    async def _read_text_setting(self, guild_id: int) -> TextSetting:
+        if not self.db:
+            if DATABASE_URL:
+                raise RuntimeError("database not connected")
+            return TextSetting()
+        guild_data = await self.db.get_guild(guild_id)
+        return read_setting((guild_data or {}).get('data'))
 
     async def setup_database(self):
         """Initialize the database connection.
@@ -2411,6 +2589,7 @@ class ModdyBot(ModdyFrameworkBot):
 
         # Clean the cache
         self.prefix_cache.pop(guild.id, None)
+        self.text_commands.rules.forget(guild.id)
 
         # Technical log: bot removed from a server
         if getattr(self, "tech_logger", None):
@@ -2682,8 +2861,24 @@ class ModdyBot(ModdyFrameworkBot):
         # Blacklist check is now handled by the BlacklistCheck cog
         # which intercepts all interactions BEFORE they are processed
 
-        # Process commands
+        # Prefix version of the slash commands, then the legacy developer ones.
+        try:
+            if await self.text_commands.handle(message):
+                return
+        except Exception as e:  # noqa: BLE001 - one message must not cost the rest
+            logger.error("Text command dispatch failed: %s", e, exc_info=True)
         await self.process_commands(message)
+
+    async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent) -> None:
+        """A deleted typed command takes its answer with it."""
+        await self.text_commands.replies.deleted([payload.message_id])
+
+    async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent) -> None:
+        await self.text_commands.replies.deleted(payload.message_ids)
+
+    async def on_raw_app_command_permissions_update(self, payload) -> None:
+        """Server Settings > Integrations changed: the text commands follow it."""
+        self.text_commands.rules.forget(payload.guild.id)
 
     async def on_error(self, event_method: str, *args, **kwargs):
         """An event listener raised (discord.py runs each one in its own task,

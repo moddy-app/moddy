@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "कोई",
+      "description": "सर्वर के किसी भी सदस्य का उल्लेख करता है"
+    },
     "invite": {
       "name": "निमंत्रण",
       "description": "किसी Discord निमंत्रण की जानकारी दिखाता है",
@@ -155,6 +159,10 @@
       "name": "प्राथमिकताएँ",
       "description": "अपनी व्यक्तिगत प्राथमिकताएँ प्रबंधित करें"
     },
+    "privacy": {
+      "name": "गोपनीयता",
+      "description": "अपना व्यक्तिगत डेटा डाउनलोड करें या हटाएँ"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Moddy के बारे में और जानें"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "मामले",
-      "description": "इस सर्वर पर जारी मॉडरेशन मामले देखें"
+      "description": "इस सर्वर पर जारी मॉडरेशन मामले देखें",
+      "parameters": {
+        "user": {
+          "name": "उपयोगकर्ता",
+          "description": "केवल इस व्यक्ति के मामले"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "सहेजी-भूमिकाएँ-हटाएँ",
@@ -208,6 +222,14 @@
         "user": {
           "name": "उपयोगकर्ता",
           "description": "प्रतिबंधित किया जाने वाला उपयोगकर्ता (और भी जोड़ सकते हैं)"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "कितने समय तक: 30m, 2h, 7d, 1w… (डिफ़ॉल्ट: स्थायी)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "क्यों (फ़ॉर्म भरने के लिए खाली छोड़ें)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "उपयोगकर्ता",
           "description": "निकाला जाने वाला उपयोगकर्ता (और भी जोड़ सकते हैं)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "क्यों (फ़ॉर्म भरने के लिए खाली छोड़ें)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "उपयोगकर्ता",
           "description": "म्यूट किया जाने वाला उपयोगकर्ता (और भी जोड़ सकते हैं)"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "कितने समय तक: 30m, 2h, 7d, 1w… (डिफ़ॉल्ट और अधिकतम: 28 दिन)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "क्यों (फ़ॉर्म भरने के लिए खाली छोड़ें)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "उपयोगकर्ता",
           "description": "चेतावनी पाने वाला उपयोगकर्ता (और भी जोड़ सकते हैं)"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "क्यों (फ़ॉर्म भरने के लिए खाली छोड़ें)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "सहायता",
+      "description": "देखें कि आप कौन से कमांड इस्तेमाल कर सकते हैं और कैसे",
+      "parameters": {
+        "command": {
+          "name": "कमांड",
+          "description": "इस कमांड का विवरण दिखाएँ"
+        }
+      }
+    },
+    "backup": {
+      "name": "बैकअप",
+      "description": "इस सर्वर को सहेजें या इस पर बैकअप लागू करें"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "किसी का प्रतिबंध हटाएँ"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "किसी सदस्य का टाइमआउट समाप्त करें"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "किसी की सबसे नई चेतावनी हटाएँ"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "एक मॉडरेटर के बनाए मामले"
+    },
+    "note": {
+      "name": "note",
+      "description": "किसी मामले पर टिप्पणी करें"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "किसी मामले में सबूत के तौर पर लिंक या फ़ाइलें जोड़ें"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "किसी मामले के सबूत हटाएँ"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "स्टाफ़ भर्ती प्रबंधित करें"
+    },
+    "rank": {
+      "name": "पदोन्नति",
+      "description": "स्टाफ़ सदस्य को पदोन्नत करें या पद दें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
+        }
+      }
+    },
+    "derank": {
+      "name": "पदावनति",
+      "description": "स्टाफ़ सदस्य का पद घटाएँ या हटाएँ",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
+        }
+      }
+    },
+    "absence": {
+      "name": "अनुपस्थिति",
+      "description": "अपनी अनुपस्थिति दर्ज करें, देखें या रद्द करें"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddy टीम के टूल"
+      "name": "स्टाफ़",
+      "description": "सर्वर का स्टाफ़ देखें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिसे देखना है"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy के नाम से संदेश भेजें और बदलें"
+    },
+    "surveillance": {
+      "name": "निगरानी",
+      "description": "सीमित समय के लिए किसी सदस्य पर नज़र रखें"
+    },
+    "surveillance open": {
+      "name": "शुरू",
+      "description": "किसी सदस्य की निगरानी शुरू करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिस सदस्य पर नज़र रखनी है"
+        },
+        "reason": {
+          "name": "कारण",
+          "description": "इस सदस्य पर नज़र क्यों"
+        },
+        "duration": {
+          "name": "अवधि",
+          "description": "कितने समय तक, जैसे 7d या 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "रोकें",
+      "description": "किसी सदस्य की निगरानी रोकें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "जारी",
+      "description": "किसी सदस्य की निगरानी फिर शुरू करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "समाप्त",
+      "description": "किसी सदस्य की निगरानी समाप्त करें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "निगरानी में रखा सदस्य"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "सूची",
+      "description": "अभी निगरानी में रखे गए सदस्य"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy टीम के टूल"
     }
   },
   "choices": {

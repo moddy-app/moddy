@@ -7,6 +7,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 import logging
+from moddy.app_commands import surfaces
 
 logger = logging.getLogger('moddy.dev_tools')
 
@@ -37,6 +38,7 @@ class DevTools(commands.Cog):
         name="testerror",
         description="[DEV ONLY] Generate a test error to verify error handling systems"
     )
+    @surfaces("slash")  # staff servers only
     @app_commands.guild_only()
     async def test_error(self, interaction: discord.Interaction):
         """

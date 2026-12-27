@@ -2,7 +2,7 @@
 
 Built in one place for its two entry points:
 
-- ``/staff flex`` / ``@Moddy flex`` (``staff/commands/team/flex.py``);
+- ``/team flex`` / ``@Moddy flex`` (``staff/commands/team/flex.py``);
 - the **Flex** button ``/user`` adds when a staffer looks themselves up in a
   DM or a group DM (``cogs/user.py``). Clicking it answers the interaction
   with the card, **not** ephemerally: the person on the other side of the DM
@@ -24,9 +24,9 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from staff.framework import design
-from utils.emojis import STAFF
 from utils.errors import NotYours
 from utils.i18n import i18n, t
+from utils.staff_badges import team_badge
 
 logger = logging.getLogger("moddy.staff_flex")
 
@@ -37,7 +37,9 @@ FLEX_ACCENT = 27391
 ROLE_KEY = {
     "Admin": "admin",
     "Manager": "manager",
-    "Developer": "developer",
+    "Dev": "developer",
+    "Team_Manager": "team_manager",
+    "Community_Manager": "community_manager",
     "Moderator": "moderator",
     "Communication": "member",
     "Support": "support",
@@ -114,7 +116,8 @@ class FlexSendButton(ui.DynamicItem[ui.Button],
         super().__init__(ui.Button(
             label=t("commands.user.buttons.flex", locale=locale)[:80],
             style=discord.ButtonStyle.primary,
-            emoji=discord.PartialEmoji.from_str(STAFF),
+            # None on the shell registered at startup, before the badges load
+            emoji=team_badge() or None,
             custom_id=f"moddy:user:flex:send:{owner_id}",
         ))
         self.owner_id = int(owner_id)

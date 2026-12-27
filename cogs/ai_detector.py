@@ -33,6 +33,8 @@ from utils.ai_detector_views import (
 from utils.i18n import i18n
 from utils.incognito import add_incognito_option, get_incognito_setting
 
+HELP_CATEGORY = "media"
+
 logger = logging.getLogger("moddy.ai_detector")
 
 MESSAGE_LINK_RE = re.compile(

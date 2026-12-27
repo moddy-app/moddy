@@ -95,8 +95,8 @@ send them" is one join away.
 ## Permissions
 
 Handling a request needs the staff node **`support_request`**
-(`utils/staff_role_permissions.py`, granted to Support; Managers and Admins
-hold every such node). It is re-checked on **every
+(`utils/staff_role_permissions.py`, picked for Support or Team_Manager members;
+Managers and Admins hold every such node). It is re-checked on **every
 click**, never trusted from view state, exactly like the notification review
 buttons.
 

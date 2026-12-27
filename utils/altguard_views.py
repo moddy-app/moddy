@@ -616,7 +616,7 @@ def build_log_card(
         view.add_item(container)
         return view
 
-    # Manual staff decision.
+    # Manual staff decision, or a pass taken back after an erasure (/privacy).
     is_verify = kind == "manual_verify"
     container = ui.Container(accent_colour=SUCCESS_ACCENT if is_verify else WARNING_ACCENT)
     container.add_item(ui.TextDisplay(
@@ -627,9 +627,11 @@ def build_log_card(
         'modules.altguard.logs.actor_moddy' if moddy_staff else 'modules.altguard.logs.actor_server',
         locale=locale,
     )
+    detail = (t('modules.altguard.logs.data_erased_detail', locale=locale)
+              if kind == "data_erased" else f"**{actor_label}** <@{actor_id}> (`{actor_id}`)")
     container.add_item(ui.TextDisplay(
         f"**{t('modules.altguard.logs.member', locale=locale)}** <@{user_id}> (`{user_id}`)\n"
-        f"**{actor_label}** <@{actor_id}> (`{actor_id}`)"
+        f"{detail}"
     ))
     view.add_item(container)
     return view

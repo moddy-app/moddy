@@ -57,6 +57,8 @@ from utils.emojis import SETTINGS
 from utils.guild_language import guild_locale
 from utils.i18n import t
 
+HELP_CATEGORY = "server"
+
 logger = logging.getLogger('moddy.brocoli')
 
 # Where the channel id and the live conversation are remembered, under

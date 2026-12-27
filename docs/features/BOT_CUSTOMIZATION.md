@@ -29,7 +29,7 @@ either:
 
 The name style stays free for everyone and is never gated by either check.
 
-Staff actions, on the `/staff server` card → **Customization** (Manager role,
+Staff actions, on the `/team server` card → **Customization** (Manager role,
 `bot_customization_manage` permission):
 
 - `m.customization.grant <guild_id> [add|remove]` —

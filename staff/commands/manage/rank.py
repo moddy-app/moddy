@@ -1,4 +1,4 @@
-"""Add somebody to the team: one member, one role (from ``/staff team``).
+"""Add somebody to the team: one member, one role (from ``/team members``).
 
 Changing or removing roles is the member's panel
 (``staff/commands/manage/staff.py``), which this opens once the role is given.
@@ -9,7 +9,9 @@ from staff.framework import StaffCommand, SlashOption, staff_command, design, Co
 from staff.framework import badges, cards
 from utils.i18n import t
 from utils.staff_permissions import staff_permissions, StaffRole
-from utils.staff_role_permissions import get_role_display_name
+from utils.staff_role_permissions import (
+    ROLE_PERMISSIONS_MAP, default_permissions, get_role_display_name,
+)
 from staff.commands.manage.staff import ASSIGNABLE_ROLES, build_panel
 from services.staff_events import notify_staff_change, EVENT_RANKED, EVENT_UPDATED
 
@@ -69,6 +71,9 @@ class RankCommand(StaffCommand):
         # Adds the role and sets the TEAM attribute (see
         # db/repositories/staff.py::set_staff_roles).
         await bot.db.add_staff_role(uid, role.value, ctx.author.id)
+        if role.value in ROLE_PERMISSIONS_MAP:
+            await bot.db.set_role_permissions(
+                uid, role.value, default_permissions(role.value), ctx.author.id)
         logger.info("Staff %s granted role %s to %s", ctx.author.id, role.value, uid)
 
         role_values = (await bot.db.get_staff_permissions(uid))["roles"]

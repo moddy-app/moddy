@@ -6,7 +6,7 @@ exposes every staff command through **two transports** from **one definition**:
 - **Message command** — `@Moddy user …`, `@Moddy d.eval …` — available everywhere
   Moddy is. Each bot answers its own mention only: on a test bot, write
   `@TestBot d.eval …`.
-- **Slash command** — `/staff user …`, `/dev eval …` — synced **only** to **OFFICIAL** Moddy
+- **Slash command** — `/team user …`, `/dev eval …` — synced **only** to **OFFICIAL** Moddy
   servers (guilds carrying the `OFFICIAL` attribute).
 
 Each command lives in its own file under `staff/commands/<type>/`. Adding a
@@ -20,12 +20,12 @@ option, and error handling.
 
 | Type | Slash | By message | Files |
 |------|-------|-----------|-------|
-| `STAFF` | `/staff <name>` | `@Moddy <name>` | `staff/commands/{hub,team,com,mod}/` |
+| `STAFF` | `/team <name>` | `@Moddy <name>` | `staff/commands/{hub,team,com,mod}/` |
 | `DEV` | `/dev <name>` | `@Moddy d.<name>` | `staff/commands/dev/` |
 | `TEAM`, `MODERATOR`, `MANAGEMENT` | none | none | actions, run by a button of a card |
 
 An **action** is a `StaffCommand` like any other (same permission check, same audit
-log, same `execute`), reached through a button. A `/staff` command opens a **card**
+log, same `execute`), reached through a button. A `/team` command opens a **card**
 with `cards.attach(ctx, view, "<card>", target)`.
 
 ### Adding a button
@@ -111,7 +111,7 @@ Two consequences for command authors:
 - Anything sent outside `ctx.send` — a card posted with `channel.send` — is
   **not** tracked. Call `cog.track_response(ctx.message.id, msg)` when it should
   disappear with the command, and leave it alone when it should not
-  (the public proof of `/staff flex`, the `t.access` card an administrator answers).
+  (the public proof of `/team flex`, the `t.access` card an administrator answers).
 
 See [`staff/base.py`](../../staff/base.py) and
 [`tests/test_staff_response_tracking.py`](../../tests/test_staff_response_tracking.py).
@@ -210,7 +210,14 @@ arguments (used by `sql` and `eval`). **Commands must not log themselves.**
 
 ## Inventory
 
-`/staff` commands and every button: [STAFF_SYSTEM.md](STAFF_SYSTEM.md#the-cards).
+`/team` commands and every button: [STAFF_SYSTEM.md](STAFF_SYSTEM.md#the-cards).
 `/dev` commands: one file each in `staff/commands/dev/`, listed with their node in
 [STAFF_SYSTEM.md](STAFF_SYSTEM.md#what-each-role-opens). `cogs`, `minibots` and `emoji`
 each do everything about their subject, through an `action` option (or an image).
+
+## `d.jsk`: how the code of a message is read
+
+`staff/commands/dev/jsk.py::message_code` accepts the code bare, in backticks, in a code
+block (any language tag, text after the block ignored), with the whole command pasted
+again in front of it, or in an attached `.txt` / `.py` file (Discord turns a message that
+is too long into `message.txt`). A failure is logged by its kind only, never with the code.

@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "iemand",
+      "description": "Vermeldt een willekeurig lid van de server"
+    },
     "invite": {
       "name": "uitnodiging",
       "description": "Toont informatie over een Discord-uitnodiging",
@@ -155,6 +159,10 @@
       "name": "voorkeuren",
       "description": "Beheer je persoonlijke voorkeuren"
     },
+    "privacy": {
+      "name": "privacy",
+      "description": "Download of verwijder je persoonlijke gegevens"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Kom meer te weten over Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "dossiers",
-      "description": "Blader door de moderatiedossiers van deze server"
+      "description": "Blader door de moderatiedossiers van deze server",
+      "parameters": {
+        "user": {
+          "name": "gebruiker",
+          "description": "Alleen de zaken van deze persoon"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "opgeslagen-rollen-wissen",
@@ -208,6 +222,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te verbannen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard: permanent)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te kicken gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "gebruiker",
           "description": "Te dempen gebruiker (je kunt er meer toevoegen)"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang: 30m, 2h, 7d, 1w… (standaard en maximum: 28 dagen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "gebruiker",
           "description": "Te waarschuwen gebruiker (je kunt er meer toevoegen)"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom (laat leeg om een formulier in te vullen)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "help",
+      "description": "Bekijk de commando’s die je kunt gebruiken en hoe ze werken",
+      "parameters": {
+        "command": {
+          "name": "commando",
+          "description": "Toon de details van dit commando"
+        }
+      }
+    },
+    "backup": {
+      "name": "backup",
+      "description": "Deze server opslaan of er een back-up op toepassen"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Hef iemands ban op"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Beëindig de time-out van een lid"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Verwijder iemands laatste waarschuwing"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "De zaken van één moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Reageer op een zaak"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Voeg een link of bestanden als bewijs toe aan een zaak"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Verwijder het bewijs van een zaak"
+    },
+    "recruitment": {
+      "name": "werving",
+      "description": "Beheer de werving van het team"
+    },
+    "rank": {
+      "name": "promoveren",
+      "description": "Promoveer een teamlid of geef een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "degraderen",
+      "description": "Degradeer een teamlid of haal uit een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "afwezigheid",
+      "description": "Afwezigheid melden, bekijken of annuleren"
+    },
     "staff": {
       "name": "staff",
-      "description": "Hulpmiddelen van het Moddy-team"
+      "description": "Bekijk het serverteam",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "De persoon"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Berichten sturen en bewerken als Moddy"
+    },
+    "surveillance": {
+      "name": "toezicht",
+      "description": "Volg een lid voor een beperkte tijd"
+    },
+    "surveillance open": {
+      "name": "openen",
+      "description": "Begin een lid te volgen",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het te volgen lid"
+        },
+        "reason": {
+          "name": "reden",
+          "description": "Waarom dit lid gevolgd wordt"
+        },
+        "duration": {
+          "name": "duur",
+          "description": "Hoe lang, bijv. 7d of 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pauzeren",
+      "description": "Pauzeer het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "hervatten",
+      "description": "Hervat het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "beëindigen",
+      "description": "Beëindig het toezicht op een lid",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het gevolgde lid"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lijst",
+      "description": "Leden die nu gevolgd worden"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Hulpmiddelen van het Moddy-team"
     }
   },
   "choices": {

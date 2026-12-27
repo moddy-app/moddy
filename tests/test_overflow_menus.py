@@ -92,6 +92,7 @@ class TestTicketMenus:
         view = panel_cfg.TicketPanelConfigView(self.bot, 1, "en-US", self.panel, self.limits)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
+            "moddy:tickets:pnlmenu:rename:p_a",
             "moddy:tickets:pnlmenu:repost:p_a",
             "moddy:tickets:pnlmenu:toggle:p_a",
             "moddy:tickets:pnlmenu:delete:p_a",
@@ -109,7 +110,6 @@ class TestTicketMenus:
         view = cat_cfg.TicketCategoryConfigView(self.bot, 1, "en-US", self.panel, self.category)
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
-            "moddy:tickets:catmenu:options:p_a:c_1",
             "moddy:tickets:catmenu:toggle:p_a:c_1",
             "moddy:tickets:catmenu:delete:p_a:c_1",
         ]
@@ -273,15 +273,16 @@ class TestCasesMenu:
         view = self._detail("server")
         (menu,) = _menus(view)
         assert _action_ids(menu) == [
-            "moddy:cases:browser:menu_edit:server",
-            "moddy:cases:browser:menu_evidence:server",
+            "moddy:cases:browser:menu_add:server",
             "moddy:cases:browser:menu_evidence_add:server",
+            "moddy:cases:browser:menu_edit:server",
         ]
-        assert menu.children[1].disabled  # no evidence yet
         ids = [getattr(c, "custom_id", None) for c in view.walk_children()]
-        for primary in ("add", "revoke", "toggle", "comment"):
+        for primary in ("toggle", "comment"):
             assert f"moddy:cases:browser:{primary}:server" in ids
-        assert "moddy:cases:browser:edit:server" not in ids
+        # Nothing to revoke and no evidence on this case: no button for them.
+        for absent in ("edit", "revoke", "evidence"):
+            assert f"moddy:cases:browser:{absent}:server" not in ids
         _assert_menu_row_ok(view)
         assert view.total_children_count <= 40
 
@@ -291,9 +292,26 @@ class TestCasesMenu:
     def test_shell_registers_menu_and_old_ids(self):
         shell = cases_views.CasesBrowserView(mode="server")
         (menu,) = _menus(shell)
-        assert len(menu.children) == 3
+        assert len(menu.children) == 4
         ids = [getattr(c, "custom_id", None) for c in shell.walk_children()]
-        for old in ("edit", "evidence", "evidence_add"):
+        for old in ("add", "revoke", "open", "edit", "evidence", "evidence_add"):
             assert f"moddy:cases:browser:{old}:server" in ids
         store = _view.ViewStore(_FAKE())
         store.add_view(shell)  # no duplicate / unparsable ids
+
+
+def test_actions_of_a_menu_in_a_section_accessory_know_their_view():
+    """A persistent click on such an action was discarded ("unknown view")
+    because discord.py hands the accessory its view without cascading."""
+    import discord
+    from discord import ui
+    from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuGroup
+
+    action = OverflowMenuActionItem(label="Edit", custom_id="moddy:test:section:edit")
+    menu = OverflowMenu(OverflowMenuGroup(action))
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container()
+    container.add_item(ui.Section(ui.TextDisplay("x"), accessory=menu))
+    view.add_item(container)
+    assert action.view is view
+    assert menu.view is view

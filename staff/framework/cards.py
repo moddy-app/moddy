@@ -1,4 +1,4 @@
-"""The buttons of the ``/staff`` cards.
+"""The buttons of the ``/team`` cards.
 
 ``layout.py`` says what is on a card; this module draws it and runs it:
 

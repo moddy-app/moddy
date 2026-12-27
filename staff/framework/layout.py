@@ -1,4 +1,4 @@
-"""What is on each ``/staff`` card — the one table to read (or edit).
+"""What is on each ``/team`` card — the one table to read (or edit).
 
 A card shows one thing (a user, a server, a case…) and carries the buttons
 acting on it. Each :class:`Action` runs an existing staff command with the
@@ -91,10 +91,7 @@ CARDS: Dict[str, Card] = {
             Action("user_altguard_off", "mod.altguard.unverify", "user", ask=("guild",)),
         )),
         Section("badges", emojis.VERIFIED, (
-            Action("badge_add", "m.badge", "user", {"action": "add"},
-                   ask=("type", "orgs"), need=("type",)),
-            Action("badge_remove", "m.badge", "user", {"action": "remove"},
-                   ask=("type",), need=("type",)),
+            Action("badges", "m.badge", "user"),
             Action("badge_import", "m.badge_import", ask=("file", "json")),
         )),
         Section("mutual", emojis.WEB, (
@@ -103,8 +100,11 @@ CARDS: Dict[str, Card] = {
         Section("notify", emojis.SEND, (
             Action("user_notify", "staff.send", "user"),
         )),
-        Section("staff", emojis.STAFF, (
+        Section("staff", None, (
             Action("user_staff", "m.staff", "user"),
+        )),
+        Section("privacy", None, (
+            Action("user_privacy", "m.privacy", "user"),
         )),
     )),
     "server": Card("staff.server", "server", sections=(
@@ -152,8 +152,9 @@ CARDS: Dict[str, Card] = {
         Action("automod_reference", "mod.automod_forget", fixed={"kind": "reference"}, ask=("id",)),
         Action("automod_term", "mod.automod_forget", fixed={"kind": "term"}, ask=("id",)),
     )),
-    "team": Card("staff.team", actions=(
+    "team": Card("staff.members", actions=(
         Action("team_add", "m.rank", ask=("user", "role"), emoji=emojis.ADD),
+        Action("team_page", "t.page"),
     )),
     # ------------------------------------------- opened from the hub or `find`
     "case": Card("mod.case.view", "reference", actions=(

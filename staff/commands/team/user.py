@@ -1,4 +1,4 @@
-"""`/staff user` — everything Moddy knows about a user.
+"""`/team user` — everything Moddy knows about a user.
 
 One card for the whole staff surface: the Discord account, the Moddy row
 behind it (email, Stripe customer, first seen), the subscription, the staff
@@ -28,10 +28,13 @@ from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id,
 )
 from staff.framework import badges, cards
+from utils.staff_badges import team_badge
 from utils import emojis, global_sanctions
 from utils.i18n import t
 from utils.staff_permissions import StaffRole, has_staff_node
-from utils.staff_role_permissions import get_role_display_name
+from utils.staff_role_permissions import (
+    ROLE_PERMISSIONS_MAP, get_permission_label, get_role_display_name,
+)
 
 logger = logging.getLogger("moddy.staff.team.user")
 
@@ -226,11 +229,14 @@ def _staff_field(staff_perms: Dict[str, Any], locale: str) -> Optional[Dict[str,
         return None
     lines = [" ".join(f"{badges.role_badge(role)} `{get_role_display_name(role, locale)}`"
                       for role in roles)]
-    if StaffRole.DEVELOPER.value in roles:
-        picked = ((staff_perms or {}).get("role_permissions") or {}).get(StaffRole.DEVELOPER.value) or []
-        lines.append(f"**{t('staff.manage.staff.dev', locale=locale)}:** "
-                     + (" ".join(f"`/dev {node.removeprefix('dev_')}`" for node in picked)
-                        if picked else f"`{t('staff.team.none', locale=locale)}`"))
+    for role in roles:
+        allowed = ROLE_PERMISSIONS_MAP.get(role)
+        if not allowed:
+            continue
+        picked = ((staff_perms or {}).get("role_permissions") or {}).get(role) or []
+        held = [get_permission_label(node, locale) for node in allowed if node in picked]
+        lines.append(f"**{get_role_display_name(role, locale)}:** "
+                     + (", ".join(held) or f"`{t('staff.team.none', locale=locale)}`"))
     denied = (staff_perms or {}).get("denied_commands") or []
     if denied:
         lines.append(f"**{t('staff.team.user.denied', locale=locale)}:** "
@@ -238,7 +244,7 @@ def _staff_field(staff_perms: Dict[str, Any], locale: str) -> Optional[Dict[str,
     lines.append(f"-# {t('staff.team.user.staff_since', locale=locale)} "
                  f"{_stamp((staff_perms or {}).get('created_at'))}")
     return {
-        "name": f"{emojis.STAFF} {t('staff.team.user.staff', locale=locale)}",
+        "name": f"{team_badge()} {t('staff.team.user.staff', locale=locale)}",
         "value": "\n".join(lines),
     }
 

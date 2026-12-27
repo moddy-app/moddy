@@ -62,7 +62,7 @@ class StaffCommand:
     Subclasses set the class attributes and implement :meth:`execute`.
     """
 
-    #: ``STAFF`` and ``DEV`` commands are typed (``/staff user``, ``/dev sql``,
+    #: ``STAFF`` and ``DEV`` commands are typed (``/team user``, ``/dev sql``,
     #: ``@Moddy user``, ``@Moddy d.sql``). Every other type is an **action**: it
     #: has no slash command, a button of a card runs it (``layout.py``).
     command_type: CommandType = CommandType.DEV

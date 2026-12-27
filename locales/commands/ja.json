@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "誰か",
+      "description": "サーバーのメンバーをランダムにメンションします"
+    },
     "invite": {
       "name": "招待",
       "description": "Discord の招待の情報を表示します",
@@ -155,6 +159,10 @@
       "name": "環境設定",
       "description": "個人の設定を管理します"
     },
+    "privacy": {
+      "name": "プライバシー",
+      "description": "個人データをダウンロードまたは削除します"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Moddy について詳しく見る"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "ケース",
-      "description": "このサーバーで作成されたモデレーションケースを閲覧します"
+      "description": "このサーバーで作成されたモデレーションケースを閲覧します",
+      "parameters": {
+        "user": {
+          "name": "ユーザー",
+          "description": "このユーザーのケースのみ"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "保存ロール削除",
@@ -208,6 +222,14 @@
         "user": {
           "name": "ユーザー",
           "description": "バンするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定：無期限）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "ユーザー",
           "description": "キックするユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "ユーザー",
           "description": "ミュートするユーザー（フォームで追加可能）"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間：30m、2h、7d、1w…（既定・最大：28日）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "ユーザー",
           "description": "警告するユーザー（フォームで追加可能）"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "理由（空欄にするとフォームが開きます）"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "ヘルプ",
+      "description": "使えるコマンドとその使い方を表示",
+      "parameters": {
+        "command": {
+          "name": "コマンド",
+          "description": "このコマンドの詳細を表示"
+        }
+      }
+    },
+    "backup": {
+      "name": "バックアップ",
+      "description": "サーバーを保存、またはバックアップを適用する"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "ユーザーのBANを解除します"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "メンバーのタイムアウトを解除します"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "ユーザーの最新の警告を取り消します"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "特定のモデレーターが作成したケース"
+    },
+    "note": {
+      "name": "note",
+      "description": "ケースにコメントします"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "証拠としてリンクやファイルをケースに追加します"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "ケースの証拠を削除します"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "スタッフ募集を管理します"
+    },
+    "rank": {
+      "name": "昇格",
+      "description": "スタッフを昇格させる、または役職を与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
+        }
+      }
+    },
+    "derank": {
+      "name": "降格",
+      "description": "スタッフを降格させる、または役職から外します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
+        }
+      }
+    },
+    "absence": {
+      "name": "欠勤",
+      "description": "欠勤の申請、確認、取り消し"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddyチームのツール"
+      "name": "スタッフ",
+      "description": "サーバーのスタッフを表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddyとしてメッセージを送信・編集"
+    },
+    "surveillance": {
+      "name": "監視",
+      "description": "期間を限定してメンバーを監視します"
+    },
+    "surveillance open": {
+      "name": "開始",
+      "description": "メンバーの監視を開始します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視するメンバー"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "このメンバーを監視する理由"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間（例：7d、2w）"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "一時停止",
+      "description": "メンバーの監視を一時停止します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "再開",
+      "description": "メンバーの監視を再開します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "終了",
+      "description": "メンバーの監視を終了します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "一覧",
+      "description": "現在監視中のメンバー"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddyチームのツール"
     }
   },
   "choices": {

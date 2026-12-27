@@ -71,6 +71,8 @@ def make_transcript(**overrides):
 class FakeMember:
     def __init__(self, user_id, name="mod", bot=False):
         self.id = user_id
+        self.bot = bot
+        self.name = name.lower()
         self.display_name = name
         self.mention = f"<@{user_id}>"
         self.bot = bot
@@ -141,9 +143,9 @@ class TestStaffCandidates:
 # =========================================================================== #
 class TestRatingModal:
     def _modal(self, **kwargs):
-        guild = FakeGuild([FakeMember(2, "Alice"), FakeMember(3, "Bob")])
+        people = {2: FakeMember(2, "Alice"), 3: FakeMember(3, "Bob")}
         defaults = dict(transcript=make_transcript(),
-                        candidates=[2, 3], guild=guild, locale="fr")
+                        candidates=[2, 3], people=people, locale="fr")
         defaults.update(kwargs)
         return TicketRatingModal(None, **defaults)
 
@@ -235,7 +237,7 @@ class TestRatingSubmission:
     async def test_a_submission_stores_the_score_and_the_trigger(self):
         bot, db = self._bot({'id': 1, 'score': 5})
         modal = TicketRatingModal(bot, transcript=make_transcript(),
-                                  candidates=[2], guild=FakeGuild([FakeMember(2)]),
+                                  candidates=[2], people={2: FakeMember(2)},
                                   trigger=TRIGGER_SELF_CLOSE, locale="fr")
         set_score(modal, "5")
         set_staff(modal, ["2"])
@@ -348,6 +350,34 @@ class TestRateButton:
         interaction.client = self._bot(make_transcript(), rating={'id': 9})
         await button._callback(interaction)
         interaction.response.send_modal.assert_not_awaited()
+
+
+    async def test_staff_missing_from_the_cache_are_named(self):
+        """Members are not kept in memory: the form used to show their ids."""
+        guild = FakeGuild([FakeMember(2, "Alice")])
+        guild.fetch_member = AsyncMock(return_value=FakeMember(3, "Bob"))
+        bot = self._bot(make_transcript())
+        bot.get_guild = lambda _id: guild
+        interaction = self._interaction(user_id=1)
+        interaction.client = bot
+        await TicketRateButton("11111111-2222-3333-4444-555555555555")._callback(interaction)
+        modal = interaction.response.send_modal.await_args.args[0]
+        assert [o.label for o in modal.staff.component.options][:2] == ["Alice", "Bob"]
+
+
+async def test_a_slow_lookup_does_not_hold_the_form():
+    import asyncio
+    from utils.ticket_rating_views import fetch_people
+
+    async def fetch(uid):
+        if uid == 3:
+            await asyncio.sleep(30)
+        return FakeMember(uid, "Alice")
+
+    guild = FakeGuild([])
+    guild.fetch_member = fetch
+    people = await fetch_people(SimpleNamespace(), guild, [2, 3], timeout=0.05)
+    assert list(people) == [2]
 
 
 # =========================================================================== #

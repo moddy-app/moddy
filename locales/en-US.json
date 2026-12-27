@@ -80,16 +80,15 @@
     },
     "ping": {
       "description": "Check the bot's latency and status",
-      "response": {
-        "title": "<:network_ping:1519792879613247540> Bot Status",
-        "main_info": "{status_emoji} **{status}**\n\n<:network_ping:1519792879613247540> **Discord API:** `{api_latency}ms`\n<:network_ping:1519792879613247540> **Response Time:** {message_latency}",
-        "system_details": "**Shard:** `{shard_id}/{total_shards}`\n**Uptime:** `{uptime}` {uptime_timestamp}\n**Version:** `{version}`\n**Servers:** `{guild_count}`\n**Users:** `{user_count}`"
+      "level": {
+        "good": "Excellent connection",
+        "fair": "Average connection",
+        "poor": "Slow connection"
       },
-      "status": {
-        "excellent": "Excellent Connection",
-        "good": "Good Connection",
-        "poor": "Poor Connection"
-      },
+      "delays": "**Moddy's response:** {response}\n**Connection to Discord:** {gateway}",
+      "measuring": "measuring…",
+      "unknown": "unknown",
+      "details": "-# Started {started} • `{servers}` servers • `{members}` members\n-# Shard `{shard}` • Version `{version}`",
       "buttons": {
         "support": "Support Server",
         "status": "Status Page"
@@ -258,6 +257,9 @@
         "range": "-# {max}-sided die (1-{max})"
       }
     },
+    "someone": {
+      "nobody": "I found nobody to mention here."
+    },
     "invite": {
       "description": "Lookup information about a Discord invite",
       "params": {
@@ -393,10 +395,18 @@
         "description": "Description",
         "avatar": "Avatar",
         "banner": "Banner",
-        "flex": "Send my flex"
+        "flex": "Send my flex",
+        "team_page": "Team page"
+      },
+      "sections": {
+        "account": "Account",
+        "badges": "Badges",
+        "profile": "Profile",
+        "status": "Status",
+        "links": "Links"
       },
       "bot_info": {
-        "title": "<:code:1519794490750271641> Bot Information - {name}",
+        "title": "### <:extension:1519792289625538713> Bot information - **{name}**",
         "fields": {
           "description": "Description",
           "server_count": "Server Count",
@@ -406,7 +416,11 @@
           "support_server_id": "Support Server ID",
           "http_interactions": "HTTP Interactions",
           "global_commands": "Global Commands",
-          "intents": "Intents"
+          "intents": "Intents",
+          "id": "Bot ID",
+          "terms": "Terms of Service",
+          "privacy": "Privacy Policy",
+          "tags": "Tags"
         },
         "intents": {
           "presence": "Presence",
@@ -652,55 +666,62 @@
     "saved_messages": {
       "description": "Saved messages library",
       "modals": {
-        "add_note_title": "Add a note",
         "edit_note_title": "Edit note",
-        "view_title": "View a message",
         "note_label": "Note (optional)",
-        "note_placeholder": "Add a note to remember this message...",
-        "id_label": "Moddy message ID"
+        "note_placeholder": "E.g. Lea's recipe",
+        "save_title": "Save this message",
+        "note_hint": "It helps you find the message again, only you see it",
+        "search_title": "Search for a message",
+        "search_label": "What are you looking for?",
+        "search_hint": "A word from the message or your note, or the author's username"
       },
       "success": {
-        "saved": "<:done:1519800188925902881> Message saved successfully! ID: #{id}",
-        "deleted": "<:done:1519800188925902881> Message removed from your library.",
-        "note_updated": "<:done:1519800188925902881> Note updated successfully!",
-        "exported": "<:done:1519800188925902881> JSON data exported!"
+        "saved": "Find it anytime with `/library`.",
+        "exported": "<:done:1519800188925902881> JSON data exported!",
+        "saved_title": "Message saved"
       },
       "errors": {
-        "max_messages": "<:undone:1519800313324896327> You've reached the limit of 500 saved messages.",
-        "author_only": "Only the command author can use this interface.",
-        "not_found": "<:undone:1519800313324896327> Message not found in your library.",
-        "invalid_id": "<:undone:1519800313324896327> Invalid ID. Please enter a number."
+        "max_messages": "You've reached the limit of `{max}` saved messages. Delete one to add a new one.",
+        "not_found": "This message is no longer in your library.",
+        "full_title": "Library full"
       },
       "library": {
-        "title": "### <:message:1519790643784843416> Message Library ({count})",
-        "empty": "Your library is empty.\nUse the **Save Message** context menu on a message to save it!",
-        "page_label": "Page {page}/{total}"
+        "title": "Saved messages",
+        "empty": "You haven't saved anything yet.\n\n**To save a message**\nRight-click it (long press on mobile), then **Apps** and **Save message**.",
+        "subtitle": "Newest first.",
+        "results": "Search: {query}",
+        "empty_search": "No saved message contains these words.",
+        "attachments": "Attachments: {count}",
+        "no_text": "Message without text",
+        "dm": "Direct message"
       },
       "detail": {
-        "title": "**Message Details**",
-        "moddy_id": "MODDY ID",
-        "saved_date": "Saved Date",
-        "note": "Note",
-        "message_id": "Message ID",
-        "channel_id": "Channel ID",
-        "guild_id": "Guild ID",
-        "author_id": "Author ID",
-        "username": "Username",
-        "author_mention": "Author Mention",
-        "send_date": "Send Date",
-        "content": "Content",
+        "title": "Message from {author}",
+        "note": "Your note",
+        "message_id": "Message",
+        "channel_id": "Channel",
+        "guild_id": "Server",
+        "author_id": "Author",
         "attachments": "Attachments",
-        "embeds": "Embeds",
-        "message_url": "Message URL",
         "jump_to_message": "Jump to message",
-        "none": "None"
+        "sent": "Sent on {date}",
+        "ids": "IDs"
       },
       "buttons": {
         "edit_note": "Edit note",
         "delete": "Delete",
         "back": "Back",
-        "view_message": "View a message",
-        "export_json": "Export JSON"
+        "export_json": "Export as JSON",
+        "open": "Open",
+        "search": "Search",
+        "show_all": "Show all",
+        "open_library": "See my saved messages",
+        "add_note": "Add a note",
+        "keep": "Keep"
+      },
+      "confirm": {
+        "title": "Delete this saved message?",
+        "hint": "It leaves your library, along with your note. The original message stays on Discord."
       }
     },
     "cases": {
@@ -740,24 +761,20 @@
       "error": "An error occurred while fetching your cases. Please try again later.",
       "browser": {
         "title": "Cases",
-        "user_subtitle": "Every sanction linked to your account, across all servers.",
-        "server_subtitle": "Every sanction issued here.",
-        "reset": "Reset filters",
+        "user_subtitle": "Your sanctions, across all servers.",
+        "server_subtitle": "This server's sanctions, newest first.",
+        "reset": "Show all",
         "filters_button": "Filters",
         "filters_title": "Filter cases",
-        "active_filters": "Active filters",
         "status_label": "Status",
         "action_label": "Sanction type",
         "period_label": "Period",
-        "server_label": "Server",
-        "user_label": "User",
-        "user_label_hint": "Leave empty to show every user",
         "action_comment": "Comment",
         "action_edit": "Edit reason",
-        "action_close": "Close case",
-        "action_reopen": "Reopen case",
+        "action_close": "Close",
+        "action_reopen": "Reopen",
         "action_add_sanction": "Add sanction",
-        "action_revoke": "Revoke sanction",
+        "action_revoke": "Revoke",
         "comment_prompt": "Your comment",
         "reason_prompt": "Case reason",
         "add_sanction_title": "Add a sanction",
@@ -773,12 +790,6 @@
         "not_found": "No case matching {id} was found here. Check the reference and try again.",
         "no_permitted_actions": "You don't have the permission required for any sanction on this case.",
         "action_permission_denied": "You're missing the Discord permission required for this action (e.g. Ban Members to manage a ban).",
-        "status_placeholder": "Filter by status",
-        "action_placeholder": "Filter by sanction type",
-        "period_placeholder": "Filter by period",
-        "server_placeholder": "Filter by server",
-        "user_placeholder": "Filter by user",
-        "open_placeholder": "Open a case for full details",
         "all_status": "All statuses",
         "all_actions": "All sanction types",
         "all_periods": "All time",
@@ -789,14 +800,12 @@
           "30d": "Last 30 days",
           "90d": "Last 90 days"
         },
-        "results": "{count} case(s)",
-        "page": "Page {current}/{total}",
-        "empty": "No cases on record yet.",
-        "empty_filtered": "No cases match your filters.",
+        "empty": "No cases yet.\n-# This server's warnings, mutes and bans will show up here.",
+        "empty_filtered": "No case matches your search.",
         "back": "Back",
-        "action_evidence": "Evidence",
+        "action_evidence": "Evidence ({count})",
         "action_add_evidence": "Add evidence",
-        "evidence_title": "Evidence — Case {id}",
+        "evidence_title": "Evidence for case {id}",
         "no_evidence": "No evidence has been attached to this case.",
         "evidence_link_label": "Message link",
         "evidence_link_description": "Paste a Discord message link (right-click > Copy Message Link)",
@@ -806,12 +815,7 @@
         "evidence_go_to_message": "Go to message",
         "evidence_in_channel": "in <#{channel_id}>",
         "evidence_empty_message": "*(empty message)*",
-        "in_server": "In",
-        "subject_user": "User",
-        "issued_by": "Issued by",
-        "scope_field": "Server",
         "unknown_server": "Unknown server (`{id}`)",
-        "no_comments": "No public comments.",
         "more_items": "+{count} more…",
         "proof": "Offending message",
         "permission_denied_title": "Missing Permissions",
@@ -822,6 +826,33 @@
           "network": "Network",
           "platform": "Moddy",
           "external_service": "External"
+        },
+        "issuer_subtitle": "Cases opened by {user}.",
+        "open": "Open",
+        "pick_user": "See one member's cases",
+        "no_sanction": "No sanction",
+        "by": "by {user}",
+        "ends": "ends {when}",
+        "no_end": "no end date",
+        "other_sanctions": "Other sanctions in this case",
+        "note": "Note",
+        "comment_hint": "Only this server's moderators can see it",
+        "record_only_add": "Added to the case only: nothing is applied on Discord",
+        "record_only_revoke": "In the case only: lift the ban or mute on Discord too"
+      },
+      "appeals": {
+        "title": "Appeal",
+        "all": "With or without an appeal",
+        "sent": "Appeal sent",
+        "decided_by": "Decided by {user}",
+        "open_post": "View the appeal",
+        "next": "Can appeal again on {date}",
+        "status": {
+          "pending": "Appeal pending",
+          "accepted": "Appeal accepted",
+          "refused": "Appeal refused",
+          "transformed": "Sanction changed on appeal",
+          "cancelled": "Appeal cancelled"
         }
       }
     },
@@ -851,7 +882,10 @@
         "duration": "Duration",
         "case_id": "Case ID",
         "permanent": "Permanent",
-        "users_sanctioned": "users"
+        "users_sanctioned": "users",
+        "action_unban": "unbanned",
+        "action_unmute": "unmuted",
+        "action_unwarn": "has one warning less"
       },
       "dm": {
         "ban_title": "You got banned :(",
@@ -1231,6 +1265,264 @@
         "reason": "Reason",
         "reason_hint": "Written in the audit log of the server."
       }
+    },
+    "backup": {
+      "units": {
+        "roles": {
+          "one": "{count} role",
+          "other": "{count} roles"
+        },
+        "channels": {
+          "one": "{count} channel",
+          "other": "{count} channels"
+        },
+        "permissions": {
+          "one": "the permissions of {count} channel",
+          "other": "the permissions of {count} channels"
+        },
+        "settings": {
+          "one": "{count} setting",
+          "other": "{count} settings"
+        },
+        "emojis": {
+          "one": "{count} emoji",
+          "other": "{count} emojis"
+        },
+        "stickers": {
+          "one": "{count} sticker",
+          "other": "{count} stickers"
+        },
+        "modules": {
+          "one": "{count} module",
+          "other": "{count} modules"
+        }
+      },
+      "short": {
+        "permissions": "permissions",
+        "settings": "settings"
+      },
+      "created": "Backup created",
+      "code_hint": "to apply it on another server, keep it to yourself",
+      "left_out": {
+        "hidden": "Moddy cannot see {count} of your channels: they are not saved.",
+        "pictures": "Pictures not saved: {count}."
+      },
+      "owner_only": "Only the server owner can apply it.",
+      "plan": {
+        "title": "Apply “{name}”?",
+        "create": "Create",
+        "update": "Change",
+        "delete": "Delete",
+        "order": "Reorder",
+        "notes": "What will stay different",
+        "more": "and {count} more",
+        "nothing": "Nothing to change: the server is already like this.",
+        "safe": "Nothing will be deleted, and the current server is backed up first.",
+        "before": "The current server is backed up first."
+      },
+      "warnings": {
+        "replace": "Deleted channels go with their messages, for good.",
+        "role_icons": "Role icons need more boosts: they are left out.",
+        "role_permissions": "Some role permissions will stay as they are: Moddy can only change the ones it has.",
+        "channel_permissions": "Some channel permissions will not be applied: Moddy does not have them.",
+        "missing_targets": "Some permissions target roles or members that are not here: they are left out.",
+        "community_types": "This server is not a Community: announcement channels become text channels, stages become voice channels.",
+        "channels_public": "Without their permissions, the created channels will be visible to everyone.",
+        "hidden_channels": "Moddy cannot see every channel: those will not be touched."
+      },
+      "step": {
+        "hint": "You can close this message, the result will come by DM.",
+        "title": "Applying “{name}”",
+        "safety": "Backup of the current server",
+        "space": "Deletions to make room",
+        "cleanup": "Deletion of the rest"
+      },
+      "result": {
+        "partial_text": "Trying again only redoes what is missing.",
+        "interrupted_text": "Moddy restarted halfway. Apply the same backup again to finish.",
+        "safety": "Backup of the server as it was: {code}",
+        "done": "Backup applied",
+        "partial": "Backup partly applied",
+        "failed": "Backup not applied",
+        "failed_text": "The server was not changed.",
+        "interrupted": "Interrupted",
+        "server": "Server **{server}**.",
+        "done_text": "Everything is in place.",
+        "stopped": "Stopped",
+        "stopped_text": "What was already done stays in place."
+      },
+      "template": {
+        "public": "It shows the names of all roles and channels, even private ones.",
+        "dirty": "The server has changed since the link was last updated.",
+        "title": "discord.new link",
+        "error_permission": "No `discord.new` link: Moddy lacks the `Manage Server` permission.",
+        "error_discord": "Discord did not create the `discord.new` link. The backup itself is saved.",
+        "text": "Anyone who opens it creates a new server identical to yours, without emojis or modules."
+      },
+      "create_modal": {
+        "elements_hint": "Modules only follow when everything is ticked",
+        "title": "Back up the server",
+        "name": "Backup name",
+        "name_placeholder": "Before the redesign",
+        "elements": "What to save"
+      },
+      "refreshed_text": "The list of changes was just redone. Read it again, then press **Apply** once more.",
+      "elements": {
+        "roles": "Roles",
+        "channels": "Channels",
+        "permissions": "Channel permissions",
+        "settings": "Server settings",
+        "emojis": "Emojis",
+        "stickers": "Stickers",
+        "modules": "Moddy modules"
+      },
+      "settings": {
+        "name": "Server name",
+        "description": "Description",
+        "verification_level": "Verification level",
+        "default_message_notifications": "Default notifications",
+        "explicit_content_filter": "Explicit content filter",
+        "afk_timeout": "AFK timeout",
+        "preferred_locale": "Server language",
+        "premium_progress_bar_enabled": "Boost progress bar",
+        "system_channel_flags": "System messages",
+        "afk_channel_id": "AFK channel",
+        "system_channel_id": "System messages channel",
+        "icon": "Icon",
+        "banner": "Banner",
+        "splash": "Invite background",
+        "discovery_splash": "Discovery image"
+      },
+      "language": "Moddy's language",
+      "refused": "Not possible right now",
+      "skipped": {
+        "role_above": "Roles above Moddy, left as they are: {names}",
+        "community_channel": "Channels required by Community, kept: {names}",
+        "channel_missing": "Channels missing here: {names}",
+        "feature": "Needs more boosts or Community: {names}",
+        "no_room": "No room left on this server: {names}"
+      },
+      "failures": {
+        "forbidden": "Discord refused: permission or hierarchy",
+        "not_found": "no longer exists",
+        "limit": "Discord limit reached",
+        "rejected": "value refused by Discord",
+        "internal": "Moddy bug",
+        "picture": "picture missing from the backup",
+        "emoji_roles": "reserved for roles that are not here",
+        "module": "cannot be configured on this server",
+        "rate_limited": "Discord is limiting actions too much right now: stopped before the end.",
+        "left": "Moddy is no longer on the server.",
+        "safety": "The automatic backup failed."
+      },
+      "template_modal": {
+        "title": "Customize the link",
+        "name": "Name",
+        "name_hint": "Empty: the server name",
+        "description": "Description",
+        "code_hint": "The code at the end of the link is drawn by Discord: it cannot be chosen."
+      },
+      "confirm_modal": {
+        "title": "Apply the backup",
+        "name": "Type the server name to confirm",
+        "name_hint": "Exactly as shown"
+      },
+      "delete": {
+        "title": "Delete “{name}”?",
+        "text": "Its code will stop working everywhere. This cannot be undone.",
+        "done": "“{name}” is deleted."
+      },
+      "refreshed": "The server may have changed",
+      "home": {
+        "title": "Backups",
+        "text": "Keep a copy of your server, and apply it here or on another one.",
+        "pick": "Open a backup",
+        "auto": "automatic",
+        "full": "Maximum reached ({max}): delete one to create another."
+      },
+      "creating": "Backing up the server…",
+      "code": "Code",
+      "link": "Link",
+      "link_hint": "to create a new identical server, public",
+      "buttons": {
+        "create": "New backup",
+        "code": "Use a code",
+        "link": "discord.new link",
+        "use": "Apply here",
+        "apply": "Apply",
+        "options": "Options",
+        "undo": "Go back to before",
+        "retry": "Try again",
+        "delete": "Delete",
+        "link_create": "Create the link",
+        "link_sync": "Update",
+        "link_edit": "Customize",
+        "stop": "Stop",
+        "stopping": "Stopping…",
+        "resume": "Resume"
+      },
+      "code_modal": {
+        "code": "Backup code",
+        "hint": "A discord.new link works too"
+      },
+      "options": {
+        "elements": "What to apply"
+      },
+      "rest": {
+        "label": "What is not in the backup",
+        "keep": "Keep it",
+        "keep_hint": "Nothing is deleted from the server",
+        "delete": "Delete it",
+        "delete_hint": "The server becomes identical to the backup"
+      }
+    },
+    "text": {
+      "done": {
+        "note": "**Comment added** to the case",
+        "proof": "`{count}` proof(s) **added** to the case",
+        "delproof": "`{count}` proof(s) **removed** from the case"
+      },
+      "refusals": {
+        "target_bot": "Moddy cannot sanction itself.",
+        "target_unknown": "This member could not be found on this server."
+      },
+      "errors": {
+        "refused_title": "Action refused",
+        "failed_title": "Action failed",
+        "reason_too_long_title": "Text too long",
+        "reason_too_long": "Shorten the text and try again.",
+        "timeout_too_long_title": "Duration too long",
+        "timeout_too_long": "Discord limits a timeout to `28d`.",
+        "bad_link_title": "Invalid link",
+        "bad_link": "A proof is an `http` or `https` link, or an attached file.",
+        "bad_amount_title": "Invalid number",
+        "bad_amount": "Choose between `1` and `{max}` messages."
+      }
+    },
+    "message": {
+      "open": {
+        "title": "Messages",
+        "body": "Write the message, its buttons and what they do on the dashboard, then post it in any channel. You can also edit the ones already posted there.",
+        "button": "Open messages"
+      },
+      "effects": {
+        "done_title": "Done",
+        "partial_title": "Partly done",
+        "stopped": "The rest was not done: {reason}",
+        "did_role_added": "You now have {target}.",
+        "did_role_removed": "You no longer have {target}.",
+        "did_role_kept": "You already had {target}.",
+        "did_role_absent": "You did not have {target}.",
+        "did_message": "Message sent in {target}.",
+        "did_message_hidden": "Message passed on.",
+        "did_ticket": "Your ticket is open: {target}.",
+        "attribution": "{user}, with “{label}”",
+        "no_label": "Button"
+      },
+      "errors": {
+        "gone_title": "Message unavailable",
+        "gone": "This message no longer has a reply here."
+      }
     }
   },
   "errors": {
@@ -1306,6 +1598,14 @@
       "missing_argument": {
         "title": "Missing argument",
         "description": "{argument} is required. Add it and try again."
+      },
+      "command_not_found": {
+        "title": "Unknown command",
+        "description": "{command} does not exist here, or its module is not active. All commands: {help}"
+      },
+      "text_message_gone": {
+        "title": "Command not found",
+        "description": "The message with your command was deleted or changed. Type the command again."
       }
     },
     "generic": {
@@ -1397,7 +1697,25 @@
           "auto_description": "Follows the server language (Community), English otherwise",
           "applies_to": "Your own Discord language is still used for everything Moddy answers you personally."
         },
-        "short_description": "Moddy's language and the settings every module shares"
+        "short_description": "Moddy's language and the settings every module shares",
+        "commands": {
+          "section_title": "Text commands",
+          "section_description": "Your members can also type commands in a channel.",
+          "current": "Current prefix:",
+          "edit": "Change prefix",
+          "modal_title": "Prefix",
+          "modal_label": "New prefix",
+          "modal_hint": "1 to 10 characters, no space, not starting with /",
+          "invalid": "This prefix is not valid: 1 to 10 characters, no space, and not starting with `/`.",
+          "modes": {
+            "mention": "Mention Moddy",
+            "mention_description": "@Moddy ban @member (default)",
+            "custom": "Custom prefix",
+            "custom_description": "A prefix of your choice, the mention works too",
+            "disabled": "Disabled",
+            "disabled_description": "Only / commands work"
+          }
+        }
       },
       "status": {
         "label": "Module status:",
@@ -3043,7 +3361,9 @@
         "manual_unverify": "Manual un-verification",
         "actor_server": "Moderator",
         "actor_moddy": "Moddy team",
-        "enforced_missing": "The service did not send the `enforced` field: nothing was applied. This is an AltGuard service-side defect, not a server setting."
+        "enforced_missing": "The service did not send the `enforced` field: nothing was applied. This is an AltGuard service-side defect, not a server setting.",
+        "data_erased": "Verification withdrawn",
+        "data_erased_detail": "This member deleted their AltGuard data: they have to verify again."
       },
       "already_verified": {
         "title": "You are already verified",
@@ -3299,7 +3619,12 @@
         "uses": "Uses",
         "volume": "Volume",
         "votes": "Votes",
-        "webhook": "Webhook"
+        "webhook": "Webhook",
+        "backup": "Backup",
+        "backup_elements": "Elements",
+        "backup_applied": "Applied",
+        "backup_refused": "Not applied",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Yes",
@@ -3342,6 +3667,7 @@
         "change_nickname": "Change nickname",
         "connect": "Connect",
         "create_events": "Create events",
+        "create_posts": "Create Posts",
         "create_expressions": "Create expressions",
         "create_instant_invite": "Create invite",
         "create_polls": "Create polls",
@@ -3408,14 +3734,15 @@
           "unbound": "Not configured · {total} events available"
         },
         "mass": {
-          "section_title": "Send everything to one channel",
-          "section_description": "Binds every category to the chosen channel at once.",
-          "placeholder": "Pick the channel for all logs…"
+          "section_title": "Send everything to one place",
+          "section_description": "Binds every category to the chosen channel. In a forum, Moddy creates one post per category.",
+          "placeholder": "Pick a channel or a forum…"
         },
         "channels": {
           "section_title": "Destination channels",
-          "section_description": "Up to {max} channels for this category.",
-          "placeholder": "Pick one or more channels…"
+          "section_description": "Up to {max} channels or forums for this category.",
+          "placeholder": "Pick channels or forums…",
+          "forum_note": "In the forum, these logs go to their own post, “{post}”."
         },
         "events": {
           "section_title": "Logged events",
@@ -3426,9 +3753,7 @@
         "buttons": {
           "back": "Back",
           "all": "Enable all",
-          "none": "Disable all",
-          "prev": "Previous page",
-          "next": "Next page"
+          "none": "Disable all"
         },
         "options": {
           "button": "Options",
@@ -3457,7 +3782,8 @@
           "invalid_config": "Invalid configuration.",
           "unknown_category": "Unknown category: `{category}`.",
           "channel_not_found": "Channel `{channel_id}` could not be found.",
-          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}."
+          "missing_permissions": "I am missing **View Channel**, **Send Messages** or **Embed Links** in {channel}.",
+          "media_channel": "{channel} is a media channel: pick a text channel or a forum."
         }
       },
       "categories": {
@@ -3570,14 +3896,19 @@
           "onboarding_channels_update": "Onboarding channels",
           "onboarding_question_add": "Onboarding question added",
           "onboarding_question_remove": "Onboarding question removed",
-          "onboarding_question_update": "Onboarding question updated"
+          "onboarding_question_update": "Onboarding question updated",
+          "backup_create": "Backup created",
+          "backup_restore": "Backup applied",
+          "backup_delete": "Backup deleted"
         },
         "messages": {
           "message_delete": "Message delete",
           "message_bulk_delete": "Bulk delete",
           "message_edit": "Message edit",
           "message_publish": "Message publish",
-          "message_command_used": "Command used"
+          "message_command_used": "Command used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "Name update",
@@ -3605,7 +3936,11 @@
           "reports_ignore": "Report ignored",
           "reports_accept": "Report accepted",
           "user_note_add": "Note added",
-          "user_note_remove": "Note removed"
+          "user_note_remove": "Note removed",
+          "surveillance_open": "Surveillance opened",
+          "surveillance_pause": "Surveillance paused",
+          "surveillance_resume": "Surveillance resumed",
+          "surveillance_end": "Surveillance ended"
         },
         "channels": {
           "channel_create": "Channel create",
@@ -3771,14 +4106,19 @@
           "onboarding_channels_update": "Onboarding default channels updated",
           "onboarding_question_add": "An onboarding question was added",
           "onboarding_question_remove": "An onboarding question was removed",
-          "onboarding_question_update": "An onboarding question was updated"
+          "onboarding_question_update": "An onboarding question was updated",
+          "backup_create": "Server backup created",
+          "backup_restore": "Backup applied to the server",
+          "backup_delete": "Server backup deleted"
         },
         "messages": {
           "message_delete": "Message deleted",
           "message_bulk_delete": "Messages bulk deleted",
           "message_edit": "Message edited",
           "message_publish": "Message published",
-          "message_command_used": "A command was used"
+          "message_command_used": "A command was used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "A user's name was changed",
@@ -3806,7 +4146,11 @@
           "reports_ignore": "A report was ignored",
           "reports_accept": "A report was accepted",
           "user_note_add": "A note was added to a user",
-          "user_note_remove": "A note was removed from a user"
+          "user_note_remove": "A note was removed from a user",
+          "surveillance_open": "A surveillance was opened",
+          "surveillance_pause": "A surveillance was paused",
+          "surveillance_resume": "A surveillance was resumed",
+          "surveillance_end": "A surveillance was ended"
         },
         "channels": {
           "channel_create": "Channel created",
@@ -3935,6 +4279,9 @@
           "app_remove": "An application was removed from the server",
           "app_command_permission_update": "A command's permissions were updated"
         }
+      },
+      "forum": {
+        "opening": "Moddy sends the logs of this category here."
       }
     },
     "tickets": {
@@ -3942,22 +4289,29 @@
       "description": "Support tickets with panels, categories and per-role permissions",
       "config": {
         "title": "Tickets",
-        "description": "Let your members open a support ticket from a panel. Each panel offers one or more categories, and each category decides where the ticket opens, who can open it and what your staff can do inside.",
-        "quota": "Panels: `{count}/{max}` · Categories per panel: `{categories}`",
+        "description": "Your members open a ticket from a panel, a message posted in a channel.",
         "premium_hint": "Premium raises these limits to 10 panels and 15 categories per panel.",
         "manage_placeholder": "Select a panel to configure",
-        "empty": "No panel yet. Create one to let your members open tickets.",
+        "empty": "No panel yet. Create the first one with the button below.",
         "add_panel": "Add a panel",
-        "entry_summary": "{categories} category(ies) · {style}",
-        "no_channel": "no channel yet",
-        "paused": "paused",
-        "not_posted": "This panel has not been posted yet — use **Post again**."
+        "limit_panels": "Limit reached: {max} panels.",
+        "limit_categories": "Limit reached: {max} categories.",
+        "status": {
+          "online": "Online in {channel}",
+          "paused": "Paused: members do not see it",
+          "off": "Off: nobody can write to the team",
+          "modmail_on": "On: members write to Moddy by direct message",
+          "no_channel": "Not online yet: choose a channel",
+          "no_category": "Not online yet: at least one category must be ready",
+          "not_posted": "Not online: Moddy could not post the message. Check its permissions in the channel.",
+          "staff_server_gone": "Moddy is no longer on the staff server"
+        }
       },
       "panel": {
         "modal_title_new": "New ticket panel",
-        "modal_title_edit": "Edit the panel",
+        "modal_title_edit": "Panel message",
         "name_label": "Internal name",
-        "name_hint": "Only you see it, in this configuration screen",
+        "name_hint": "To help you find it: members do not see it",
         "title_label": "Title shown to members",
         "title_hint": "Leave empty to use the internal name",
         "description_label": "Description",
@@ -3966,39 +4320,39 @@
         "color_hint": "Accent of the panel message",
         "placeholder_label": "Dropdown placeholder",
         "placeholder_hint": "Only used when the panel renders as a dropdown",
-        "subtitle": "Ticket panel",
-        "paused_notice": "This panel is paused: its message is taken down and nobody can open a ticket from it.",
         "channel_title": "Channel of the panel",
         "channel_hint": "Where the message members click is posted",
         "channel_placeholder": "Select a channel",
         "style_title": "How members choose",
-        "style_hint": "Buttons are quicker; a dropdown scales to many categories",
         "style_buttons": "Buttons",
         "style_buttons_hint": "One button per category, up to 15",
         "style_select": "Dropdown",
         "style_select_hint": "One list, up to 25 categories",
         "categories_title": "Categories",
-        "categories_hint": "{count}/{max} · one per button or dropdown entry",
-        "no_category": "No category yet. A panel with no category is never posted.",
+        "categories_hint": "What a member picks when opening a ticket",
+        "no_category": "No category yet. Add one with the button below.",
         "category_placeholder": "Select a category to configure",
-        "category_summary": "{roles} role(s) with permissions",
-        "no_destination": "no destination",
-        "edit": "Edit",
+        "no_destination": "To finish: choose where tickets are created",
         "add_category": "Add a category",
         "repost": "Post again",
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this panel?",
-        "delete_description": "Its message will be taken down and its {categories} category(ies) will be lost. Tickets already open are not affected.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "Its message will be taken down and its categories will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the panel",
         "repost_failed": "The panel could not be posted. Check that Moddy can write in the channel and that the panel has at least one usable category.",
         "default_title": "Need help?",
-        "default_description": "Pick a category below to open a ticket. A private channel will be created for you."
+        "default_description": "Pick a category below to open a ticket. A private channel will be created for you.",
+        "modal_title_rename": "Rename the panel",
+        "message_title": "Message",
+        "message_summary": "{title} · {style}",
+        "rename": "Rename",
+        "no_staff": "no staff role",
+        "delete_done": "Panel deleted"
       },
       "category": {
         "modal_title_new": "New category",
-        "modal_title_edit": "Edit the category",
         "name_label": "Name",
         "name_hint": "Shown on the button or the dropdown entry",
         "emoji_label": "Emoji",
@@ -4006,39 +4360,43 @@
         "description_label": "Short description",
         "description_hint": "Shown under the name in a dropdown",
         "color_label": "Button colour",
-        "color_hint": "Ignored when the panel renders as a dropdown",
         "color_primary": "Blue",
         "color_secondary": "Grey",
         "color_success": "Green",
         "color_danger": "Red",
-        "subtitle": "Category of the panel “{panel}”",
         "paused_notice": "This category is paused: it no longer appears on the panel.",
         "destination_title": "Where tickets are created",
-        "destination_hint": "The Discord category the ticket channel is created in",
+        "destination_hint": "The Discord category that will hold the ticket channels",
         "destination_placeholder": "Select a Discord category",
         "access_title": "Who can open a ticket",
-        "access_hint": "Leave empty to allow everyone",
-        "allowed_placeholder": "Roles allowed to open",
-        "denied_hint": "A denied role always wins, even if the member also has an allowed one.",
-        "denied_placeholder": "Roles denied",
-        "summary_title": "Configured behind the buttons below",
-        "summary_permissions": "Permissions — {roles} role(s)",
-        "summary_messages": "Messages — {count}/2 customised, {buttons} button(s)",
-        "summary_options": "Options — name `{format}`, `{max}` open ticket(s) per member",
-        "identity": "Identity",
+        "denied_hint": "Refused even with an allowed role as well",
+        "identity": "Appearance",
         "permissions": "Permissions",
         "messages": "Messages",
         "options": "Options",
         "pause": "Pause",
         "resume": "Resume",
         "delete": "Delete",
-        "delete_title": "Delete this category?",
-        "delete_description": "It disappears from the panel and its permissions are lost. Tickets already open in it keep working until they are closed.",
+        "delete_title": "Delete {name}?",
+        "delete_description": "It will disappear from the panel and its permissions will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
         "delete_confirm": "Delete the category",
-        "summary_claim_on": "Claiming — on",
-        "summary_claim_off": "Claiming — off",
-        "summary_claim_locked": "Claiming — on, only the claimer answers",
-        "destination_blocked": "Moddy can't create tickets in this category yet: it is missing {permissions} there. Open the category's permissions and allow Moddy's role (View Channel, Manage Channels). Server-wide permissions are not enough when the category restricts them."
+        "summary_claim_on": "claiming on",
+        "summary_claim_off": "claiming off",
+        "summary_claim_locked": "exclusive claiming",
+        "destination_blocked": "Moddy can't create tickets in this category yet: it is missing {permissions} there. Open the category's permissions and allow Moddy's role (View Channel, Manage Channels). Server-wide permissions are not enough when the category restricts them.",
+        "destination_label": "Where tickets are created",
+        "destination_missing": "Until this is chosen, members do not see this category.",
+        "staff_label": "Staff roles",
+        "staff_hint": "They see the tickets and answer them. Their rights can be adjusted later.",
+        "access_everyone": "Everyone",
+        "access_except": "except {roles}",
+        "allowed_label": "Allowed roles",
+        "allowed_hint": "Leave empty to allow everyone",
+        "denied_label": "Refused roles",
+        "summary_max_open": "{max} ticket(s) at a time per member",
+        "staff_title": "Staff",
+        "access_button": "Who can open",
+        "delete_done": "Category deleted"
       },
       "messages": {
         "modal_title": "Ticket messages",
@@ -4073,17 +4431,9 @@
         "claim_lock_hint": "The other agents keep reading; the responsibles always speak"
       },
       "permissions": {
-        "title": "Ticket permissions",
-        "subtitle": "Category “{category}”",
-        "description": "Pick a role, then tick what it may do in the tickets of this category. Server administrators always have everything.",
-        "configured_title": "Roles with permissions",
-        "nobody": "No role can work these tickets yet — only the server administrators can.",
-        "pick_role": "Role to configure",
-        "pick_role_hint": "Pick it again to change or revoke its permissions",
-        "role_placeholder": "Select a role",
-        "perms_placeholder": "Select the permissions",
-        "defaults_hint": "New role: a starting set is pre-selected, nothing is saved until you confirm it.",
-        "clear": "Revoke everything",
+        "description": "The roles that answer the tickets of this category. Server administrators always have full access.",
+        "nobody": "No role: only server administrators can answer",
+        "role_placeholder": "Add or edit a role",
         "view": {
           "name": "See the ticket",
           "description": "Read and write in the tickets of this category"
@@ -4123,7 +4473,10 @@
         "stats": {
           "name": "View statistics",
           "description": "Read the reviews and the ticket volume of this category"
-        }
+        },
+        "modal_title": "Rights of {role}",
+        "rights_label": "What this role can do",
+        "rights_hint": "Untick everything to remove this role from the staff"
       },
       "channel": {
         "topic": "Ticket #{number} · {category} · opened by {user} ({user_id})",
@@ -4186,12 +4539,12 @@
         "sent_description_to_staff": "The team has been notified and will close the ticket if it is done.",
         "sent_description_to_member": "The member has been notified: they can close the ticket or keep it open.",
         "card_title": "Closure request",
-        "card_title_to_staff": "Closure requested",
-        "card_title_to_member": "Closure offered",
-        "card_description_to_staff": "{user} would like this ticket to be closed. The team can close it or keep it open.",
-        "card_description_to_member": "{user} suggests closing this ticket. If you no longer need it, close it; otherwise keep it open.",
+        "card_title_to_staff": "Close this ticket?",
+        "card_title_to_member": "Close this ticket?",
+        "card_description_to_staff": "{user} would like to close this ticket. It is up to the team.",
+        "card_description_to_member": "{user} suggests closing this ticket. If everything is settled, close it; otherwise, continue the conversation.",
         "accept": "Close the ticket",
-        "refuse": "Keep it open",
+        "refuse": "Continue the conversation",
         "refused": "{user} kept the ticket open."
       },
       "escalate": {
@@ -4218,26 +4571,65 @@
       },
       "participants": {
         "title": "Ticket participants",
-        "description": "Pick who to add, remove, or set as the full list — on top of the ticket's opener and the staff roles.",
         "members_title": "Members",
-        "members_description": "Added one by one",
         "members_placeholder": "Select the members",
         "roles_title": "Roles",
         "roles_description": "Everyone holding the role gets access",
         "roles_placeholder": "Select the roles",
-        "added_title": "Added",
-        "added_description": "{target} now has access to this ticket.",
-        "removed_title": "Removed",
-        "removed_description": "{target} no longer has access to this ticket.",
-        "saved_title": "Participants updated",
-        "saved_description": "Now in this ticket, on top of its opener and the staff: {participants}",
-        "current": "Currently in this ticket:",
-        "nobody": "nobody yet",
-        "mode_label": "What to do with your selection",
-        "mode_hint": "Add is the default and never removes anyone",
-        "mode_add": "Add them to the ticket",
-        "mode_remove": "Remove them from the ticket",
-        "mode_replace": "Replace the whole list with them"
+        "card_title": "Participants",
+        "added": "**Added**: {who}",
+        "added_dm": "**Added by DM**: {who}",
+        "removed": "**Removed**: {who}",
+        "added_by": "by {user} {date}",
+        "why": {
+          "opener": "**Opened the ticket**",
+          "manual": "**Added by hand** · stay even if the ticket changes category",
+          "by_dm": "**Added by DM** · follow the conversation without seeing the channel",
+          "category": "**Category staff** · changes if the ticket is moved"
+        },
+        "mode_label": "Action",
+        "mode_add": "Add",
+        "mode_add_channel": "Add to the channel",
+        "mode_add_hint": "Reads everything, the staff's internal notes included",
+        "mode_add_dm": "Add by DM",
+        "mode_add_dm_hint": "Talks with the member and the staff, does not see the channel",
+        "mode_remove": "Remove",
+        "nothing_selected": "Select at least one member or role.",
+        "choice_title": "Add them where?",
+        "choice_description": "{who} can join this ticket in two ways.",
+        "via_channel": "In the channel",
+        "via_channel_hint": "Sees the whole channel, internal notes included. Their messages are sent to the member.",
+        "via_dm": "By DM",
+        "via_dm_hint": "Gets the conversation in their DMs and answers there. Sees neither the channel nor the notes.",
+        "already": {
+          "owner": "{who} opened this ticket.",
+          "manual": "{who} was already added by hand.",
+          "manual_role": "{who} already has access through the role {role}, added by hand.",
+          "category": "{who} already has access: their role {role} is staff of the category.",
+          "category_role": "The role {who} already has access: it is staff of the category.",
+          "admin": "{who} already has access: they are a server administrator.",
+          "dm": "{who} already follows this conversation by DM."
+        },
+        "cannot_remove": {
+          "owner": "{who} opened this ticket and cannot be removed from it.",
+          "manual_role": "{who} has access through the role {role}. Remove that role from the ticket.",
+          "category": "{who} has access through the role {role}, staff of the category. That access is set in the category's configuration.",
+          "category_role": "The role {who} is staff of the category. That access is set in the category's configuration.",
+          "admin": "{who} is a server administrator and sees every channel.",
+          "absent": "{who} is not in this ticket."
+        },
+        "dm": {
+          "only_modmail": "People can only be added by DM in a ticket by DM.",
+          "role": "A role cannot be added by DM: {who}.",
+          "bot": "A bot cannot be added by DM: {who}.",
+          "left": "{who} is not on this server.",
+          "closed": "{who} could not be added: their DMs are closed.",
+          "full": "At most {max} people can follow a conversation by DM."
+        },
+        "elsewhere_title": "From {server}",
+        "elsewhere_hint": "Usernames or IDs, separated by spaces. Add them by DM.",
+        "elsewhere": "{who} is not on this server and would not see the channel. Choose to add them by DM.",
+        "unknown": "`{who}` was not found on the members' server. Use their exact username or their ID."
       },
       "staff_thread": {
         "name": "staff-{number}",
@@ -4273,9 +4665,6 @@
         "cannot_edit_channel": "Moddy could not edit the ticket channel. Check its permissions.",
         "cannot_move_channel": "Moddy can't move the ticket to the category **{category}**. Discord requires Manage Channels on the ticket channel and on the destination category: allow Moddy's role in that category's permissions (View Channel, Manage Channels).",
         "invalid_name": "That name cannot be used for a channel.",
-        "already_participant": "They already have access to this ticket.",
-        "not_a_participant": "They were not added to this ticket.",
-        "cannot_remove_owner": "The member who opened the ticket cannot be removed from it. Close the ticket instead.",
         "cannot_create_thread": "Moddy could not create the staff thread. Private threads require permission to create them in this channel.",
         "use_close_request": "You cannot close this ticket. Use **Request closure** to ask the team to.",
         "panel_limit": "This server has reached its limit of `{max}` ticket panels.",
@@ -4293,7 +4682,7 @@
       },
       "buttons": {
         "label": "Buttons under the message",
-        "hint": "Unselect one to keep it as a command only",
+        "hint": "Unselected actions go in the “…” menu",
         "close_hint": "Close the ticket",
         "claim_hint": "Take the ticket in charge, or release it",
         "escalate_hint": "Restrict the ticket to the responsibles",
@@ -4321,7 +4710,7 @@
         "card_title": "This ticket looks finished",
         "card_description": "The conversation reads like it has wrapped up. If everything is sorted, mark this ticket as resolved — otherwise keep it open and nobody will be asked again for a while.",
         "resolve": "Mark as resolved",
-        "keep_open": "Not yet",
+        "keep_open": "Continue the conversation",
         "dismissed": "{user} chose to keep this ticket open."
       },
       "rating": {
@@ -4351,28 +4740,27 @@
       },
       "settings": {
         "title": "Ticket settings",
-        "description": "What applies to every ticket on the server, whatever their category. Each feature can be switched off on its own.",
+        "description": "What applies to every ticket of the server.",
         "button": "Settings",
-        "edit": "Edit",
-        "modal_title": "Ticket settings",
-        "on": "on",
-        "off": "off",
-        "switches_label": "Features",
-        "switches_hint": "Uncheck to switch off entirely",
+        "on": "On",
+        "off": "Off",
         "transcripts_enabled_label": "Transcripts",
         "transcripts_enabled_hint": "Archive the conversation when a ticket closes",
         "closure_detection_enabled_label": "Closure detection",
         "closure_detection_enabled_hint": "Offer to close when the conversation looks finished",
         "rating_enabled_label": "Ratings",
         "rating_enabled_hint": "Ask the member to rate how they were looked after",
-        "retention_label": "Retention",
-        "retention_hint": "Days before transcripts are deleted, 0 = forever (max {max})",
-        "retention_forever": "forever",
+        "retention_label": "Transcript retention",
+        "retention_hint": "Between 1 and {max} days, or 0 to keep them forever",
+        "retention_forever": "kept forever",
         "log_label": "Ticket log channel",
         "log_hint": "A card is posted there on every closure, with the transcript link and the rating",
         "log_placeholder": "Pick a channel",
         "keep_channel_on_close_label": "Keep the channel after closing",
-        "keep_channel_on_close_hint": "The channel stays open, locked, with Reopen and Delete on the card"
+        "keep_channel_on_close_hint": "The channel stays open, locked, with Reopen and Delete on the card",
+        "retention_days": "Number of days",
+        "retention_value": "kept {days} day(s)",
+        "retention_button": "Retention"
       },
       "stats": {
         "team_title": "Ticket handling",
@@ -4405,6 +4793,157 @@
       "delete": {
         "pending_title": "Deleting",
         "pending_description": "The channel and its conversation are being deleted."
+      },
+      "modmail": {
+        "participants_warning": "Careful: they will also read the staff's internal notes, and what they write in the channel is sent to the member by DM.",
+        "owner_left": "{user} (`{name}`) is no longer on the server. The conversation goes on for as long as Moddy can send them direct messages; close the ticket if it is no longer needed.",
+        "default_open_message": "Explain your request here, with screenshots if they help. The team answers you in this conversation.",
+        "too_big": "File too large to be copied:",
+        "forwarded": "-# Forwarded message",
+        "reply_unknown": "an earlier message",
+        "deleted": "Message deleted by the member",
+        "announce": {
+          "default_title": "Contact the team",
+          "default_description": "Write to the team by direct message, through Moddy. You can also message Moddy directly.",
+          "button": "Message the team"
+        },
+        "started": {
+          "title": "Check your DMs",
+          "description": "Moddy sent you a direct message to start the conversation.",
+          "go": "Open the conversation"
+        },
+        "picker": {
+          "title": "Contact a server",
+          "server_description": "Which server do you want to write to? Your messages will be passed on to its team.",
+          "server_placeholder": "Select a server",
+          "too_many": "Only the first `{max}` servers are shown. For another one, use its own contact message.",
+          "category_description": "What is your message to {server} about? The messages you write here will be passed on to its team.",
+          "confirm_description": "Do you want to write to the team of {server}? The messages you write here will be passed on to them.",
+          "category_placeholder": "Select a topic",
+          "contact": "Message the team",
+          "other_server": "Another server"
+        },
+        "conversations": {
+          "title": "Which conversation?",
+          "description": "You have several open conversations. Choose the one your messages are for, or reply directly to a message from one of them.",
+          "selected": "Your messages go to the selected conversation. Change it here at any time.",
+          "placeholder": "Select a conversation"
+        },
+        "opening": {
+          "title": "Opening the conversation",
+          "description": "Moddy is letting the team of {server} know."
+        },
+        "opened": {
+          "dm_title": "Conversation open",
+          "dm_description": "You are writing to the team of {server} · ticket `#{number}` · `{category}`",
+          "footer": "Everything you write here is passed on to the team, edits and deletions included."
+        },
+        "claim": {
+          "dm_title": "Your request is being handled",
+          "dm_description": "{staff} is taking care of your conversation with {server}."
+        },
+        "escalate": {
+          "dm_title": "Your request was escalated",
+          "dm_description": "{staff} passed your conversation with {server} on to a manager."
+        },
+        "move": {
+          "dm_title": "Your request changed category",
+          "dm_description": "{staff} moved your conversation with {server} to the category `{category}`."
+        },
+        "close_offer": {
+          "dm_title": "Close this ticket?",
+          "dm_description": "{staff} suggests closing your ticket with {server}. If everything is settled, close it; otherwise, continue the conversation."
+        },
+        "staff_card": {
+          "title": "Modmail #{number}",
+          "created": "**Account created** {date}",
+          "joined": "**Joined the server** {date}",
+          "help": "Messages in this channel are sent to the member by DM, with your username.\nStart a message with `//` for an internal note: it is not sent. Nothing written in the staff thread is sent either.",
+          "server": "**Writing from** `{server}`"
+        },
+        "errors": {
+          "already_open": "You already have an open conversation with **{server}**. Close it before opening another one.",
+          "already_open_member": "This member already has another open conversation. This one cannot be reopened until the other is closed.",
+          "inactive": "This server cannot be contacted by direct message for now.",
+          "dm_closed": "Moddy cannot message you. Allow direct messages from this server (server menu → Privacy Settings), then try again.",
+          "closed": "This conversation is closed. Write a message here to start another one.",
+          "not_in": "You are no longer part of this conversation."
+        },
+        "problems": {
+          "not_sent": "This message could not be fully passed on to the team. Try again in a moment.",
+          "unsupported": "This kind of message cannot be passed on to the team.",
+          "dm_closed": "The member did not get this message: their DMs are closed or they blocked Moddy.",
+          "not_sent_staff": "The member did not get this message in full. Try again in a moment.",
+          "unsupported_staff": "This kind of message cannot be sent to the member.",
+          "opening_dm_closed": "The member did not get the opening confirmation: their DMs are closed or they blocked Moddy.",
+          "participant_missed": "{who} did not receive this message by DM.",
+          "read_only": "You can read this conversation, but no longer write in it."
+        },
+        "config": {
+          "name": "Tickets by DM",
+          "option": "Members write to Moddy by direct message",
+          "subtitle": "A member writes to Moddy by direct message, your staff answers from a channel.",
+          "enable": "Turn on",
+          "modal_title": "Contact message",
+          "channel_title": "Channel",
+          "contact_line": "Contact message in {channel}",
+          "channel_hint": "Optional: posts a button there to write to the team. Empty: no message.",
+          "no_webhook": "Give Moddy the **Manage Webhooks** permission in this category to show members' messages with their name and avatar.",
+          "open_hint": "What the member reads by DM when it opens",
+          "delete_title": "Delete tickets by DM?",
+          "delete_description": "Members will no longer be able to write to Moddy to open a ticket. The categories and the contact message will be lost.\nClose the open tickets first: Moddy will no longer be able to manage them.",
+          "delete_confirm": "Delete everything",
+          "delete_done": "Tickets by DM deleted"
+        },
+        "invited": {
+          "dm_title": "You were added to a conversation",
+          "dm_description": "{staff} added you to the conversation between {who} and the team of {server}. The next messages arrive here, and what you write here is passed on to everyone."
+        },
+        "joined": {
+          "dm_title": "Someone joined the conversation",
+          "dm_description": "{staff} added {who} to your conversation with {server}. They receive the next messages."
+        },
+        "left": {
+          "dm_title": "Someone left the conversation",
+          "dm_description": "{who} is no longer part of your conversation with {server}."
+        },
+        "removed": {
+          "dm_title": "You were removed from the conversation",
+          "dm_description": "The team of {server} removed you from the conversation. Your messages are no longer passed on."
+        },
+        "participant_closed": {
+          "dm_title": "Conversation closed",
+          "dm_description": "The conversation with the team of {server} is over. Your messages are no longer passed on."
+        },
+        "participant_reopened": {
+          "dm_title": "Conversation reopened",
+          "dm_description": "The conversation with the team of {server} goes on. What you write here is passed on again."
+        },
+        "leave": {
+          "button": "Leave the conversation",
+          "title": "You left the conversation",
+          "description": "Your messages are no longer passed on to {server}.",
+          "staff": "{user} left the conversation, which they followed by DM."
+        }
+      },
+      "staff_server": {
+        "title": "Staff server",
+        "explanation": "Your members always write to Moddy from this server. Choose where your staff answer them: here, or on another server that has both Moddy and your team.\nYou must be able to manage both servers. Changing it resets the Discord category, the staff roles and the roles to notify of every category.",
+        "here": "This server",
+        "select_label": "Server",
+        "id_label": "Or another server's ID",
+        "id_hint": "Only if it is missing from the list",
+        "gone": "Moddy is no longer on the chosen server. Add it again, or choose another server.",
+        "locked": "You must be able to manage the staff server to change this setting.",
+        "destination_hint": "The Discord category of `{server}` that will hold the channels",
+        "no_category": "This server has no Discord category. Create one, then come back here.",
+        "permissions_description": "The roles of `{server}` that answer this category's tickets. That server's administrators always have access to everything.",
+        "errors": {
+          "invalid_id": "A server ID only contains digits.",
+          "not_there": "Moddy is not on that server. Add it first.",
+          "no_rights": "You need the **Manage Server** permission on the staff server too.",
+          "open_conversations": "Some DM tickets are still open. Close them before changing the staff server."
+        }
       }
     },
     "ai_detector": {
@@ -4564,6 +5103,333 @@
       "reply": {
         "artist_tag": "artist",
         "album_tag": "album"
+      }
+    },
+    "temp_voice": {
+      "name": "Temporary voice channels",
+      "description": "Voice channels created on demand, managed by their owner",
+      "errors": {
+        "title": "Temporary voice",
+        "creator_required": "Pick at least one voice channel members can join to get their own channel.",
+        "creator_type": "A creator channel must be a voice channel.",
+        "category_type": "The destination must be a category.",
+        "logs_type": "The log channel must be a text channel.",
+        "channel_gone": "This channel no longer exists.",
+        "bot_forbidden": "Moddy is missing a permission for this. Check its role and the channel's permissions.",
+        "discord_error": "Discord refused the request. Try again in a moment.",
+        "not_temp_channel": "This is not a temporary voice channel (anymore).",
+        "module_off": "Temporary voice channels are turned off on this server.",
+        "not_owner": "Only the owner and the moderators of this channel can do that.",
+        "action_disabled": "This server turned that action off.",
+        "name_empty": "The name cannot be empty.",
+        "rename_limited": "Discord allows two renames every 10 minutes per channel. Try again in about `{minutes}` min.",
+        "unknown_setting": "That setting does not exist.",
+        "not_a_member": "That person is not on this server.",
+        "target_is_bot": "That is a bot.",
+        "target_is_owner": "That is the owner of the channel.",
+        "target_is_moderator": "That is a voice channel moderator: they cannot be blocked.",
+        "not_in_channel": "That person is not in the channel.",
+        "target_blocked": "That person is blocked from this channel. Unblock them first.",
+        "claim_disabled": "This server does not let members take over a channel.",
+        "owner_present": "The owner is still in the channel.",
+        "claim_not_in_channel": "You have to be in the channel to take it over.",
+        "waiting_room_off": "This server has no waiting rooms.",
+        "busy": "That request is already being handled.",
+        "requester_left": "That person is no longer in the waiting room.",
+        "move_failed": "Could not move that person into the channel.",
+        "limit_not_a_number": "Enter a number, or leave it empty for no limit.",
+        "limit_too_high": "The limit cannot be higher than `{max}` on this server.",
+        "limit_too_low": "A limit of 1 makes no sense: use 2 or more, or no limit."
+      },
+      "panel": {
+        "default_title": "Voice channel",
+        "owner": "Owner",
+        "members": "In the channel",
+        "unlimited": "no limit",
+        "access": "Access",
+        "locked": "locked: invited members only",
+        "open": "open to everyone",
+        "visibility": "Visibility",
+        "hidden": "hidden from the channel list",
+        "visible": "visible",
+        "waiting_room": "Waiting room",
+        "waiting_on": "open: people wait for the owner's approval",
+        "waiting_off": "closed",
+        "access_counts": "Invited `{allowed}` · Blocked `{blocked}`",
+        "owner_away_claim": "The owner is not in the channel. Anyone inside can take it over.",
+        "hint": "Only for the owner and the moderators.",
+        "details": "Details",
+        "created": "Created {when}",
+        "on": "on",
+        "off": "off",
+        "group_people": "People",
+        "group_channel": "Channel",
+        "menu_channel_hint": "Name, limit, access, visibility, settings, waiting room, delete",
+        "menu_people_hint": "Invite, remove, block, access list, transfer"
+      },
+      "buttons": {
+        "rename": "Rename",
+        "limit": "Limit",
+        "lock": "Lock",
+        "unlock": "Unlock",
+        "hide": "Hide",
+        "show": "Show",
+        "settings": "Settings",
+        "invite": "Invite",
+        "kick": "Remove",
+        "block": "Block",
+        "access": "Access list",
+        "transfer": "Transfer",
+        "waiting_open": "Open waiting room",
+        "waiting_close": "Close waiting room",
+        "delete": "Delete",
+        "claim": "Take over"
+      },
+      "modals": {
+        "rename": {
+          "title": "Rename the channel",
+          "label": "New name",
+          "hint": "Discord allows two renames every 10 minutes."
+        },
+        "limit": {
+          "title": "Member limit",
+          "label": "Maximum members",
+          "hint": "A number from 2, or empty / 0 for no limit."
+        }
+      },
+      "pick": {
+        "invite": {
+          "title": "Invite members",
+          "hint": "They can join even when the channel is locked or hidden, and get a message.",
+          "placeholder": "Who do you want to invite?",
+          "done": "Invitations",
+          "how_dm": "invited by private message",
+          "how_channel": "invited here (their DMs are closed)",
+          "how_none": "can join now, but could not be told"
+        },
+        "kick": {
+          "title": "Remove members",
+          "hint": "They are disconnected from the channel and can come back unless it is locked.",
+          "placeholder": "Who do you want to remove?",
+          "done": "Removed from the channel"
+        },
+        "block": {
+          "title": "Block members",
+          "hint": "They are disconnected and can no longer see or join this channel.",
+          "placeholder": "Who do you want to block?",
+          "done": "Blocked"
+        },
+        "transfer": {
+          "title": "Transfer ownership",
+          "hint": "The new owner must be in the channel. You keep your access, but lose the controls.",
+          "placeholder": "Who becomes the owner?",
+          "done": "Ownership transferred"
+        }
+      },
+      "access": {
+        "title": "Access list",
+        "empty": "Nobody is invited or blocked.",
+        "allowed": "Invited",
+        "blocked": "Blocked",
+        "placeholder": "Remove someone from the list…",
+        "kind_allow": "Invited: remove the invitation",
+        "kind_deny": "Blocked: unblock"
+      },
+      "settings": {
+        "title": "Channel settings",
+        "hint": "What members of this channel are allowed to use.",
+        "camera": "Camera and screen share",
+        "activities": "Activities",
+        "soundboard": "Soundboard"
+      },
+      "delete": {
+        "title": "Delete this channel?",
+        "body": "Everyone inside is disconnected and the channel disappears for good.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "done": "Channel deleted",
+        "cancelled": "Nothing was deleted"
+      },
+      "menu": {
+        "kick": "Disconnect someone from the channel",
+        "block": "Stop someone from joining again",
+        "access": "See who is invited or blocked",
+        "limit": "Set how many people fit",
+        "transfer": "Hand the channel to someone else",
+        "waiting_room": "Approve people before they join",
+        "settings": "Camera, activities, soundboard",
+        "delete": "Delete the channel for everyone",
+        "rename": "Change the channel name",
+        "invite": "Invite members, even if it is locked",
+        "lock": "Only invited members can join",
+        "unlock": "Let everyone join again",
+        "hide": "Hide it from the channel list",
+        "show": "Show it in the channel list again"
+      },
+      "request": {
+        "title": "Join request",
+        "body": "{user} wants to join this channel.",
+        "hint": "Waiting in the waiting room · {owner} can accept or refuse.",
+        "accept": "Accept",
+        "deny": "Refuse"
+      },
+      "waiting": {
+        "channel_prefix": "Waiting · "
+      },
+      "invite": {
+        "body_template": "**{inviter}** invited you to join the voice channel **{channel}** on **{server}**.",
+        "join": "Join the channel",
+        "mention": "{user}, {inviter} invited you to this channel."
+      },
+      "logs": {
+        "channel": "Channel",
+        "by": "By",
+        "member": "Member",
+        "on": "enabled",
+        "off": "disabled",
+        "limit_change": "Limit: `{old}` → `{new}`",
+        "how_emptied": "Deleted automatically: nobody was left in it.",
+        "how_manual": "Deleted by hand.",
+        "actions": {
+          "created": "Voice channel created",
+          "deleted": "Voice channel deleted",
+          "emptied": "Empty voice channel removed",
+          "renamed": "Channel renamed",
+          "limit": "Member limit changed",
+          "locked": "Channel locked",
+          "unlocked": "Channel unlocked",
+          "hidden": "Channel hidden",
+          "shown": "Channel shown",
+          "feature": "Channel setting changed",
+          "waiting_open": "Waiting room opened",
+          "waiting_close": "Waiting room closed",
+          "invited": "Member invited",
+          "access_removed": "Invitation withdrawn",
+          "kicked": "Member removed from the channel",
+          "blocked": "Member blocked",
+          "unblocked": "Member unblocked",
+          "transferred": "Ownership transferred",
+          "claimed": "Channel taken over",
+          "waiting_accepted": "Waiting room: member let in",
+          "waiting_denied": "Waiting room: member turned away"
+        }
+      },
+      "config": {
+        "title": "Temporary voice channels",
+        "description": "Members join a creator channel and get a voice channel of their own, with a control panel in its chat. It disappears once it is empty.",
+        "creators": {
+          "section_title": "Creator channels",
+          "section_description": "Joining one of these voice channels creates a channel for the member (up to {max}). Required.",
+          "placeholder": "Choose the creator channels…"
+        },
+        "category": {
+          "section_title": "Destination category",
+          "section_description": "Where the new channels are placed. Empty: under the creator channel.",
+          "placeholder": "Choose a category (optional)…"
+        },
+        "naming": {
+          "section_title": "Name and limits",
+          "section_description": "How a new channel is named and how many people it takes.",
+          "template_line": "Name: `{template}` → `{example}`",
+          "limits_line": "Starting limit: `{default}` · Highest an owner may set: `{max}`",
+          "unlimited": "none",
+          "edit_template": "Name",
+          "edit_limits": "Limits",
+          "locked": "Start locked"
+        },
+        "actions": {
+          "section_title": "Panel actions",
+          "section_description": "What an owner may do from the panel. Unchecked actions do not appear.",
+          "placeholder": "Choose the available actions…",
+          "names": {
+            "rename": "Rename",
+            "limit": "Member limit",
+            "lock": "Lock / unlock",
+            "hide": "Hide / show",
+            "settings": "Settings",
+            "invite": "Invite",
+            "kick": "Remove members",
+            "block": "Block members",
+            "access": "Access list",
+            "transfer": "Transfer ownership",
+            "waiting_room": "Waiting room",
+            "delete": "Delete the channel"
+          }
+        },
+        "moderators": {
+          "section_title": "Moderator roles",
+          "section_description": "They can use the panel of every temporary channel and join locked or hidden ones (up to {max}).",
+          "placeholder": "Choose roles (optional)…"
+        },
+        "buttons": {
+          "advanced": "Advanced"
+        },
+        "modals": {
+          "template": {
+            "title": "Channel name",
+            "help": "Placeholders: `{user}` the member's display name, `{username}` their username, `{count}` the number of temporary channels.",
+            "label": "Name template",
+            "hint": "Example: Salon de {user}"
+          },
+          "limits": {
+            "title": "Member limits",
+            "default_label": "Starting limit",
+            "default_hint": "0 = no limit, otherwise 2 or more.",
+            "max_label": "Highest limit an owner may set",
+            "max_hint": "From 2 to {max}."
+          }
+        },
+        "advanced": {
+          "title": "Temporary voice channels · Advanced",
+          "delay": {
+            "section_title": "Empty channel lifetime",
+            "section_description": "How long an empty channel stays before it is deleted. Survives bot restarts.",
+            "placeholder": "Choose a delay…",
+            "options": {
+              "0": "Immediately",
+              "30": "After 30 seconds",
+              "60": "After 1 minute",
+              "300": "After 5 minutes",
+              "600": "After 10 minutes",
+              "1800": "After 30 minutes",
+              "3600": "After 1 hour"
+            }
+          },
+          "per_user": {
+            "section_title": "Channels per member",
+            "section_description": "How many channels one member may own at once. Joining a creator again takes them to their channel.",
+            "placeholder": "Choose a number…",
+            "option": "{count} at a time"
+          },
+          "owner_left": {
+            "section_title": "When the owner leaves",
+            "section_description": "What happens to a channel that still has people in it.",
+            "placeholder": "Choose a behavior…",
+            "options": {
+              "claim": "Anyone inside can take it over",
+              "transfer": "Ownership passes on automatically",
+              "keep": "Nothing changes"
+            }
+          },
+          "waiting": {
+            "section_title": "Waiting room",
+            "section_description": "A voice channel next to the room where people wait for the owner to let them in.",
+            "placeholder": "Choose a mode…",
+            "options": {
+              "off": "No waiting rooms",
+              "optional": "The owner can open one",
+              "auto": "Every channel gets one"
+            }
+          },
+          "logs": {
+            "section_title": "Activity log",
+            "section_description": "Where creations, deletions and changes are posted, and which ones.",
+            "placeholder": "Choose a log channel (optional)…",
+            "lifecycle": "Creations & deletions",
+            "settings": "Settings",
+            "members": "Members"
+          }
+        }
       }
     },
     "levels": {
@@ -4931,6 +5797,922 @@
           "roles": "Roles without earnings"
         }
       }
+    },
+    "sanction_appeals": {
+      "name": "Sanction Appeals",
+      "description": "Let sanctioned members ask for their sanction to be lifted",
+      "types": {
+        "ban": "Ban",
+        "tempban": "Temporary ban",
+        "mute": "Timeout",
+        "warn": "Warning"
+      },
+      "permissions": {
+        "ban_members": "Ban Members",
+        "moderate_members": "Timeout Members"
+      },
+      "config": {
+        "title": "Sanction Appeals",
+        "description": "The DM of a sanction carries an **Appeal** link to the website. The request arrives in a forum, where your team accepts or refuses it.",
+        "forum": {
+          "section_title": "Forum channel",
+          "section_description": "Each appeal is posted there as its own post.",
+          "placeholder": "Choose a forum channel"
+        },
+        "form": {
+          "section_title": "Form",
+          "section_description": "Up to {sections} steps of {questions} questions. The member fills in one page per step on the website.",
+          "edit_placeholder": "Edit a step",
+          "add": "Add a step",
+          "modal_title": "Step {number}",
+          "modal_name": "Step title",
+          "modal_name_description": "Shown at the top of the member's page.",
+          "modal_questions": "Questions",
+          "modal_questions_description": "One per line, {max} at most. Empty it all to remove the step.",
+          "default_title": "Step {number}"
+        },
+        "types": {
+          "section_title": "Appealable sanctions",
+          "section_description": "Only these sanctions offer the appeal link.",
+          "placeholder": "Choose the sanctions"
+        },
+        "reviewer_roles": {
+          "section_title": "Roles allowed to decide",
+          "section_description": "Besides members who can ban ({max} at most).",
+          "placeholder": "Choose roles"
+        },
+        "ping_roles": {
+          "section_title": "Roles to ping",
+          "section_description": "Pinged on each new appeal ({max} at most).",
+          "placeholder": "Choose roles"
+        }
+      },
+      "errors": {
+        "title": "Appeal unavailable",
+        "forum_required": "Choose the forum channel that will receive appeals.",
+        "form_required": "Add at least one step with a question.",
+        "too_many_sections": "The form holds {max} steps at most.",
+        "too_many_roles": "{max} roles at most.",
+        "forum_not_found": "That forum channel can't be found.",
+        "forum_type": "Appeals need a forum channel.",
+        "moderate_members": "To appeal timeouts, Moddy needs the **Timeout Members** permission.",
+        "unavailable": "Appeals are unavailable right now. Try again later.",
+        "inactive": "This server no longer takes sanction appeals.",
+        "case_not_found": "That case can't be found, or it isn't yours.",
+        "already_pending": "Your appeal is already sent; the team hasn't answered yet.",
+        "not_appealable": "This server takes no appeal for this kind of sanction.",
+        "sanction_over": "That sanction is no longer in force.",
+        "forum_unavailable": "The server's appeal channel is no longer available.",
+        "post_failed": "The request could not be posted. Try again in a moment.",
+        "not_reviewer": "You need Ban Members or an allowed role to decide an appeal.",
+        "appeal_not_found": "That appeal can't be found.",
+        "already_decided": "That appeal has already been decided.",
+        "missing_permission": "I lack the **{permission}** permission to lift this sanction. The appeal stays pending.",
+        "lift_failed": "Discord refused to lift the sanction. The appeal stays pending.",
+        "too_soon": "A new request is not possible yet.",
+        "form_changed": "The form changed in the meantime. Reload the page.",
+        "invalid_answers": "Every question needs an answer."
+      },
+      "card": {
+        "title": "Sanction appeal",
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Member",
+          "name": "Name",
+          "id": "ID",
+          "type": "Sanction",
+          "case": "Case",
+          "date": "Sanctioned on",
+          "moderator": "Moderator",
+          "reason": "Reason",
+          "status": "Status",
+          "decided_by": "Decided by",
+          "decided_at": "Decided on",
+          "decision_reason": "Refusal reason",
+          "next_appeal": "New appeal possible on"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted, sanction lifted",
+          "refused": "Refused"
+        },
+        "no_reason": "No reason given",
+        "footer": "The answers are below. Discuss them in this post.",
+        "thread_name": "Appeal {reference} · {name}",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_reason": "Refuse with a reason",
+        "undelivered": "The member could not be told by DM. The decision shows on their appeal page, and an e-mail goes to the address of their account if they signed in there.",
+        "undelivered_invite": "Invite to pass on (single use, 7 days): {url}"
+      },
+      "dm": {
+        "button": "Appeal",
+        "appeal_again": "Appeal again",
+        "accepted_title": "Your appeal is accepted",
+        "accepted_body": "The team lifted your sanction.",
+        "refused_title": "Your appeal is refused",
+        "refused_body": "The team is keeping your sanction.",
+        "reminder_title": "You can appeal again",
+        "reminder_body": "The one-month wait is over.",
+        "rejoin": "Rejoin the server",
+        "open_page": "See my request"
+      },
+      "refuse_modal": {
+        "title": "Refuse the appeal",
+        "label": "Refusal reason",
+        "description": "The member will read it."
+      }
+    },
+    "recruitment": {
+      "name": "Recruitment",
+      "description": "Let members apply to your staff positions",
+      "errors": {
+        "title": "Recruitment",
+        "unavailable": "Recruitment is unavailable right now, try again in a moment.",
+        "inactive": "Recruitment is not active on this server.",
+        "closed": "Applications for this position are closed.",
+        "already_pending": "You already have a pending application for this position.",
+        "form_changed": "The form has changed, reload the page before sending.",
+        "invalid_answers": "Some answers are missing or invalid.",
+        "forum_unavailable": "The forum of this position cannot be found, tell the server team.",
+        "not_member": "You need to be a member of the server to apply.",
+        "application_not_found": "This application no longer exists.",
+        "not_reviewer": "Only the recruiters of this position can handle this application.",
+        "already_decided": "This application has already been handled.",
+        "role_unavailable": "I cannot give the role set for this position: check that it exists, sits below my role and that I have Manage Roles. The application is still pending.",
+        "member_left": "This member has left the server: the application cannot be accepted.",
+        "role_refused": "Discord refused to give the role. The application is still pending.",
+        "not_admin": "Reserved for members who manage the server or its recruitment.",
+        "too_many_positions": "{max} positions at most.",
+        "image_url": "The picture must be a link starting with `https://`.",
+        "forum_missing": "The position {position} is open without a forum.",
+        "form_missing": "The position {position} is open without any question.",
+        "channel_not_found": "The announcement channel cannot be found.",
+        "channel_type": "The announcement needs a text or announcement channel.",
+        "forum_not_found": "The forum of {position} cannot be found.",
+        "forum_type": "The channel of {position} must be a forum.",
+        "manage_roles": "I need Manage Roles to give a role to accepted candidates.",
+        "everyone_role": "@everyone cannot be picked as a role.",
+        "name_required": "The position needs a name.",
+        "places_number": "The number of places must be a number.",
+        "open_forum_missing": "Choose the forum before opening this position.",
+        "open_form_missing": "Add at least one question before opening this position.",
+        "choices_required": "A choice question needs at least two choices, one per line.",
+        "question_required": "The question is empty.",
+        "requirements_unmet": "You do not meet all the conditions of this position.",
+        "confirmation_missing": "Tick all the required conditions before sending.",
+        "self": "You cannot decide your own application.",
+        "not_pending": "You have no pending application for this position.",
+        "grade_unavailable": "The planned rank is no longer available. The application stays pending.",
+        "staff_role_above_you": "You can only pick a role below yours, with Manage Roles.",
+        "closing_date": "Unreadable or past date. Example: `31/01/2027 18:00`.",
+        "condition_value": "This value is not valid.",
+        "role_too_high": "The planned role is above mine. The application stays pending.",
+        "role_missing": "The planned role no longer exists. The application stays pending.",
+        "missing_manage_roles": "I need the Manage Roles permission.",
+        "target_owner": "The server owner cannot be given a position.",
+        "target_bot": "A bot cannot be given a position.",
+        "reason_required": "This server requires a reason.",
+        "number_bounds": "Write two numbers in order, for example `13 - 99`. One is enough: `13 -`.",
+        "scale_steps": "A scale goes up to a number between 3 and 10.",
+        "min_length": "The number of characters must be a number."
+      },
+      "panel": {
+        "default_title": "We are recruiting",
+        "default_description": "Pick the position you want to send your application.",
+        "placeholder": "Choose a position",
+        "apply": "Apply",
+        "closed": "Closed",
+        "nothing_open": "No position is open at the moment.",
+        "places": "Places: {count}",
+        "conditions": "Requirements",
+        "link_hint": "This link is in your name: sign in with this Discord account. The answer reaches you by direct message.",
+        "open_form": "Fill in my application",
+        "closes": "Closes {date}",
+        "blocked": "You do not meet all the conditions to apply yet.",
+        "steps": "{count} steps",
+        "steps_one": "{count} step",
+        "questions": "{count} questions",
+        "questions_one": "{count} question",
+        "requirements": "{count} conditions",
+        "requirements_one": "{count} condition",
+        "to_confirm": "To confirm on the form"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Candidate",
+          "name": "Name",
+          "id": "ID",
+          "position": "Position",
+          "received": "Received",
+          "status": "Status",
+          "decided_by": "Handled by",
+          "decided_at": "Handled on",
+          "decision_reason": "Reason",
+          "server": "Server",
+          "steps": "Steps",
+          "questions": "Questions",
+          "places": "Places"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted",
+          "refused": "Refused",
+          "expired": "Expired",
+          "withdrawn": "Withdrawn by the applicant"
+        },
+        "title": "Application",
+        "footer": "The answers are below.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "dashboard": "Open on the dashboard",
+        "undelivered": "The candidate did not receive the direct message.",
+        "thread_name": "{name} · {position}",
+        "by": "by {user} {date}"
+      },
+      "dm": {
+        "accepted_title": "Application accepted",
+        "refused_title": "Application refused",
+        "open_page": "View my application",
+        "expired_title": "Application closed",
+        "expired_body": "It went unanswered for too long."
+      },
+      "answers": {
+        "yes": "Yes",
+        "no": "No",
+        "format_date": "%Y-%m-%d",
+        "format_time": "%H:%M",
+        "format_datetime": "%Y-%m-%d %H:%M",
+        "none": "No answer"
+      },
+      "decision_modal": {
+        "accept_title": "Accept the application",
+        "refuse_title": "Refuse the application",
+        "label": "Reason (optional)",
+        "description": "The candidate receives it with the decision."
+      },
+      "config": {
+        "title": "Recruitment",
+        "description": "Your positions and the announcement listing them.",
+        "channel": {
+          "title": "Announcement",
+          "description": "The channel where open positions are listed.",
+          "placeholder": "Announcement channel"
+        },
+        "positions": {
+          "title": "Positions",
+          "description": "Up to {max} positions, each with its form, forum and roles.",
+          "placeholder": "Open a position",
+          "empty": "No position yet."
+        },
+        "admin_roles": {
+          "title": "Administrator roles",
+          "description": "Every right on recruitment, through `/recruitment` (up to {max} roles).",
+          "placeholder": "Administrator roles"
+        },
+        "retention": {
+          "title": "Retention",
+          "description": "Handled applications are then deleted. The forum posts stay.",
+          "days": "{count} days",
+          "forever": "Forever"
+        },
+        "forum": {
+          "title": "Application forum",
+          "description": "Each application opens a post there.",
+          "placeholder": "Forum"
+        },
+        "reviewer_roles": {
+          "title": "Recruiters",
+          "description": "They accept or refuse the applications of this position (up to {max} roles).",
+          "placeholder": "Recruiter roles"
+        },
+        "ping_roles": {
+          "title": "Roles to mention",
+          "description": "Mentioned on each new application (up to {max}).",
+          "placeholder": "Roles to mention"
+        },
+        "accepted_role": {
+          "title": "Role given when accepted",
+          "description": "Optional. My role must be above it.",
+          "placeholder": "No role"
+        },
+        "buttons": {
+          "announcement": "Customize announcement",
+          "texts": "Button texts",
+          "add_position": "New position",
+          "edit": "Edit",
+          "form": "Form",
+          "open": "Open",
+          "close": "Close",
+          "up": "Move up",
+          "down": "Move down",
+          "hide": "Hide",
+          "show": "Show",
+          "delete": "Delete",
+          "add_section": "New step",
+          "add_question": "New question",
+          "edit_section": "Title and description",
+          "settings": "Settings",
+          "make_indicative": "Make indicative",
+          "make_blocking": "Make blocking",
+          "add_custom": "Condition to tick"
+        },
+        "status": {
+          "open": "Open",
+          "closed": "Closed",
+          "hidden": "Hidden"
+        },
+        "fields": {
+          "status": "Status",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Places",
+          "questions": "Questions",
+          "type": "Answer type",
+          "required": "Required",
+          "choices": "Choices",
+          "closes_at": "Automatic closing",
+          "auto_close": "Close when every place is taken",
+          "min_length": "Minimum length",
+          "picks": "Choices to tick",
+          "scale_labels": "Ends"
+        },
+        "none": "None",
+        "yes": "Yes",
+        "no": "No",
+        "optional": "optional",
+        "problems": {
+          "forum_missing": "Choose a forum to be able to open this position.",
+          "form_missing": "Add a question to be able to open this position."
+        },
+        "delete": {
+          "title": "Delete this position?",
+          "description": "**{position}** and its form will be deleted. Applications already received are kept."
+        },
+        "form": {
+          "title": "Form",
+          "description": "This is what the candidate goes through, in order.",
+          "count": "questions: {count}",
+          "placeholder": "Open a step",
+          "step": "Step {index}",
+          "empty": "No question. Pick a type of answer to add the first one."
+        },
+        "section": {
+          "placeholder": "Open a question",
+          "empty": "No question. Pick a type of answer to add one.",
+          "add": "Add a question"
+        },
+        "types": {
+          "text": "Text",
+          "number": "Number",
+          "choice": "Choice",
+          "yes_no": "Yes or no",
+          "date": "Date",
+          "scale": "Scale",
+          "link": "Link"
+        },
+        "styles": {
+          "buttons": "One button per position",
+          "select": "A selection menu"
+        },
+        "modals": {
+          "announcement": "Recruitment announcement",
+          "texts": "Button texts",
+          "new_position": "New position",
+          "edit_position": "Edit the position",
+          "new_section": "New step",
+          "edit_section": "Edit the step",
+          "title": "Title",
+          "panel_description": "Announcement text",
+          "color": "Colour",
+          "image": "Picture",
+          "image_description": "https link of a picture, or empty.",
+          "style": "How to pick",
+          "button_label": "Button text (one open position)",
+          "placeholder": "Menu text",
+          "name": "Position name",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Number of places",
+          "places_description": "Empty to not show it.",
+          "section_title": "Step title",
+          "section_description": "Step description",
+          "question": "Question",
+          "required": "Answer required",
+          "choices": "Choices",
+          "choices_description": "One per line, from 2 to 10.",
+          "closes_at": "Automatic closing",
+          "closes_at_description": "DD/MM/YYYY HH:MM, UTC. Empty: no date.",
+          "auto_close": "Close once places are filled",
+          "auto_close_description": "Based on the number of accepted applications.",
+          "help": "Help under the question",
+          "condition_text": "Condition",
+          "condition_text_description": "The applicant ticks a box to confirm it.",
+          "amount": "Minimum duration",
+          "unit": "Unit",
+          "value_level": "Minimum level",
+          "value_balance": "Minimum amount",
+          "value_invites": "Minimum invited members",
+          "value_no_sanction": "Days without sanction (0 = ever)",
+          "value_cooldown": "Days after a refusal",
+          "roles": "Roles (any of them)",
+          "strict": "Blocking",
+          "strict_description": "Cannot be sent without meeting it.",
+          "format_text": "Length",
+          "format_choice": "Number of answers",
+          "format_date": "What is asked",
+          "bounds": "Limits",
+          "bounds_description": "The lowest and the highest: 13 - 99. Empty: no limit.",
+          "steps": "Highest rating",
+          "steps_description": "From 3 to 10. The rating starts at 1.",
+          "min_length": "Minimum length",
+          "min_length_description": "Number of characters. Empty: no minimum."
+        },
+        "settings": {
+          "title": "Settings"
+        },
+        "pending": {
+          "title": "Unanswered applications",
+          "description": "Closed after this delay, and the applicant is told.",
+          "never": "Never"
+        },
+        "parts": {
+          "presentation": "Overview",
+          "conditions": "Conditions",
+          "form": "Form",
+          "applications": "Applications"
+        },
+        "no_limit": "No number of places",
+        "no_forum": "No forum chosen",
+        "no_description": "No description",
+        "no_closing": "No date",
+        "conditions_intro": "What it takes to apply. Moddy checks some, the candidate ticks the others.",
+        "pick_condition": "Open a condition",
+        "add_condition": "Add a condition checked by Moddy",
+        "blocking": "Blocking",
+        "indicative": "Indicative",
+        "blocking_help": "The application cannot be sent without meeting it.",
+        "indicative_help": "The application is sent anyway; recruiters see whether it is met.",
+        "unavailable": {
+          "module_off": "Module off: not verified",
+          "no_tag": "The server has no tag: not verified",
+          "not_tracked": "Invites not tracked: not verified"
+        },
+        "condition_types": {
+          "custom": "Custom condition",
+          "level": "Level",
+          "balance": "Money",
+          "server_days": "Time on the server",
+          "account_days": "Account age",
+          "role": "Required role",
+          "not_role": "Excluded role",
+          "no_sanction": "No sanction",
+          "invites": "Invites",
+          "boosting": "Server boost",
+          "server_tag": "Server tag",
+          "altguard": "Verified by AltGuard",
+          "cooldown": "Delay after a refusal"
+        },
+        "units": {
+          "days": "Days",
+          "months": "Months",
+          "years": "Years"
+        },
+        "grade": {
+          "title": "Rank given on acceptance",
+          "description": "Optional. It replaces the role above.",
+          "none": "No rank"
+        },
+        "type_help": {
+          "text": "A short or a long answer",
+          "number": "An age, a number of hours…",
+          "choice": "One or several answers from a list",
+          "yes_no": "Two buttons, nothing to type",
+          "date": "A date, a time or both",
+          "scale": "A rating, up to 10 at most",
+          "link": "The address of a page or a document"
+        },
+        "formats": {
+          "long": "Long text",
+          "short": "Short text",
+          "single": "One choice",
+          "multiple": "Several choices",
+          "date": "Date",
+          "time": "Time",
+          "datetime": "Date and time"
+        },
+        "conditions_checked": {
+          "title": "Checked by Moddy",
+          "empty": "None."
+        },
+        "conditions_ticked": {
+          "title": "Ticked by the candidate",
+          "empty": "None. Write your own: “I have read the rules”, “I am over 16”…"
+        },
+        "first_step": "Your application"
+      },
+      "duration": {
+        "days_one": "{count} day",
+        "days_other": "{count} days",
+        "months_one": "{count} month",
+        "months_other": "{count} months",
+        "years_one": "{count} year",
+        "years_other": "{count} years"
+      },
+      "conditions": {
+        "level": "Level {count} or higher",
+        "balance": "At least {amount}",
+        "coins": "coins",
+        "server_days": "On the server for {time}",
+        "account_days": "Discord account at least {time} old",
+        "role": "Have the role {roles}",
+        "not_role": "Not have the role {roles}",
+        "no_sanction": "No sanction in the last {time}",
+        "no_sanction_ever": "No sanction on this server",
+        "invites": "At least {count} invited members still here",
+        "boosting": "Be boosting the server",
+        "server_tag": "Wear the server tag",
+        "altguard": "Account verified by AltGuard",
+        "cooldown": "No refusal for this position in the last {time}",
+        "current": "currently {value}",
+        "confirmed": "Confirmed by the applicant",
+        "not_confirmed": "Not ticked",
+        "unknown": "Not verified",
+        "optional": "not blocking"
+      }
+    },
+    "staff": {
+      "name": "Staff team",
+      "description": "Staff hierarchy, ranks, absences and recruitment",
+      "error_title": "Not possible",
+      "errors": {
+        "self": "You can't do this to yourself.",
+        "target_owner": "The server owner can't be changed.",
+        "target_bot": "A bot can't be on the team.",
+        "not_manager": "You don't manage this post.",
+        "not_in_team": "This person doesn't hold that post.",
+        "already_has_post": "This person already has a rank in this ladder.",
+        "no_higher": "There is no higher rank.",
+        "no_lower": "There is no lower rank.",
+        "wrong_direction": "That rank goes the wrong way.",
+        "grade_not_found": "This rank no longer exists.",
+        "role_missing": "The role of this rank was deleted.",
+        "role_too_high": "The role is above Moddy's. Move Moddy's role up.",
+        "missing_manage_roles": "Moddy is missing the Manage Roles permission.",
+        "reason_required": "This server requires a reason.",
+        "inactive": "This feature is not enabled on this server.",
+        "not_member": "This person is no longer in the server.",
+        "role_refused": "Discord refused the role change. Nothing was changed.",
+        "unavailable": "Temporarily unavailable. Try again.",
+        "absence_invalid_dates": "Invalid dates. Write DD/MM/YYYY, ending after the start.",
+        "absence_too_long": "This absence is longer than allowed.",
+        "absence_overlap": "You already have an absence on these dates.",
+        "absence_not_found": "This absence no longer exists.",
+        "already_decided": "This request was already handled.",
+        "staff_cycle": "Two ladders manage each other.",
+        "staff_too_deep": "The hierarchy is deeper than 8 levels.",
+        "staff_unknown_manager": "The managing rank does not exist.",
+        "staff_unknown_pole": "This department does not exist.",
+        "staff_duplicate_role": "A role can only be used by one rank.",
+        "staff_role_not_found": "This role no longer exists.",
+        "staff_role_everyone": "The @everyone role can't be used.",
+        "staff_role_managed": "This role is managed by an integration.",
+        "staff_channel_required": "Pick a channel for absence requests first.",
+        "staff_role_above_you": "You need Manage Roles and a role above the ones concerned.",
+        "limits": "Limit reached: 10 departments, 30 ladders, 50 ranks.",
+        "name_required": "Enter a name.",
+        "max_days": "Enter a number of days between 0 and 365."
+      },
+      "fields": {
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rank",
+        "pole": "Department",
+        "by": "By",
+        "reason": "Reason",
+        "period": "Period",
+        "status": "Status",
+        "answer": "Answer",
+        "current": "Current",
+        "change": "Change",
+        "common": "Shared role",
+        "old_rank": "Previous rank",
+        "new_rank": "New rank",
+        "absence": "Absence"
+      },
+      "announce": {
+        "hired": "Welcome to the team",
+        "post_added": "New post",
+        "promoted": "Promotion"
+      },
+      "log": {
+        "hired": "Joined the team",
+        "post_added": "Post added",
+        "promoted": "Promotion",
+        "demoted": "Demotion",
+        "post_removed": "Post removed",
+        "dismissed": "Removed from the team"
+      },
+      "done": {
+        "hired": "The member joined the team.",
+        "post_added": "Post added.",
+        "promoted": "Promotion done.",
+        "demoted": "Demotion done.",
+        "post_removed": "Post removed.",
+        "dismissed": "The member is no longer on the team.",
+        "absence_pending": "Request sent.",
+        "absence_approved": "Absence recorded.",
+        "absence_refused": "Request refused.",
+        "absence_cancelled": "Absence cancelled."
+      },
+      "dm": {
+        "hired": "You're joining the team",
+        "post_added": "You have a new post",
+        "promoted": "You've been promoted",
+        "demoted": "You've been demoted",
+        "post_removed": "A post was taken away from you",
+        "dismissed": "You're no longer part of the team",
+        "absence_approved": "Your absence is approved",
+        "absence_refused": "Your absence is refused"
+      },
+      "rank": {
+        "title": "Change the rank",
+        "hint": "Pick a role: Moddy works out whether it is a promotion, a demotion or a new post. The current role takes the post away.",
+        "pick_role": "Pick a role",
+        "not_a_rank": "{role} is not a rank of the hierarchy.",
+        "givable": "Ranks you can give: {roles}",
+        "removal": "{role} removed",
+        "dismiss": "Remove from the team",
+        "no_post": "No post",
+        "confirm": "Confirm",
+        "confirm_title": "Confirm the change",
+        "reason_hint": "Kept in the member's history."
+      },
+      "absence": {
+        "card_title": "Absence",
+        "title": "Your absences",
+        "none": "No absence planned.",
+        "period": "From {start} to {end}",
+        "status": {
+          "pending": "Pending",
+          "approved": "Accepted",
+          "refused": "Refused",
+          "cancelled": "Cancelled",
+          "ended": "Ended"
+        },
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_title": "Refuse the absence",
+        "refuse_hint": "Sent to the member.",
+        "new": "Declare an absence",
+        "cancel": "Cancel",
+        "start": "Start",
+        "end": "End",
+        "date_hint": "DD/MM/YYYY",
+        "start_hint": "Leave empty for today.",
+        "end_hint": "Last day away, included.",
+        "reason_hint": "Shown in the absence channel."
+      },
+      "team": {
+        "title": "The team",
+        "count": "Members: {count}",
+        "pick_member": "See someone's profile",
+        "absents": "Away",
+        "no_absent": "Nobody is away.",
+        "back": "The team",
+        "previous": "Previous",
+        "next": "Next",
+        "member_title": "Profile",
+        "history": "History",
+        "no_history": "No change recorded."
+      },
+      "config": {
+        "open": "Open",
+        "edit": "Edit",
+        "on": "Enabled",
+        "off": "Disabled",
+        "yes": "yes",
+        "no": "no",
+        "home": {
+          "description": "Organise your staff. Each feature works on its own.",
+          "needs_hierarchy": "Add a rank first",
+          "hierarchy_state": "Ladders: {ladders} · Ranks: {grades}",
+          "hierarchy_empty": "No rank yet",
+          "recruitment_state": "Positions: {total} · Open: {open}",
+          "recruitment_empty": "No position yet",
+          "common_state": "Roles: {count}"
+        },
+        "hierarchy": {
+          "title": "Hierarchy",
+          "description": "Ranks, and who manages whom.",
+          "role_too_high": "Above Moddy, cannot be given: {roles}",
+          "help": "On a card, the rank above is the next promotion. A line goes from the rank that manages to the ones it manages.",
+          "empty": "Pick all your staff roles at once. Moddy puts them in the order of the server, then you adjust.",
+          "edit": "Edit a rank",
+          "pick_grade": "Pick a rank",
+          "next_page": "More ranks",
+          "add": "Add ranks",
+          "pick_roles": "Pick one or more roles",
+          "missing_role": "Deleted role",
+          "pick_again": "This role no longer exists",
+          "too_high": "Above Moddy's role",
+          "empty_pole": "No rank",
+          "dashboard": "Edit on the dashboard"
+        },
+        "ladder": {
+          "no_pole": "No department",
+          "new_pole": "New department",
+          "rename_pole": "Rename department",
+          "pole_name": "Department name"
+        },
+        "grade": {
+          "next": "Next promotion",
+          "no_next": "None, it is the highest",
+          "manager": "Managed by",
+          "no_manager": "Administrators only",
+          "whole_card": "Applies to the whole card.",
+          "pole_roles": "Roles shared by the department",
+          "pole_roles_note": "Given to everyone in the department, removed when they leave it.",
+          "pole": "Department",
+          "change_role": "Pick another role",
+          "remove": "Remove this rank"
+        },
+        "ranks": {
+          "title": "Ranks",
+          "description": "Promote and demote with /rank and /derank.",
+          "enabled": "Enabled",
+          "notify": "DM the member",
+          "reason": "Reason required",
+          "announce": "Announcement channel (arrivals and promotions)",
+          "log": "Log channel (every change)"
+        },
+        "absences": {
+          "title": "Absences",
+          "description": "Declare and approve time off with /absence.",
+          "enabled": "Enabled",
+          "approval": "Approval needed",
+          "managers": "Mention managers",
+          "channel": "Request channel",
+          "role": "Role held while away",
+          "max": "Longest absence",
+          "max_modal": "Maximum days (0: no limit)",
+          "days": "Days: {count}",
+          "no_limit": "No limit"
+        },
+        "recruitment": {
+          "title": "Recruitment",
+          "description": "Open positions and applications."
+        },
+        "common": {
+          "title": "Shared roles",
+          "description": "Given to everyone in a department or in the team, and taken back when they leave.",
+          "team": "The whole team",
+          "no_pole": "No department. Create one from a rank of the hierarchy: it will have its shared role here."
+        }
+      }
+    },
+    "surveillance": {
+      "name": "Surveillance",
+      "description": "Watch one member's activity for a limited time",
+      "config": {
+        "title": "Surveillance",
+        "description": "Follow one member with `/surveillance open`: either a role is pinged on their server logs, or everything they do is written in a forum post.",
+        "forum": {
+          "title": "Forum",
+          "description": "One post per watched member. Keep it for the staff only.",
+          "placeholder": "Choose a forum"
+        },
+        "staff_roles": {
+          "title": "Allowed roles",
+          "description": "May use /surveillance, besides members with Manage Server.",
+          "placeholder": "Manage Server only"
+        },
+        "max_duration": {
+          "title": "Maximum duration",
+          "description": "A surveillance ends by itself at the latest after this time."
+        },
+        "retention": {
+          "title": "Retention after the end",
+          "description": "Then the surveillance and its forum post are deleted."
+        },
+        "days": "{days} days",
+        "privacy_notice": "You are responsible for the personal data collected: only watch a member for a specific, legitimate reason.",
+        "ping_roles": {
+          "title": "Roles to ping",
+          "description": "Needed to ping on the server logs (Logs module), optional in a forum.",
+          "placeholder": "No ping"
+        }
+      },
+      "errors": {
+        "title": "Surveillance",
+        "nothing_set": "Choose a forum or a role to ping.",
+        "too_many_roles": "{max} roles at most.",
+        "forum_type": "Choose a forum channel.",
+        "role_not_found": "This role cannot be pinged.",
+        "staff_only": "Only the staff roles of the surveillance, or members with Manage Server.",
+        "bot": "A bot cannot be watched.",
+        "self": "You cannot watch yourself.",
+        "duration": "Give a duration in days or weeks (`7d`, `2w`), {max} days at most.",
+        "nothing_usable": "Nothing to watch with: configure a forum, or a role to ping with the Logs module.",
+        "module_off": "The Surveillance module is paused or not configured.",
+        "already_watched": "This member is already watched.",
+        "too_many": "{max} surveillances at once at most.",
+        "no_action": "Choose at least one action.",
+        "no_ping_role": "No role to ping is configured.",
+        "logs_needed": "The server logs record none of these actions.",
+        "no_forum": "No surveillance forum is configured.",
+        "post_failed": "Discord refused the post in <#{channel}>. Check Moddy's permissions there.",
+        "expired": "This setup has expired: run `/surveillance open` again.",
+        "not_watched": "This member is not watched.",
+        "already_paused": "The surveillance is already paused.",
+        "not_paused": "The surveillance is not paused.",
+        "role_not_pingable": "{role} is not mentionable: make it mentionable so the ping works.",
+        "hierarchy": "You cannot watch the server owner, nor a member whose role is at or above yours."
+      },
+      "setup": {
+        "title": "New surveillance",
+        "days": "{days} days",
+        "mode": "How to be told",
+        "modes": {
+          "ping": "Ping on the server logs",
+          "ping_description": "The role is pinged on each log about the member",
+          "forum": "A forum post",
+          "forum_description": "One post for this member, with everything they do"
+        },
+        "forum_only": "A forum post for this member. Ping on the logs needs a role to ping and logs that record these actions.",
+        "forum_only_no_logs": "A forum post for this member. The server logs are not configured, so this is the only way.",
+        "actions": "Actions",
+        "ping_note": "{roles}: pinged on the server logs that record these actions.",
+        "ping": "Ping",
+        "ping_no": "No ping",
+        "ping_yes": "Ping {roles} on each message",
+        "start": "Start watching",
+        "cancelled": "Surveillance cancelled."
+      },
+      "started": {
+        "title": "Surveillance started",
+        "body": "{user} is watched until {date}."
+      },
+      "mode_line": {
+        "ping": "Ping on the server logs",
+        "forum": "Forum post, no ping",
+        "forum_ping": "Forum post, with ping"
+      },
+      "post": {
+        "title": "Member under surveillance",
+        "member": "Member",
+        "opened_by": "Opened by",
+        "reason": "Reason",
+        "actions": "Actions",
+        "ends": "Ends"
+      },
+      "status": {
+        "paused": "Surveillance paused by {moderator}.",
+        "resumed": "Surveillance resumed by {moderator}.",
+        "ended": "Surveillance ended by {moderator}.",
+        "ended_auto": "Surveillance ended: its duration is over."
+      },
+      "tags": {
+        "active": "Active",
+        "paused": "Paused",
+        "ended": "Ended"
+      },
+      "list": {
+        "title": "Watched members",
+        "empty": "Nobody is watched.",
+        "ends": "ends {date}"
+      },
+      "actions": {
+        "messages_sent": "Messages sent",
+        "messages_edited": "Messages edited",
+        "messages_deleted": "Messages deleted",
+        "reactions": "Reactions",
+        "voice": "Voice channels",
+        "roles": "Roles",
+        "profile": "Nickname and avatar",
+        "arrivals": "Joins and leaves",
+        "sanctions": "Sanctions",
+        "commands": "Commands used",
+        "messages_published": "Messages published",
+        "channels": "Channels",
+        "threads": "Threads",
+        "role_management": "Role management",
+        "server_settings": "Server settings",
+        "invites": "Invites",
+        "expressions": "Emojis, stickers and sounds",
+        "events": "Events and stages",
+        "polls": "Polls",
+        "integrations": "Webhooks and apps",
+        "automod_rules": "AutoMod rules",
+        "cases": "Cases and reports",
+        "all": "All actions"
+      },
+      "events": {
+        "message_send": "A message was sent",
+        "reaction_add": "A reaction was added",
+        "reaction_remove": "A reaction was removed"
+      }
     }
   },
   "languages": {
@@ -5196,6 +6978,20 @@
           "reload": "{app} will re-read its modules for server {guild}."
         }
       },
+      "join": {
+        "title": "Joined",
+        "title_error": "Cannot join",
+        "usage": "**Usage:** `d.join <voice channel link>`",
+        "not_voice": "That is not a voice channel Moddy can see.",
+        "no_permission": "Moddy cannot connect to {channel}: it needs View Channel and Connect.",
+        "description": "Moddy joined {channel}, muted and deafened. It counts as a regular member for temporary voice. `d.leave` takes it out."
+      },
+      "leave": {
+        "title": "Disconnected",
+        "title_error": "Not connected",
+        "not_connected": "Moddy is not in a voice channel on this server.",
+        "description": "Moddy left {channel}."
+      },
       "vault": {
         "disabled": {
           "title": "Message vault off",
@@ -5271,6 +7067,41 @@
       }
     },
     "team": {
+      "page": {
+        "title_self": "Your public page",
+        "visible": "Visible to everyone. The banner is the Discord profile one.",
+        "name": "Displayed name",
+        "bio": "Text",
+        "links": "Links",
+        "none": "None",
+        "edit": "Edit",
+        "view": "View the page",
+        "denied": "Only team members have a page, and everyone edits only their own.",
+        "modal_title": "My moddy.app page",
+        "address": {
+          "label": "Page address",
+          "description": "What follows moddy.app/team/: letters, digits, - and _."
+        },
+        "name_field": {
+          "label": "Displayed name",
+          "description": "Empty: your Discord name."
+        },
+        "bio_field": {
+          "label": "Text",
+          "description": "A few lines about you. Discord markdown works."
+        },
+        "links_field": {
+          "label": "Links",
+          "description": "One per line: Name | https://... (5 at most)."
+        },
+        "rejected_title": "Some of it was not saved",
+        "errors": {
+          "slug_invalid": "Address refused: 2 to 32 characters among a-z, 0-9, - and _.",
+          "slug_taken": "The address {address} is already taken.",
+          "link_invalid": "Links refused (an https:// address is expected): {lines}.",
+          "too_many_links": "Only the first {max} links are kept."
+        }
+      },
       "server_notfound_title": "Server Not Found",
       "server_notfound": "Moddy is not in a server with id {id}.",
       "user_notfound_title": "User Not Found",
@@ -5375,13 +7206,33 @@
         "roles": {
           "developer": "developer",
           "manager": "manager",
+          "admin": "admin",
+          "team_manager": "team manager",
+          "community_manager": "community manager",
           "member": "member",
           "support": "support agent",
-          "moderator": "moderator",
-          "admin": "administrator"
+          "moderator": "moderator"
         },
         "authorized": "Moddy team are authorized to take action on your server.",
         "prevent": "This message was sent to prevent identity theft."
+      },
+      "help": {
+        "title": "Your tools",
+        "roles": "Your roles",
+        "commands": "Commands",
+        "dev": "Development",
+        "mention": "Also works in a message: {bot} user @someone",
+        "lines": {
+          "user": "everything about a person: subscription, moderation, badges",
+          "server": "everything about a server: access, moderation, invite",
+          "find": "paste an id, the right card opens",
+          "send": "write to a person, a server or a group",
+          "site": "banners and redirects of moddy.app",
+          "automod": "automod labeling queue, quotas and learning",
+          "flex": "show that you are in the team",
+          "help": "this card",
+          "members": "who does what in the team"
+        }
       },
       "role": {
         "title": "Moddy Team roles",
@@ -5435,7 +7286,7 @@
         "failed_title": "Could not change the access",
         "guild_only": "This command is used in a server channel.",
         "not_yours": "You must have access to this channel yourself to open it to the team.",
-        "no_role": "No {name} role here. Create it first: `/staff server`, then Access.",
+        "no_role": "No {name} role here. Create it first: `/team server`, then Access.",
         "no_permission": "Moddy does not have `Manage Permissions` on {channel}.",
         "role_too_high": "{role} sits above Moddy's role: it cannot edit it.",
         "moddy_cannot_see": "Moddy cannot see {channel} itself: Discord forbids granting an access it does not hold."
@@ -5450,7 +7301,7 @@
         "nothing_picked": "No permission selected.",
         "failed_title": "Request not possible",
         "no_role_title": "No Moddy Team role",
-        "no_role": "This server has no {name} role. Create it before asking for permissions: `/staff server`, then Access.",
+        "no_role": "This server has no {name} role. Create it before asking for permissions: `/team server`, then Access.",
         "cannot_edit": "Moddy cannot edit {role}: the role sits above its own, or it is missing the permission to manage roles.",
         "bot_missing": "Moddy does not hold these permissions itself and therefore cannot grant them: {permissions}",
         "guild_only": "Run this command in the server concerned, with an administrator there to answer it.",
@@ -5482,7 +7333,7 @@
         "opened_hint": "Visible to the server's administrators and to {role}.",
         "open_channel": "Open the channel",
         "role_created": "The {role} role did not exist: it has just been created.",
-        "not_linked": "The role is not bound to the *Moddy Team* linked role yet: nobody holds it until an administrator adds the requirement. Run `/staff server` (Access) for the steps."
+        "not_linked": "The role is not bound to the *Moddy Team* linked role yet: nobody holds it until an administrator adds the requirement. Run `/team server` (Access) for the steps."
       },
       "config": {
         "title": "Server configuration",
@@ -5492,24 +7343,6 @@
         "not_staff": "<:error:1519790252594827264> Only the Moddy team can open this panel.",
         "failed_title": "Cannot open the panel",
         "guild_only": "Use this command in a channel of a server Moddy is in."
-      },
-      "help": {
-        "title": "Your tools",
-        "roles": "Your roles",
-        "commands": "Commands",
-        "dev": "Development",
-        "mention": "Also works in a message: {bot} user @someone",
-        "lines": {
-          "user": "everything about a person: subscription, moderation, badges",
-          "server": "everything about a server: access, moderation, invite",
-          "find": "paste an id, the right card opens",
-          "send": "write to a person, a server or a group",
-          "site": "banners and redirects of moddy.app",
-          "automod": "automod labeling queue, quotas and learning",
-          "team": "who does what in the team",
-          "flex": "show that you are in the team",
-          "help": "this card"
-        }
       }
     },
     "mod": {
@@ -5580,7 +7413,10 @@
           "sanction_added": "Sanction added: **{action}**",
           "sanction_revoked": "Sanction revoked",
           "sanction_expired": "Sanction expired: **{action}**",
-          "status_change": "Status: `{frm}` → `{to}` (`{trigger}`)"
+          "status_change": "Status: {frm} → {to}",
+          "comment": "Comment",
+          "note": "Internal note",
+          "evidence": "Evidence"
         },
         "create_title": "Open Moderation Case",
         "create_hint": "Select a case type and a first sanction.",
@@ -5699,10 +7535,9 @@
         "no_role": "No role in the team.",
         "applies": "Saved as soon as you choose. With no role left, the person leaves the team.",
         "admin_hint": "Member of the Discord app's developer team: every right, always. It is changed in the Discord developer portal.",
-        "dev": "Developer commands",
-        "dev_hint": "Choose what this person may run. Nothing is given by default.",
-        "dev_warning": "Commands marked with this symbol give full control of the bot or its data.",
-        "dev_placeholder": "Choose the commands…"
+        "dev_warning": "Permissions with this symbol give full control of the bot or its data.",
+        "perms_placeholder": "Permissions: {role}",
+        "no_permission": "No permission."
       },
       "badge": {
         "removed_title": "Badge Removed",
@@ -5714,6 +7549,24 @@
         "import_bad_json": "Invalid JSON — expected an array of entries.",
         "import_summary": "{ok} ok, {err} error(s)",
         "import_title": "Badge Import",
+        "panel_title": "User badges",
+        "panel_hint": "What is selected is what the user has. Staff badges are automatic.",
+        "placeholder": "No badge",
+        "orgs_label": "Organisations",
+        "orgs_button": "Edit",
+        "orgs_description": "Names separated by commas.",
+        "no_org": "No organisation",
+        "names": {
+          "verified": "Verified",
+          "verified_org": "Verified organisation",
+          "org_member": "Organisation member",
+          "user": "User",
+          "partner": "Partner",
+          "contributor": "Contributor",
+          "max": "Max",
+          "bughunter": "Bug hunter",
+          "manage_legacy": "ManageLegacy"
+        },
         "import_too_big": "File too large: 1 MB at most.",
         "import_errors": {
           "entry": "this is not a valid entry",
@@ -5821,6 +7674,22 @@
           "resolved": "Resolved",
           "custom": "Custom"
         }
+      },
+      "privacy": {
+        "title": "Personal data",
+        "intro": "The person gets the files by direct message. If their direct messages are closed, you get them here to pass on.",
+        "choice_title": "What should be deleted?",
+        "altguard": "The person will have to pass the AltGuard verification again on every server where they had passed it.",
+        "identity": "This is permanent. Check that the request really comes from the owner of this account.",
+        "exporting": "Preparing the data…",
+        "exported": "Data ready",
+        "erased": "Data deleted",
+        "sent": "The person got the files by direct message.",
+        "not_sent": "The direct message could not be sent: pass on the files below.",
+        "pending": "Not deleted yet: {categories}. Moddy carries on by itself and will send the person the files once everything is deleted.",
+        "handover_title": "File to pass on",
+        "handover": "Pass it on to this person only, without opening it, then delete your copy.",
+        "is_bot": "A bot has no personal data."
       }
     },
     "notif": {
@@ -5935,7 +7804,7 @@
         },
         "how": {
           "title": "Who to write to?",
-          "description": "Run `/staff send` again and fill in a single field:\n\n- `user`: a person, in private\n- `server`: a server, by name or id\n- `group`: a whole group, confirmed before sending",
+          "description": "Run `/team send` again and fill in a single field:\n\n- `user`: a person, in private\n- `server`: a server, by name or id\n- `group`: a whole group, confirmed before sending",
           "several": "One recipient at a time: fill in `user`, `server` or `group`, not several."
         },
         "groups": {
@@ -5968,7 +7837,7 @@
     },
     "hub": {
       "back": "Back",
-      "here_only": "Some actions only work from inside this server. Run `/staff server` there to see them.",
+      "here_only": "Some actions only work from inside this server. Run `/team server` there to see them.",
       "several": {
         "title": "Several servers found",
         "description": "{count} servers match {name}. Pick the right one.",
@@ -5983,7 +7852,7 @@
       },
       "find": {
         "title": "Find anything",
-        "description": "Run `/staff find` with an id: the right card opens by itself.\n\n- User or server\n- Moderation case or Moddy sanction\n- Notification or report\n- AltGuard refusal\n- Inter-server message\n- Error code",
+        "description": "Run `/team find` with an id: the right card opens by itself.\n\n- User or server\n- Moderation case or Moddy sanction\n- Notification or report\n- AltGuard refusal\n- Inter-server message\n- Error code",
         "nothing_title": "Nothing found",
         "nothing": "Nothing matches {id}. Check that it was copied in full."
       },
@@ -6023,6 +7892,9 @@
         },
         "staff": {
           "label": "Team"
+        },
+        "privacy": {
+          "label": "Privacy"
         }
       },
       "actions": {
@@ -6105,14 +7977,6 @@
         "server_altguard_off": {
           "label": "Undo AltGuard",
           "hint": "Asks a person to verify again."
-        },
-        "badge_add": {
-          "label": "Give a badge",
-          "hint": "Verified, organization, or member of an organization."
-        },
-        "badge_remove": {
-          "label": "Remove a badge",
-          "hint": "The badge goes away at once."
         },
         "badge_import": {
           "label": "Import a list",
@@ -6255,6 +8119,18 @@
         },
         "automod_term": {
           "label": "Forget a word"
+        },
+        "badges": {
+          "label": "Badges",
+          "hint": "Pick the badges this person has."
+        },
+        "user_privacy": {
+          "label": "Personal data",
+          "hint": "Download or delete their data, at their request."
+        },
+        "team_page": {
+          "label": "My page",
+          "hint": "Your page on moddy.app/team."
         }
       },
       "options": {
@@ -6307,10 +8183,18 @@
         "monthly": "Monthly",
         "yearly": "Yearly",
         "Manager": "Manager",
-        "Developer": "Developer",
         "Moderator": "Moderator",
         "Support": "Support",
-        "Communication": "Communication"
+        "Communication": "Communication",
+        "Dev": "Developer",
+        "Product_Manager": "Product Manager",
+        "Team_Manager": "Team Manager",
+        "Community_Manager": "Community Manager",
+        "Tester": "Tester",
+        "Docs": "Documentation",
+        "Compliance": "Compliance",
+        "Recruit": "Recruit",
+        "Team": "Team"
       }
     },
     "roles": {
@@ -6321,10 +8205,6 @@
       "manager": {
         "name": "Manager",
         "summary": "Everything except the developer commands."
-      },
-      "developer": {
-        "name": "Developer",
-        "summary": "The developer commands picked for this person."
       },
       "moderator": {
         "name": "Moderator",
@@ -6337,25 +8217,79 @@
       "communication": {
         "name": "Communication",
         "summary": "Messages, website, servers to reach out to."
+      },
+      "dev": {
+        "name": "Developer",
+        "summary": "The code and the bot, one permission at a time."
+      },
+      "team_manager": {
+        "name": "Team Manager",
+        "summary": "Leads moderation and support."
+      },
+      "community_manager": {
+        "name": "Community Manager",
+        "summary": "Leads communication."
+      },
+      "product_manager": {
+        "name": "Product Manager",
+        "summary": "A badge only: opens nothing."
+      },
+      "tester": {
+        "name": "Tester",
+        "summary": "A badge only: opens nothing."
+      },
+      "docs": {
+        "name": "Documentation",
+        "summary": "A badge only: opens nothing."
+      },
+      "compliance": {
+        "name": "Compliance",
+        "summary": "A badge only: opens nothing."
+      },
+      "recruit": {
+        "name": "Recruit",
+        "summary": "A badge only: opens nothing."
+      },
+      "team": {
+        "name": "Team",
+        "summary": "A badge only: opens nothing."
       }
     },
     "permissions": {
-      "dev_announcements": "Follow the announcements in a server",
-      "dev_bumpscan": "Look for servers that bump",
-      "dev_cogs": "See, turn off or on a part of the bot",
-      "dev_emoji": "Preview or replace an emoji of the bot",
-      "dev_error": "Read the details of an error",
-      "dev_eval": "Run Python code inside the bot",
-      "dev_minibots": "Health of the mini-bots, restart them",
-      "dev_official": "Mark a server as official",
-      "dev_presence": "Change the bot's status",
-      "dev_reload": "Reload the code of a part of the bot",
-      "dev_servers": "List every server",
-      "dev_shutdown": "Shut the bot down",
-      "dev_sql": "Read and change the database",
-      "dev_stats": "See the technical statistics",
-      "dev_sync": "Sync the slash commands again",
-      "dev_vault": "Erase or block the message history"
+      "dev_code": "Run code inside the bot",
+      "dev_database": "Read and change the database",
+      "dev_vault": "Erase or block the message history",
+      "dev_deploy": "Update the running bot",
+      "dev_power": "Shut the bot down",
+      "dev_monitoring": "See errors and statistics",
+      "dev_servers": "Manage the servers the bot is on",
+      "dev_minibots": "Manage the mini-bots",
+      "dev_appearance": "Manage status, emojis and announcements",
+      "privacy_manage": "Handle personal data requests",
+      "case_create": "Create cases",
+      "case_view": "Open a case",
+      "case_list": "List cases",
+      "case_edit": "Edit cases",
+      "case_close": "Close and reopen cases",
+      "case_note": "Comment on cases",
+      "case_sanction": "Add and revoke sanctions",
+      "global_sanction": "Sanction across Moddy",
+      "global_enforcement": "Stop a sanction countdown",
+      "altguard_manage": "Manage AltGuard verifications",
+      "interserver_info": "See inter-server messages",
+      "interserver_delete": "Delete inter-server messages",
+      "notif_review": "Review notification reports",
+      "notif_lookup": "Look up a notification",
+      "automod_label": "Label automod decisions",
+      "user_lookup": "See account data",
+      "subscription_view": "See subscriptions",
+      "subscription_manage": "Refresh subscriptions",
+      "stripe_manage": "Manage payments",
+      "support_request": "Handle help requests",
+      "broadcast": "Send notifications",
+      "banner_manage": "Manage banners",
+      "redirect_manage": "Manage redirect links",
+      "bump_prospect": "Follow up servers that bump"
     }
   },
   "transcription": {
@@ -6539,8 +8473,12 @@
       "subscription": "Moddy Subscription",
       "stripe": "Stripe",
       "minibots": "Moddy",
+      "temp_voice": "Temporary voice",
       "levels": "Levels",
-      "economy": "Economy"
+      "economy": "Economy",
+      "backups": "Backups",
+      "privacy": "Personal data",
+      "recruitment": "Recruitment"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -6648,7 +8586,7 @@
     },
     "install": {
       "title": "Welcome to Moddy",
-      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and someone from the team will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nModdy is currently in **beta**, so you may run into bugs. That is expected: tell us with {bug_report} or on the support server, and we will fix them."
+      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and someone from the team will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nFound a bug? Tell us with {bug_report} or on the support server, and we will fix it."
     }
   },
   "support": {
@@ -8313,7 +10251,52 @@
       "mass_gone": "This action is already over.",
       "mass_no_message": "Moddy could not write in this channel, so nothing was started.",
       "mass_owner_only": "Only the server owner can run this mass action.",
-      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once."
+      "mass_role_sensitive": "This role grants moderation or management permissions: only the server owner can give it to many people at once.",
+      "backup_unavailable": "Backups are unavailable right now. Try again in a few minutes.",
+      "backup_no_element": "Pick at least one element this backup contains. Moddy modules are only applied along with everything else.",
+      "backup_limit": "This server already has {max} backups, its maximum. Delete one to create another.",
+      "backup_busy": "A backup of this server is already being made.",
+      "backup_unknown": "No backup matches. Check the code or the link.",
+      "backup_version": "This backup comes from a newer version of Moddy.",
+      "backup_owner_only": "Only the server owner can apply a backup.",
+      "backup_wrong_name": "The name typed is not the server's name: nothing was done.",
+      "backup_changed": "The server has changed in the meantime: nothing was done. Read the new changes, then confirm.",
+      "backup_nothing": "There is nothing to change.",
+      "backup_running": "A backup is already being applied to this server.",
+      "template_unknown": "This Discord template does not exist, or no longer does.",
+      "template_none": "This server has no template.",
+      "too_many_channels": "The server would go over Discord's 500 channels.",
+      "too_many_roles": "The server would go over Discord's 250 roles.",
+      "backup_not_running": "No backup is being applied: it is already over.",
+      "target_administrator": "Discord does not allow timing out an administrator.",
+      "not_banned": "This user is not banned from this server.",
+      "not_timed_out": "This member is not timed out.",
+      "case_unknown": "This case does not exist on this server, or is about someone else.",
+      "no_warning": "There is no active warning to remove.",
+      "no_proof": "There is no proof to handle.",
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "surveillance_staff_only": "Only the staff roles of the surveillance, or members with Manage Server.",
+      "custom_message_unavailable": "Custom messages are not available right now.",
+      "custom_message_channel_type": "I cannot post a message in this kind of channel.",
+      "custom_message_invalid_message": "The message is not valid ({field}).",
+      "custom_message_not_custom": "This message was not posted with `/message` or the dashboard: I cannot edit it.",
+      "custom_message_message_gone": "This message was deleted.",
+      "custom_message_rejected": "Discord refused the message. Check the picture links and the emojis.",
+      "custom_message_press_gone": "This button no longer does anything: the message changed.",
+      "custom_message_press_busy": "Your previous click is still being handled.",
+      "custom_message_press_cooldown": "You just did that. Try again in {seconds} s.",
+      "custom_message_press_role": "Moddy cannot manage this role right now: tell the server's staff.",
+      "custom_message_press_channel": "Moddy cannot write in the planned channel: tell the server's staff.",
+      "custom_message_role_unknown": "A button gives a role that is gone or that nobody can give.",
+      "custom_message_role_sensitive": "The role {role} grants management or moderation permissions: a button cannot give it.",
+      "custom_message_role_author": "You cannot give the role {role} yourself: you need Manage Roles and a higher role.",
+      "custom_message_role_bot": "Moddy cannot give the role {role}: it needs Manage Roles and a role placed above.",
+      "custom_message_effect_channel": "A button writes in a channel where you or Moddy cannot write.",
+      "custom_message_effect_ticket": "A button opens a ticket category that is gone.",
+      "custom_message_webhook_author": "To post under another name, you need Manage Webhooks in this channel.",
+      "custom_message_webhook_bot": "For this message posted under another name, Moddy needs Manage Webhooks in this channel.",
+      "custom_message_webhook_gone": "The webhook of this message was deleted: Discord no longer lets anyone edit it.",
+      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again."
     },
     "slash": {
       "done": "Done",
@@ -8379,6 +10362,9 @@
       },
       "set_state": {
         "description": "Pause or resume the Tickets module once it is configured. For members who manage the server."
+      },
+      "open_modmail": {
+        "description": "Open a conversation by direct message between the requester and the server's team (modmail), in a DM ticket category. A member has only one at a time."
       }
     },
     "welcome_channel": {
@@ -8567,6 +10553,206 @@
       "stop": {
         "description": "Stop a running mass action. What is already done stays in place."
       }
+    },
+    "backups": {
+      "create": {
+        "description": "Save the structure of the server and get a code."
+      },
+      "show": {
+        "description": "Read what a backup or a Discord template contains."
+      },
+      "list": {
+        "description": "List the backups of the server."
+      },
+      "delete": {
+        "description": "Delete a backup of the server."
+      },
+      "preview": {
+        "description": "Compute what applying a backup would change, without changing anything."
+      },
+      "restore": {
+        "description": "Apply a backup to this server (owner only)."
+      },
+      "template": {
+        "description": "Read the state of the server's Discord template."
+      },
+      "template_publish": {
+        "description": "Create or update the server's Discord template."
+      },
+      "template_delete": {
+        "description": "Delete the server's Discord template."
+      },
+      "template_edit": {
+        "description": "Change the name and description of the server's discord.new link."
+      },
+      "stop": {
+        "description": "Stop applying a backup (owner only)."
+      }
+    },
+    "privacy": {
+      "export": {
+        "description": "Download a copy of one's own personal data."
+      },
+      "erase": {
+        "description": "Permanently delete one's own personal data."
+      }
+    },
+    "moderation": {
+      "warn": {
+        "description": "Warn a member: records a case and sends them the sanction message."
+      },
+      "ban": {
+        "description": "Ban a user from the server, permanently or for a time."
+      },
+      "kick": {
+        "description": "Kick a member from the server."
+      },
+      "timeout": {
+        "description": "Time a member out for a while."
+      },
+      "unban": {
+        "description": "Unban a user."
+      },
+      "untimeout": {
+        "description": "Remove a member's timeout."
+      },
+      "unwarn": {
+        "description": "Remove a warning from a member."
+      },
+      "cases_view": {
+        "description": "Browse the server's moderation cases."
+      },
+      "case_comment": {
+        "description": "Add a comment to a case."
+      },
+      "case_proof_add": {
+        "description": "Add a proof to a case."
+      },
+      "case_proof_remove": {
+        "description": "Remove the proofs of a case."
+      },
+      "clean": {
+        "description": "Delete the latest messages of the channel."
+      },
+      "lock": {
+        "description": "Lock a text channel."
+      },
+      "unlock": {
+        "description": "Unlock a channel locked by Moddy."
+      },
+      "slowmode": {
+        "description": "Set the slowmode of a channel."
+      }
+    },
+    "sanction_appeals": {
+      "get_config": {
+        "description": "Read the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Sanction Appeals module configuration (sanction appeals: appeal button, form and decision in a forum; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Sanction Appeals module (sanction appeals: appeal button, form and decision in a forum; always confirmed). For members who manage the server."
+      },
+      "submit": {
+        "description": "Sends the server's team the sanction appeal the member filled in.",
+        "human": "Send the appeal"
+      },
+      "decide": {
+        "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
+        "human": "Decide an appeal"
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Sends the application the member filled in to the server team.",
+        "human": "Send the application"
+      },
+      "decide": {
+        "description": "Accepts or refuses a pending application.",
+        "human": "Handle an application"
+      },
+      "get_config": {
+        "description": "Read the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed): its state, its settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Recruitment module (always confirmed). For members who manage the server."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Withdraw an application"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Promotes, demotes or removes a staff member.",
+        "human": "Change a rank"
+      },
+      "absence": {
+        "description": "Declares an absence for the requester.",
+        "human": "Declare an absence"
+      },
+      "absence_decide": {
+        "description": "Accepts or refuses an absence request.",
+        "human": "Decide an absence"
+      },
+      "absence_cancel": {
+        "description": "Cancels an absence.",
+        "human": "Cancel an absence"
+      },
+      "get_config": {
+        "description": "Read the Staff team module settings (hierarchy, ranks and absences; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Staff team module settings (hierarchy, ranks and absences; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Staff team module (always confirmed). For members who manage the server."
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Start watching a member (staff only).",
+        "human": "Surveillance of <@{user}> started."
+      },
+      "pause": {
+        "description": "Pause the surveillance of a member.",
+        "human": "Surveillance of <@{user}> paused."
+      },
+      "resume": {
+        "description": "Resume the surveillance of a member.",
+        "human": "Surveillance of <@{user}> resumed."
+      },
+      "end": {
+        "description": "End the surveillance of a member.",
+        "human": "Surveillance of <@{user}> ended."
+      },
+      "get_config": {
+        "description": "Read the Surveillance module configuration (forum, pinged role, allowed roles, durations): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Surveillance module configuration (forum, pinged role, allowed roles, durations), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Surveillance module. For members who manage the server."
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Post a message in a channel"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Edit a message already posted"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Do what a button promises"
+      }
     }
   },
   "activity": {
@@ -8608,6 +10794,185 @@
       "stay_days": "Time the member must stay (days)",
       "account_days": "Minimum age of the account (days)",
       "renew_days": "Wait before a new gain (days)"
+    }
+  },
+  "text_commands": {
+    "usage": {
+      "title": "Incorrect syntax",
+      "hint": "Details: {command}",
+      "attachment": "attached file",
+      "missing": "{parameter} is missing.",
+      "missing_file": "Attach a file to your message, or reply to a message that has one.",
+      "too_many": "{value} is one word too many.",
+      "subcommand": "Say what you want to do:",
+      "invalid_user": "{value} is not a member for {parameter}: mention them or give their ID.",
+      "invalid_role": "{value} is not a role for {parameter}: mention it or give its ID.",
+      "invalid_channel": "{value} is not a channel for {parameter}: mention it or give its ID.",
+      "invalid_mentionable": "{value} is neither a member nor a role for {parameter}: mention them or give their ID.",
+      "invalid_integer": "{value} is not a whole number for {parameter}.",
+      "invalid_number": "{value} is not a number for {parameter}.",
+      "invalid_boolean": "{value} is not `yes` or `no` for {parameter}.",
+      "invalid_choice": "{value} is not a possible {parameter}. Choose from: {choices}.",
+      "unknown_user": "No user found for {value}.",
+      "not_a_member": "{value} is not a member of this server.",
+      "unknown_role": "No role found for {value}.",
+      "unknown_channel": "No channel found for {value}.",
+      "wrong_channel_type": "This command does not work on the type of channel {value}.",
+      "out_of_range": "{parameter} must be between {min} and {max}.",
+      "too_small": "{parameter} must be at least {min}.",
+      "too_big": "{parameter} must be at most {max}.",
+      "too_long": "{parameter} is limited to {max} characters.",
+      "too_short": "{parameter} needs at least {min} characters."
+    },
+    "open": {
+      "button": "Open",
+      "form": "This command opens a form. Click to continue.",
+      "private": "The answer is only for you. Click to see it."
+    }
+  },
+  "help": {
+    "title": "Commands",
+    "home": "All commands",
+    "placeholder": "Choose a category",
+    "intro": "{count} commands you can use here, with `/` or with {prefix}.\nDetails of a command: {example}",
+    "intro_dm": "{count} commands you can use in private messages, with `/` or with {prefix}.\nDetails of a command: {example}",
+    "more": "Details of a command: {example}",
+    "categories": {
+      "general": "General",
+      "moderation": "Moderation",
+      "server": "Server",
+      "personal": "Personal",
+      "text": "Text",
+      "media": "Media",
+      "lookup": "Information",
+      "web": "Web and security",
+      "other": "Other"
+    },
+    "command": {
+      "slash": "Slash",
+      "text": "Text",
+      "parameters": "Options",
+      "aliases": "Other names",
+      "permission": "Required permission",
+      "legend": "<required> [optional]. Put quotes around several words, or name an option: name:value",
+      "private": "As text, the answer opens with a button that only you can use."
+    }
+  },
+  "privacy": {
+    "panel": {
+      "title": "Your data",
+      "intro": "Download or delete what Moddy knows about you. For anything else, contact support.",
+      "export": "Download",
+      "erase": "Delete",
+      "support": "Support"
+    },
+    "confirm": {
+      "title": "Delete this data?",
+      "body": "This is permanent. You will get a certificate and a copy by direct message.",
+      "altguard": "You will have to pass the AltGuard verification again on every server where you had passed it.",
+      "kept": "Sanctions, tickets and invoices are kept.",
+      "erase": "Delete permanently",
+      "cancel": "Cancel"
+    },
+    "export": {
+      "title": "Your data",
+      "warning": "This file contains private information: do not share it.",
+      "missing": "No answer from {services}: try again later to get that data too.",
+      "readme": "YOUR MODDY DATA\nDiscord account: {user_id}\nCopy made on: {date}\n\ndata.json contains what the Moddy services keep about you:\n- moddy: the bot\n- dashboard: sessions, chats with Brocoli, linked roles, Lineup\n- altguard: your alternate account check\n\n\"missing_services\" names a service that did not answer, \"incomplete_lists\" the lists too long to be complete.\n\nWhat is not in it:\n- the encrypted history of your messages: it can only be read with the id of each message\n- the AltGuard score and its reasons, the identity of moderators, other people's messages\n- your invoices: they are in your subscription area\n\nFor anything else: {support}\n",
+      "on_request": "You asked the Moddy team for a copy of your data. Here it is."
+    },
+    "erased": {
+      "loading": "Deleting…",
+      "title": "Data deleted",
+      "pending_title": "Deletion in progress",
+      "sent": "Your certificate and your copy are in your direct messages.",
+      "not_sent": "Your direct messages are closed: download the files below now, Moddy keeps no copy of them.",
+      "pending": "Not deleted yet: {categories}. Moddy carries on by itself. Once everything is deleted, you will get a direct message with the certificate and the copy: keep your direct messages open."
+    },
+    "errors": {
+      "refused_title": "Not now",
+      "failed_title": "That did not work",
+      "export_cooldown": "You just asked for your data. Wait `{minutes}` minutes before the next copy.",
+      "export_too_large": "The file is too large for Discord. Contact support to get it another way.",
+      "already_erasing": "A deletion is already in progress.",
+      "activity_cooldown": "You already deleted your levels and money less than `{hours}` hours ago. Nothing was deleted: start again without that line."
+    },
+    "choice": {
+      "title": "Delete your data",
+      "body": "Choose what you want to delete.",
+      "placeholder": "Choose…",
+      "all": "Delete everything",
+      "back": "Back"
+    },
+    "categories": {
+      "reminders": {
+        "label": "Reminders",
+        "description": "Pending and past"
+      },
+      "saved_messages": {
+        "label": "Saved messages",
+        "description": "Your message library"
+      },
+      "activity": {
+        "label": "Levels and money",
+        "description": "You start again from zero on all your servers"
+      },
+      "messages": {
+        "label": "Message history",
+        "description": "The encrypted copy kept for server logs"
+      },
+      "brocoli": {
+        "label": "Chats with Brocoli",
+        "description": "Your exchanges with the assistant"
+      },
+      "lineup": {
+        "label": "Lineup",
+        "description": "Your profile, experiences and posts"
+      },
+      "altguard": {
+        "label": "AltGuard verification",
+        "description": "You will have to verify again on each server"
+      },
+      "notifications": {
+        "label": "Notifications received",
+        "description": "The copy Moddy keeps, not your direct messages"
+      },
+      "support": {
+        "label": "Support exchanges",
+        "description": "Closed requests, forms and ticket reviews"
+      },
+      "preferences": {
+        "label": "Preferences",
+        "description": "Language, theme and timezone"
+      },
+      "dashboard": {
+        "label": "Dashboard sign-in",
+        "description": "Sessions and linked roles: you will be signed out"
+      },
+      "technical": {
+        "label": "Technical data",
+        "description": "Errors and usage statistics"
+      }
+    },
+    "receipt": {
+      "done_title": "Data deleted",
+      "pending_title": "Deletion in progress",
+      "done": "Your request of {date} has been processed. The certificate states what was deleted, what is kept and why, and your remedies.",
+      "pending": "Your request of {date} is partly processed. Not deleted yet: {categories}. You will get another certificate once it is done.",
+      "reference": "Reference: {reference}",
+      "save": "Save these files, then delete this message: otherwise Discord keeps them here.",
+      "delete": "Delete this message"
+    },
+    "certificate": {
+      "lists": "Checked in {service}: {lists}",
+      "vault": "Encrypted history: the decryption keys were destroyed. The messages can no longer be read, not even by Moddy: no copy is possible.",
+      "pending": "NOT DELETED YET\n{categories}\nA service did not answer. Moddy tries again automatically; another certificate will follow.",
+      "copy": "{file}, attached to this certificate.\nSHA-256 fingerprint: {digest}\nModdy keeps no copy of it.",
+      "no_copy": "No copy attached: there was no readable data to hand over, or it was too large for Discord (in that case, contact support).",
+      "copy_readme": "COPY OF THE DELETED DATA\nReference: {reference}\nDiscord account: {user_id}\nDeleted on: {date}\n\ndata.json contains the data as it was just before the deletion.\nA record that was only changed (made anonymous, emptied of your preferences) appears in full.\nIf a service could not confirm, its data may appear before being deleted.\n\"incomplete_lists\" names the lists too long to be copied in full.\nThe AltGuard score and its reasons are not included: giving them would help evade the verification.\n\nSupport: {support}\n",
+      "text": "CERTIFICATE OF DELETION OF PERSONAL DATA\nRegulation (EU) 2016/679 (GDPR), Articles 12 and 17\n\nReference: {reference}\nDiscord account: {user_id}\nRequest received on: {requested}, {channel}\nCertificate issued on: {date}\nData controller: Moddy, hello@moddy.app\n\nDELETED OR MADE ANONYMOUS\n{erased}\n\nA second reading made after the deletion was used to establish this list.\n\n{pending}WHAT IS KEPT, AND WHY\n- Sanctions, evidence and appeals; data used for moderation and security: legitimate interest in protecting servers and preventing sanction evasion (Article 6(1)(f)), and defence of legal claims (Article 17(3)(e)).\n- Tickets, saved roles, orders in progress and a server's decisions: needed by that server (Article 6(1)(f)).\n- Subscription, payments and invoices: legal obligation to keep accounting records (Articles 6(1)(c) and 17(3)(b)).\n- Requests and reports still open: until they are handled.\n- Proof of your consent to AltGuard, 3 years, and the record of this request: obligation to be able to demonstrate compliance (Articles 5(2) and 7(1)).\n- Anything you did not choose to delete.\nYou can object to data kept on the basis of legitimate interest (Article 21) by contacting support.\n\nWHAT THIS CERTIFICATE DOES NOT COVER\n- Messages already posted on Discord, which depend on Discord and on each server.\n- Technical backups, where this data may remain until they expire.\n- Content already sent to a provider named in the privacy policy.\n- Data created after the deletion, if you still use Moddy.\n\nCOPY OF THE DELETED DATA\n{copy}\n\nYOUR REMEDIES\nQuestion or disagreement: hello@moddy.app or {support}\nComplaint (Article 77): CNIL, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, https://www.cnil.fr, or the authority of your country.\nYou can also go to court (Article 79).\n\nIssued automatically. Quote its reference when you write to Moddy.\n",
+      "by_command": "with the /privacy command",
+      "by_staff": "handled by the Moddy team"
     }
   }
 }

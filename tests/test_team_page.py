@@ -1,0 +1,136 @@
+"""/team page: what may be written on a public page, and who may write it."""
+
+import asyncio
+from types import SimpleNamespace
+
+import pytest
+
+from core.teampage import profile as rules
+from staff.commands.team import page
+from utils import staff_permissions
+from utils.i18n import t
+from utils.staff_permissions import StaffPermissionManager
+
+ADMIN, MANAGER, TESTER, SUPPORT, NOBODY = 1, 2, 3, 4, 5
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("Lyven", "lyven"), ("juju_1-x", "juju_1-x"), ("a", None), ("-x", None), ("a b", None),
+    ("member", None), ("index", None), ("a.b", None), ("é" * 3, None), ("x" * 33, None),
+])
+def test_slug(value, expected):
+    assert rules.normalize_slug(value) == expected
+
+
+def test_links_keep_only_https_addresses():
+    parsed = rules.parse_links(
+        "GitHub | https://github.com/x\n\nhttps://www.example.org/a\n"
+        "bad | http://example.org\njs | javascript:alert(1)\nhttps://moddy.app@evil.test/")
+    assert parsed.links == [
+        {"label": "GitHub", "url": "https://github.com/x"},
+        {"label": "example.org", "url": "https://www.example.org/a"},
+    ]
+    assert len(parsed.rejected) == 3 and not parsed.too_many
+    assert rules.parse_links(rules.format_links(parsed.links)).links == parsed.links
+
+
+def test_links_are_limited():
+    parsed = rules.parse_links("\n".join(f"https://a{i}.example.org" for i in range(7)))
+    assert len(parsed.links) == rules.MAX_LINKS and parsed.too_many
+
+
+# --- who may edit, and what gets saved ------------------------------------
+
+class _DB:
+    def __init__(self, roles):
+        self.roles, self.profiles = roles, {}
+
+    async def get_staff_permissions(self, user_id):
+        return {"roles": self.roles.get(user_id, []), "role_permissions": {}, "denied_commands": []}
+
+    async def get_all_staff_members(self):
+        return [{"user_id": uid} for uid in self.roles]
+
+    async def get_staff_profile(self, user_id):
+        return self.profiles.get(user_id)
+
+    async def get_staff_profile_slug_owner(self, slug):
+        return next((uid for uid, p in self.profiles.items() if p["slug"] == slug), None)
+
+    async def save_staff_profile(self, user_id, **fields):
+        self.profiles[user_id] = fields
+
+
+@pytest.fixture
+def bot(monkeypatch):
+    roles = {ADMIN: ["Admin"], MANAGER: ["Manager"], TESTER: ["Tester"], SUPPORT: ["Support"]}
+    users = {uid: SimpleNamespace(id=uid, name=f"user{uid}", display_name=f"User {uid}")
+             for uid in (*roles, NOBODY)}
+    fake = SimpleNamespace(db=_DB(roles), is_developer=lambda _: False, get_user=users.get)
+    monkeypatch.setattr(staff_permissions, "staff_permissions", StaffPermissionManager(fake))
+    return fake
+
+
+@pytest.mark.parametrize("modifier, target, allowed", [
+    (SUPPORT, SUPPORT, True),
+    (SUPPORT, TESTER, False),     # nobody edits another's page
+    (MANAGER, TESTER, False),
+    (ADMIN, MANAGER, False),
+    (MANAGER, MANAGER, True),
+    (NOBODY, NOBODY, False),      # not in the team: no page
+])
+def test_who_may_edit(bot, modifier, target, allowed):
+    assert run(page.can_edit(bot, modifier, target)) is allowed
+
+
+def _save(bot, **values):
+    fields = {"address": "", "name": "", "bio": "", "links": "", **values}
+    return [key for key, _ in run(page.save_page(bot, SUPPORT, SUPPORT, username="user4", **fields))]
+
+
+def test_saving_a_page(bot):
+    assert _save(bot, address="Lyven", name=" Lyven ", bio="Hello",
+                 links="https://example.org") == []
+    saved = bot.db.profiles[SUPPORT]
+    assert (saved["slug"], saved["display_name"], saved["bio"]) == ("lyven", "Lyven", "Hello")
+    # The username as address is the default: nothing to store.
+    assert _save(bot, address="user4") == []
+    assert bot.db.profiles[SUPPORT]["slug"] is None
+
+
+def test_an_address_cannot_be_taken_from_someone(bot):
+    bot.db.profiles[ADMIN] = {"slug": "boss"}
+    assert _save(bot, address="boss") == ["slug_taken"]
+    assert _save(bot, address="user1") == ["slug_taken"]  # their username
+    assert _save(bot, address="a b") == ["slug_invalid"]
+    assert bot.db.profiles[SUPPORT]["slug"] is None
+
+
+def test_refused_links_do_not_erase_the_stored_ones(bot):
+    _save(bot, links="https://example.org")
+    assert _save(bot, links="http://example.org", bio="new") == ["link_invalid"]
+    saved = bot.db.profiles[SUPPORT]
+    assert saved["bio"] == "new" and saved["links"][0]["url"] == "https://example.org"
+
+
+@pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])
+def test_card_and_modal_are_translated(locale):
+    user = SimpleNamespace(id=SUPPORT, name="user4", display_name="User 4")
+    profile = {"slug": "lyven", "bio": "Hi @everyone",
+               "links": [{"label": "Site", "url": "https://example.org"}]}
+
+    async def build():
+        return (page.StaffPageCard(user, profile, modifier_id=SUPPORT, locale=locale),
+                page.StaffPageModal(user, profile, modifier_id=SUPPORT, locale=locale))
+
+    card, modal = run(build())
+    text = "\n".join(c.content for c in card.walk_children() if hasattr(c, "content"))
+    assert "/team/lyven" in text and "@everyone" not in text
+    assert "staff.team.page" not in text
+    assert len(modal.children) == 4
+    for key in ("slug_invalid", "slug_taken", "link_invalid", "too_many_links"):
+        assert "staff.team.page" not in t(f"staff.team.page.errors.{key}", locale=locale)

@@ -149,7 +149,7 @@ interactions). Les recherches passent par `utils/members.py` :
 
 **Régression connue et assumée :** tout ce qui balaie *tous* les serveurs pour
 savoir où un utilisateur est membre (`/mutualserver`, le compte de serveurs
-partagés de `/staff user`, le fan-out `on_user_update` des logs serveur) ne voit
+partagés de `/team user`, le fan-out `on_user_update` des logs serveur) ne voit
 plus que les serveurs où la personne est en cache. Y appliquer un fetch coûterait
 une requête REST **par serveur**, ce qui est pire que la sous-estimation. Passer
 `CHUNK_GUILDS_AT_STARTUP=true` restaure l'exactitude, au prix de la mémoire.
@@ -401,6 +401,11 @@ Fermer) pour chaque serveur qui bumpe sur un annuaire sans aucun rappel — voir
 `https://docs.moddy.app`
 **Description :** Liens publics affichés sous `/config`, les cartes de support
 et les notifications
+
+### MODDY_WEBSITE_URL
+**Valeur :** URL du site public (défaut : `https://moddy.app`)
+**Description :** Base du lien « Faire appel » envoyé avec une sanction
+(`/appels/<serveur>/<membre>`) — voir [SANCTION_APPEALS.md](../features/SANCTION_APPEALS.md)
 
 ## Métriques Datadog
 

@@ -210,6 +210,21 @@ class AltGuardClient:
         return bool(result.get("reconciled"))
 
     # ------------------------------------------------------------------ #
+    # HTTP: personal data rights (/privacy)
+    # ------------------------------------------------------------------ #
+
+    async def export_person(self, user_id: int) -> Dict[str, Any]:
+        """Everything AltGuard holds about this user, for themselves."""
+        result = await self._post("/altguard/privacy/export", {"discord_user_id": str(user_id)})
+        return result["data"]
+
+    async def erase_person(self, user_id: int) -> None:
+        """Erase it (safe to repeat). Raises unless the service confirms."""
+        result = await self._post("/altguard/privacy/erase", {"discord_user_id": str(user_id)})
+        if result.get("erased") is not True:
+            raise AltGuardError("unexpected_status", "erasure not confirmed")
+
+    # ------------------------------------------------------------------ #
     # Redis: membership events
     # ------------------------------------------------------------------ #
 

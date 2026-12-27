@@ -506,7 +506,7 @@ async def test_a_participant_named_by_someone_else_is_never_added():
 
     slash = context(bot, guild, guild.get_member(ALICE), surface="slash")
     added = await runner.run("tickets.add_participant", slash, {"target": BOB})
-    assert added.ok and added.data == {"added": f"<@{BOB}>", "kind": "member"}
+    assert added.ok and added.data == {"added": f"<@{BOB}>", "kind": "member", "via": "channel"}
 
 
 async def test_an_unknown_participant_is_refused():

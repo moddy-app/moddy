@@ -10,7 +10,7 @@ and the presence table (``app_guilds``). An app whose heartbeat is older than
 
 Both go through ``minibots:control`` and are idempotent. There is no way to
 move a module from here on purpose: a transfer is the server admin's call
-(``/config``, or ``/staff server`` → Access for the team).
+(``/config``, or ``/team server`` → Access for the team).
 See docs/features/MINIBOTS.md.
 """
 

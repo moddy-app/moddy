@@ -32,6 +32,9 @@ from utils import tool_card as tc
 from utils import tools_security_views as views
 from utils.i18n import i18n, t
 from utils.incognito import add_incognito_option, get_incognito_setting
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "web"
 
 logger = logging.getLogger("moddy.tools_security")
 
@@ -168,6 +171,7 @@ class ToolsSecurity(commands.Cog):
 
     @app_commands.command(name="pwned",
                           description="Check if a password has appeared in a data breach")
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def pwned_command(self, interaction: discord.Interaction):
@@ -212,6 +216,7 @@ class ToolsSecurity(commands.Cog):
 
     @app_commands.command(name="password",
                           description="Generate a secure random password or passphrase")
+    @surfaces(private=True, aliases=("mdp",))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(
@@ -235,6 +240,7 @@ class ToolsSecurity(commands.Cog):
     # ------------------------------------------------------------------ #
 
     @app_commands.command(name="uuid", description="Generate random UUIDs (v4 or v7)")
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(version="UUID version (default: v4)",
@@ -333,6 +339,7 @@ class ToolsSecurity(commands.Cog):
     # ------------------------------------------------------------------ #
 
     @app_commands.command(name="jwt", description="Decode a JSON Web Token (header and payload)")
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def jwt_command(self, interaction: discord.Interaction):

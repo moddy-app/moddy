@@ -1,4 +1,4 @@
-"""`/staff find` — everything Moddy knows about one notification.
+"""`/team find` — everything Moddy knows about one notification.
 
 Takes the uuid a recipient reads at the bottom of any Moddy DM (or the
 reference of an abuse report filed against one) and reconstructs the full

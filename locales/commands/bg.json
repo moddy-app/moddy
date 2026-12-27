@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "някой",
+      "description": "Споменава случаен член на сървъра"
+    },
     "invite": {
       "name": "покана",
       "description": "Показва информация за покана в Discord",
@@ -155,6 +159,10 @@
       "name": "предпочитания",
       "description": "Управлявай личните си предпочитания"
     },
+    "privacy": {
+      "name": "поверителност",
+      "description": "Изтегли или изтрий личните си данни"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Научи повече за Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "случаи",
-      "description": "Прегледай случаите по модерация в този сървър"
+      "description": "Прегледай случаите по модерация в този сървър",
+      "parameters": {
+        "user": {
+          "name": "потребител",
+          "description": "Само досиетата на този човек"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "изчисти-запазени-роли",
@@ -208,6 +222,14 @@
         "user": {
           "name": "потребител",
           "description": "Потребител за бан (можеш да добавиш още във формуляра)"
+        },
+        "duration": {
+          "name": "продължителност",
+          "description": "Колко време: 30m, 2h, 7d, 1w… (по подразбиране: завинаги)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо (остави празно, за да попълниш формуляр)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "потребител",
           "description": "Потребител за изхвърляне (можеш да добавиш още)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо (остави празно, за да попълниш формуляр)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "потребител",
           "description": "Потребител за заглушаване (можеш да добавиш още)"
+        },
+        "duration": {
+          "name": "продължителност",
+          "description": "Колко време: 30m, 2h, 7d, 1w… (по подразбиране и максимум: 28 дни)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо (остави празно, за да попълниш формуляр)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "потребител",
           "description": "Потребител за предупреждение (можеш да добавиш още)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо (остави празно, за да попълниш формуляр)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "помощ",
+      "description": "Виж командите, които можеш да използваш, и как се използват",
+      "parameters": {
+        "command": {
+          "name": "команда",
+          "description": "Покажи подробности за тази команда"
+        }
+      }
+    },
+    "backup": {
+      "name": "архив",
+      "description": "Запази сървъра или приложи архив към него"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Премахва бана на някого"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Прекратява заглушаването на член"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Премахва последното предупреждение на някого"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Досиетата, открити от един модератор"
+    },
+    "note": {
+      "name": "note",
+      "description": "Коментира досие"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Добавя връзка или файлове към досие като доказателство"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Премахва доказателствата от досие"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Управление на набирането на екип"
+    },
+    "rank": {
+      "name": "повиши",
+      "description": "Повиши член на екипа или му дай длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        },
+        "role": {
+          "name": "роля",
+          "description": "Новият ранг"
+        }
+      }
+    },
+    "derank": {
+      "name": "понижи",
+      "description": "Понижи член на екипа или го махни от длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        },
+        "role": {
+          "name": "роля",
+          "description": "Новият ранг"
+        }
+      }
+    },
+    "absence": {
+      "name": "отсъствие",
+      "description": "Заяви, виж или отмени отсъствия"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Инструменти на екипа на Moddy"
+      "name": "екип",
+      "description": "Виж екипа на сървъра",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Човекът"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Изпращай и редактирай съобщения от името на Moddy"
+    },
+    "surveillance": {
+      "name": "наблюдение",
+      "description": "Наблюдение на член за ограничено време"
+    },
+    "surveillance open": {
+      "name": "отвори",
+      "description": "Започване на наблюдение на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът, който да се наблюдава"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Защо се наблюдава този член"
+        },
+        "duration": {
+          "name": "продължителност",
+          "description": "За колко време, напр. 7d или 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "пауза",
+      "description": "Поставяне на наблюдението на пауза",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Наблюдаваният член"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "поднови",
+      "description": "Подновяване на наблюдението на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Наблюдаваният член"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "приключи",
+      "description": "Приключване на наблюдението на член",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Наблюдаваният член"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "списък",
+      "description": "Наблюдаваните в момента членове"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Инструменти на екипа на Moddy"
     }
   },
   "choices": {

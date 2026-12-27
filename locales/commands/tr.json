@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "birisi",
+      "description": "Sunucudan rastgele bir üyeden bahseder"
+    },
     "invite": {
       "name": "davet",
       "description": "Bir Discord daveti hakkında bilgi gösterir",
@@ -155,6 +159,10 @@
       "name": "tercihler",
       "description": "Kişisel tercihlerini yönet"
     },
+    "privacy": {
+      "name": "gizlilik",
+      "description": "Kişisel verilerini indir veya sil"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Moddy hakkında daha fazla bilgi edin"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "vakalar",
-      "description": "Bu sunucuda oluşturulan moderasyon vakalarını incele"
+      "description": "Bu sunucuda oluşturulan moderasyon vakalarını incele",
+      "parameters": {
+        "user": {
+          "name": "kullanıcı",
+          "description": "Yalnızca bu kişinin dosyaları"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "kayıtlı-rolleri-temizle",
@@ -208,6 +222,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Yasaklanacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan: kalıcı)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Atılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "kullanıcı",
           "description": "Susturulacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre: 30m, 2h, 7d, 1w… (varsayılan ve en fazla: 28 gün)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "kullanıcı",
           "description": "Uyarılacak kullanıcı (formda başkalarını da ekleyebilirsin)"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Neden (form doldurmak için boş bırak)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "yardım",
+      "description": "Kullanabileceğin komutları ve nasıl kullanıldıklarını gör",
+      "parameters": {
+        "command": {
+          "name": "komut",
+          "description": "Bu komutun ayrıntılarını göster"
+        }
+      }
+    },
+    "backup": {
+      "name": "yedek",
+      "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Birinin yasağını kaldırır"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Bir üyenin zaman aşımını bitirir"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Birinin son uyarısını kaldırır"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Bir moderatörün açtığı dosyalar"
+    },
+    "note": {
+      "name": "note",
+      "description": "Bir dosyaya yorum ekler"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Bir dosyaya kanıt olarak bağlantı veya dosya ekler"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Bir dosyanın kanıtlarını kaldırır"
+    },
+    "recruitment": {
+      "name": "ekip-alimi",
+      "description": "Ekip alımlarını yönet"
+    },
+    "rank": {
+      "name": "yükselt",
+      "description": "Bir yetkiliyi yükselt veya ona görev ver",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
+        }
+      }
+    },
+    "derank": {
+      "name": "düşür",
+      "description": "Bir yetkilinin rütbesini düşür veya görevden al",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
+        }
+      }
+    },
+    "absence": {
+      "name": "izin",
+      "description": "İzinlerini bildir, gör veya iptal et"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddy ekibinin araçları"
+      "name": "ekip",
+      "description": "Sunucu ekibini gör",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak kişi"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy adıyla mesaj gönder ve düzenle"
+    },
+    "surveillance": {
+      "name": "gözetim",
+      "description": "Bir üyeyi sınırlı süreyle izle"
+    },
+    "surveillance open": {
+      "name": "başlat",
+      "description": "Bir üyeyi izlemeye başla",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenecek üye"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Bu üye neden izleniyor"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre, örn. 7d veya 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "duraklat",
+      "description": "Bir üyenin izlenmesini duraklat",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "sürdür",
+      "description": "Bir üyenin izlenmesini sürdür",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "bitir",
+      "description": "Bir üyenin izlenmesini bitir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Şu anda izlenen üyeler"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy ekibinin araçları"
     }
   },
   "choices": {

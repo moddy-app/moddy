@@ -178,6 +178,16 @@ await bot.notifications.mark_delivered(record, message)   # or mark_failed(recor
 
 ---
 
+### The modmail conversation
+
+The messages of a modmail (`services/modmail_service.py`) are **not**
+notifications: they are one side of a live conversation the member started,
+signed with the staffer's username. They are sent directly, and so are the
+answers to the member's own DM (the server / category picker, "not delivered").
+Every *event* of that ticket (opened, claimed, escalated, moved, closure offered,
+closed, reopened) does go through `bot.notifications`, like the picker sent when
+a member clicks a server's contact message.
+
 ## The uniform payload
 
 `NotificationContent` is the same object on every platform, which is what makes
@@ -277,7 +287,7 @@ Configuration:
 
 ## Staff commands
 
-### `/staff find <reference>` — look one up
+### `/team find <reference>` — look one up
 
 Opens the right card for any id (case, error, user, server…); here, a
 notification uuid **or** a report reference (staff copy whichever id is
@@ -286,7 +296,7 @@ and batch, per-platform delivery with message ids, the resolved content, the
 template hash and how many times that exact wording has been sent, plus every
 report filed against it. Node: `notif_lookup`.
 
-### `/staff send [user] [server] [group] [dm_owner]` — send one
+### `/team send [user] [server] [group] [dm_owner]` — send one
 
 Fill in **one** box:
 
@@ -297,7 +307,7 @@ Fill in **one** box:
 | `group` | `users:all`, `users:PREMIUM`… (suggested) | a DM per user |
 | `group` | `guilds:all`, `guilds:OFFICIAL`… (suggested) | a notice per server |
 
-Same thing with the *Write* button of a `/staff user` or `/staff server` card.
+Same thing with the *Write* button of a `/team user` or `/team server` card.
 
 The wording is written in a Modal V2 (title, body, optional button label + URL)
 and stored as a uniform payload, so the same announcement can be rendered by the
@@ -339,8 +349,8 @@ notifications/
 
 utils/notification_views.py     # staff review panel, decision modal, report log
 db/repositories/notifications.py
-staff/commands/mod/notification.py   # /staff find
-staff/commands/com/send.py           # /staff send
+staff/commands/mod/notification.py   # /team find
+staff/commands/com/send.py           # /team send
 utils/install_welcome.py             # the DM whoever installs Moddy receives
 tests/test_notifications.py
 ```

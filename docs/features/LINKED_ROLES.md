@@ -3,7 +3,7 @@
 > How Discord knows who is on the Moddy team, what the bot owes the backend for
 > that to work, and the staff actions built on top of it.
 >
-> They are the buttons of `/staff server` → **Access**: *Create the Moddy roles*
+> They are the buttons of `/team server` → **Access**: *Create the Moddy roles*
 > (`t.role`), *Delete the roles* (`t.role_delete`), *Open / close this channel*
 > (`t.see`), *Ask for permissions* (`t.access`), *Open a ticket* (`t.ticket`).
 > A name such as `t.role` is the action's identity (see [STAFF_SYSTEM.md](../guides/STAFF_SYSTEM.md#actions-and-their-identity)), not something to type.

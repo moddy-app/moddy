@@ -153,10 +153,10 @@ Groups are the existing `group_id` column — no new mechanism was added for thi
 
 ## 7. Staff actions (`mod.global`)
 
-On the `/staff user` and `/staff server` cards → **Moderation**: *Sanction*
+On the `/team user` and `/team server` cards → **Moderation**: *Sanction*
 (`apply`) and *Current sanction* (`view`, the latest group on that target). The
 sanction card carries *Lift*, and *Halt* / *Restart countdown* are buttons of the
-panel itself, not commands. The queue (`pending`) opens from `/staff find`.
+panel itself, not commands. The queue (`pending`) opens from `/team find`.
 
 | Action | Permission | Purpose |
 |---|---|---|
@@ -272,6 +272,7 @@ in `bot.py` consult them **before** any DB lookup:
 | `/mycases` | read their own cases and their references |
 | `/moddy` | reach support, terms and legal links |
 | `/ping` | check whether the bot is even up |
+| `/privacy`, `moddy:privacy:*` | personal data rights do not depend on a sanction |
 | `moddy:apl:*` components | file and follow an automod appeal |
 | `moddy:cases:browser:*:user` | the personal cases browser (never the guild one) |
 | `moddy:moddy:*` components | the informational panel |

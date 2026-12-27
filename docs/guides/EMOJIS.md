@@ -71,22 +71,13 @@
 <notifications:1519793619861508147>
 <eye_m:1519793508695933130>
 <ModdyDAicon:1416120507782139955>
-<communication_supervisor_badge:1437514333763535068>
-<dev_badge:1437514335009247274>
-<manager_badge:1437514336355483749>
-<moddyteam_badge:1437514344467398837>
-<supervisor_badge:1437514346476470405>
-<support_supervisor_badge:1437514347923636435>
-<Blacklisted_badge:1437514349152571452>
-<BugHunter_badge:1437514350406668318>
-<Certif_badge:1437514351774011392>
-<comunication_badge:1437514353304670268>
-<contributor_badge:1437514354802036940>
-<mod_supervisor_badge:1437514356135821322>
-<moderator_badge:1437514357230796891>
-<partener_badge:1437514359294263388>
-<premium_badge:1437514360758075514>
-<supportagent_badge:1437514361861177350>
+<Bughunter:1586526896961626122>
+<VerifiedBadge:1586528449235779906>
+<Contributor:1586526911243223182>
+<Partner:1586526913080336545>
+<Max:1586526909020508362>
+<User:1586526914825297971>
+<ManageLegacy:1586526535358095531>
 <send:1519793414185553940>
 <webhook:1519793325329219675>
 <face:1519793231699775578>
@@ -160,6 +151,7 @@
 | AltGuard | `FINGERPRINT` | `<:fingerprint:1558791867988971620>` | `fingerprint_dark` |
 | Server logs | `NEWSPAPER` | `<:newspaper:1558791863228567603>` | `newspaper_dark` |
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
+| Recruitment | `PERSON_ADD` | `<:person_add:1585758514931044496>` | `person_add_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
 | Utilities (group) | `UTILITIES` | `<:utilities:1584935948011966506>` | `utilities_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
@@ -168,6 +160,57 @@
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
+
+## Staff team icons
+
+| Use | Constant | Emoji | Light-theme twin |
+|---|---|---|---|
+| Ranks | `MILITARY_TECH` | `<:military_tech:1586753542285299903>` | `military_tech_dark` |
+| Absences | `EVENT_BUSY` | `<:event_busy:1586753537075978290>` | `event_busy_dark` |
+
+## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
+
+White icons of the main set only, never the grey server-log ones (`LOG_EMOJIS`):
+
+| Constant | Icon |
+|---|---|
+| `_RENAME` / `_SETTINGS` / `_DELETE` | `EDIT` / `SETTINGS` / `DELETE` |
+| `_LOCK` / `_UNLOCK` | `LOCK` / `CHANNEL_UNLOCK` |
+| `_SHOW` / `_HIDE` | `eye_m` / `VISIBILITY_OFF` |
+| `_MEMBERS` | `GROUPS` |
+| `_BLOCK` | `person_off` |
+| `_ACCESS` / `_CLAIM` / `_WAITING` | `MANAGE_USER` / `CLAIM` / `PENDING` |
+| `_ACCEPT` / `_DENY` | `DONE` / `UNDONE` (white, on a green / red button) |
+
+Uploaded for the module (Material Symbols, filled; each has its `_dark` twin in
+`DARK_VARIANTS`). Template of the main set:
+128 × 128 px, *Outlined*, weight 400, glyph 98–112 px on its longest side and
+centred, `#FFFFFF` / `#28282D`.
+
+| Constant | Emoji |
+|---|---|
+| `TEMP_VOICE` (module) | `<:volume_up:1585427151287623955>` |
+| `_INVITE` | `<:person_add:1585427144102641675>` |
+| `_KICK` | `<:person_remove:1585427147332518121>` |
+| `_TRANSFER` | `<:crown:1585427136691572837>` |
+| `_LIMIT` | `<:reduce_capacity:1585427140634218698>` |
+
+## Tickets icons
+
+Material Symbols, Outlined, Fill 1, weight 700, grade 0, optical size 48 (the most common
+settings of the uploaded set), each with its `_dark` twin in `#28282D`.
+
+| Constant | Emoji | Use |
+|---|---|---|
+| `TICKET_PANEL` | `<:smart_button:1586441882689478666>` | A ticket panel |
+| `TICKET_PERMISSIONS` | `<:admin_panel_settings:1586441865085976676>` | Permissions of a category |
+| `TICKET_ACCESS` | `<:door_open:1586441873315336212>` | Who can open a ticket |
+| `TICKET_APPEARANCE` | `<:palette:1586441878234996806>` | Appearance of a category |
+| `TICKET_OPTIONS` | `<:tune:1586441893225566349>` | Options of a category |
+| `TICKET_ESCALATE` | `<:arrow_upward:1586441869582409820>` | Escalate a ticket |
+| `TICKET_STAFF_SERVER` | `<:support_agent:1586441887596945660>` | Server the modmail staff answer from |
+
+**Reused:** `MESSAGE` (tickets by DM, messages of a category or a panel).
 
 ## Economy and Levels icons
 
@@ -451,9 +494,65 @@ checklist of a long task, only through `utils/step_icons.py`. Bright colours tha
 both themes: no `_dark` twin. Uploaded by Moddy.
 See [STEP_CHECKLIST.md](STEP_CHECKLIST.md).
 
+## Surveillance
+
+| Constant | Emoji |
+|---|---|
+| `SURVEILLANCE` (module) | `<:visibility:1586731517395075228>` |
+
+## Button colours
+
+`button_blue`, `button_grey`, `button_green`, `button_red` (`assets/emojis/buttons/`):
+the colour options of a ticket button, only through `utils/button_color_icons.py`. They
+read on both themes: no `_dark` twin. Uploaded by Moddy.
+
+## Staff role badges
+
+Each one is named after its role, as Discord shows that name on hover.
+
+`Admin`, `Manager`, `Moderator`, `Support`, `Developer`, `Communication`,
+`Tester`, `Docs`, `Compliance`, `Team`, `Recruit`
+(`assets/emojis/staff/`): the internal roles, only through
+`utils/staff_badges.py` (`role_badge`, `team_badge`). They replace the former
+`*_badge` staff emojis. Coloured, no `_dark` twin, uploaded by Moddy.
+See [STAFF_SYSTEM.md](STAFF_SYSTEM.md).
+
 ## Oddie coin
 
 `oddie` (`assets/emojis/economy/oddie.png`, source `oddie.svg`): the symbol of
 Moddy's currency, written after amounts. Same rules as the level-up reactions: no
 `_dark` twin, not in `utils/emojis.py`, uploaded by Moddy (`utils/app_emojis.py`).
 See [ECONOMY.md](../features/ECONOMY.md).
+
+## Sanctions and their status
+
+`assets/emojis/sanctions/`, only through `utils/sanction_icons.py`, **everywhere** a
+message shows a sanction (cases, `/ban` answers, DMs, Automod, appeals, global
+sanctions). Uploaded by Moddy; the usual icons of `SANCTION_ACTION_EMOJIS` stand in
+until then.
+
+| Call | Icons |
+|---|---|
+| `icon("warn" \| "mute" \| "timeout" \| "kick" \| "ban" \| "restrict")` | `sanction_warn`, `sanction_mute`, `sanction_kick`, `sanction_ban`, `sanction_restrict`: white, each with its `_dark` twin |
+| `case_status_icon("open" \| "closed")` | `case_open` (amber, half-filled), `case_closed` (violet, ticked) |
+| `sanction_status_icon(sanction)` | `sanction_active` (green), `sanction_active_25` / `_50` / `_75` (share of its time gone by), `sanction_expired`, `sanction_revoked` (grey) |
+
+The shapes are those of the server-log icons, redrawn in white at the size of the main
+set at the owner's request; `sanction_warn` was drawn for Moddy (`.svg` next to the
+`.png`). The status icons are coloured and read on both themes: no `_dark` twin.
+Always call these functions when the message is built: a constant read at import time
+keeps the stand-in icon.
+
+## Connection quality
+
+`connection_good` (3 green bars), `connection_fair` (2 amber), `connection_poor` (1 red)
+(`assets/emojis/connection/`, `.svg` sources next to them): the title of `/ping`, only
+through `utils/connection_icons.py`. They read on both themes: no `_dark` twin.
+Uploaded by Moddy.
+
+## Staff modules (`utils/staff_icons.py`)
+
+Uploaded by Moddy from `assets/emojis/team`. Coloured round statuses with sharp glyphs
+(`team_promoted`, `team_demoted`, `team_added`, `team_pending`…), and white Material Symbols only
+where Moddy had none: `construction`, `rule`, `checklist`, `toggle_on`, `calendar_month`, `linear_scale`.
+Text, number and link questions reuse `TEXT`, `NUMBERS` and `LINK`.

@@ -179,7 +179,7 @@ today's UX, and document it in a comment above `register_persistent`.
 |---|---|---|
 | Public informational (`/moddy`, `/roll`) | **Public** | No check. Anyone who can see the message can click. |
 | Personal data (reminders, preferences, saved messages, user cases) | **Owner only** | Encode `user_id` in the custom_id (via a `DynamicItem`), compare to `interaction.user.id` on click. Reject mismatches with an ephemeral error. |
-| Guild config panels (`/config`, `modules/configs/*`) | **Guild permission** | `interaction.guild_id` is already on the interaction — a static namespaced custom_id plus a re-checked `manage_guild` permission is enough. No `DynamicItem` needed for this class of view. Use the shared `modules/configs/_common.py::check_guild_perms(interaction)` helper rather than re-implementing the check per panel — it also carries the one staff key (`/staff server` → *Open /config*: a staffer, on an **ephemeral** panel only), which a hand-rolled check would miss. |
+| Guild config panels (`/config`, `modules/configs/*`) | **Guild permission** | `interaction.guild_id` is already on the interaction — a static namespaced custom_id plus a re-checked `manage_guild` permission is enough. No `DynamicItem` needed for this class of view. Use the shared `modules/configs/_common.py::check_guild_perms(interaction)` helper rather than re-implementing the check per panel — it also carries the one staff key (`/team server` → *Open /config*: a staffer, on an **ephemeral** panel only), which a hand-rolled check would miss. |
 | Staff tools (`staff/*`) | **Staff rank** | On click, re-run `utils/staff_permissions.py` check — no user_id in custom_id, unless the view is also owner-scoped (e.g. "only the staffer who opened this may use it"), in which case encode `owner_id` too. |
 
 When the auth check fails, respond with an ephemeral
@@ -261,6 +261,13 @@ that keeps unsaved edits on `self`.
    have this problem at all — `bot.add_dynamic_items()` registers the item
    *class*, not a shared instance, so there is no single shared object to
    leak state through.
+
+   **But never put a `DynamicItem` in a view you edit in place.** When the same view
+   instance is sent again without the item, discord.py removes the item's *template*
+   from its global registry, and every such button of the bot stops answering. Either
+   build a new view for each screen, or put a plain `ui.Button` with the same
+   `custom_id` in the view and let the registered class handle the click
+   (`utils/cases_views.py::CaseOpenButton`).
 
 2. **A conditionally-rendered button/select's `custom_id` is only known to
    discord.py if the registered shell instance happens to include it.** If
@@ -478,11 +485,13 @@ was easier not to" is not one.
 - **`modules/configs/tickets_panel_config.py::TicketPanelConfigView`,
   `modules/configs/tickets_category_config.py::TicketCategoryConfigView` /
   `TicketPermissionsConfigView`** — the `/config` → Tickets screens below the
-  module root. Every one of their children is a persistent `DynamicItem`
+  module root, and `TicketDeletionView`, the private answer that asks before
+  deleting. Every one of their children is a persistent `DynamicItem`
   carrying the panel id, and where relevant the category and role ids, in its
   `custom_id` (`moddy:tickets:pnlbtn:<action>:<panel>`,
   `moddy:tickets:catdest:<panel>:<category>`,
-  `moddy:tickets:permset:<panel>:<category>:<role>`, …), registered through
+  `moddy:tickets:remote:<dest|role>:<page>:<panel>:<category>`,
+  `moddy:tickets:permbtn:<action>:<panel>:<category>:<role>`, …), registered through
   `TicketsConfigPersistence.register_persistent` (`bot.add_dynamic_items(...)`,
   same marker-view pattern as `LogsPersistence`). Registering the wrappers as
   shells would be meaningless: none of them can be built without the entity
@@ -546,7 +555,10 @@ was easier not to" is not one.
   `TicketsPersistence`; every click re-reads the transcript row and checks that
   the clicker is the ticket's opener.
 
-  `TicketRatingModal` and `TicketsSettingsModal` are Modals, which fall under
+  `utils/ticket_views.py::AddParticipantVia` (`moddy:tickets:addvia:<channel|dm>:<member>`)
+  carries who `/ticket add` is about; the action checks the permission on every click.
+
+  `TicketRatingModal` and `TicketsRetentionModal` are Modals, which fall under
   the deliberate modal exclusion, as does `TicketParticipantsModal`.
   `utils/ticket_rating_views.py::TicketRatePromptView` is deliberately **not**
   registered: it lives inside a single ephemeral reply, holds the transcript it
@@ -557,6 +569,10 @@ was easier not to" is not one.
 ---
 
 ## Current coverage
+
+Text commands: `OpenCommandButton` (`moddy:text:open:<user>:<message>`) and
+`HelpCategorySelect` (`moddy:help:category:<owner>`), see
+[TEXT_COMMANDS.md](TEXT_COMMANDS.md).
 
 Registered persistent views live in
 [`utils/persistent_views.py`](../../utils/persistent_views.py) —
@@ -615,7 +631,7 @@ is **re-filtered through the catalogue** on the way out (`value_to_keys`), so a
 hand-edited id cannot smuggle `administrator` past the picker. Accepting edits
 a role's permissions: treat that file like the one below.
 
-**The `/staff` cards** (`staff/framework/cards.py::StaffCardPersistence`, see
+**The `/team` cards** (`staff/framework/cards.py::StaffCardPersistence`, see
 [STAFF_SYSTEM.md](STAFF_SYSTEM.md)) are owner-scoped dynamic items: the id holds
 the card, what it is about and who opened it. Rights are read from the database
 on every click, so a button in an old message dies with the role. The *form* a

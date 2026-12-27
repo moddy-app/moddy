@@ -1,12 +1,15 @@
 """`/dev jsk` — evaluate Python code in the bot's runtime.
 
 Slash opens a Modal V2 with a paragraph code field (multiline-friendly). A
-message command runs inline code directly, or surfaces a button that opens the
-same modal when no code is supplied.
+message command runs the code of the message (bare, in backticks, in a code block)
+or of its attached text file, or surfaces a button that opens the same modal when
+there is no code.
 """
 
 import contextlib
 import io
+import logging
+import re
 import textwrap
 import traceback
 from datetime import datetime, timezone
@@ -20,13 +23,59 @@ from utils.i18n import t
 from cogs.error_handler import BaseModal
 
 
+logger = logging.getLogger("moddy.staff.jsk")
+
+MAX_FILE_BYTES = 200_000
+
+#: ``@Moddy d.jsk`` in front of the code: the real one, or one pasted along with it.
+_COMMAND = re.compile(r"\s*(?:<@!?\d+>|@[^\n]{1,40}?)\s*d\.(?:jsk|eval)(?!\w)", re.IGNORECASE)
+#: The language of a code block, alone on its line or right before the code.
+_LANGUAGE = re.compile(r"(?:python|py)3?(?:[ \t]*\n|[ \t]+(?=[\w'\"(\[{@#]))", re.IGNORECASE)
+
+
+def extract_code(text: str) -> str:
+    """The code in ``text``, without the command, the backticks and the common indentation."""
+    text = text.replace("\r\n", "\n")
+    while True:
+        before = text
+        command = _COMMAND.match(text)
+        if command:
+            text = text[command.end():].lstrip(" \t")      # the space before the code is not indentation
+        ticks = re.match(r"\s*(`+)", text)
+        if ticks:
+            fence = ticks.group(1)
+            inside = text[ticks.end():]
+            end = inside.rfind(fence)       # whatever follows the block is not code
+            text = inside if end < 0 else inside[:end]
+            if len(fence) >= 3:
+                text = _LANGUAGE.sub("", text, count=1) if _LANGUAGE.match(text) else text
+        if text == before:
+            break
+    # Copied from a web page, an indentation can be made of non-breaking spaces.
+    text = re.sub(r"^[ \t\xa0]+", lambda m: m.group().replace("\xa0", " "), text, flags=re.MULTILINE)
+    return textwrap.dedent(re.sub(r"\A(?:[ \t]*\n)+", "", text)).strip()
+
+
+async def message_code(message) -> str:
+    """The code of a ``d.jsk`` message: its text, else its attached text file."""
+    code = extract_code(message.content)
+    if code:
+        return code
+    for attachment in message.attachments:
+        if attachment.filename.lower().endswith((".py", ".txt")) and attachment.size <= MAX_FILE_BYTES:
+            return extract_code((await attachment.read()).decode("utf-8", errors="replace"))
+    return ""
+
+
+def _shown(code: str) -> str:
+    """The start of the code, in a block its own backticks cannot close."""
+    cut = code[:400] + ("\n…" if len(code) > 400 else "")
+    return "```python\n" + cut.replace("```", "`\u200b`\u200b`") + "\n```"
+
+
 async def _run_code(bot, code: str, *, author, channel, guild, message, locale: str):
     """Execute ``code`` and return a result panel."""
-    code = code.strip()
-    if code.startswith("```") and code.endswith("```"):
-        code = code[3:-3]
-        if code.startswith(("python", "py")):
-            code = code.split("\n", 1)[1] if "\n" in code else ""
+    code = extract_code(code)
 
     env = {
         "bot": bot, "message": message, "channel": channel, "author": author,
@@ -50,14 +99,17 @@ async def _run_code(bot, code: str, *, author, channel, guild, message, locale: 
             output = output[:1800] + "\n… (truncated)"
         return design.success(
             t("staff.dev.jsk.done_title", locale=locale),
-            f"```python\n{code[:400]}\n```",
+            _shown(code),
             fields=[{"name": t("staff.dev.jsk.output", locale=locale), "value": f"```python\n{output}\n```"}],
         )
-    except Exception:
+    except Exception as exc:
+        # The code may hold secrets: only the kind of error is logged.
+        logger.warning("d.jsk code failed: %s", type(exc).__name__,
+                       extra={"code_length": len(code), "from_message": message is not None})
         tb = traceback.format_exc()
         return design.error(
             t("staff.dev.jsk.fail_title", locale=locale),
-            f"```python\n{code[:400]}\n```",
+            _shown(code),
             fields=[{"name": t("staff.dev.error_label", locale=locale), "value": f"```python\n{tb[-1500:]}\n```"}],
         )
 
@@ -83,6 +135,8 @@ class JskModal(BaseModal):
         ))
 
     async def on_submit(self, interaction: discord.Interaction):
+        # Acknowledged first: the code may well run for more than 3 seconds.
+        await interaction.response.defer(ephemeral=self.ephemeral, thinking=True)
         view = await _run_code(
             self.bot, self.code_input.value,
             author=interaction.user,
@@ -91,7 +145,7 @@ class JskModal(BaseModal):
             message=self._message,
             locale=self.locale,
         )
-        await interaction.response.send_message(view=view, ephemeral=self.ephemeral)
+        await interaction.followup.send(view=view, ephemeral=self.ephemeral)
 
 
 @staff_command
@@ -103,10 +157,12 @@ class JskCommand(StaffCommand):
     sensitive = True
 
     async def execute(self, ctx):
-        # Message command with inline code -> run directly.
-        if not ctx.is_slash and ctx.raw_args.strip():
+        # Message command with code -> run directly. Read from the whole message:
+        # the parsed arguments have lost the indentation of the first line.
+        code = "" if ctx.is_slash else await message_code(ctx.message)
+        if code:
             view = await _run_code(
-                ctx.bot, ctx.raw_args,
+                ctx.bot, code,
                 author=ctx.author, channel=ctx.channel, guild=ctx.guild,
                 message=ctx.message, locale=ctx.locale,
             )

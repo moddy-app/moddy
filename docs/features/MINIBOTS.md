@@ -78,7 +78,7 @@ app_guilds (app TEXT, guild_id BIGINT, present BOOL, joined_at, left_at,
 - Read by:
   - `can_claim` (who is here);
   - `/dev minibots` (`count_guilds_by_app`);
-  - `/staff server` (`apps_in_guild`).
+  - `/team server` (`apps_in_guild`).
 - Kept separate from `guild_events` / `guild_installs`, which remain Moddy's own
   retention history.
 - Ownership changes go through `set_module_app(guild, module, expected, new)`.
@@ -261,7 +261,7 @@ application cannot display them. Nothing has to be re-imported by hand:
 |---|---|---|
 | `minibots:status` | hash | one field per app (JSON `AppStatus`: state, guilds, latency, restarts, last error) + `_process` (RSS, version, start). Rewritten every 30 s; older than 90 s = `silent`. |
 | `minibots:apps` | hash | public registry per app (name, modules, `web_surfaces`, `application_id`) for the backend. |
-| `minibots:control` | Pub/Sub | `release`, `reload_guild`, `restart`, `query` (read-only info: `guilds`, `mutual_guilds`, `guild_info`, plus `create_invite`, which `t.invite` already does on Moddy). Not signed: every request is idempotent and harmless. Anything else is ignored. |
+| `minibots:control` | Pub/Sub | `release`, `reload_guild`, `restart`, `query` (read-only info: `guilds`, `mutual_guilds`, `guild_info`, plus `create_invite`, which `t.invite` already does on Moddy), `altguard_reset` (after a `/privacy` erasure, see [PRIVACY.md](PRIVACY.md); does nothing unless the database holds that person's pending request). Not signed: every request is idempotent and harmless. Anything else is ignored. |
 | `minibots:ack:<request_id>` | list | the runtime's answer to a `release` or a `query` (`{app: result}`), TTL 60 s. |
 | `minibots:emojis:<app>` | hash | emoji name → the Moddy emoji id it was copied from. |
 | `minibots:cmdhash:<app>` | key | fingerprint of the last global command sync. |
@@ -352,19 +352,19 @@ mini-bots process (`queries.py`, through `minibots:control` → `query`, with an
 
 | Command | What it adds |
 |---|---|
-| `/staff user` → *Servers* | one section per mini-bot sharing servers with the user (top role, key permissions) |
-| `/staff server <guild>` | when Moddy is not there: the server as a mini-bot sees it |
-| `/staff server` → *Invite* | when Moddy is not there: an invite created by a mini-bot present |
+| `/team user` → *Servers* | one section per mini-bot sharing servers with the user (top role, key permissions) |
+| `/team server <guild>` | when Moddy is not there: the server as a mini-bot sees it |
+| `/team server` → *Invite* | when Moddy is not there: an invite created by a mini-bot present |
 | `/dev servers [app]` | Moddy's list plus a count per mini-bot; `/dev servers <app>` lists that mini-bot's servers (paginated, persistent) |
 | `/dev stats` | a "Mini-bots" field: state, servers, latency, process RAM |
-| `/staff server <guild>` (Moddy present) | the "Mini-bots" section: apps present, modules run by each |
+| `/team server <guild>` (Moddy present) | the "Mini-bots" section: apps present, modules run by each |
 
 Limits:
 - Mini-bots keep no member cache, so `mutual_guilds` asks the gateway server by
   server (`query_members(user_ids=…)`, no privileged intent). It checks at most
   **100 servers per mini-bot**, biggest first, and says when the list is cut.
 - If the process does not answer, the card says so and shows Moddy only.
-- `/staff user` still counts Moddy's shared servers only. Its *Servers* button also
+- `/team user` still counts Moddy's shared servers only. Its *Servers* button also
   covers the mini-bots.
 
 ### Action commands on a mini-bot: `@BumpReminder d.eval …`
@@ -373,7 +373,7 @@ Limits:
 - The audit log names the bot.
 - Allowed commands (`minibots/staff.py::MINIBOT_STAFF_COMMANDS`):
   `/dev eval`, `/dev sql`, `/dev presence`, `/dev stats`, `/dev servers`,
-  `/staff server` and its invite. Written `@BumpReminder d.eval …`,
+  `/team server` and its invite. Written `@BumpReminder d.eval …`,
   `@BumpReminder server …`.
 - Any other command answers "Moddy-only command — run it with @Moddy". It is
   not imported in the mini-bots process.
@@ -386,7 +386,7 @@ Limits:
   plus the process RAM and version.
 - `/dev minibots <restart|reload> <app|*> [guild_id]`.
 - There is no staff transfer command: the transfer is the admin's decision,
-  and `/staff server` → *Open /config* opens the same panel for the team.
+  and `/team server` → *Open /config* opens the same panel for the team.
 - Bump prospects: a server where our Bump Reminder mini-bot runs the module
   (`external`) is no longer a prospect.
 
@@ -547,7 +547,7 @@ role's denial).
 ### Limits
 - Moddy's staff commands (`mod.altguard.verify|unverify|refusal`) only act on
   gates Moddy runs. On a gate the AltGuard bot runs, they answer "not
-  configured". `/staff server` → *Open /config* opens the panel for the team.
+  configured". `/team server` → *Open /config* opens the panel for the team.
 - A member who passes while Moddy's process is down never gets the auto roles
   (Pub/Sub has no replay). `/altguard verify` again re-sends the hand-off.
 

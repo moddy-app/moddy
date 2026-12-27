@@ -30,11 +30,11 @@ class Risk(IntEnum):
 
 Scope = Literal["guild", "channel"]
 
-#: Who can call an action. ``human`` covers the slash and button surfaces.
+#: Who can call an action. ``human`` covers the slash, text and button surfaces.
 SURFACE_GROUPS = ("human", "shade", "dashboard")
 
 #: Actor surfaces → the surface group an :class:`ActionSpec` allows.
-ACTOR_SURFACES = {"slash": "human", "button": "human", "shade": "shade",
+ACTOR_SURFACES = {"slash": "human", "text": "human", "button": "human", "shade": "shade",
                   "dashboard": "dashboard", "system": "system"}
 
 ALL_SURFACES: FrozenSet[str] = frozenset(SURFACE_GROUPS)
@@ -168,7 +168,7 @@ class ActionSpec:
 class Actor:
     """Who ASKS. ``member`` is None for a turn nobody asked for (initiative)."""
 
-    surface: str                         # slash | button | shade | dashboard | system
+    surface: str                         # slash | text | button | shade | dashboard | system
     member: Any = None                   # discord.Member
     user_id: Optional[int] = None
 

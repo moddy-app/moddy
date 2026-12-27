@@ -1,4 +1,4 @@
-"""`/staff site` — the banners and the redirect links of moddy.app.
+"""`/team site` — the banners and the redirect links of moddy.app.
 
 One card: what is shown right now, the lists, and a select on each to open an
 entry (edit, activate, delete). See ``staff/framework/layout.py``.

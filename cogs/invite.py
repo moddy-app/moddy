@@ -18,6 +18,8 @@ from datetime import datetime
 from utils.i18n import i18n, t
 from utils.emojis import EMOJIS
 
+HELP_CATEGORY = "lookup"
+
 
 class InviteView(BaseView):
     """View to display invite information using Components V2"""

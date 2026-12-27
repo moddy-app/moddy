@@ -2035,14 +2035,15 @@ class AutomodModule(ModuleBase):
             # (the appeal buttons are the way to contest it), so the DM is
             # attributed to the automod service + the server, flag greyed out.
             from notifications.models import NotificationContent, NotificationSource
-            from utils.emojis import get_sanction_dm_emoji, get_sanction_accent
+            from utils.emojis import get_sanction_accent
+            from utils.sanction_icons import icon as sanction_icon
             await self.bot.notifications.send_dm(
                 member,
                 content=NotificationContent(
                     title=t(f"modules.automod_ai.dm.title_{primary_action}",
                             locale=locale),
                     body="{reason}",
-                    icon=get_sanction_dm_emoji(primary_action),
+                    icon=sanction_icon(primary_action),
                     accent_color=get_sanction_accent(primary_action),
                     sections=[{"title": "{explication_title}", "body": "{explication}"}],
                     footer="{case_ref}",
@@ -2765,7 +2766,7 @@ class AutomodModule(ModuleBase):
         if notifications is None:
             return
         from notifications.models import NotificationContent, NotificationSource
-        from utils.emojis import MIC_OFF
+        from utils.sanction_icons import icon as sanction_icon
         locale = self.guild_locale(guild)
         kind_label = t(f"modules.automod_ai.profile.kind.{kind}", locale=locale)
         try:
@@ -2775,7 +2776,7 @@ class AutomodModule(ModuleBase):
                     title=t("modules.automod_ai.profile.lifted_dm_title", locale=locale),
                     body=t("modules.automod_ai.profile.lifted_dm_body", locale=locale,
                            kind="{kind}", server="{server}"),
-                    icon=MIC_OFF,
+                    icon=sanction_icon("mute"),
                     template_id=f"automod.profile_lifted.{kind}",
                 ),
                 source=NotificationSource.service_guild("automod_ai", guild.id),

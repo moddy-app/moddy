@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "хтось",
+      "description": "Згадує випадкового учасника сервера"
+    },
     "invite": {
       "name": "запрошення",
       "description": "Показує інформацію про запрошення Discord",
@@ -155,6 +159,10 @@
       "name": "налаштування",
       "description": "Керування вашими особистими налаштуваннями"
     },
+    "privacy": {
+      "name": "конфіденційність",
+      "description": "Завантаж або видали свої особисті дані"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Дізнатися більше про Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "справи",
-      "description": "Перегляд модераційних справ цього сервера"
+      "description": "Перегляд модераційних справ цього сервера",
+      "parameters": {
+        "user": {
+          "name": "користувач",
+          "description": "Лише справи цього користувача"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "очистити-збережені-ролі",
@@ -208,6 +222,14 @@
         "user": {
           "name": "користувач",
           "description": "Користувач для бану (можна додати ще у формі)"
+        },
+        "duration": {
+          "name": "тривалість",
+          "description": "На скільки: 30m, 2h, 7d, 1w… (за замовчуванням: назавжди)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (залиште порожнім, щоб заповнити форму)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "користувач",
           "description": "Користувач для кіку (можна додати ще у формі)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (залиште порожнім, щоб заповнити форму)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "користувач",
           "description": "Користувач для мʼюту (можна додати ще у формі)"
+        },
+        "duration": {
+          "name": "тривалість",
+          "description": "На скільки: 30m, 2h, 7d, 1w… (за замовчуванням і максимум: 28 днів)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (залиште порожнім, щоб заповнити форму)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "користувач",
           "description": "Користувач для попередження (можна додати ще)"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому (залиште порожнім, щоб заповнити форму)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "допомога",
+      "description": "Переглянути доступні вам команди та як ними користуватися",
+      "parameters": {
+        "command": {
+          "name": "команда",
+          "description": "Показати подробиці цієї команди"
+        }
+      }
+    },
+    "backup": {
+      "name": "копія",
+      "description": "Зберегти сервер або застосувати до нього копію"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Зняти бан з користувача"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Зняти тайм-аут з учасника"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Видалити останнє попередження користувача"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Справи, відкриті одним модератором"
+    },
+    "note": {
+      "name": "note",
+      "description": "Прокоментувати справу"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Додати до справи посилання або файли як доказ"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Видалити докази зі справи"
+    },
+    "recruitment": {
+      "name": "набір",
+      "description": "Керування набором персоналу"
+    },
+    "rank": {
+      "name": "підвищити",
+      "description": "Підвищити учасника команди або дати посаду",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
+        }
+      }
+    },
+    "derank": {
+      "name": "понизити",
+      "description": "Понизити учасника команди або зняти з посади",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
+        }
+      }
+    },
+    "absence": {
+      "name": "відсутність",
+      "description": "Повідомити, переглянути чи скасувати відсутність"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Інструменти команди Moddy"
+      "name": "команда",
+      "description": "Показати команду сервера",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Кого переглянути"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Надсилайте та редагуйте повідомлення від імені Moddy"
+    },
+    "surveillance": {
+      "name": "нагляд",
+      "description": "Стежити за учасником обмежений час"
+    },
+    "surveillance open": {
+      "name": "відкрити",
+      "description": "Почати нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник для нагляду"
+        },
+        "reason": {
+          "name": "причина",
+          "description": "Чому за учасником наглядають"
+        },
+        "duration": {
+          "name": "тривалість",
+          "description": "На який строк, напр. 7d або 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "пауза",
+      "description": "Призупинити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "відновити",
+      "description": "Відновити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "завершити",
+      "description": "Завершити нагляд за учасником",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник під наглядом"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "список",
+      "description": "Учасники під наглядом"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Інструменти команди Moddy"
     }
   },
   "choices": {

@@ -1,4 +1,4 @@
-"""`/staff team` — who is in the Moddy team, and what each of them may do.
+"""`/team members` — who is in the Moddy team, and what each of them may do.
 
 Everybody in the team can read the list. Managers and Admins get a select to
 open somebody's panel (``staff/commands/manage/staff.py``) and a button to add
@@ -11,8 +11,11 @@ from staff.framework import StaffCommand, staff_command, design, CommandType
 from staff.framework import badges, cards
 from utils import emojis
 from utils.i18n import t
+from utils.staff_badges import team_badge
 from utils.staff_permissions import StaffRole
-from utils.staff_role_permissions import get_role_display_name, get_role_summary
+from utils.staff_role_permissions import (
+    BADGE_ONLY_ROLES, get_role_display_name, get_role_summary,
+)
 
 
 def _admins(bot) -> list:
@@ -21,9 +24,9 @@ def _admins(bot) -> list:
 
 
 @staff_command
-class TeamCommand(StaffCommand):
+class MembersCommand(StaffCommand):
     command_type = CommandType.STAFF
-    name = "team"
+    name = "members"
     description = "The team: who does what, add or change somebody."
 
     async def execute(self, ctx):
@@ -40,6 +43,8 @@ class TeamCommand(StaffCommand):
         fields = []
         for role in StaffRole:
             ids = by_role.get(role.value) or []
+            if not ids and role.value in BADGE_ONLY_ROLES:
+                continue
             people = " ".join(f"<@{uid}>" for uid in ids[:40]) or f"-# {t('staff.hub.team.nobody', locale=locale)}"
             fields.append({
                 "name": f"{badges.role_badge(role.value)} {get_role_display_name(role.value, locale)}",
@@ -48,7 +53,7 @@ class TeamCommand(StaffCommand):
         view = design.panel(
             "info", t("staff.manage.list.title", locale=locale),
             t("staff.manage.list.total", locale=locale, count=len(admins) + len(members)),
-            fields=fields, emoji=emojis.MODDYTEAM_BADGE, accent="primary")
+            fields=fields, emoji=team_badge(), accent="primary")
 
         panel = ctx.cog.actions.get("m.staff") if ctx.access else None
         if members and panel and not ctx.access.refusal(panel.command_type, panel.name):

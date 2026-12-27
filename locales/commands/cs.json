@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "někdo",
+      "description": "Zmíní náhodného člena serveru"
+    },
     "invite": {
       "name": "pozvánka",
       "description": "Zobrazí informace o pozvánce na Discord",
@@ -155,6 +159,10 @@
       "name": "předvolby",
       "description": "Spravuj své osobní předvolby"
     },
+    "privacy": {
+      "name": "soukromí",
+      "description": "Stáhni nebo smaž své osobní údaje"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Zjisti více o Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "případy",
-      "description": "Procházej moderační případy vydané na tomto serveru"
+      "description": "Procházej moderační případy vydané na tomto serveru",
+      "parameters": {
+        "user": {
+          "name": "uživatel",
+          "description": "Pouze případy této osoby"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "smazat-uložené-role",
@@ -208,6 +222,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k zabanování (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí: trvale)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k vyhození (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k umlčení (další můžeš přidat ve formuláři)"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho: 30m, 2h, 7d, 1w… (výchozí a maximum: 28 dní)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "uživatel",
           "description": "Uživatel k varování (další můžeš přidat ve formuláři)"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč (nech prázdné pro vyplnění formuláře)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "nápověda",
+      "description": "Zobrazí příkazy, které můžeš použít, a jak je používat",
+      "parameters": {
+        "command": {
+          "name": "příkaz",
+          "description": "Zobrazit podrobnosti tohoto příkazu"
+        }
+      }
+    },
+    "backup": {
+      "name": "záloha",
+      "description": "Uložit tento server nebo na něj použít zálohu"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Zruší ban uživatele"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Ukončí umlčení člena"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Odebere poslední varování uživatele"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Případy vytvořené jedním moderátorem"
+    },
+    "note": {
+      "name": "note",
+      "description": "Okomentuje případ"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Přidá k případu odkaz nebo soubory jako důkaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Odebere důkazy z případu"
+    },
+    "recruitment": {
+      "name": "nabor",
+      "description": "Spravovat nábor do týmu"
+    },
+    "rank": {
+      "name": "povysit",
+      "description": "Povýšit člena týmu nebo mu dát pozici",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradovat",
+      "description": "Degradovat člena týmu nebo ho odebrat z pozice",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
+        }
+      }
+    },
+    "absence": {
+      "name": "nepritomnost",
+      "description": "Nahlásit, zobrazit nebo zrušit nepřítomnost"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Nástroje týmu Moddy"
+      "name": "tym",
+      "description": "Zobrazit tým serveru",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Koho zobrazit"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Posílej a upravuj zprávy jménem Moddyho"
+    },
+    "surveillance": {
+      "name": "dohled",
+      "description": "Sledovat člena po omezenou dobu"
+    },
+    "surveillance open": {
+      "name": "otevřít",
+      "description": "Začít sledovat člena",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Člen, kterého sledovat"
+        },
+        "reason": {
+          "name": "důvod",
+          "description": "Proč je tento člen sledován"
+        },
+        "duration": {
+          "name": "doba",
+          "description": "Jak dlouho, např. 7d nebo 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pozastavit",
+      "description": "Pozastavit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "obnovit",
+      "description": "Obnovit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "ukončit",
+      "description": "Ukončit dohled nad členem",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Sledovaný člen"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "seznam",
+      "description": "Právě sledovaní členové"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Nástroje týmu Moddy"
     }
   },
   "choices": {

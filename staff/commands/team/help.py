@@ -1,6 +1,6 @@
-"""`/staff help` — what I can do here.
+"""`/team help` — what I can do here.
 
-One short card: your roles, the ``/staff`` commands you may run with a line
+One short card: your roles, the ``/team`` commands you may run with a line
 each, and the ``/dev`` ones when you have some. Nothing to click: the buttons
 are on the cards themselves.
 """
@@ -44,7 +44,7 @@ class HelpCommand(StaffCommand):
                      key=lambda c: HUB_ORDER.index(c.name) if c.name in HUB_ORDER else 99)
         fields.append({
             "name": t("staff.team.help.commands", locale=locale),
-            "value": "\n".join(f"`/staff {c.name}` — {t(f'staff.team.help.lines.{c.name}', locale=locale)}"
+            "value": "\n".join(f"`/team {c.name}` — {t(f'staff.team.help.lines.{c.name}', locale=locale)}"
                                for c in hub),
         })
         dev = sorted(allowed_commands(ctx, CommandType.DEV), key=lambda c: c.name)

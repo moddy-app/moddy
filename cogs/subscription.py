@@ -17,6 +17,9 @@ from utils.components_v2 import create_error_message
 from utils.emojis import PREMIUM
 from utils.i18n import t
 from utils.subscription import get_subscription
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "personal"
 
 logger = logging.getLogger('moddy.cogs.subscription')
 
@@ -127,6 +130,7 @@ class Subscription(commands.Cog):
         name="subscription",
         description="View your Moddy subscription status",
     )
+    @surfaces(private=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     async def subscription(self, interaction: discord.Interaction):

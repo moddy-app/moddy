@@ -25,6 +25,8 @@ from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.tool_card import NO_MENTIONS, ToolError
 from utils.tools_inspect_views import build_sauce_card, render_error, render_loading
 
+HELP_CATEGORY = "media"
+
 logger = logging.getLogger("moddy.tools_inspect")
 
 MESSAGE_LINK_RE = re.compile(

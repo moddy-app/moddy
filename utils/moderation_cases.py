@@ -299,6 +299,8 @@ class Case:
     updated_at: Optional[datetime] = None
     sanctions: List[Sanction] = field(default_factory=list)
     events: List[CaseEvent] = field(default_factory=list)
+    #: Filled by ``utils.case_appeals.load_case_appeals``.
+    appeals: List[Dict[str, Any]] = field(default_factory=list)
 
     @classmethod
     def from_db(

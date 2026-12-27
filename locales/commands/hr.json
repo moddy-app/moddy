@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "netko",
+      "description": "Spominje nasumičnog člana poslužitelja"
+    },
     "invite": {
       "name": "pozivnica",
       "description": "Prikazuje informacije o Discord pozivnici",
@@ -155,6 +159,10 @@
       "name": "postavke",
       "description": "Upravljaj svojim osobnim postavkama"
     },
+    "privacy": {
+      "name": "privatnost",
+      "description": "Preuzmi ili izbriši svoje osobne podatke"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Saznaj više o Moddyju"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "slučajevi",
-      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja"
+      "description": "Pregledaj moderatorske slučajeve ovog poslužitelja",
+      "parameters": {
+        "user": {
+          "name": "korisnik",
+          "description": "Samo slučajevi ove osobe"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "obriši-spremljene-uloge",
@@ -208,6 +222,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za zabranu (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano: trajno)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za izbacivanje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za utišavanje (možeš dodati još u obrascu)"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo: 30m, 2h, 7d, 1w… (zadano i najviše: 28 dana)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "korisnik",
           "description": "Korisnik za upozorenje (možeš dodati još u obrascu)"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto (ostavi prazno za ispunjavanje obrasca)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "pomoć",
+      "description": "Pogledaj naredbe koje možeš koristiti i kako se koriste",
+      "parameters": {
+        "command": {
+          "name": "naredba",
+          "description": "Prikaži detalje ove naredbe"
+        }
+      }
+    },
+    "backup": {
+      "name": "kopija",
+      "description": "Spremi ovaj server ili primijeni kopiju na njega"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Ukloni nečiju zabranu"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Prekini privremeno utišavanje člana"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Ukloni nečije posljednje upozorenje"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Slučajevi koje je otvorio jedan moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Komentiraj slučaj"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Dodaj slučaju poveznicu ili datoteke kao dokaz"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Ukloni dokaze iz slučaja"
+    },
+    "recruitment": {
+      "name": "regrutacija",
+      "description": "Upravljaj regrutacijom osoblja"
+    },
+    "rank": {
+      "name": "promakni",
+      "description": "Promakni člana osoblja ili mu dodijeli položaj",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradiraj",
+      "description": "Degradiraj člana osoblja ili ga makni s položaja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
+        }
+      }
+    },
+    "absence": {
+      "name": "izostanak",
+      "description": "Prijavi, pogledaj ili otkaži izostanke"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Alati tima Moddy"
+      "name": "osoblje",
+      "description": "Pogledaj osoblje poslužitelja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Osoba"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Šalji i uređuj poruke kao Moddy"
+    },
+    "surveillance": {
+      "name": "nadzor",
+      "description": "Nadziri člana na ograničeno vrijeme"
+    },
+    "surveillance open": {
+      "name": "otvori",
+      "description": "Počni nadzirati člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Član kojeg treba nadzirati"
+        },
+        "reason": {
+          "name": "razlog",
+          "description": "Zašto se ovaj član nadzire"
+        },
+        "duration": {
+          "name": "trajanje",
+          "description": "Koliko dugo, npr. 7d ili 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pauziraj",
+      "description": "Pauziraj nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "nastavi",
+      "description": "Nastavi nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "završi",
+      "description": "Završi nadzor člana",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Nadzirani član"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "popis",
+      "description": "Članovi koji su trenutno pod nadzorom"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Alati tima Moddy"
     }
   },
   "choices": {

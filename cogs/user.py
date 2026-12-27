@@ -9,18 +9,26 @@ from utils.errors import NotYours
 from discord import app_commands, ui
 from cogs.error_handler import BaseView
 from discord.ext import commands
-from typing import Optional
+from typing import Optional, Sequence
 import aiohttp
+import logging
 from datetime import datetime
-from config import COLORS
+from config import COLORS, WEBSITE_URL
+from utils.staff_badges import ATTRIBUTE_ROLES, ROLE_BADGE_NAMES, role_badge
 from utils.emojis import (
-    EMOJIS, DISCORD_BADGES, MODDY_BADGES, AUTO_MODDY_BADGES,
-    MINI_VERIFIED, CERTIF_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
-    VERIFIED_ORG, DOCS_VERIFIED_URL,
+    EMOJIS, DISCORD_BADGES, MODDY_BADGES,
+    MINI_VERIFIED, VERIFIED_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
+    VERIFIED_ORG, DOCS_VERIFIED_URL, WEB,
     get_user_verification_badge, format_verification_badge,
 )
 from utils.i18n import i18n
 from utils.staff_flex import FlexSendButton, is_private_context, staff_roles
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "lookup"
+
+logger = logging.getLogger("moddy.cogs.user")
+
 
 def _format_org_names(orgs: list, locale: str) -> str:
     """Format a list of org names into a readable string with locale-aware joining."""
@@ -42,12 +50,38 @@ DISCORD_BADGE_URLS = {
 }
 
 
+# (bit of `public_flags`, key of DISCORD_BADGES), in display order
+DISCORD_FLAG_BADGES = (
+    (0, "staff"),
+    (1, "partner"),
+    (18, "discord_mod"),          # Moderator Programs Alumni
+    (2, "hypesquad"),
+    (6, "hypesquad_bravery"),
+    (7, "hypesquad_brilliance"),
+    (8, "hypesquad_balance"),
+    (3, "bug_hunter_level_1"),
+    (14, "bug_hunter_level_2"),
+    (22, "active_developer"),
+    (17, "verified_bot_developer"),
+    (9, "early_supporter"),
+)
+
+
+def _gap() -> ui.Separator:
+    """Air between two groups, without a line."""
+    return ui.Separator(visible=False, spacing=discord.SeparatorSpacing.small)
+
+
 class UserInfoView(BaseView):
     """View for displaying user information using Components V2"""
 
     def __init__(self, user_data: dict, bot_data: Optional[dict], moddy_attributes: dict, locale: str, author_id: int, bot, user_verification_data: dict = None,
-                 show_flex: bool = False):
+                 show_flex: bool = False, staff_role_names: Sequence[str] = (),
+                 team_page_url: Optional[str] = None):
         super().__init__(timeout=180)
+        # Every role of staff_permissions, badge-only ones included.
+        self.staff_role_names = staff_role_names
+        self.team_page_url = team_page_url
         # A staffer looking themselves up in a DM: offer the public flex card.
         self.show_flex = show_flex
         self.user_data = user_data
@@ -100,106 +134,72 @@ class UserInfoView(BaseView):
             default_index = (int(user_id) >> 22) % 6
             avatar_thumbnail_url = f"https://cdn.discordapp.com/embed/avatars/{default_index}.png"
 
-        # Build info block with quotes
-        info_lines = []
+        def row(key: str, value: str) -> str:
+            return f"> **{i18n.get(f'commands.user.view.{key}', locale=self.locale)}:** {value}"
+
+        # Who it is
+        account = []
 
         # Display name (only for non-bots)
         if not is_bot:
-            display_name_label = i18n.get("commands.user.view.display_name", locale=self.locale)
-            info_lines.append(f"> **{display_name_label}:** `{global_name}`")
+            account.append(row("display_name", f"`{global_name}`"))
 
-        # Username
-        username_label = i18n.get("commands.user.view.username", locale=self.locale)
-        if discriminator != "0":
-            info_lines.append(f"> **{username_label}:** `{username}#{discriminator}`")
-        else:
-            info_lines.append(f"> **{username_label}:** `@{username}`")
-
-        # ID
-        id_label = i18n.get("commands.user.view.id", locale=self.locale)
-        info_lines.append(f"> **{id_label}:** `{user_id}`")
-
-        # Discord badges
-        discord_badges = self._get_discord_badges()
-        if discord_badges:
-            badges_str = "".join(discord_badges)  # No spaces between Discord badges
-            # Get locale-specific badge URL
-            badge_url = DISCORD_BADGE_URLS.get(self.locale, DISCORD_BADGE_URLS.get("en-US"))
-            badges_label = i18n.get("commands.user.view.badges", locale=self.locale)
-            info_lines.append(f"> **{badges_label}:** [{badges_str}]({badge_url})")
-
-        # Moddy badges (avec -# pour griser)
-        moddy_badges = self._get_moddy_badges()
-        if moddy_badges:
-            badges_str = " ".join(moddy_badges)
-            moddy_badges_label = i18n.get("commands.user.view.moddy_badges", locale=self.locale)
-            info_lines.append(f"-# > **{moddy_badges_label}:** {badges_str}")
+        tag = f"{username}#{discriminator}" if discriminator != "0" else f"@{username}"
+        account.append(row("username", f"`{tag}`"))
+        account.append(row("id", f"`{user_id}`"))
 
         # Account creation date
         try:
-            snowflake_id = int(user_id)
-            timestamp = ((snowflake_id >> 22) + 1420070400000) // 1000
-            created_label = i18n.get("commands.user.view.created", locale=self.locale)
-            info_lines.append(f"> **{created_label}:** <t:{timestamp}:R>")
-        except:
+            timestamp = ((int(user_id) >> 22) + 1420070400000) // 1000
+            account.append(row("created", f"<t:{timestamp}:D> (<t:{timestamp}:R>)"))
+        except ValueError:
             pass
 
-        # Banner color
+        # Account flags, only the ones that are true
+        flags = self.user_data.get("flags", 0)
+        for key, active in (
+            ("bot", is_bot),
+            ("spammer", bool(flags & (1 << 20))),
+            ("provisional_account", bool(flags & (1 << 23))),
+        ):
+            if active:
+                account.append(row(key, EMOJIS.get("done")))
+
+        badges = []
+        discord_badges = self._get_discord_badges()
+        if discord_badges:
+            badge_url = DISCORD_BADGE_URLS.get(self.locale, DISCORD_BADGE_URLS.get("en-US"))
+            # No spaces between Discord badges
+            badges.append(f"> **Discord:** [{''.join(discord_badges)}]({badge_url})")
+        moddy_badges = self._get_moddy_badges()
+        if moddy_badges:
+            badges.append(f"> **Moddy:** {' '.join(moddy_badges)}")
+
+        # How the profile looks
+        profile = []
         banner_color = self.user_data.get("banner_color")
         if banner_color:
-            banner_color_label = i18n.get("commands.user.view.banner_color", locale=self.locale)
-            info_lines.append(f"> **{banner_color_label}:** `{banner_color}`")
-
-        # Clan
-        clan = self.user_data.get("clan")
-        if clan:
-            clan_tag = clan.get("tag", "")
-            if clan_tag:
-                clan_label = i18n.get("commands.user.view.clan", locale=self.locale)
-                info_lines.append(f"> **{clan_label}:** `{clan_tag}`")
-
-        # Avatar decoration
-        avatar_decoration = self.user_data.get("avatar_decoration_data")
-        if avatar_decoration:
-            sku_id = avatar_decoration.get("sku_id")
-            if sku_id:
-                avatar_decoration_label = i18n.get("commands.user.view.avatar_decoration", locale=self.locale)
-                info_lines.append(f"> **{avatar_decoration_label}:** [`{sku_id}`](https://discord.com/shop#itemSkuId={sku_id})")
-
-        # Profile decoration
+            profile.append(row("banner_color", f"`{banner_color}`"))
+        clan_tag = (self.user_data.get("clan") or {}).get("tag")
+        if clan_tag:
+            profile.append(row("clan", f"`{clan_tag}`"))
         collectibles = self.user_data.get("collectibles")
-        if collectibles and isinstance(collectibles, dict):
-            nameplate = collectibles.get("nameplate")
-            if nameplate:
-                nameplate_sku = nameplate.get("sku_id")
-                if nameplate_sku:
-                    nameplate_label = i18n.get("commands.user.view.nameplate", locale=self.locale)
-                    info_lines.append(f"> **{nameplate_label}:** [`{nameplate_sku}`](https://discord.com/shop#itemSkuId={nameplate_sku})")
+        nameplate = collectibles.get("nameplate") if isinstance(collectibles, dict) else None
+        for key, item in (("avatar_decoration", self.user_data.get("avatar_decoration_data")),
+                          ("nameplate", nameplate)):
+            sku_id = (item or {}).get("sku_id")
+            if sku_id:
+                profile.append(row(key, f"[`{sku_id}`](https://discord.com/shop#itemSkuId={sku_id})"))
 
-        # Bot status
-        bot_emoji = EMOJIS.get("done") if is_bot else EMOJIS.get("undone")
-        bot_label = i18n.get("commands.user.view.bot", locale=self.locale)
-        info_lines.append(f"> **{bot_label}:** {bot_emoji}")
-
-        # Spammer detection (bit 20 of flags)
-        flags = self.user_data.get("flags", 0)
-        is_spammer = bool(flags & (1 << 20))
-        spammer_emoji = EMOJIS.get("done") if is_spammer else EMOJIS.get("undone")
-        spammer_label = i18n.get("commands.user.view.spammer", locale=self.locale)
-        info_lines.append(f"> **{spammer_label}:** {spammer_emoji}")
-
-        # Provisional account detection (bit 23 of flags)
-        is_provisional = bool(flags & (1 << 23))
-        provisional_emoji = EMOJIS.get("done") if is_provisional else EMOJIS.get("undone")
-        provisional_label = i18n.get("commands.user.view.provisional_account", locale=self.locale)
-        info_lines.append(f"> **{provisional_label}:** {provisional_emoji}")
-
-        # Add title + info block in a single Section so content sits beside the thumbnail
+        # The title and the account are one text beside the thumbnail; every
+        # other group is its own text below, which spaces them evenly.
         container.add_item(ui.Section(
-            ui.TextDisplay(title),
-            ui.TextDisplay("\n".join(info_lines)),
+            ui.TextDisplay(f"{title}\n{self._group('account', account)}"),
             accessory=ui.Thumbnail(media=avatar_thumbnail_url)
         ))
+        for key, lines in (("badges", badges), ("profile", profile)):
+            if lines:
+                container.add_item(ui.TextDisplay(self._group(key, lines)))
 
         # Add affiliation / verification notices
         notices = []
@@ -259,6 +259,7 @@ class UserInfoView(BaseView):
             notices.append(f"-# [{learn_more_text}]({DOCS_VERIFIED_URL})")
 
         if notices:
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(ui.TextDisplay("\n".join(notices)))
 
         # Add container to view
@@ -266,6 +267,11 @@ class UserInfoView(BaseView):
 
         # Add action buttons
         self._add_buttons()
+
+    def _group(self, key: str, lines: list) -> str:
+        """A titled block of quoted lines."""
+        title = i18n.get(f"commands.user.sections.{key}", locale=self.locale)
+        return "\n".join([f"**{title}**", *lines])
 
     def _get_badge_date(self, attr_key: str):
         """Return the verification date for a badge, checking data.verification first then legacy attributes."""
@@ -276,71 +282,40 @@ class UserInfoView(BaseView):
 
     def _get_discord_badges(self) -> list:
         """Get Discord badges for the user"""
-        badges = []
         flags = self.user_data.get("public_flags", 0)
+        badges = [DISCORD_BADGES[key] for bit, key in DISCORD_FLAG_BADGES if flags & (1 << bit)]
 
-        # Check each flag
-        if flags & (1 << 0):  # Staff
-            badges.append(DISCORD_BADGES.get("staff", ""))
-        if flags & (1 << 1):  # Partner
-            badges.append(DISCORD_BADGES.get("partner", ""))
-        if flags & (1 << 2):  # HypeSquad Events
-            badges.append(DISCORD_BADGES.get("hypesquad", ""))
-        if flags & (1 << 3):  # Bug Hunter Level 1
-            badges.append(DISCORD_BADGES.get("bug_hunter_level_1", ""))
-        if flags & (1 << 6):  # House Bravery
-            badges.append(DISCORD_BADGES.get("hypesquad_bravery", ""))
-        if flags & (1 << 7):  # House Brilliance
-            badges.append(DISCORD_BADGES.get("hypesquad_brilliance", ""))
-        if flags & (1 << 8):  # House Balance
-            badges.append(DISCORD_BADGES.get("hypesquad_balance", ""))
-        if flags & (1 << 9):  # Early Supporter
-            badges.append(DISCORD_BADGES.get("early_supporter", ""))
-        if flags & (1 << 14):  # Bug Hunter Level 2
-            badges.append(DISCORD_BADGES.get("bug_hunter_level_2", ""))
-        if flags & (1 << 17):  # Verified Bot Developer
-            badges.append(DISCORD_BADGES.get("verified_bot_developer", ""))
-        if flags & (1 << 22):  # Active Developer
-            badges.append(DISCORD_BADGES.get("active_developer", ""))
+        # The API has no badge list, and `premium_type` is partner-only. A banner
+        # or an animated avatar on a person's account needs Nitro.
+        if not self.user_data.get("bot") and (
+                self.user_data.get("banner")
+                or str(self.user_data.get("avatar") or "").startswith("a_")):
+            badges.append(DISCORD_BADGES["nitro"])
 
-        return [b for b in badges if b]
-
-    def _get_moddy_badges(self) -> list:
-        """Get Moddy badges based on user attributes"""
-        badges = []
-
-        # First check auto-assigned badges (TEAM, SUPPORT, VERIFIED)
-        for attr_name, badge_emoji in AUTO_MODDY_BADGES.items():
-            if self.moddy_attributes.get(attr_name):
-                badges.append(badge_emoji)
-
-        # Then check regular badges (but skip if already added via auto-badges)
-        for attr_name, badge_emoji in MODDY_BADGES.items():
-            if self.moddy_attributes.get(attr_name):
-                # Skip MODDYTEAM if TEAM was already added
-                if attr_name == "MODDYTEAM" and self.moddy_attributes.get("TEAM"):
-                    continue
-                # Skip SUPPORTAGENT if SUPPORT was already added
-                if attr_name == "SUPPORTAGENT" and self.moddy_attributes.get("SUPPORT"):
-                    continue
-                # Skip CERTIF if VERIFIED was already added
-                if attr_name == "CERTIF" and self.moddy_attributes.get("VERIFIED"):
-                    continue
-                badges.append(badge_emoji)
-
-        # Check if user should have verified emoji (add Certif badge at the end)
-        public_flags = self.user_data.get("public_flags", 0)
-        is_discord_staff = bool(public_flags & (1 << 0))
-        is_verified_attr = self.moddy_attributes.get("VERIFIED", False)
-        is_team_attr = self.moddy_attributes.get("TEAM", False)
-        should_show_verified = is_discord_staff or is_verified_attr or is_team_attr
-
-        # Add Certif badge at the end if user has verified emoji and badge not already present
-        certif_badge = CERTIF_BADGE
-        if should_show_verified and certif_badge not in badges:
-            badges.append(certif_badge)
+        # An app's "Supports Commands" badge: APPLICATION_COMMAND_BADGE.
+        if (self.bot_data or {}).get("flags", 0) & (1 << 23):
+            badges.append(DISCORD_BADGES["supports_commands"])
 
         return badges
+
+    def _get_moddy_badges(self) -> list:
+        """Get Moddy badges from the staff roles and the user attributes"""
+        # Staff badges first, then the verification one, then the user badges.
+        # The attributes cover the automatic dev team and older accounts.
+        roles = set(self.staff_role_names) | {
+            role for attr_name, role in ATTRIBUTE_ROLES.items()
+            if self.moddy_attributes.get(attr_name)}
+        badges = [role_badge(role) for role in ROLE_BADGE_NAMES if role in roles]
+
+        # Discord staff, verified accounts (CERTIF: the older attribute) and the team
+        is_discord_staff = bool(self.user_data.get("public_flags", 0) & (1 << 0))
+        if is_discord_staff or any(
+                self.moddy_attributes.get(name) for name in ("VERIFIED", "CERTIF", "TEAM")):
+            badges.append(VERIFIED_BADGE)
+
+        badges += [badge_emoji for attr_name, badge_emoji in MODDY_BADGES.items()
+                   if self.moddy_attributes.get(attr_name)]
+        return [badge for badge in badges if badge]
 
     async def _get_server_info(self, guild_id: str) -> dict:
         """Try to get server information from Discord API using widget, preview, or invite"""
@@ -435,6 +410,15 @@ class UserInfoView(BaseView):
             )
             button_row.add_item(add_bot_btn)
 
+        # Discord only takes a real address on a button (not a local one).
+        if self.team_page_url and self.team_page_url.startswith("https://"):
+            button_row.add_item(ui.Button(
+                label=i18n.get("commands.user.buttons.team_page", locale=self.locale),
+                style=discord.ButtonStyle.link,
+                emoji=discord.PartialEmoji.from_str(WEB),
+                url=self.team_page_url,
+            ))
+
         if self.show_flex:
             # Persistent on its own (DynamicItem keyed by the staffer's id),
             # unlike the rest of this view.
@@ -452,89 +436,65 @@ class UserInfoView(BaseView):
         bot_view = ui.LayoutView()
         bot_container = ui.Container(accent_colour=COLORS["primary"])
 
-        # Title
-        bot_name = self.bot_data.get("name", "Unknown")
-        title = f"### <:extension:1519792289625538713> Bot Information - **{bot_name}**"
-        bot_container.add_item(ui.TextDisplay(title))
+        def text(key: str, **kwargs) -> str:
+            return i18n.get(f"commands.user.bot_info.{key}", locale=self.locale, **kwargs)
 
-        # Build info lines
-        info_lines = []
+        def line(key: str, value: str) -> str:
+            return f"> **{text(f'fields.{key}')}:** {value}"
 
-        # Bot ID
-        info_lines.append(f"> **Bot ID:** `{self.user_data.get('id', 'Unknown')}`")
+        def yes_no(value) -> str:
+            return EMOJIS.get("done") if value else EMOJIS.get("undone")
 
-        # Server count
+        bot_container.add_item(ui.TextDisplay(
+            text("title", name=self.bot_data.get("name", "Unknown"))))
+
+        identity = [line("id", f"`{self.user_data.get('id', 'Unknown')}`")]
         if "approximate_guild_count" in self.bot_data:
-            server_count = f"{self.bot_data['approximate_guild_count']:,}"
-            info_lines.append(f"> **Server Count:** `{server_count}`")
-
-        # Is public
-        is_public = self.bot_data.get("bot_public", False)
-        public_emoji = EMOJIS.get("done") if is_public else EMOJIS.get("undone")
-        info_lines.append(f"> **Public Bot:** {public_emoji}")
-
-        # Is verified
-        is_verified = self.bot_data.get("is_verified", False)
-        verified_emoji = EMOJIS.get("done") if is_verified else EMOJIS.get("undone")
-        info_lines.append(f"> **Verified Bot:** {verified_emoji}")
+            identity.append(line("server_count", f"`{self.bot_data['approximate_guild_count']:,}`"))
+        status = [line("public", yes_no(self.bot_data.get("bot_public"))),
+                  line("verified", yes_no(self.bot_data.get("is_verified")))]
+        links = []
 
         # Support server - try to get server info from Discord API
         guild_id = self.bot_data.get("guild_id")
         if guild_id:
             # Try to fetch guild widget or preview info
             server_info = await self._get_server_info(guild_id)
-            if server_info:
-                server_name = server_info.get("name", "")
-                invite_code = server_info.get("invite_code", "")
-                if invite_code:
-                    info_lines.append(f"> **Support Server:** [{server_name}](https://discord.gg/{invite_code})" if server_name else f"> **Support Server:** https://discord.gg/{invite_code}")
-                else:
-                    info_lines.append(f"> **Support Server:** {server_name} (ID: `{guild_id}`)" if server_name else f"> **Support Server ID:** `{guild_id}`")
+            server_name = server_info.get("name", "")
+            invite_code = server_info.get("invite_code", "")
+            if invite_code:
+                url = f"https://discord.gg/{invite_code}"
+                links.append(line("support_server", f"[{server_name}]({url})" if server_name else url))
+            elif server_name:
+                links.append(line("support_server", f"{server_name} (ID: `{guild_id}`)"))
             else:
-                info_lines.append(f"> **Support Server ID:** `{guild_id}`")
+                links.append(line("support_server_id", f"`{guild_id}`"))
 
-        # HTTP interactions
-        hook = self.bot_data.get("hook", False)
-        http_emoji = EMOJIS.get("done") if hook else EMOJIS.get("undone")
-        info_lines.append(f"> **HTTP Interactions:** {http_emoji}")
-
+        status.append(line("http_interactions", yes_no(self.bot_data.get("hook"))))
         # Global commands (check integration types)
         integration_config = self.bot_data.get("integration_types_config", {})
-        has_global = "1" in integration_config  # User install
-        global_emoji = EMOJIS.get("done") if has_global else EMOJIS.get("undone")
-        info_lines.append(f"> **Global Commands:** {global_emoji}")
+        status.append(line("global_commands", yes_no("1" in integration_config)))
 
         # Intents (based on flags)
         flags = self.bot_data.get("flags", 0)
-        intents = []
-        if flags & (1 << 12):  # GATEWAY_PRESENCE
-            intents.append("Presence")
-        if flags & (1 << 14):  # GATEWAY_GUILD_MEMBERS
-            intents.append("Guild Members")
-        if flags & (1 << 18):  # GATEWAY_MESSAGE_CONTENT
-            intents.append("Message Content")
-
+        intents = [text(f"intents.{key}")
+                   for bit, key in ((12, "presence"), (14, "guild_members"), (18, "message_content"))
+                   if flags & (1 << bit)]
         if intents:
-            intents_text = ", ".join(intents)
-            info_lines.append(f"> **Intents:** `{intents_text}`")
+            identity.append(line("intents", f"`{', '.join(intents)}`"))
 
-        # Terms of Service and Privacy Policy
-        tos = self.bot_data.get("terms_of_service_url")
-        if tos:
-            info_lines.append(f"> **Terms of Service:** {tos}")
+        for key, field in (("terms", "terms_of_service_url"), ("privacy", "privacy_policy_url")):
+            if self.bot_data.get(field):
+                links.append(line(key, self.bot_data[field]))
 
-        privacy = self.bot_data.get("privacy_policy_url")
-        if privacy:
-            info_lines.append(f"> **Privacy Policy:** {privacy}")
-
-        # Tags
         tags = self.bot_data.get("tags", [])
         if tags:
-            tags_str = ", ".join([f"`{tag}`" for tag in tags[:5]])
-            info_lines.append(f"> **Tags:** {tags_str}")
+            links.append(line("tags", ", ".join(f"`{tag}`" for tag in tags[:5])))
 
-        # Add all info to container
-        bot_container.add_item(ui.TextDisplay("\n".join(info_lines)))
+        for key, lines in (("account", identity), ("status", status), ("links", links)):
+            if lines:
+                bot_container.add_item(_gap())
+                bot_container.add_item(ui.TextDisplay(self._group(key, lines)))
 
         bot_view.add_item(bot_container)
 
@@ -558,7 +518,8 @@ class UserInfoView(BaseView):
         # Create description view
         desc_view = ui.LayoutView()
         desc_container = ui.Container(accent_colour=COLORS["primary"])
-        desc_container.add_item(ui.TextDisplay(f"### {TEXT} Description"))
+        title = i18n.get("commands.user.bot_info.fields.description", locale=self.locale)
+        desc_container.add_item(ui.TextDisplay(f"### {TEXT} {title}"))
         desc_container.add_item(ui.TextDisplay(f"```{description}```"))
         desc_view.add_item(desc_container)
 
@@ -582,7 +543,8 @@ class UserInfoView(BaseView):
 
         # Build avatar URL
         extension = "gif" if avatar_hash.startswith("a_") else "png"
-        avatar_url = f"https://cdn.discordapp.com/avatars/{user_id}/{avatar_hash}.{extension}?size=1024"
+        avatar_base = f"https://cdn.discordapp.com/avatars/{user_id}/{avatar_hash}.{extension}"
+        avatar_url = f"{avatar_base}?size=1024"
 
         # Create Components V2 view with MediaGallery
         badge, _, _ = get_user_verification_badge(self.user_data, self.moddy_attributes, self.user_verification_data)
@@ -600,7 +562,7 @@ class UserInfoView(BaseView):
             ui.MediaGallery(
                 discord.MediaGalleryItem(media=avatar_url)
             ),
-            ui.TextDisplay(f"**Download:** [256]({avatar_url}?size=256) • [512]({avatar_url}?size=512) • [1024]({avatar_url}?size=1024) • [2048]({avatar_url}?size=2048)"),
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [256]({avatar_base}?size=256) • [512]({avatar_base}?size=512) • [1024]({avatar_base}?size=1024) • [2048]({avatar_base}?size=2048)"),
             accent_colour=COLORS["primary"],
         )
 
@@ -625,7 +587,8 @@ class UserInfoView(BaseView):
 
         # Build banner URL
         extension = "gif" if banner_hash.startswith("a_") else "png"
-        banner_url = f"https://cdn.discordapp.com/banners/{user_id}/{banner_hash}.{extension}?size=1024"
+        banner_base = f"https://cdn.discordapp.com/banners/{user_id}/{banner_hash}.{extension}"
+        banner_url = f"{banner_base}?size=1024"
 
         # Create Components V2 view with MediaGallery
         badge, _, _ = get_user_verification_badge(self.user_data, self.moddy_attributes, self.user_verification_data)
@@ -643,7 +606,7 @@ class UserInfoView(BaseView):
             ui.MediaGallery(
                 discord.MediaGalleryItem(media=banner_url)
             ),
-            ui.TextDisplay(f"**Download:** [256]({banner_url}?size=256) • [512]({banner_url}?size=512) • [1024]({banner_url}?size=1024) • [2048]({banner_url}?size=2048)"),
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [256]({banner_base}?size=256) • [512]({banner_base}?size=512) • [1024]({banner_base}?size=1024) • [2048]({banner_base}?size=2048)"),
             accent_colour=COLORS["primary"],
         )
 
@@ -661,6 +624,7 @@ class User(commands.Cog):
         name="user",
         description="Display detailed information about a Discord user"
     )
+    @surfaces(aliases=("userinfo", "ui"))
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.describe(
@@ -717,6 +681,7 @@ class User(commands.Cog):
         # Get Moddy attributes and verification data for the user
         moddy_attributes = {}
         user_verification_data = {}
+        staff_role_names = []
         if self.bot.db:
             try:
                 user_db_data = await self.bot.db.get_user(int(user_id))
@@ -726,6 +691,24 @@ class User(commands.Cog):
             except Exception:
                 # If user not in DB, that's okay
                 pass
+            try:
+                permissions = await self.bot.db.get_staff_permissions(int(user_id))
+                staff_role_names = permissions.get("roles") or []
+            except Exception:
+                logger.warning("Staff roles lookup failed", exc_info=True,
+                               extra={"user_id": user_id})
+
+        # Every staff member has a page: their chosen address, else their username.
+        team_page_url = None
+        if staff_role_names and not user_data.get("bot"):
+            slug = None
+            try:
+                profile = await self.bot.db.get_staff_profile(int(user_id))
+                slug = (profile or {}).get("slug")
+            except Exception:
+                logger.warning("Team page lookup failed", exc_info=True,
+                               extra={"user_id": user_id})
+            team_page_url = f"{WEBSITE_URL}/team/{slug or user_data.get('username')}"
 
         # Looking yourself up in a DM, as staff: add the Flex button. Its click
         # answers publicly, so the other side of the DM sees the proof.
@@ -745,6 +728,8 @@ class User(commands.Cog):
             bot=self.bot,
             user_verification_data=user_verification_data,
             show_flex=show_flex,
+            staff_role_names=staff_role_names,
+            team_page_url=team_page_url,
         )
 
         # Update the message with the view

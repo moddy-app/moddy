@@ -664,6 +664,9 @@ def test_raw_delete_log_uses_the_vault():
             def actor(self, *_):
                 pass
 
+            def involves(self, *_):
+                pass
+
         entry = Entry()
 
         class Service:

@@ -1,0 +1,229 @@
+"""Moderation typed only (``!unban``, ``!note``…) and the moderation.* actions."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import discord
+import pytest
+
+import cogs.text_moderation as tm
+from actions import guard, registry
+from actions.adapters.text import catalogue
+from actions.spec import ActionContext, ActionResult, Actor
+from core.textcmd import parsing
+from tests.actions.fakes import FakeActionsRepo, Role
+from tests.text_fakes import (
+    BOT, GUILD, FakeBot, load, make_channel, make_guild, make_member, make_message, run, texts,
+)
+from utils.sanction_cards import sanction_confirmation
+from utils.text_moderation_views import done_card, refusal_card
+
+LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
+TARGET, ABSENT = 222222222222222222, 444444444444444444
+ACTIONS = ("warn", "ban", "kick", "timeout", "unban", "untimeout", "unwarn", "cases_view",
+           "case_comment", "case_proof_add", "case_proof_remove")
+TEXT_ONLY = ("unban", "unmute", "unwarn", "caselist", "note", "proof", "delproof")
+MOD = discord.Permissions(
+    ban_members=True, kick_members=True, moderate_members=True, manage_messages=True,
+    view_channel=True, send_messages=True, read_message_history=True,
+    use_application_commands=True)
+
+
+@pytest.fixture(autouse=True)
+def quiet(monkeypatch):
+    async def locale(bot, guild):
+        return "en-US"
+
+    dm = AsyncMock()
+    monkeypatch.setattr(tm, "guild_locale", locale)
+    monkeypatch.setattr("cogs.moderation_commands._guild_locale", locale)
+    monkeypatch.setattr("cogs.moderation_commands._send_sanction_dm", dm)
+    return dm
+
+
+class OrderedRole(Role):
+    def __le__(self, other):
+        return self.position <= other.position
+
+
+@pytest.fixture
+def world():
+    bot = run(load(FakeBot(), "cogs.text_moderation", "cogs.moderation_commands",
+                   "cogs.cases_server"))
+    guild = make_guild(bot)
+    bot.db = SimpleNamespace(
+        actions=FakeActionsRepo(), add_event=AsyncMock(), get_user=AsyncMock(return_value=None),
+        get_case_by_reference=AsyncMock(return_value=None), get_case_by_id=AsyncMock(),
+        search_cases=AsyncMock(return_value=[]), count_cases=AsyncMock(return_value=0),
+        revoke_sanction=AsyncMock(return_value=True),
+        remove_case_evidence=AsyncMock(return_value=0))
+    bot.cases = SimpleNamespace(
+        record_sanction=AsyncMock(return_value={"id": "1", "reference": "ABC234"}),
+        revoke_sanction=AsyncMock(return_value=1))
+    tasks = []
+    bot.spawn = lambda coro, name=None: tasks.append(coro)
+    bot.fetch_user = AsyncMock(side_effect=lambda uid: SimpleNamespace(
+        id=uid, name="gone", mention=f"<@{uid}>"))
+    guild.unban, guild.fetch_ban = AsyncMock(), AsyncMock()
+    target = make_member(guild, TARGET, position=1, name="target")
+    target.is_timed_out.return_value = False
+    mod = make_member(guild, position=10, permissions=MOD, name="mod")
+    for member in (target, mod, guild.me):
+        member.top_role = OrderedRole(member.id, member.top_role)
+    return SimpleNamespace(
+        bot=bot, guild=guild, channel=make_channel(guild), target=target, mod=mod, tasks=tasks)
+
+
+def say(world, line, **kwargs) -> str:
+    world.bot.text_commands._recent.clear()
+    before = len(world.channel.sent)
+
+    async def go():
+        await world.bot.text_commands.handle(
+            make_message(world.mod, world.channel, line, **kwargs))
+        while world.tasks:  # the audit rows
+            await world.tasks.pop(0)
+
+    run(go())
+    return "\n".join(texts(s.kwargs["view"]) for s in world.channel.sent[before:])
+
+
+def _case(*, scope=GUILD, sanctions=()):
+    return {"case": {"id": "11111111-1111-1111-1111-111111111111", "reference": "ABC234",
+                     "subject_id": str(TARGET), "scope_type": "discord_guild",
+                     "scope_id": str(scope)},
+            "sanctions": list(sanctions), "events": []}
+
+
+def test_references_and_links():
+    assert parsing.reference("#abc234") == "ABC234" and parsing.reference("nope") is None
+    assert parsing.url("<https://x.y/a.png>") == "https://x.y/a.png"
+    assert parsing.url("javascript:alert(1)") is None
+    assert parsing.split_first(" a  b c ") == ("a", "b c")
+
+
+@pytest.mark.parametrize("name", ACTIONS)
+def test_every_action_needs_its_permissions_from_the_member_and_from_moddy(name, world):
+    registry.load()
+    spec = registry.get(f"moderation.{name}")
+    assert spec.member_perms and "shade" not in spec.surfaces
+
+    def refusal(member_perms, bot_perms):
+        member = make_member(world.guild, position=10, permissions=member_perms)
+        world.guild.me.guild_permissions = bot_perms
+        ctx = ActionContext(bot=world.bot, guild=world.guild, channel=world.channel,
+                            actor=Actor(surface="text", member=member, user_id=member.id))
+        result = guard.check_static(spec, ctx)
+        return None if result is None else result.reason_code
+
+    everything, nothing = discord.Permissions.all(), discord.Permissions.none()
+    assert refusal(everything, everything) is None
+    assert refusal(nothing, everything) == "member_perms"
+    if spec.bot_perms:
+        assert refusal(everything, nothing) == "bot_perms"
+
+
+def test_the_text_only_commands_are_not_published(world):
+    published = {c.name for c in world.bot.tree.get_commands()}
+    assert not published & set(TEXT_ONLY)
+    for name in TEXT_ONLY:
+        assert catalogue.resolve(world.bot, [name], "en-US") is not None, name
+
+
+@pytest.mark.parametrize("alias", ["bannir", "expulser", "exclure", "avertir", "dossier",
+                                   "historique", "deban", "untimeout", "preuve", "commenter"])
+def test_the_old_aliases_still_answer(world, alias):
+    assert catalogue.resolve(world.bot, [alias], "en-US") is not None
+
+
+def test_a_member_without_permission_is_refused(world):
+    world.mod.guild_permissions = discord.Permissions(
+        view_channel=True, send_messages=True, use_application_commands=True)
+    assert say(world, f"!unban {ABSENT}")
+    world.guild.unban.assert_not_called()
+
+
+def test_unban_lifts_and_closes_the_case(world):
+    world.guild.fetch_ban.return_value = SimpleNamespace(user=SimpleNamespace(id=ABSENT))
+    assert f"<@{ABSENT}> **unbanned**" in say(world, f"!unban {ABSENT} sorry")
+    world.guild.unban.assert_awaited_once()
+    assert world.bot.cases.revoke_sanction.call_args.kwargs["action"] == "ban"
+    assert (GUILD, ABSENT, "unban") in world.bot._moddy_initiated_sanctions
+
+
+def test_unban_of_someone_not_banned(world):
+    world.guild.fetch_ban.side_effect = discord.NotFound(
+        MagicMock(status=404, reason="x"), "unknown ban")
+    assert "not banned" in say(world, f"!unban {ABSENT}")
+    world.guild.unban.assert_not_called()
+
+
+def test_unmute(world):
+    assert "not timed out" in say(world, f"!unmute {TARGET}")
+    world.target.is_timed_out.return_value = True
+    assert f"<@{TARGET}> **unmuted**" in say(world, f"!unmute <@{TARGET}>")
+    assert world.target.timeout.call_args.args == (None,)
+
+
+def test_unwarn_removes_the_latest_warning(world):
+    old = {"id": 1, "action": "warn", "status": "active", "created_at": datetime(2026, 1, 1)}
+    new = {"id": 2, "action": "warn", "status": "active", "created_at": datetime(2026, 6, 1)}
+    world.bot.db.search_cases.return_value = [{"id": "c"}]
+    world.bot.db.get_case_by_id.return_value = _case(sanctions=[old, new])
+    assert "one warning less" in say(world, f"!unwarn {TARGET} appeal accepted")
+    assert world.bot.db.revoke_sanction.call_args.args[0] == 2
+
+
+def test_note_and_proof(world):
+    world.bot.db.get_case_by_reference.return_value = _case()
+    assert "**Comment added**" in say(world, "!note #abc234 seen twice")
+    assert world.bot.db.add_event.await_args.args[1] == "comment"
+    assert "seen twice" not in str(world.bot.db.actions.runs[-1]["params"])
+    assert "**added**" in say(world, "!proof ABC234 https://example.com/p.png")
+    assert world.bot.db.add_event.await_args.args[1] == "evidence"
+    assert "Invalid link" in say(world, "!proof ABC234 ftp://nope")
+    world.bot.db.remove_case_evidence.return_value = 2
+    assert "**removed**" in say(world, "!delproof ABC234")
+
+
+def test_a_case_of_another_server_cannot_be_touched(world):
+    world.bot.db.get_case_by_reference.return_value = _case(scope=12345)
+    for line in ("!note ABC234 hello", "!proof ABC234 https://x.y/z", "!delproof ABC234"):
+        assert "does not exist on this server" in say(world, line)
+    world.bot.db.add_event.assert_not_called()
+    world.bot.db.remove_case_evidence.assert_not_called()
+
+
+@pytest.mark.parametrize("line", ["!ban {id} 7d scams", "!warn {id} scams"])
+def test_someone_who_left_can_be_sanctioned_and_files_are_proofs(world, monkeypatch, line):
+    attach = AsyncMock()
+    monkeypatch.setattr("services.sanction_service.attach_evidence", attach)
+    proof = SimpleNamespace(url="https://x.y/p.png", filename="p.png")
+    say(world, line.format(id=ABSENT), attachments=[proof])
+    assert world.bot.cases.record_sanction.call_args.kwargs["subject_id"] == ABSENT
+    assert attach.await_args.args[3] == [proof]
+
+
+def test_every_refusal_and_card_has_its_texts():
+    for locale in LOCALES:
+        someone = SimpleNamespace(id=TARGET)
+        views = [sanction_confirmation(a, [{"user": someone, "case": None}], "r", None, locale)
+                 for a in ("ban", "kick", "mute", "warn")]
+        views += [done_card(k, user_id=TARGET, locale=locale, reason="r", reference="ABC234")
+                  for k in ("unban", "unmute", "unwarn")]
+        views += [done_card(k, locale=locale, reference="ABC234", count=1)
+                  for k in ("note", "proof", "delproof")]
+        for code in ("member_perms", "bot_perms"):
+            views.append(refusal_card(ActionResult.refused(code, permissions=["ban_members"]),
+                                      "moderation.ban", locale))
+        for code in ("target_owner", "target_self", "target_bot", "target_unknown",
+                     "hierarchy_member", "hierarchy_bot", "not_banned", "not_timed_out",
+                     "no_warning", "no_proof"):
+            views.append(refusal_card(ActionResult.refused(code, param="user_id"),
+                                      "moderation.ban", locale))
+        for view in views:
+            for text in texts(view):
+                assert "[commands." not in text and "[actions." not in text, (locale, text)

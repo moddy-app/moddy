@@ -14,27 +14,8 @@ from typing import Optional, Tuple
 
 import discord
 
-from utils.emojis import (
-    get_user_verification_badge, format_verification_badge,
-    DEV_BADGE, MANAGER_BADGE, MODERATOR_BADGE, COMMUNICATION_BADGE,
-    MODDYTEAM_BADGE, SUPPORTAGENT_BADGE,
-)
-
-# Staff role value -> badge emoji.
-STAFF_ROLE_BADGES = {
-    # No badge of its own yet: the team one is true for an Admin, never misleading.
-    "Admin": MODDYTEAM_BADGE,
-    "Manager": MANAGER_BADGE,
-    "Developer": DEV_BADGE,
-    "Moderator": MODERATOR_BADGE,
-    "Communication": COMMUNICATION_BADGE,
-    "Support": SUPPORTAGENT_BADGE,
-}
-
-
-def role_badge(role_value: str) -> str:
-    """Return the badge emoji for a staff role value (empty string if unknown)."""
-    return STAFF_ROLE_BADGES.get(role_value, "")
+from utils.emojis import get_user_verification_badge, format_verification_badge
+from utils.staff_badges import role_badge  # noqa: F401  (the badge of a staff role)
 
 
 async def fetch_verification(bot, user_id: int) -> Tuple[dict, dict]:

@@ -28,7 +28,7 @@ from discord import ui
 from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType,
 )
-from utils import emojis
+from utils.staff_badges import team_badge
 from utils.i18n import t
 from utils.members import get_or_fetch_member
 from utils.moddy_team_role import TEAM_ROLE_NAME, find_team_role
@@ -192,7 +192,7 @@ class TeamSeeCommand(StaffCommand):
         view = BaseView()
         container = design.make_container("success")
         container.add_item(ui.TextDisplay(
-            f"{design.title_line(emojis.STAFF, t('staff.team.see.title', locale=locale))}\n"
+            f"{design.title_line(team_badge(), t('staff.team.see.title', locale=locale))}\n"
             f"{t('staff.team.see.' + ('revoked' if revoke else 'granted'), locale=locale, role=role.mention, channel=channel.mention)}"
         ))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))

@@ -1,4 +1,4 @@
-"""`/staff server` — a server Moddy is in: Discord information, Moddy data, and
+"""`/team server` — a server Moddy is in: Discord information, Moddy data, and
 the buttons acting on it (``staff/framework/layout.py``).
 
 The server is given by id or by name, or is the one the command runs in.

@@ -1,4 +1,4 @@
-"""`/staff automod` — the automod's labeling queue and learned data.
+"""`/team automod` — the automod's labeling queue and learned data.
 
 The card shows the queue size and throughput, the Google Vision monthly budget
 (SafeSearch + /ocr) and the size of every learned set (image hashes, embedding

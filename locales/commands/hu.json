@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "valaki",
+      "description": "Megemlíti a szerver egy véletlenszerű tagját"
+    },
     "invite": {
       "name": "meghívó",
       "description": "Információt mutat egy Discord-meghívóról",
@@ -155,6 +159,10 @@
       "name": "beállítások",
       "description": "Kezeld a személyes beállításaidat"
     },
+    "privacy": {
+      "name": "adatvédelem",
+      "description": "Töltsd le vagy töröld a személyes adataidat"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Tudj meg többet a Moddyról"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "ügyek",
-      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket"
+      "description": "Böngészd az ezen a szerveren kiadott moderációs ügyeket",
+      "parameters": {
+        "user": {
+          "name": "felhasználó",
+          "description": "Csak ennek a személynek az ügyei"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "mentett-rangok-törlése",
@@ -208,6 +222,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A kitiltandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett: végleges)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A kirúgandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "felhasználó",
           "description": "A némítandó felhasználó (továbbiakat az űrlapon adhatsz meg)"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig: 30m, 2h, 7d, 1w… (alapértelmezett és legfeljebb: 28 nap)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "felhasználó",
           "description": "A figyelmeztetendő felhasználó (továbbiakat is megadhatsz)"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért (hagyd üresen az űrlap kitöltéséhez)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "súgó",
+      "description": "Nézd meg, milyen parancsokat használhatsz és hogyan",
+      "parameters": {
+        "command": {
+          "name": "parancs",
+          "description": "A parancs részleteinek megjelenítése"
+        }
+      }
+    },
+    "backup": {
+      "name": "mentés",
+      "description": "A szerver mentése vagy egy mentés alkalmazása"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Valaki kitiltásának feloldása"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Egy tag némításának befejezése"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Valaki legutóbbi figyelmeztetésének törlése"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Egy moderátor által nyitott ügyek"
+    },
+    "note": {
+      "name": "note",
+      "description": "Megjegyzés egy ügyhöz"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Link vagy fájlok csatolása egy ügyhöz bizonyítékként"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Egy ügy bizonyítékainak törlése"
+    },
+    "recruitment": {
+      "name": "toborzas",
+      "description": "A csapattoborzás kezelése"
+    },
+    "rank": {
+      "name": "eloleptet",
+      "description": "Stábtag előléptetése vagy tisztség adása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "lefokoz",
+      "description": "Stábtag lefokozása vagy eltávolítása egy tisztségből",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "tavollet",
+      "description": "Távollét bejelentése, megtekintése vagy törlése"
+    },
     "staff": {
-      "name": "staff",
-      "description": "A Moddy csapat eszközei"
+      "name": "stab",
+      "description": "A szerver stábjának megtekintése",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A személy"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Üzenetek küldése és szerkesztése Moddyként"
+    },
+    "surveillance": {
+      "name": "megfigyelés",
+      "description": "Tag megfigyelése korlátozott ideig"
+    },
+    "surveillance open": {
+      "name": "indítás",
+      "description": "Egy tag megfigyelésének indítása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelendő tag"
+        },
+        "reason": {
+          "name": "ok",
+          "description": "Miért figyelik ezt a tagot"
+        },
+        "duration": {
+          "name": "időtartam",
+          "description": "Mennyi ideig, pl. 7d vagy 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "szüneteltetés",
+      "description": "Egy tag megfigyelésének szüneteltetése",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "folytatás",
+      "description": "Egy tag megfigyelésének folytatása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "lezárás",
+      "description": "Egy tag megfigyelésének lezárása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A megfigyelt tag"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "A jelenleg megfigyelt tagok"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "A Moddy csapat eszközei"
     }
   },
   "choices": {

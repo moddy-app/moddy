@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "alguien",
+      "description": "Menciona a un miembro del servidor al azar"
+    },
     "invite": {
       "name": "invitación",
       "description": "Muestra información sobre una invitación de Discord",
@@ -155,6 +159,10 @@
       "name": "preferencias",
       "description": "Gestiona tus preferencias personales"
     },
+    "privacy": {
+      "name": "privacidad",
+      "description": "Descarga o elimina tus datos personales"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Descubre más sobre Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "casos",
-      "description": "Explora los casos de moderación creados en este servidor"
+      "description": "Explora los casos de moderación creados en este servidor",
+      "parameters": {
+        "user": {
+          "name": "usuario",
+          "description": "Solo los casos de esta persona"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "borrar-roles-guardados",
@@ -208,6 +222,14 @@
         "user": {
           "name": "usuario",
           "description": "Usuario a banear (puedes añadir más en el formulario)"
+        },
+        "duration": {
+          "name": "duración",
+          "description": "Cuánto tiempo: 30m, 2h, 7d, 1w… (por defecto: permanente)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué (déjalo vacío para rellenar un formulario)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "usuario",
           "description": "Usuario a expulsar (puedes añadir más en el formulario)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué (déjalo vacío para rellenar un formulario)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "usuario",
           "description": "Usuario a silenciar (puedes añadir más en el formulario)"
+        },
+        "duration": {
+          "name": "duración",
+          "description": "Cuánto tiempo: 30m, 2h, 7d, 1w… (por defecto y máximo: 28 días)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué (déjalo vacío para rellenar un formulario)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "usuario",
           "description": "Usuario a advertir (puedes añadir más en el formulario)"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué (déjalo vacío para rellenar un formulario)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "ayuda",
+      "description": "Mira los comandos que puedes usar y cómo usarlos",
+      "parameters": {
+        "command": {
+          "name": "comando",
+          "description": "Mostrar los detalles de este comando"
+        }
+      }
+    },
+    "backup": {
+      "name": "copia",
+      "description": "Guardar este servidor o aplicarle una copia"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Quita el baneo de alguien"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Termina el aislamiento de un miembro"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Quita la última advertencia de alguien"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Los casos abiertos por un moderador"
+    },
+    "note": {
+      "name": "note",
+      "description": "Comenta un caso"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Agrega un enlace o archivos a un caso como prueba"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Quita las pruebas de un caso"
+    },
+    "recruitment": {
+      "name": "reclutamiento",
+      "description": "Gestionar el reclutamiento del equipo"
+    },
+    "rank": {
+      "name": "ascender",
+      "description": "Ascender a un miembro del equipo o darle un puesto",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro"
+        },
+        "role": {
+          "name": "rol",
+          "description": "El nuevo rango"
+        }
+      }
+    },
+    "derank": {
+      "name": "descender",
+      "description": "Descender a un miembro del equipo o retirarle un puesto",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro"
+        },
+        "role": {
+          "name": "rol",
+          "description": "El nuevo rango"
+        }
+      }
+    },
+    "absence": {
+      "name": "ausencia",
+      "description": "Declarar, ver o cancelar sus ausencias"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Herramientas del equipo de Moddy"
+      "name": "equipo",
+      "description": "Ver el equipo del servidor",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "La persona que ver"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Envía y edita mensajes como Moddy"
+    },
+    "surveillance": {
+      "name": "vigilancia",
+      "description": "Vigilar a un miembro durante un tiempo limitado"
+    },
+    "surveillance open": {
+      "name": "abrir",
+      "description": "Empezar a vigilar a un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro a vigilar"
+        },
+        "reason": {
+          "name": "motivo",
+          "description": "Por qué se vigila a este miembro"
+        },
+        "duration": {
+          "name": "duración",
+          "description": "Durante cuánto tiempo, p. ej. 7d o 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pausar",
+      "description": "Pausar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "reanudar",
+      "description": "Reanudar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "terminar",
+      "description": "Terminar la vigilancia de un miembro",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "El miembro vigilado"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "lista",
+      "description": "Los miembros vigilados ahora"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Borrar o bloquear el historial de mensajes"
+    },
+    "team": {
+      "name": "team",
+      "description": "Herramientas del equipo de Moddy"
     }
   },
   "choices": {

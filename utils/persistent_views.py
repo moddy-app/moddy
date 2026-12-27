@@ -30,11 +30,17 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     trivially auditable in a PR diff.
     """
     # Imported lazily so this module can be imported before cogs are loaded.
+    from actions.adapters.text.views import OpenCommandView
     from cogs.moddy import ModdyMainView, AttributionView, WeSupportView
+    from utils.help_views import HelpListView
     from utils.tool_views_registry import (
         persistent_view_classes as tool_persistent_view_classes,
     )
     from cogs.preferences import PreferencesView
+    from utils.privacy_views import (
+        EraseChoiceView, EraseConfirmView, PrivacyView, ReceiptView,
+    )
+    from utils.privacy_staff_views import StaffPrivacyView
     from cogs.reminder import RemindersManageView
     from cogs.saved_messages import SavedMessagesLibraryView
     from modules.configs.social_notifications_config import (
@@ -66,6 +72,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from staff.framework.cards import StaffCardPersistence
     from staff.commands.dev.serverlist import ServerListView
     from staff.commands.manage.staff import StaffManagerPanel
+    from staff.commands.team.page import StaffPageCard
+    from staff.commands.manage.badge import BadgePanel
     from utils.team_access_views import TeamAccessPickerView, TeamAccessRequestView
     from utils.staff_config_views import StaffConfigLauncherView
     from utils.staff_flex import UserFlexPersistence
@@ -89,6 +97,12 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.altguard_views import AltGuardPanelView
     from modules.configs.member_applications_config import MemberApplicationsConfigView
     from utils.member_application_views import MemberApplicationsPersistence
+    from modules.configs.sanction_appeals_config import SanctionAppealsConfigView
+    from utils.sanction_appeal_views import SanctionAppealPersistence
+    from modules.configs.recruitment_config import RecruitmentConfigPersistence
+    from modules.configs.staff_config import StaffConfigPersistence
+    from utils.staff_views import StaffPersistence
+    from utils.recruitment_views import RecruitmentPersistence
     from modules.configs.tickets_config import (
         TicketsConfigView, TicketsSettingsView,
     )
@@ -98,6 +112,14 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         TicketClosureSuggestionView, TicketOwnerLeftView,
         TicketEscalationView, TicketEscalateConfirmView, TicketsPersistence,
     )
+    from modules.configs.temp_voice_config import (
+        TempVoiceConfigView, TempVoiceAdvancedConfigView,
+    )
+    from utils.temp_voice_views import (
+        TempVoicePanelView, TempVoicePickView, TempVoiceAccessView,
+        TempVoiceSettingsView, TempVoiceDeleteView, TempVoicePersistence,
+    )
+    from utils.modmail_views import ModmailPersistence
     from utils.notification_views import NotificationsPersistence
     from utils.support_request_views import SupportPersistence
     from utils.bump_prospect_views import BumpProspectPersistence
@@ -107,8 +129,12 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.levels_config import LevelsConfigView
     from modules.configs.economy_config import EconomyConfigView
     from utils.economy_views import OrderView, ShopView
+    from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
+    from utils.surveillance_views import SetupView
+    from modules.configs.surveillance_config import SurveillanceConfigView
     from utils.mass_action_views import MassActionView
+    from utils.custom_message_views import CustomMessagePersistence
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -132,6 +158,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         LabelPersistence,
         # Group 6 — /preferences (owner-only dynamic items)
         PreferencesView,
+        # /privacy — self-service: every click acts on interaction.user.
+        PrivacyView, EraseChoiceView, EraseConfirmView, StaffPrivacyView, ReceiptView,
         # Group 7 — /reminders manage (owner-only dynamic items)
         RemindersManageView,
         # Group 8 — /library (owner-only dynamic items)
@@ -160,11 +188,16 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # auth), the shop, the balance card and the order cards (checked by
         # their actions), the pages of /leaderboard: dynamic items on all.
         LevelsConfigView,
+        BackupCardView,
         EconomyConfigView,
         ShopView,
         OrderView,
         LeaderboardView,
         MassActionView,
+        # /surveillance: setup card (dynamic items) and /config panel
+        SetupView,
+        SurveillanceConfigView,
+        CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)
@@ -207,6 +240,16 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # reject modal is excluded like every other modal).
         MemberApplicationsConfigView,
         MemberApplicationsPersistence,
+        # Group 12e ter — /config sanction appeals panel (guild permission
+        # auth) and the appeal's dynamic items: the member's buttons only act on
+        # their own appeal, the staff's re-check Ban Members or the reviewer
+        # roles on every click. The modals are excluded like every modal.
+        SanctionAppealsConfigView,
+        SanctionAppealPersistence,
+        RecruitmentConfigPersistence,
+        RecruitmentPersistence,
+        StaffPersistence,
+        StaffConfigPersistence,
         # Group 12f — /config server logs: the root and options panels
         # (guild permission auth) plus the category panel's dynamic items,
         # which carry the category and page in their custom_id.
@@ -234,6 +277,23 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 12h — the public ticket panel's open buttons / dropdown
         # (dynamic items; public: whoever clicks is the member opening).
         TicketsPersistence,
+        # Group 12h bis — temporary voice channels. Everything is resolved from
+        # the channel a click comes from (the channel's own chat), so the panel,
+        # the pickers, the access list, the settings and the delete
+        # confirmation need no id; the waiting room's decision buttons carry
+        # the waiting member's id (dynamic item, TempVoicePersistence).
+        TempVoiceConfigView,
+        TempVoiceAdvancedConfigView,
+        TempVoicePanelView,
+        TempVoicePickView,
+        TempVoiceAccessView,
+        TempVoiceSettingsView,
+        TempVoiceDeleteView,
+        TempVoicePersistence,
+        # Group 12h ter — modmail: the DM pickers, the DM card's Close button and
+        # the server message's button (dynamic items; a DM has one user, and the
+        # ticket's owner is checked on every click).
+        ModmailPersistence,
         # Group 12i — the attribution + report buttons carried by every
         # notification Moddy sends, and the staff review panel they feed
         # (dynamic items keyed by the notification / report uuid).
@@ -281,10 +341,10 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Temporary by design" per its own docstring)
         StaffCardPersistence,
         ServerListView,
-        # Group 15 — /staff team panel (owner-scoped dynamic items).
+        # Group 15 — /team members panel (owner-scoped dynamic items).
         # HIGH PRIVILEGE — grants/revokes staff roles. See
         # docs/guides/PERSISTENT_VIEWS.md Step 15: requires human review before merge.
-        StaffManagerPanel,
+        StaffManagerPanel, StaffPageCard, BadgePanel,
         # Group 16 — t.access: the staffer's permission picker
         # (requester-scoped dynamic items) and the request card an
         # administrator answers (dynamic items carrying the requested
@@ -304,6 +364,13 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # Group 16d — `t.role`: the Finish button of the linking window card
         # (dynamic item keyed by guild + staffer; only that staffer may close).
         TeamRoleWindowPersistence,
+        # Group 16e — text commands: the "Open" button of a typed command that
+        # needs a form or a private answer (dynamic item carrying the author
+        # and the message; the line, the permissions and the module are read
+        # again on every click) and the /help category menu (dynamic item
+        # carrying its owner, 0 on a private answer).
+        OpenCommandView,
+        HelpListView,
         # Group 17 — utility tools (/define, /regex, /password, /status,
         # /image…) and the music links / translate button modules. Each theme
         # lists its own classes in its views module; see

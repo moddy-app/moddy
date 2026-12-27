@@ -1,4 +1,4 @@
-"""`/staff find` — paste an id, get the right card.
+"""`/team find` — paste an id, get the right card.
 
 A staffer has an id in front of them (a report, a log, a screenshot) and should
 not have to know what it is an id *of*. The shape of the text gives the few

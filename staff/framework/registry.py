@@ -5,7 +5,7 @@ Registry — discovers staff command modules and wires them to both transports.
   ``@staff_command`` decorators populate the registry.
 - :func:`build` instantiates each command, indexes them all by identity (what
   the card buttons run) and exposes the typed ones: the message routing index
-  plus the two slash groups, ``/staff`` and ``/dev``, with a slash callback
+  plus the two slash groups, ``/team`` and ``/dev``, with a slash callback
   generated for each command (the shared ``incognito`` option is appended
   automatically).
 """
@@ -30,7 +30,7 @@ logger = logging.getLogger("moddy.staff.registry")
 
 # Exposed command type -> slash group name + English group description.
 SLASH_GROUPS: Dict[CommandType, Tuple[str, str]] = {
-    CommandType.STAFF: ("staff", "Moddy team tools"),
+    CommandType.STAFF: ("team", "Moddy team tools"),
     CommandType.DEV: ("dev", "Developer commands"),
 }
 
@@ -140,7 +140,7 @@ def build(bot, runner: Callable, may_run: Callable, only: Optional[set] = None):
     Returns ``(index, actions, groups)``:
     - ``index``   what can be typed, keyed by ``(type_value, name_or_alias)``
     - ``actions`` every command, keyed by its identity (``mod.case.close``)
-    - ``groups``  ``/staff`` and ``/dev``
+    - ``groups``  ``/team`` and ``/dev``
 
     ``only`` keeps the commands of these modules (mini-bots).
     """

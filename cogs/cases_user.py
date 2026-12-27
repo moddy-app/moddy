@@ -14,11 +14,11 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from cogs.error_handler import BaseView
-from config import COLORS
-from utils import emojis
 from utils.i18n import t, get_locale
 from utils.cases_views import CasesBrowserView
+from moddy.app_commands import surfaces
+
+HELP_CATEGORY = "personal"
 
 logger = logging.getLogger('moddy.cases_user')
 
@@ -30,6 +30,7 @@ class CasesUserCog(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="mycases", description="Browse your moderation cases across all servers")
+    @surfaces(private=True)
     @app_commands.describe(case="Optional: open a specific case directly by its reference (e.g. A7F2K9)")
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
@@ -59,19 +60,6 @@ class CasesUserCog(commands.Cog):
             return
 
         await view.refresh()
-
-        # Friendly empty state when the member has no cases at all.
-        if view.total == 0 and not view._has_active_filters():
-            empty = BaseView()
-            container = ui.Container(accent_colour=discord.Colour(COLORS["primary"]))
-            container.add_item(ui.TextDisplay(
-                f"### {emojis.DONE} {t('commands.cases.empty_title', locale=locale)}"
-            ))
-            container.add_item(ui.TextDisplay(t('commands.cases.empty', locale=locale)))
-            empty.add_item(container)
-            await interaction.followup.send(view=empty, ephemeral=True)
-            return
-
         await interaction.followup.send(view=view, ephemeral=True)
 
 

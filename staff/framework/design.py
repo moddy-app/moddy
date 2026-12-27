@@ -40,7 +40,7 @@ KIND_COLOURS = {
 # Per command-type accent colour, used for the "main" panels of a command so
 # each staff department reads at a glance.
 TYPE_COLOURS = {
-    "staff": COLORS["primary"], # the /staff hub
+    "staff": COLORS["primary"], # the /team hub
     "d": COLORS["developer"],   # dev
     "t": COLORS["primary"],     # team
     "m": COLORS["premium"] if "premium" in COLORS else COLORS["primary"],

@@ -76,7 +76,7 @@ def test_tickets_panel_modal_stores_int_and_none():
     async def cb(interaction, data):
         got.append(data["accent_color"])
 
-    modal = PanelAppearanceModal("en-US", {"name": "n", "accent_color": 0xABCDEF}, cb)
+    modal = PanelAppearanceModal("en-US", {"id": "p_a", "name": "n", "accent_color": 0xABCDEF}, cb)
     (picker,) = _pickers(modal)
     assert picker.default == 0xABCDEF
     _submit(modal, picker, 0x010203)

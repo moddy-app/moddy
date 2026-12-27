@@ -26,6 +26,7 @@ ROBOT_WORKING = "<a:Robot:1535676980605878312>"
 GREEN_STATUS = "<:green_status:1450929035428495505>"
 YELLOW_STATUS = "<:yellow_status:1450929037542166669>"
 RED_STATUS = "<:red_status:1450929038758772940>"
+NETWORK_PING = "<:network_ping:1519792879613247540>"
 
 # Actions
 ADD = "<:add:1519791773235413022>"
@@ -77,6 +78,8 @@ MESSAGE = "<:message:1519790643784843416>"
 SEND = "<:send:1519793414185553940>"  # "send a test message" buttons (/config)
 GROUPS = "<:groups:1519789805456724049>"
 STACKS = "<:stacks:1585108951593123911>"  # mass actions (/mass)
+MILITARY_TECH = "<:military_tech:1586753542285299903>"  # staff ranks
+EVENT_BUSY = "<:event_busy:1586753537075978290>"        # staff absences
 WAVING_HAND = "<:waving_hand:1519789691711393982>"
 FLAG = "<:flag:1519789496181461183>"
 AT = "<:at:1519789374898700289>"
@@ -88,6 +91,7 @@ UTILITIES = "<:utilities:1584935948011966506>"  # "Utilities" group in /config �
 FINGERPRINT = "<:fingerprint:1558791867988971620>"  # AltGuard
 NEWSPAPER = "<:newspaper:1558791863228567603>"      # Server logs
 ASSIGNMENT = "<:assignment:1558791861802639400>"    # Member applications
+PERSON_ADD = "<:person_add:1585758514931044496>"    # Recruitment
 TIMER = "<:timer:1558791855297269880>"              # Adaptive slowmode
 REFRESH = "<:refresh:1558791853745250314>"          # Auto restore roles
 DOLLARS = "<:dollars:1543645900797116436>"  # billing: Stripe invoice receipts
@@ -103,10 +107,6 @@ BANNER = "<:banner:1519792732716007634>"
 TEXT = "<:text:1519791921462120601>"
 TRANSLATE = "<:translate:1519802660856008834>"
 WEBHOOK = "<:webhook:1519793325329219675>"
-# The `:staff:` artwork was deleted; the Moddy Team badge is the same idea
-# and is defined further down. Aliased rather than re-pointed at each call
-# site so a future dedicated icon is a one-line change again.
-STAFF = "<:moddyteam_badge:1437514344467398837>"
 FILTER = "<:filter:1520586655180783666>"
 FOLDER = "<:folder:1520590405043880107>"
 FOLDERS = "<:folders:1520590403533934713>"
@@ -131,7 +131,7 @@ THREADS = "<:threads:1541216661699436675>"  # private staff thread
 # change needed once it exists. Never point one of these at an unrelated icon.
 # =============================================================================
 COLOR = "<:color:1519800727231266858>"              # /color
-LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate)
+LOCK = "<:lock:1519799617087213779>"                # /ssl (certificate), closing a ticket
 CHANNEL_UNLOCK = "<:lock_open:1584974469309407432>"  # /unlock (Material Symbols `lock_open`)
 DATA_OBJECT = "<:data_object:1519795407453159474>"  # JSON blocks (/jwt)
 DICTIONARY = "<:dictionary:1561781519226380308>"      # /define — Material `dictionary`
@@ -230,18 +230,52 @@ FIGMA = ""           # /status — Figma logo
 # =============================================================================
 TICKET = "<:ticket:1541216667420594257>"   # module icon + ticket cards
 TICKET_STAFF_THREAD = THREADS              # private staff thread
-TICKET_CLOSE = UNDONE                      # close a ticket (a plain cross)
+TICKET_CLOSE = LOCK                        # close a ticket (a padlock)
+TICKET_CONTINUE = PLAY                     # keep the conversation going (refuse a closure)
 TICKET_PARTICIPANTS = MANAGE_USER          # manage who is in the ticket
 TICKET_CLAIM = CLAIM                       # claim / release a ticket
-TICKET_PANEL = NOTE             # a ticket panel message          (placeholder)
+TICKET_PANEL = "<:smart_button:1586441882689478666>"         # a ticket panel message
 TICKET_CATEGORY = FOLDER        # a ticket category               (placeholder)
 TICKET_CLOSE_REQUEST = HAND     # ask the staff to close          (placeholder)
-TICKET_ESCALATE = SHIELD        # escalate to the responsibles    (placeholder)
+TICKET_ESCALATE = "<:arrow_upward:1586441869582409820>"      # escalate to the responsibles
 TICKET_RENAME = EDIT            # rename the ticket               (placeholder)
 TICKET_MOVE = FOLDERS           # move to another category        (placeholder)
-TICKET_PERMISSIONS = LEGAL      # per-role ticket permissions     (placeholder)
-TICKET_ACCESS = MANAGE_USER     # who may open a ticket           (placeholder)
+TICKET_PERMISSIONS = "<:admin_panel_settings:1586441865085976676>"  # per-role ticket permissions
+TICKET_ACCESS = "<:door_open:1586441873315336212>"           # who may open a ticket
+TICKET_APPEARANCE = "<:palette:1586441878234996806>"         # name, emoji, colour of a category
+TICKET_OPTIONS = "<:tune:1586441893225566349>"               # options of a category
+TICKET_STAFF_SERVER = "<:support_agent:1586441887596945660>"  # the server the staff answer from
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
+
+# =============================================================================
+# SURVEILLANCE MODULE
+# =============================================================================
+SURVEILLANCE = "<:visibility:1586731517395075228>"           # module icon — Material `visibility`
+
+# =============================================================================
+# TEMPORARY VOICE CHANNELS MODULE
+# -----------------------------------------------------------------------------
+# White icons of the main set only, never the grey ones of LOG_EMOJIS.
+# =============================================================================
+TEMP_VOICE = "<:volume_up:1585427151287623955>"               # module icon — Material `volume_up`
+TEMP_VOICE_INVITE = "<:person_add:1585427144102641675>"       # invite a member — Material `person_add`
+TEMP_VOICE_KICK = "<:person_remove:1585427147332518121>"      # remove from the channel — Material `person_remove`
+TEMP_VOICE_TRANSFER = "<:crown:1585427136691572837>"          # hand the channel over — Material `crown`
+TEMP_VOICE_LIMIT = "<:reduce_capacity:1585427140634218698>"   # how many people fit — Material `reduce_capacity`
+TEMP_VOICE_RENAME = EDIT         # rename the channel
+TEMP_VOICE_LOCK = LOCK           # locked / lock the channel
+TEMP_VOICE_UNLOCK = CHANNEL_UNLOCK  # open to everyone / unlock
+TEMP_VOICE_SETTINGS = SETTINGS   # camera / activities / soundboard
+TEMP_VOICE_ACCESS = MANAGE_USER  # who is invited / blocked
+TEMP_VOICE_WAITING = PENDING     # waiting room (hourglass)
+TEMP_VOICE_DELETE = DELETE       # delete the channel
+TEMP_VOICE_CLAIM = CLAIM         # take over a channel whose owner left
+TEMP_VOICE_MEMBERS = GROUPS      # who is in the channel
+TEMP_VOICE_ACCEPT = DONE         # waiting room: let in (white, on a green button)
+TEMP_VOICE_DENY = UNDONE         # waiting room: turn away (white, on a red button)
+TEMP_VOICE_SHOW = "<:eye_m:1519793508695933130>"           # visible in the channel list
+TEMP_VOICE_HIDE = VISIBILITY_OFF                           # hidden from the channel list
+TEMP_VOICE_BLOCK = "<:person_off:1519796161530171603>"     # block a member
 
 # =============================================================================
 # SOCIAL PLATFORMS (Social Notifications module)
@@ -298,27 +332,18 @@ def get_platform_emoji(platform: str) -> str:
     return PLATFORM_EMOJIS.get(platform, SOCIAL)
 
 # =============================================================================
-# STAFF & MODDY BADGES
+# MODDY USER BADGES (staff role badges: utils/staff_badges.py)
 # =============================================================================
 
-DEV_BADGE = "<:dev_badge:1437514335009247274>"
-MANAGER_BADGE = "<:manager_badge:1437514336355483749>"
-MODDYTEAM_BADGE = "<:moddyteam_badge:1437514344467398837>"
-SUPERVISOR_BADGE = "<:supervisor_badge:1437514346476470405>"
-SUPPORT_SUPERVISOR_BADGE = "<:support_supervisor_badge:1437514347923636435>"
-MOD_SUPERVISOR_BADGE = "<:mod_supervisor_badge:1437514356135821322>"
-COMMUNICATION_SUPERVISOR_BADGE = "<:communication_supervisor_badge:1437514333763535068>"
-MODERATOR_BADGE = "<:moderator_badge:1437514357230796891>"
-COMMUNICATION_BADGE = "<:comunication_badge:1437514353304670268>"
-SUPPORTAGENT_BADGE = "<:supportagent_badge:1437514361861177350>"
-
-# User badges
-PREMIUM_BADGE = "<:premium_badge:1437514360758075514>"
-PARTNER_BADGE = "<:partener_badge:1437514359294263388>"
-CONTRIBUTOR_BADGE = "<:contributor_badge:1437514354802036940>"
-CERTIF_BADGE = "<:Certif_badge:1437514351774011392>"
-BUGHUNTER_BADGE = "<:BugHunter_badge:1437514350406668318>"
-BLACKLISTED_BADGE = "<:Blacklisted_badge:1437514349152571452>"
+# Pictures of the "Moddy" line of /user. VERIFIED_BADGE is only that one: the
+# check mark written next to a name stays VERIFIED / VERIFIED_ORG.
+VERIFIED_BADGE = "<:VerifiedBadge:1586528449235779906>"
+USER_BADGE = "<:User:1586526914825297971>"
+PARTNER_BADGE = "<:Partner:1586526913080336545>"
+CONTRIBUTOR_BADGE = "<:Contributor:1586526911243223182>"
+MAX_BADGE = "<:Max:1586526909020508362>"
+BUGHUNTER_BADGE = "<:Bughunter:1586526896961626122>"
+MANAGE_LEGACY_BADGE = "<:ManageLegacy:1586526535358095531>"
 
 # =============================================================================
 # DISCORD BADGES (user public flags)
@@ -347,6 +372,7 @@ SUPPORTS_COMMANDS = "<:supportscommands:1439636938372944012>"
 # =============================================================================
 
 EMOJIS = {
+    "person_add": PERSON_ADD,
     # Status
     "labs": LABS,
     "done": DONE,
@@ -358,6 +384,7 @@ EMOJIS = {
     "info": INFO,
     "warning": WARNING,
     "exclamation": EXCLAMATION,
+    "surveillance": SURVEILLANCE,
     "error": ERROR,
     # Actions
     "add": ADD,
@@ -367,7 +394,6 @@ EMOJIS = {
     "moddy_square": MODDY_SQUARE,
     "moddy_square_min": MODDY_SQUARE_MIN,
     "developer": DEV,
-    "staff": STAFF,
     "ping": SUPPORT,
     # Extended
     "sync": SYNC,
@@ -399,6 +425,8 @@ EMOJIS = {
     "reply": REPLY,
     "groups": GROUPS,
     "stacks": STACKS,
+    "military_tech": MILITARY_TECH,
+    "event_busy": EVENT_BUSY,
     "waving_hand": WAVING_HAND,
     "flag": FLAG,
     "toggle_off": TOGGLE_OFF,
@@ -426,24 +454,15 @@ EMOJIS = {
     "green_status": GREEN_STATUS,
     "yellow_status": YELLOW_STATUS,
     "red_status": RED_STATUS,
-    # Staff badges
-    "supportagent_badge": SUPPORTAGENT_BADGE,
-    "moderator_badge": MODERATOR_BADGE,
-    "mod_supervisor_badge": MOD_SUPERVISOR_BADGE,
-    "comunication_badge": COMMUNICATION_BADGE,
-    "support_supervisor_badge": SUPPORT_SUPERVISOR_BADGE,
-    "supervisor_badge": SUPERVISOR_BADGE,
-    "moddyteam_badge": MODDYTEAM_BADGE,
-    "manager_badge": MANAGER_BADGE,
-    "dev_badge": DEV_BADGE,
-    "communication_supervisor_badge": COMMUNICATION_SUPERVISOR_BADGE,
-    # Other badges
-    "premium_badge": PREMIUM_BADGE,
+    "network_ping": NETWORK_PING,
+    # User badges
+    "verified_badge": VERIFIED_BADGE,
+    "user_badge": USER_BADGE,
     "partner_badge": PARTNER_BADGE,
     "contributor_badge": CONTRIBUTOR_BADGE,
-    "certif_badge": CERTIF_BADGE,
+    "max_badge": MAX_BADGE,
     "bughunter_badge": BUGHUNTER_BADGE,
-    "blacklisted_badge": BLACKLISTED_BADGE,
+    "manage_legacy_badge": MANAGE_LEGACY_BADGE,
 }
 
 # Discord user flags -> emoji mapping (for /user command)
@@ -464,52 +483,31 @@ DISCORD_BADGES = {
     "supports_commands": SUPPORTS_COMMANDS,
 }
 
-# Moddy attribute -> badge emoji mapping (for /user command)
+# Moddy attribute -> badge emoji mapping (for /user command), in display order.
+# The verification badge comes first and has its own rule (cogs/user.py); the
+# staff badges are automatic (utils/staff_badges.py).
 MODDY_BADGES = {
-    "PREMIUM": PREMIUM_BADGE,
+    "USER": USER_BADGE,
     "PARTNER": PARTNER_BADGE,
     "CONTRIBUTOR": CONTRIBUTOR_BADGE,
-    "CERTIF": CERTIF_BADGE,
+    "PREMIUM": MAX_BADGE,
     "BUGHUNTER": BUGHUNTER_BADGE,
-    "BLACKLISTED": BLACKLISTED_BADGE,
-    "DEVELOPER": DEV_BADGE,
-    "MODDYTEAM": MODDYTEAM_BADGE,
-    "MANAGER": MANAGER_BADGE,
-    "SUPERVISOR": SUPERVISOR_BADGE,
-    "SUPPORT_SUPERVISOR": SUPPORT_SUPERVISOR_BADGE,
-    "COMMUNICATION_SUPERVISOR": COMMUNICATION_SUPERVISOR_BADGE,
-    "MOD_SUPERVISOR": MOD_SUPERVISOR_BADGE,
-    "MODERATOR": MODERATOR_BADGE,
-    "COMMUNICATION": COMMUNICATION_BADGE,
-    "SUPPORTAGENT": SUPPORTAGENT_BADGE,
+    "MANAGE_LEGACY": MANAGE_LEGACY_BADGE,
 }
 
-# Auto-assigned badges based on attributes
-AUTO_MODDY_BADGES = {
-    "TEAM": MODDYTEAM_BADGE,
-    "SUPPORT": SUPPORTAGENT_BADGE,
-    "VERIFIED": CERTIF_BADGE,
-}
-
-# Sanction action emojis (moderation cases). Keyed by SanctionAction value.
+# The one icon of each sanction, everywhere in the bot, keyed by SanctionAction value
+# (plus "kick", which leaves no sanction behind). These are the fallbacks: the real
+# icons are uploaded and put here by utils/sanction_icons.py. Read them through
+# ``sanction_icons.icon(action)`` when the message is built, never at import time.
 SANCTION_ACTION_EMOJIS = {
     "warn": WARNING,
     "mute": TIME,
+    "kick": LOGOUT,
     "ban": LEGAL,
     "restrict": UNDONE,
     "revoke_access": DELETE,
 }
 SANCTION_ACTION_EMOJI_DEFAULT = NOTE
-
-# Sanction → title icon for member-facing DMs / server logs. Matches the manual
-# sanction DMs (cogs/moderation_commands.py) so automod looks identical.
-SANCTION_DM_EMOJIS = {
-    "warn": WARNING,
-    "mute": MIC_OFF,
-    "ban": LEGAL,
-    "restrict": UNDONE,
-    "revoke_access": DELETE,
-}
 
 # Sanction → accent colour for DM / log panels (same palette as manual
 # sanctions): orange for a warn, red for the punitive actions.
@@ -521,11 +519,6 @@ SANCTION_ACCENT_COLORS = {
     "revoke_access": 0xDA3E27,
 }
 SANCTION_ACCENT_DEFAULT = 0xF28500
-
-
-def get_sanction_dm_emoji(action: str) -> str:
-    """Title icon for a sanction action in a member-facing message."""
-    return SANCTION_DM_EMOJIS.get(action or "", WARNING)
 
 
 def get_sanction_accent(action: str) -> int:
@@ -694,11 +687,7 @@ def get_user_verification_badge(user_data: dict, moddy_attributes: dict, user_ve
 # and in the log messages themselves — the sole exception being the module icon
 # shown in the /config picker.
 #
-# Product-approved exception (the other direction): the Automod AI /config panel
-# (modules/configs/automod_ai_*.py) uses this set for its SANCTION ACTION icons
-# only — delete message ("messageremove"), warn ("Warn"), timeout ("timeout"),
-# kick ("kick") and ban ("ban"). Everything else in that panel keeps the regular
-# constants above.
+# The sanctions have their own white icons, drawn from this set: utils/sanction_icons.py.
 # =============================================================================
 
 LOG_EMOJIS = {
@@ -901,8 +890,19 @@ def log_emoji(name: str, default: str = "") -> str:
 # send time (see utils/icon_theme.py); no call site changes. To add one: upload
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
+    # Tickets
+    "support_agent_dark": 1586441890536886467,
+    "smart_button_dark": 1586441884849541120,
+    "palette_dark": 1586441879866576937,
+    "door_open_dark": 1586441876142039211,
+    "arrow_upward_dark": 1586441871197212762,
+    "admin_panel_settings_dark": 1586441867375943801,
+    "tune_dark": 1586441895201083392,
     # Mass actions
     "stacks_dark": 1585108948778754058,
+    # Staff team
+    "military_tech_dark": 1586753539584037098,
+    "event_busy_dark": 1586753533980446874,
     # Economy and Levels
     "gift_dark": 1584939779244691605,
     "shield_person_dark": 1584930603135008850,
@@ -914,6 +914,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "trophy_dark": 1584929373683843074,
     "undo_dark": 1584929377244815430,
     "visibility_off_dark": 1584929381707681793,
+    "visibility_dark": 1586731519689494658,
     # /config groups
     "utilities_dark": 1584935946183245955,
     # Utility tools
@@ -1010,6 +1011,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "notifications_dark": 1558776161067073600,
     "pause_dark": 1558776091689226272,
     "pending_dark": 1558776286774558750,
+    "person_add_dark": 1585758516839190698,
     "person_off_dark": 1558776185411084339,
     "play_dark": 1558776094247751732,
     "labs_dark": 1560741864154333225,
@@ -1053,6 +1055,11 @@ DARK_VARIANTS: Dict[str, int] = {
     "assignment_dark": 1558791858505646211,
     "timer_dark": 1558791856844701867,
     "refresh_dark": 1558791852382093332,
+    "volume_up_dark": 1585427152906748227,
+    "person_add_dark": 1585427145780498482,
+    "person_remove_dark": 1585427149073158184,
+    "crown_dark": 1585427138545324102,
+    "reduce_capacity_dark": 1585427142437634240,
 }
 
 # Original ids that are hardcoded outside this module (other .py files or the

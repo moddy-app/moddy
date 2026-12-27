@@ -54,11 +54,21 @@ async def test_main_menu_has_one_line_for_the_group(bot):
     # Nothing is lost: every available module is in the menu or in a group.
     # (welcome_dm is configured from its parent's entry, welcome_channel).
     available = bot.module_manager.get_available_modules(1)
-    assert {m["id"] for m in available if m["parent"]} == {"welcome_dm"}
+    assert {m["id"] for m in available if m["parent"]} == {"welcome_dm", "recruitment"}
     listed = {m["id"] for m in available if not m["parent"]}
     assert listed == (set(values) - {cfg.SETTINGS_OPTION, "__group__:utilities"}) | UTILITIES
     # Nothing silently cut by Discord's 25-option cap.
     assert len(values) == len(listed) - len(UTILITIES) + 2 <= 25
+
+
+@pytest.mark.parametrize("locale", LOCALES)
+async def test_main_menu_names_the_modules_in_the_users_language(bot, locale):
+    """The menu showed ``MODULE_NAME`` (English) whatever the language."""
+    view = await cfg.ConfigMainView.create(bot, 1, 2, locale)
+    modules = json.load(open(f"locales/{locale}.json", encoding="utf-8"))["modules"]
+    for option in _select(view).options:
+        if option.value != cfg.SETTINGS_OPTION and not option.value.startswith("__group__:"):
+            assert option.label == modules[option.value]["name"]
 
 
 async def test_group_entry_opens_the_group_screen(bot):

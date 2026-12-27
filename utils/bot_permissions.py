@@ -73,6 +73,8 @@ GUILD_SCOPED_PERMISSIONS = frozenset({
 #: Permissions' refers to MANAGE_ROLES"): the channel screen has no "Manage
 #: Roles" toggle.
 _CHANNEL_CONTEXT_NAMES = {"manage_roles": "manage_permissions"}
+#: Same in the settings of a forum: SEND_MESSAGES is "Create Posts" there.
+_FORUM_CONTEXT_NAMES = {**_CHANNEL_CONTEXT_NAMES, "send_messages": "create_posts"}
 
 
 def is_channel_scoped(key: str) -> bool:
@@ -114,6 +116,13 @@ def is_obfuscated(channel) -> bool:
         return False
 
 
+#: Requirement for a module that writes in the *posts* of a forum it creates
+#: them in. Not a Discord flag: :func:`channel_keys` turns it into
+#: ``send_messages_in_threads`` for a forum and drops it for any other channel,
+#: because ``ModuleBase.channel_requirements`` does not know the channel types.
+WRITE_IN_POSTS = "write_in_posts"
+
+
 def _is_thread(channel) -> bool:
     return isinstance(channel, discord.Thread)
 
@@ -127,8 +136,15 @@ def channel_keys(channel, keys: Sequence[str]) -> List[str]:
     * In a thread, ``send_messages`` is replaced by
       ``send_messages_in_threads`` ("The SEND_MESSAGES permission has no
       effect in threads").
+    * :data:`WRITE_IN_POSTS` only means something in a forum: creating a post
+      takes ``send_messages``, writing in it afterwards
+      ``send_messages_in_threads``.
     """
     out = list(merge_permissions(keys))
+    if WRITE_IN_POSTS in out:
+        out.remove(WRITE_IN_POSTS)
+        if isinstance(channel, discord.ForumChannel):
+            out = merge_permissions(out, ["send_messages_in_threads"])
     if any(k in out for k in _IMPLIED_BY_SEND) and "send_messages" not in out \
             and "send_messages_in_threads" not in out:
         out.append("send_messages")
@@ -205,13 +221,16 @@ def missing_channel_permissions(
     return result
 
 
-def permission_name(key: str, locale: str, *, in_channel: bool = False) -> str:
+def permission_name(key: str, locale: str, *, in_channel: bool = False,
+                    in_forum: bool = False) -> str:
     """Discord's own wording for a permission key.
 
     ``in_channel=True`` uses the channel-screen wording (MANAGE_ROLES is
-    "Manage Permissions" there).
+    "Manage Permissions" there), ``in_forum=True`` the one of a forum.
     """
-    if in_channel:
+    if in_forum:
+        key = _FORUM_CONTEXT_NAMES.get(key, key)
+    elif in_channel:
         key = _CHANNEL_CONTEXT_NAMES.get(key, key)
     return t(f"modules.logs.permissions.{key}", locale=locale)
 
@@ -309,6 +328,8 @@ class Gaps:
     hidden: List[int] = field(default_factory=list)
     #: ``{channel_id: [keys]}`` where an overwrite explicitly denies the key.
     denied: Dict[int, List[str]] = field(default_factory=dict)
+    #: the ones of ``channels`` that are forums (Discord words them differently)
+    forums: List[int] = field(default_factory=list)
     #: configured channels that no longer exist.
     gone: List[int] = field(default_factory=list)
 
@@ -371,6 +392,8 @@ def analyze_requirements(
         if "view_channel" in missing:
             gaps.hidden.append(channel_id)
         gaps.channels[channel_id] = missing
+        if isinstance(channel, discord.ForumChannel):
+            gaps.forums.append(channel_id)
         denied = [k for k in missing if k != "view_channel"
                   and explicit_channel_deny(channel, me, k)]
         if denied:
@@ -444,11 +467,12 @@ def format_missing(
 
 
 def _channel_lines(mention: str, keys: Sequence[str], denied: Sequence[str],
-                   locale: str) -> List[str]:
+                   locale: str, *, forum: bool = False) -> List[str]:
     """Bullets for the permissions missing in one channel + where to fix them."""
     tm = lambda key, **kw: t(f"modules.config.errors.missing_bot_perms.{key}",  # noqa: E731
                              locale=locale, **kw)
-    lines = [f"• {permission_name(k, locale, in_channel=True)}" for k in keys]
+    name = lambda k: permission_name(k, locale, in_channel=True, in_forum=forum)  # noqa: E731
+    lines = [f"• {name(k)}" for k in keys]
     denied = [k for k in keys if k in denied and k != "view_channel"]
     others = [k for k in keys if k != "view_channel" and k not in denied]
     if "view_channel" in keys:
@@ -456,7 +480,7 @@ def _channel_lines(mention: str, keys: Sequence[str], denied: Sequence[str],
     if denied:
         lines.append("-# " + tm(
             "hint_denied", channel=mention,
-            permissions=", ".join(permission_name(k, locale, in_channel=True) for k in denied)))
+            permissions=", ".join(name(k) for k in denied)))
     if others:
         lines.append("-# " + tm("hint_channel", channel=mention))
     return lines
@@ -479,7 +503,8 @@ def format_gaps(gaps: Gaps, locale: str) -> str:
     for channel_id, keys in gaps.channels.items():
         mention = f"<#{channel_id}>"
         lines = [tm("in_channel", channel=mention)]
-        lines += _channel_lines(mention, keys, gaps.denied.get(channel_id, ()), locale)
+        lines += _channel_lines(mention, keys, gaps.denied.get(channel_id, ()), locale,
+                                forum=channel_id in gaps.forums)
         blocks.append("\n".join(lines))
     for channel_id in gaps.gone:
         blocks.append(tm("gone", channel=f"<#{channel_id}>"))
@@ -508,7 +533,9 @@ def channel_validation_error(
               and explicit_channel_deny(channel, me, k)]
     return t("modules.config.errors.channel_missing_perms", locale=locale,
              channel=mention,
-             permissions="\n".join(_channel_lines(mention, missing, denied, locale)))
+             permissions="\n".join(_channel_lines(
+                 mention, missing, denied, locale,
+                 forum=isinstance(channel, discord.ForumChannel))))
 
 
 def channel_map(*pairs) -> Dict[int, List[str]]:

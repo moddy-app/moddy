@@ -6,21 +6,21 @@
 
 ## The idea
 
-Open the thing, then press the button. Nine commands, `/staff …`, each opening a
+Open the thing, then press the button. Nine commands, `/team …`, each opening a
 card; everything that can be done to what the card shows is a button on it. Nobody
 sees a button they may not use. Developers keep precise commands, `/dev …`.
 
 | Command | What it opens |
 |---|---|
-| `/staff user <user>` | everything about a person |
-| `/staff server [server]` | everything about a server (name or id; this one by default) |
-| `/staff find <id>` | the right card for any id: case, sanction, notification, report, AltGuard refusal, inter-server message, error, user, server |
-| `/staff send` | a message to a person, a server or a group |
-| `/staff site` | the banners and redirect links of moddy.app |
-| `/staff automod` | labeling queue, quotas, what the automod learned |
-| `/staff team` | who does what; add or change somebody |
-| `/staff flex` | proves to a channel that you are in the team |
-| `/staff help` | your roles and your commands |
+| `/team user <user>` | everything about a person |
+| `/team server [server]` | everything about a server (name or id; this one by default) |
+| `/team find <id>` | the right card for any id: case, sanction, notification, report, AltGuard refusal, inter-server message, error, user, server |
+| `/team send` | a message to a person, a server or a group |
+| `/team site` | the banners and redirect links of moddy.app |
+| `/team automod` | labeling queue, quotas, what the automod learned |
+| `/team members` | who does what; add or change somebody |
+| `/team flex` | proves to a channel that you are in the team |
+| `/team help` | your roles and your commands |
 
 Slash commands exist on **OFFICIAL** servers only. Everywhere else, mention the bot:
 `@Moddy user @someone`, `@Moddy server 1234567890`, `@Moddy d.reload all`. The old
@@ -28,96 +28,57 @@ prefixes other than `d.` (`t.`, `m.`, `mod.`, `com.`, `sup.`) are gone.
 
 ## Roles
 
-| Role | How | What it opens |
+| Role | Who has it | What it opens |
 |---|---|---|
-| **Admin** | in the bot's team on the Discord Developer Portal (or super admin). Never assigned, never stored | everything, always |
-| **Manager** | assigned by a Manager or an Admin | everything except `/dev` |
-| **Developer** | assigned by an Admin only | the `/dev` commands ticked for that person, nothing by default |
-| **Moderator** | assigned by a Manager or an Admin | the list below |
-| **Support** | same | the list below |
-| **Communication** | same | the list below |
+| **Admin** | The bot's Discord developer team (and the super admin). Never stored, never given | Everything |
+| **Manager** | Given from `/team` | Everything except the developer permissions |
+| **Developer** (`Dev`) | Given by an Admin only | The `dev_*` permissions picked for that person. None by default |
+| **Team Manager** | Given by a Manager | Moderation and support permissions picked for them; may give `Moderator` and `Support` |
+| **Community Manager** | Given by a Manager | Communication permissions picked for them; may give `Communication` |
+| **Moderator**, **Support**, **Communication** | Given by a Manager or their department lead | The permissions of their department picked for them |
+| **Product Manager, Tester, Docs, Compliance, Recruit, Team** | Given by a Manager | A badge only: nothing |
 
-Every staff member can also open `/staff user`, `server`, `find`, `team`, `flex` and
-`help`. Roles add up. To add somebody: `/staff team` → *Add somebody*. To change them:
-pick them in the list; the panel saves each choice at once, and removing the last role
-takes the person out of the team (and removes the `TEAM` attribute).
+Permissions are picked person by person, role by role, on the member's panel.
+They say what somebody may do ("Read and change the database"), never which
+command they may type. A department role starts with all of its permissions
+ticked, so it works at once; a Developer starts with none.
 
-The former `Dev` and `Supervisor_*` roles are converted when read
-(`normalize_roles`): a supervisor becomes the plain role of the department.
+To add somebody: `/team members` → *Add somebody*. To change them: pick them in
+the list; the panel saves each choice at once, and removing the last role takes
+the person out of the team. Roles that grant something set the `TEAM` attribute.
+
+Stored names of former versions are translated when read
+(`utils/staff_permissions.py::LEGACY_ROLES`): `Supervisor_Mod` / `Supervisor_Sup`
+→ `Team_Manager`, `Supervisor_Com` → `Community_Manager`, a hand-given `Admin` →
+`Manager`, `Developer` → `Dev`.
 
 ### What each role opens
 
-Fixed lists, in `utils/staff_role_permissions.py`: the role is enough, nobody ticks
-boxes per person except for Developer.
+The lists are in `utils/staff_role_permissions.py` (`ROLE_PERMISSIONS_MAP`).
+A staff command declares the permission it needs (`StaffCommand.permission`) and
+every persistent staff button checks it again (`has_staff_node`). `/dev` commands
+declare nothing: `DEVELOPER_COMMAND_PERMISSIONS` maps each one to a permission.
 
-**Moderator**
-
-| Node | |
-|---|---|
-| `case_create` | Create moderation cases |
-| `case_view` | View moderation cases |
-| `case_list` | List moderation cases |
-| `case_edit` | Edit a case (reason) |
-| `case_close` | Close / reopen moderation cases |
-| `case_note` | Add comments / internal notes to cases |
-| `case_sanction` | Add / revoke sanctions on a case |
-| `global_sanction` | Apply / lift Moddy-team global sanctions |
-| `global_enforcement` | Stop a global sanction enforcement countdown |
-| `altguard_manage` | Manually (un)verify members + read AltGuard refusals |
-| `interserver_info` | View inter-server message info |
-| `interserver_delete` | Delete inter-server messages |
-| `notif_review` | Review abuse reports filed against a notification |
-| `notif_lookup` | Look a notification up by its uuid |
-| `automod_label` | Label automod decisions in the team queue |
-
-**Support**
-
-| Node | |
-|---|---|
-| `user_lookup` | Personal data of an account (email, billing) |
-| `subscription_view` | See a subscription |
-| `subscription_manage` | Refresh a subscription |
-| `stripe_manage` | Payments: customer, trial, cancel, resume, refund |
-| `support_request` | Handle bug reports / configuration-help requests |
-
-**Communication**
-
-| Node | |
-|---|---|
-| `broadcast` | Send notifications |
-| `notif_lookup` | Look a notification up by its uuid |
-| `banner_manage` | Site / dashboard banners |
-| `redirect_manage` | Redirect links (moddy.app/...) |
-| `bump_prospect` | Handle bump prospect cards (invite, claim, close) |
-
-**Manager only**
-
-| Node | |
-|---|---|
-| `badge_manage` | Verification badges |
-| `bot_customization_manage` | Staff access to Bot Customization |
-
-**Developer** (picked one by one by an Admin; the sensitive ones give full control of
-the bot or its data and are marked in the panel)
-
-| Node | | Sensitive |
+| Developer permission | `/dev` commands | |
 |---|---|---|
-| `dev_announcements` | Follow the announcements in a server |  |
-| `dev_bumpscan` | Look for servers that bump |  |
-| `dev_cogs` | See, turn off or on a part of the bot | yes |
-| `dev_emoji` | Preview or replace an emoji of the bot |  |
-| `dev_error` | Read the details of an error |  |
-| `dev_eval` | Run Python code inside the bot | yes |
-| `dev_minibots` | Health of the mini-bots, restart them |  |
-| `dev_official` | Mark a server as official |  |
-| `dev_presence` | Change the bot's status |  |
-| `dev_reload` | Reload the code of a part of the bot | yes |
-| `dev_servers` | List every server |  |
-| `dev_shutdown` | Shut the bot down | yes |
-| `dev_sql` | Read and change the database | yes |
-| `dev_stats` | See the technical statistics |  |
-| `dev_sync` | Sync the slash commands again |  |
-| `dev_vault` | Erase or block the message history | yes |
+| `dev_code` | `eval` | sensitive |
+| `dev_database` | `sql` | sensitive |
+| `dev_vault` | `vault` | sensitive |
+| `dev_deploy` | `reload`, `cogs`, `sync` | sensitive |
+| `dev_power` | `shutdown` | sensitive |
+| `dev_monitoring` | `error`, `stats` | |
+| `dev_servers` | `servers`, `official`, `join`, `leave`, `bumpscan` | |
+| `dev_minibots` | `minibots` | |
+| `dev_appearance` | `presence`, `emoji`, `announcements` | |
+
+Manager-only permissions (nobody to pick them for): `badge_manage`,
+`bot_customization_manage`, `privacy_manage`.
+
+### Role badges
+
+`assets/emojis/staff/`, uploaded by Moddy to its own application at startup
+(`utils/staff_badges.py`): no emoji id to configure. The file of the `Dev` role
+is `Developer`.
 
 ## The cards
 

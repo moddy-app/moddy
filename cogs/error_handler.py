@@ -1150,7 +1150,7 @@ class ErrorTracker(commands.Cog):
 
         # Create error view with Components V2
         interaction = getattr(ctx, 'interaction', None)
-        locale = locale_for(interaction) if interaction else "en-US"
+        locale = locale_for(interaction) if interaction else await self._text_locale(ctx)
         error_view = ErrorView(error_code, locale)
 
         async def _dm_fallback() -> str:
@@ -1170,6 +1170,16 @@ class ErrorTracker(commands.Cog):
         except Exception as send_error:
             logger.error(f"Failed to send error message to user: {send_error}")
 
+    async def _text_locale(self, ctx: commands.Context) -> str:
+        """A text command is answered in the channel: the server's language."""
+        if getattr(ctx, "guild", None) is None:
+            return "en-US"
+        try:
+            from utils.guild_language import guild_locale
+            return await guild_locale(self.bot, ctx.guild)
+        except Exception:  # noqa: BLE001 - the error card matters more
+            return "en-US"
+
     async def _send_expected(self, ctx: commands.Context, expected) -> None:
         """Show an expected-error card for a prefix / hybrid command."""
         interaction = getattr(ctx, 'interaction', None)
@@ -1178,7 +1188,7 @@ class ErrorTracker(commands.Cog):
                 interaction, expected, command=str(ctx.command) if ctx.command else "")
             return
         try:
-            await ctx.send(view=expected.render("en-US"))
+            await ctx.send(view=expected.render(await self._text_locale(ctx)))
         except discord.HTTPException as send_error:
             logger.warning("Could not send the expected-error card: %s", send_error)
 

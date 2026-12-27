@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "quelquun",
+      "description": "Mentionne un membre du serveur au hasard"
+    },
     "invite": {
       "name": "invitation",
       "description": "Affiche des informations sur une invitation Discord",
@@ -155,6 +159,10 @@
       "name": "préférences",
       "description": "Gère vos préférences personnelles"
     },
+    "privacy": {
+      "name": "confidentialité",
+      "description": "Télécharge ou supprime tes données personnelles"
+    },
     "moddy": {
       "name": "moddy",
       "description": "En savoir plus sur Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "dossiers",
-      "description": "Parcourez les dossiers de modération émis sur ce serveur"
+      "description": "Parcourez les dossiers de modération émis sur ce serveur",
+      "parameters": {
+        "user": {
+          "name": "utilisateur",
+          "description": "Seulement les dossiers de cette personne"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "effacer-rôles-sauvegardés",
@@ -208,6 +222,14 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à bannir (vous pourrez en ajouter d'autres)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps : 30m, 2h, 7j, 1w… (par défaut : définitif)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à expulser (vous pourrez en ajouter d'autres)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à rendre muet (vous pourrez en ajouter d'autres)"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps : 30m, 2h, 7j, 1w… (par défaut et maximum : 28 jours)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "utilisateur",
           "description": "Utilisateur à avertir (vous pourrez en ajouter d'autres)"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi (laissez vide pour remplir un formulaire)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "aide",
+      "description": "Voir les commandes que vous pouvez utiliser et leur syntaxe",
+      "parameters": {
+        "command": {
+          "name": "commande",
+          "description": "Afficher le détail de cette commande"
+        }
+      }
+    },
+    "backup": {
+      "name": "sauvegarde",
+      "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Lève le bannissement de quelqu'un"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Met fin à l'exclusion temporaire d'un membre"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Retire le dernier avertissement de quelqu'un"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Les dossiers ouverts par un modérateur"
+    },
+    "note": {
+      "name": "note",
+      "description": "Commente un dossier"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Ajoute un lien ou des fichiers en preuve à un dossier"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Retire les preuves d'un dossier"
+    },
+    "recruitment": {
+      "name": "recrutement",
+      "description": "Gérer le recrutement du staff"
+    },
+    "rank": {
+      "name": "promouvoir",
+      "description": "Promouvoir un membre de l'équipe ou lui donner un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrograder",
+      "description": "Rétrograder un membre de l'équipe ou le retirer d'un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "absence",
+      "description": "Déclarer, voir ou annuler vos absences"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Outils de l'équipe Moddy"
+      "name": "equipe",
+      "description": "Voir l'équipe du serveur",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "La personne à regarder"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Envoyer et modifier des messages au nom de Moddy"
+    },
+    "surveillance": {
+      "name": "surveillance",
+      "description": "Surveiller un membre pendant une durée limitée"
+    },
+    "surveillance open": {
+      "name": "ouvrir",
+      "description": "Démarrer la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre à surveiller"
+        },
+        "reason": {
+          "name": "raison",
+          "description": "Pourquoi ce membre est surveillé"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Pendant combien de temps, ex. 7d ou 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "pause",
+      "description": "Mettre en pause la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "reprendre",
+      "description": "Reprendre la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "terminer",
+      "description": "Terminer la surveillance d'un membre",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre surveillé"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Les membres actuellement surveillés"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Effacer ou bloquer l'historique des messages"
+    },
+    "team": {
+      "name": "team",
+      "description": "Outils de l'équipe Moddy"
     }
   },
   "choices": {

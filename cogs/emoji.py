@@ -17,6 +17,8 @@ from utils.incognito import add_incognito_option, get_incognito_setting
 from utils.i18n import i18n
 from utils.emojis import DONE, UNDONE, EMOJI as EMOJI_ICON
 
+HELP_CATEGORY = "lookup"
+
 
 class EmojiView(BaseView):
     """View to display emoji information using Components V2"""
@@ -78,7 +80,7 @@ class EmojiView(BaseView):
 
         # Add download links with different sizes
         container.add_item(
-            ui.TextDisplay(f"**Download:** [128]({emoji_url}?size=128) • [256]({emoji_url}?size=256) • [512]({emoji_url}?size=512) • [1024]({emoji_url}?size=1024)")
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [128]({emoji_url}?size=128) • [256]({emoji_url}?size=256) • [512]({emoji_url}?size=512) • [1024]({emoji_url}?size=1024)")
         )
 
         # Add container to view
@@ -157,7 +159,7 @@ class EmojiNavigationView(BaseView):
 
         # Add download links with different sizes
         container.add_item(
-            ui.TextDisplay(f"**Download:** [128]({emoji_url}?size=128) • [256]({emoji_url}?size=256) • [512]({emoji_url}?size=512) • [1024]({emoji_url}?size=1024)")
+            ui.TextDisplay(f"**{i18n.get('commands.banner.view.download', locale=self.locale)}** [128]({emoji_url}?size=128) • [256]({emoji_url}?size=256) • [512]({emoji_url}?size=512) • [1024]({emoji_url}?size=1024)")
         )
 
         # Add navigation buttons if there are multiple emojis

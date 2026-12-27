@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "ใครสักคน",
+      "description": "กล่าวถึงสมาชิกของเซิร์ฟเวอร์แบบสุ่ม"
+    },
     "invite": {
       "name": "คำเชิญ",
       "description": "แสดงข้อมูลเกี่ยวกับคำเชิญของ Discord",
@@ -155,6 +159,10 @@
       "name": "การตั้งค่าส่วนตัว",
       "description": "จัดการการตั้งค่าส่วนตัวของคุณ"
     },
+    "privacy": {
+      "name": "ความเป็นส่วนตัว",
+      "description": "ดาวน์โหลดหรือลบข้อมูลส่วนตัวของคุณ"
+    },
     "moddy": {
       "name": "moddy",
       "description": "เรียนรู้เพิ่มเติมเกี่ยวกับ Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "เคส",
-      "description": "ดูเคสการจัดการที่ออกในเซิร์ฟเวอร์นี้"
+      "description": "ดูเคสการจัดการที่ออกในเซิร์ฟเวอร์นี้",
+      "parameters": {
+        "user": {
+          "name": "ผู้ใช้",
+          "description": "เฉพาะคดีของบุคคลนี้"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "ล้างบทบาทที่บันทึก",
@@ -208,6 +222,14 @@
         "user": {
           "name": "ผู้ใช้",
           "description": "ผู้ใช้ที่จะแบน (เพิ่มคนอื่นได้ในฟอร์ม)"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "นานเท่าใด: 30m, 2h, 7d, 1w… (ค่าเริ่มต้น: ถาวร)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผล (เว้นว่างไว้เพื่อกรอกฟอร์ม)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "ผู้ใช้",
           "description": "ผู้ใช้ที่จะเตะ (เพิ่มคนอื่นได้ในฟอร์ม)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผล (เว้นว่างไว้เพื่อกรอกฟอร์ม)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "ผู้ใช้",
           "description": "ผู้ใช้ที่จะปิดเสียง (เพิ่มคนอื่นได้ในฟอร์ม)"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "นานเท่าใด: 30m, 2h, 7d, 1w… (ค่าเริ่มต้นและสูงสุด: 28 วัน)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผล (เว้นว่างไว้เพื่อกรอกฟอร์ม)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "ผู้ใช้",
           "description": "ผู้ใช้ที่จะเตือน (เพิ่มคนอื่นได้ในฟอร์ม)"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผล (เว้นว่างไว้เพื่อกรอกฟอร์ม)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "ช่วยเหลือ",
+      "description": "ดูคำสั่งที่คุณใช้ได้และวิธีใช้",
+      "parameters": {
+        "command": {
+          "name": "คำสั่ง",
+          "description": "แสดงรายละเอียดของคำสั่งนี้"
+        }
+      }
+    },
+    "backup": {
+      "name": "สำรอง",
+      "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "ปลดแบนผู้ใช้"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "ยกเลิกการพักใช้งานสมาชิก"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "ลบคำเตือนล่าสุดของผู้ใช้"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "คดีที่ผู้ดูแลคนหนึ่งเปิดไว้"
+    },
+    "note": {
+      "name": "note",
+      "description": "แสดงความเห็นในคดี"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "เพิ่มลิงก์หรือไฟล์เป็นหลักฐานในคดี"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "ลบหลักฐานของคดี"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "จัดการการรับสมัครทีมงาน"
+    },
+    "rank": {
+      "name": "เลื่อนขั้น",
+      "description": "เลื่อนขั้นทีมงานหรือมอบตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
+        }
+      }
+    },
+    "derank": {
+      "name": "ลดขั้น",
+      "description": "ลดขั้นทีมงานหรือถอดจากตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
+        }
+      }
+    },
+    "absence": {
+      "name": "ลา",
+      "description": "แจ้ง ดู หรือยกเลิกการลา"
+    },
     "staff": {
-      "name": "staff",
-      "description": "เครื่องมือของทีม Moddy"
+      "name": "ทีมงาน",
+      "description": "ดูทีมงานของเซิร์ฟเวอร์",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "คนที่ต้องการดู"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "ส่งและแก้ไขข้อความในนาม Moddy"
+    },
+    "surveillance": {
+      "name": "เฝ้าระวัง",
+      "description": "เฝ้าระวังสมาชิกในระยะเวลาจำกัด"
+    },
+    "surveillance open": {
+      "name": "เริ่ม",
+      "description": "เริ่มเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่จะเฝ้าระวัง"
+        },
+        "reason": {
+          "name": "เหตุผล",
+          "description": "เหตุผลที่เฝ้าระวังสมาชิกนี้"
+        },
+        "duration": {
+          "name": "ระยะเวลา",
+          "description": "นานเท่าใด เช่น 7d หรือ 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "พัก",
+      "description": "พักการเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "ต่อ",
+      "description": "เฝ้าระวังสมาชิกต่อ",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "จบ",
+      "description": "สิ้นสุดการเฝ้าระวังสมาชิก",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิกที่ถูกเฝ้าระวัง"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "รายการ",
+      "description": "สมาชิกที่กำลังถูกเฝ้าระวัง"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "เครื่องมือของทีม Moddy"
     }
   },
   "choices": {

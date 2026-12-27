@@ -30,6 +30,15 @@ logger = logging.getLogger('moddy.database')
 _REFERENCE_MAX_RETRIES = 10
 
 
+#: Status of the latest appeal of case ``c``, automod and server appeals alike.
+_APPEAL_STATUS_SQL = """(SELECT x.status FROM (
+    SELECT a.status, a.created_at FROM case_appeals a WHERE a.case_id = c.id
+    UNION ALL
+    SELECT a.status, a.created_at FROM sanction_appeals a
+    WHERE a.case_id = c.id AND a.status <> 'draft'
+) x ORDER BY x.created_at DESC LIMIT 1)"""
+
+
 class ModerationRepository:
     """Case / sanction / event database operations."""
 
@@ -264,6 +273,8 @@ class ModerationRepository:
         scope_type: Optional[str], scope_id: Optional[Union[str, int]],
         status: Optional[str], case_type: Optional[str], action: Optional[str],
         since: Optional[datetime], until: Optional[datetime],
+        issuer_id: Optional[Union[str, int]] = None,
+        appeal: Optional[str] = None,
     ) -> tuple:
         """Build the shared WHERE clauses + params for the case browser.
 
@@ -304,6 +315,17 @@ class ModerationRepository:
         if until is not None:
             params.append(until)
             conds.append(f"c.created_at <= ${len(params)}")
+        if issuer_id is not None:
+            # A moderator's own cases: opened by them or carrying a sanction of theirs.
+            params.append(str(issuer_id))
+            n = len(params)
+            conds.append(
+                f"(c.issuer_id = ${n} OR EXISTS (SELECT 1 FROM case_sanctions s "
+                f"WHERE s.case_id = c.id AND s.issued_by_id = ${n}))"
+            )
+        if appeal:
+            params.append(appeal)
+            conds.append(f"{_APPEAL_STATUS_SQL} = ${len(params)}")
 
         return conds, params
 
@@ -321,17 +343,21 @@ class ModerationRepository:
         until: Optional[datetime] = None,
         limit: int = 6,
         offset: int = 0,
+        issuer_id: Optional[Union[str, int]] = None,
+        appeal: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """Filtered, paginated case listing (most recent first).
 
-        Each row carries two computed helpers used by the browser UI:
-        ``actions`` (distinct sanction actions on the case) and ``has_active``
-        (whether any sanction is currently active). One query, no N+1.
+        Each row carries computed helpers used by the browser UI: ``actions``
+        (distinct sanction actions on the case), ``has_active`` (whether any
+        sanction is currently active) and ``appeal_status`` (its latest appeal,
+        ``None`` without one). One query, no N+1.
         """
         conds, params = self._case_filters(
             subject_type=subject_type, subject_id=subject_id,
             scope_type=scope_type, scope_id=scope_id, status=status,
             case_type=case_type, action=action, since=since, until=until,
+            issuer_id=issuer_id, appeal=appeal,
         )
         where_sql = (" WHERE " + " AND ".join(conds)) if conds else ""
         params.append(limit)
@@ -343,7 +369,8 @@ class ModerationRepository:
               COALESCE((SELECT array_agg(DISTINCT s.action::text)
                         FROM case_sanctions s WHERE s.case_id = c.id), '{{}}') AS actions,
               EXISTS(SELECT 1 FROM case_sanctions s
-                     WHERE s.case_id = c.id AND s.status = 'active'::sanction_status) AS has_active
+                     WHERE s.case_id = c.id AND s.status = 'active'::sanction_status) AS has_active,
+              {_APPEAL_STATUS_SQL} AS appeal_status
             FROM cases c
             {where_sql}
             ORDER BY c.created_at DESC
@@ -365,12 +392,15 @@ class ModerationRepository:
         action: Optional[str] = None,
         since: Optional[datetime] = None,
         until: Optional[datetime] = None,
+        issuer_id: Optional[Union[str, int]] = None,
+        appeal: Optional[str] = None,
     ) -> int:
         """Total number of cases matching the same filters as ``search_cases``."""
         conds, params = self._case_filters(
             subject_type=subject_type, subject_id=subject_id,
             scope_type=scope_type, scope_id=scope_id, status=status,
             case_type=case_type, action=action, since=since, until=until,
+            issuer_id=issuer_id, appeal=appeal,
         )
         where_sql = (" WHERE " + " AND ".join(conds)) if conds else ""
         query = f"SELECT COUNT(*) FROM cases c{where_sql}"
@@ -494,6 +524,35 @@ class ModerationRepository:
             )
             await conn.execute("UPDATE cases SET updated_at = now() WHERE id = $1", case_id)
             return event_id
+
+    async def remove_case_evidence(
+        self,
+        case_id: uuid.UUID,
+        by_type: str,
+        by_id: Optional[Union[str, int]],
+    ) -> int:
+        """Delete the proofs of a case. The timeline keeps who removed them.
+
+        Returns how many were removed.
+        """
+        by_id = str(by_id) if by_id is not None else None
+        async with self.pool.acquire() as conn:
+            async with conn.transaction():
+                rows = await conn.fetch(
+                    "DELETE FROM case_events WHERE case_id = $1 "
+                    "AND type = 'evidence'::event_type RETURNING id",
+                    case_id,
+                )
+                if not rows:
+                    return 0
+                await self._insert_event(
+                    conn, case_id, EventType.NOTE.value,
+                    author_type=self._issuer_to_author(by_type),
+                    author_id=by_id,
+                    payload={"evidence_removed": len(rows)},
+                )
+                await conn.execute("UPDATE cases SET updated_at = now() WHERE id = $1", case_id)
+                return len(rows)
 
     async def set_status_manual(
         self,

@@ -1,11 +1,11 @@
-"""`/staff user` — the staff user lookup.
+"""`/team user` — the staff user lookup.
 
 What these guard:
 
 * **Every section renders.** The panel aggregates nine independent DB reads;
   a staffer must still get the other eight when one of them fails.
 * **The personal-data gate.** Email, Stripe customer and stored preferences
-  are shown only to a staffer holding the ``user_lookup`` node — `/staff user`
+  are shown only to a staffer holding the ``user_lookup`` node — `/team user`
   itself stays open to all staff, as it always was.
 * **i18n completeness.** Every key the panel uses exists in the five locales
   (a missing key renders as a raw path in front of a staffer).
@@ -80,8 +80,8 @@ class FakeDB:
 
     async def get_staff_permissions(self, user_id):
         self._guard("get_staff_permissions")
-        return {"roles": ["Support", "Developer"], "denied_commands": ["t.flex"],
-                "role_permissions": {"Developer": ["dev_sql"]},
+        return {"roles": ["Support", "Dev"], "denied_commands": ["t.flex"],
+                "role_permissions": {"Dev": ["dev_database"]},
                 "created_at": NOW - timedelta(days=30)}
 
     async def get_subscription(self, user_id):
@@ -185,7 +185,7 @@ async def _run(bot, options=None, locale="fr", *, node=True, monkeypatch=None) -
 # --------------------------------------------------------------------------- #
 
 def test_the_command_itself_stays_open_to_all_staff():
-    # Only the personal-data section is gated; /staff user must not become
+    # Only the personal-data section is gated; /team user must not become
     # unusable for staffers who merely need to identify an account.
     assert user_cmd.UserCommand.permission is None
     assert user_cmd.SENSITIVE_NODE == "user_lookup"
@@ -205,7 +205,7 @@ async def test_panel_shows_the_account_data(monkeypatch):
     assert "cus_ABC123" in text                 # Stripe customer
     assert "Europe/Paris" in text               # stored preference
     assert "`Support`" in text                  # staff role
-    assert "`/dev sql`" in text                 # the commands picked for a developer
+    assert "base de données" in text or "database" in text  # the permissions of a developer
     assert "`Limité`" in text                  # global sanction level
     assert "`7`" in text and "`2`" in text      # cases: total / open
     assert "sanction" in text                   # last notification kind

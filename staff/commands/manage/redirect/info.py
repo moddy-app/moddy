@@ -1,4 +1,4 @@
-"""One redirect link, with its buttons (from ``/staff site``)."""
+"""One redirect link, with its buttons (from ``/team site``)."""
 
 from staff.framework import StaffCommand, SlashOption, staff_command, design, CommandType
 from staff.framework import cards

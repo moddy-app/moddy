@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "某人",
+      "description": "随机提及一位服务器成员"
+    },
     "invite": {
       "name": "邀请",
       "description": "显示 Discord 邀请的信息",
@@ -155,6 +159,10 @@
       "name": "偏好设置",
       "description": "管理你的个人偏好设置"
     },
+    "privacy": {
+      "name": "隐私",
+      "description": "下载或删除你的个人数据"
+    },
     "moddy": {
       "name": "moddy",
       "description": "了解更多关于 Moddy 的信息"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "案件",
-      "description": "浏览本服务器的处罚案件"
+      "description": "浏览本服务器的处罚案件",
+      "parameters": {
+        "user": {
+          "name": "用户",
+          "description": "仅显示此人的案件"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "清除已保存身份组",
@@ -208,6 +222,14 @@
         "user": {
           "name": "用户",
           "description": "要封禁的用户（可在表单中添加更多）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "时长：30m、2h、7d、1w…（默认：永久）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "用户",
           "description": "要踢出的用户（可在表单中添加更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "用户",
           "description": "要禁言的用户（可在表单中添加更多）"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "时长：30m、2h、7d、1w…（默认及最长：28 天）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "用户",
           "description": "要警告的用户（可在表单中添加更多）"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "原因（留空则填写表单）"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "帮助",
+      "description": "查看你可以使用的命令及其用法",
+      "parameters": {
+        "command": {
+          "name": "命令",
+          "description": "显示此命令的详细信息"
+        }
+      }
+    },
+    "backup": {
+      "name": "备份",
+      "description": "保存此服务器，或对其应用备份"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "解除某人的封禁"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "结束某成员的禁言"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "撤销某人最近一次警告"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "某位版主创建的案件"
+    },
+    "note": {
+      "name": "note",
+      "description": "评论案件"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "为案件添加链接或文件作为证据"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "移除案件的证据"
+    },
+    "recruitment": {
+      "name": "招募",
+      "description": "管理服务器的员工招募"
+    },
+    "rank": {
+      "name": "晋升",
+      "description": "晋升员工或授予职位",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "目标成员"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的职级"
+        }
+      }
+    },
+    "derank": {
+      "name": "降级",
+      "description": "降级员工或移出职位",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "目标成员"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的职级"
+        }
+      }
+    },
+    "absence": {
+      "name": "请假",
+      "description": "申请、查看或取消请假"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Moddy 团队工具"
+      "name": "团队",
+      "description": "查看服务器团队",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要查看的人"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "以 Moddy 的名义发送和编辑消息"
+    },
+    "surveillance": {
+      "name": "监控",
+      "description": "在限定时间内监控成员"
+    },
+    "surveillance open": {
+      "name": "开启",
+      "description": "开始监控成员",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "要监控的成员"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "监控该成员的原因"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "时长，例如 7d 或 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "暂停",
+      "description": "暂停对成员的监控",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "被监控的成员"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "继续",
+      "description": "继续对成员的监控",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "被监控的成员"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "结束",
+      "description": "结束对成员的监控",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "被监控的成员"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "列表",
+      "description": "当前被监控的成员"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Moddy 团队工具"
     }
   },
   "choices": {

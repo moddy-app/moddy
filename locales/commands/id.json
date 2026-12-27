@@ -91,6 +91,10 @@
         }
       }
     },
+    "someone": {
+      "name": "seseorang",
+      "description": "Menyebut anggota server secara acak"
+    },
     "invite": {
       "name": "undangan",
       "description": "Menampilkan informasi tentang undangan Discord",
@@ -155,6 +159,10 @@
       "name": "preferensi",
       "description": "Kelola preferensi pribadi kamu"
     },
+    "privacy": {
+      "name": "privasi",
+      "description": "Unduh atau hapus data pribadimu"
+    },
     "moddy": {
       "name": "moddy",
       "description": "Pelajari lebih lanjut tentang Moddy"
@@ -185,7 +193,13 @@
     },
     "cases": {
       "name": "kasus",
-      "description": "Telusuri kasus moderasi yang dibuat di server ini"
+      "description": "Telusuri kasus moderasi yang dibuat di server ini",
+      "parameters": {
+        "user": {
+          "name": "pengguna",
+          "description": "Hanya kasus orang ini"
+        }
+      }
     },
     "clear-saved-roles": {
       "name": "hapus-peran-tersimpan",
@@ -208,6 +222,14 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan diblokir (bisa tambah lagi di formulir)"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama: 30m, 2h, 7d, 1w… (bawaan: permanen)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -218,6 +240,10 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan dikeluarkan (bisa tambah lagi di formulir)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -228,6 +254,14 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan dibisukan (bisa tambah lagi di formulir)"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama: 30m, 2h, 7d, 1w… (bawaan dan maksimum: 28 hari)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -238,6 +272,10 @@
         "user": {
           "name": "pengguna",
           "description": "Pengguna yang akan diperingatkan (bisa tambah lagi)"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Mengapa (kosongkan untuk mengisi formulir)"
         }
       }
     },
@@ -989,9 +1027,153 @@
         }
       }
     },
+    "help": {
+      "name": "bantuan",
+      "description": "Lihat perintah yang bisa kamu pakai dan cara memakainya",
+      "parameters": {
+        "command": {
+          "name": "perintah",
+          "description": "Tampilkan detail perintah ini"
+        }
+      }
+    },
+    "backup": {
+      "name": "cadangan",
+      "description": "Simpan server ini, atau terapkan cadangan"
+    },
+    "unban": {
+      "name": "unban",
+      "description": "Cabut ban seseorang"
+    },
+    "unmute": {
+      "name": "unmute",
+      "description": "Akhiri timeout anggota"
+    },
+    "unwarn": {
+      "name": "unwarn",
+      "description": "Hapus peringatan terakhir seseorang"
+    },
+    "caselist": {
+      "name": "caselist",
+      "description": "Kasus yang dibuat oleh satu moderator"
+    },
+    "note": {
+      "name": "note",
+      "description": "Beri komentar pada kasus"
+    },
+    "proof": {
+      "name": "proof",
+      "description": "Tambahkan tautan atau berkas ke kasus sebagai bukti"
+    },
+    "delproof": {
+      "name": "delproof",
+      "description": "Hapus bukti dari sebuah kasus"
+    },
+    "recruitment": {
+      "name": "rekrutmen",
+      "description": "Kelola perekrutan staf"
+    },
+    "rank": {
+      "name": "naikkan",
+      "description": "Naikkan pangkat staf atau beri jabatan",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota"
+        },
+        "role": {
+          "name": "peran",
+          "description": "Pangkat baru"
+        }
+      }
+    },
+    "derank": {
+      "name": "turunkan",
+      "description": "Turunkan pangkat staf atau cabut jabatan",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota"
+        },
+        "role": {
+          "name": "peran",
+          "description": "Pangkat baru"
+        }
+      }
+    },
+    "absence": {
+      "name": "absen",
+      "description": "Ajukan, lihat, atau batalkan absen"
+    },
     "staff": {
-      "name": "staff",
-      "description": "Alat tim Moddy"
+      "name": "staf",
+      "description": "Lihat staf server",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Orang yang dilihat"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Kirim dan ubah pesan sebagai Moddy"
+    },
+    "surveillance": {
+      "name": "pengawasan",
+      "description": "Awasi anggota selama waktu terbatas"
+    },
+    "surveillance open": {
+      "name": "buka",
+      "description": "Mulai mengawasi anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang akan diawasi"
+        },
+        "reason": {
+          "name": "alasan",
+          "description": "Alasan anggota ini diawasi"
+        },
+        "duration": {
+          "name": "durasi",
+          "description": "Berapa lama, mis. 7d atau 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "jeda",
+      "description": "Jeda pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "lanjutkan",
+      "description": "Lanjutkan pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "akhiri",
+      "description": "Akhiri pengawasan anggota",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Anggota yang diawasi"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "daftar",
+      "description": "Anggota yang sedang diawasi"
     },
     "staff user": {
       "name": "user",
@@ -1114,6 +1296,10 @@
     "dev vault": {
       "name": "vault",
       "description": "Erase or block the message history"
+    },
+    "team": {
+      "name": "team",
+      "description": "Alat tim Moddy"
     }
   },
   "choices": {

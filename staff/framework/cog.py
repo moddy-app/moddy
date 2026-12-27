@@ -4,10 +4,10 @@ StaffCommandsRouter — the single dispatcher cog for the staff command system.
 Responsibilities:
 - Discover and build all staff commands (what can be typed, what card buttons
   run, slash groups).
-- Publish ``/staff`` and ``/dev`` on ``bot.staff_slash_groups`` so the per-guild
+- Publish ``/team`` and ``/dev`` on ``bot.staff_slash_groups`` so the per-guild
   sync (see ``bot.py``) can register them on OFFICIAL guilds only.
 - Route message commands (``@Moddy user 123``, ``@Moddy d.jsk …``).
-- Provide the slash runner (``/staff user``) with the shared ``incognito`` flag.
+- Provide the slash runner (``/team user``) with the shared ``incognito`` flag.
 - Centralize permission checks, audit logging and error handling so individual
   commands stay focused on their behaviour.
 """
@@ -24,6 +24,7 @@ from staff.framework import design, registry
 from staff.framework.context import StaffContext, resolve_message_locale
 from utils import staff_permissions as _perms_module
 from utils import staff_logger as _staff_logger_module
+from utils import staff_badges
 from utils.staff_permissions import CommandType
 from utils.i18n import t
 
@@ -197,6 +198,7 @@ class StaffCommandsRouter(StaffCommandsCog):
 
 
 async def setup(bot):
+    await staff_badges.load(bot)
     cog = StaffCommandsRouter(bot)
     await cog.setup()
     await bot.add_cog(cog)

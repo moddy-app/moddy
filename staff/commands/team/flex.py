@@ -1,4 +1,4 @@
-"""`/staff flex` — post a public message proving Moddy team membership.
+"""`/team flex` — post a public message proving Moddy team membership.
 
 The card itself is built by ``utils/staff_flex.py``, shared with the Flex
 button ``/user`` shows a staffer looking themselves up in a DM.

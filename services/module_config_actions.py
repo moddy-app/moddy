@@ -114,6 +114,22 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("tickets", "modules.tickets", "TicketsModule",
                  ("ticket", "support", "panel", "panneau", "billet", "assistance",
                   "soporte", "suporte", "hilfe")),
+    # Who may lift a sanction: a permission change.
+    Configurable("sanction_appeals", "modules.sanction_appeals", "SanctionAppealsModule",
+                 ("appeal", "appel de sanction", "recours", "débannissement", "unban request",
+                  "apelación", "apelação", "einspruch"), risk=Risk.HIGH),
+    # Which roles make the staff and who manages whom: permissions.
+    Configurable("staff", "modules.staff", "StaffModule",
+                 ("staff", "équipe", "hierarchy", "hiérarchie", "grades", "absences",
+                  "staff team"), risk=Risk.HIGH),
+    # Who may accept candidates and which roles they get: permissions.
+    Configurable("recruitment", "modules.recruitment", "RecruitmentModule",
+                 ("recruitment", "recrutement", "candidature", "poste", "recruiting",
+                  "reclutamiento", "recrutamento", "bewerbung"), risk=Risk.HIGH),
+    # Watches members: a staff power.
+    Configurable("surveillance", "modules.surveillance", "SurveillanceModule",
+                 ("surveillance", "surveiller", "watch member", "vigilancia", "vigilância",
+                  "überwachung"), risk=Risk.HIGH),
 )
 
 

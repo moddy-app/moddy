@@ -1,15 +1,16 @@
 """
-What each staff role may do.
+What each staff role can be allowed to do.
 
-A role is a fixed list of permission nodes: nobody ticks boxes person by
-person any more, giving the role is enough. A staff action declares the node
-it needs (``StaffCommand.permission``) and so does every persistent staff
-button (``has_staff_node``).
+Permissions are picked person by person, per role, from ``/team members``:
+each one names something the person may do, never a command. A staff action
+declares the permission it needs (``StaffCommand.permission``) and so does every
+persistent staff button (``has_staff_node``). Picks are stored in
+``staff_permissions.role_permissions[role]``.
 
-- **Admin** (the bot's Discord developer team): everything.
-- **Manager**: everything except the developer commands.
-- **Developer**: the ``dev_*`` nodes picked for that person, and nothing else.
-- **Moderator**, **Support**, **Communication**: the lists below.
+- **Admin** (the bot's Discord developer team): everything, nothing to pick.
+- **Manager**: everything except the developer permissions.
+- **Developer**, **Team Manager**, **Community Manager**, **Moderator**,
+  **Support**, **Communication**: what was picked, out of the lists below.
 
 See docs/guides/STAFF_SYSTEM.md.
 """
@@ -50,60 +51,76 @@ COMMUNICATION_PERMISSIONS = [
     "bump_prospect",    # Handle bump prospect cards (invite, claim, close)
 ]
 
-#: Nodes no other role than Manager (and Admin) holds.
+#: Permissions no other role than Manager (and Admin) holds.
 MANAGER_ONLY_PERMISSIONS = [
     "badge_manage",              # Verification badges
     "bot_customization_manage",  # Staff access to Bot Customization
+    "privacy_manage",            # A person's data, at their request
 ]
 
-#: One node per ``/dev`` command, picked person by person. The sensitive ones
-#: give full control of the bot or its data; the panel says so.
-#: ``tests/test_staff_hub.py`` keeps this list equal to the real commands.
+#: What a Developer can be allowed to do. The sensitive ones give full control
+#: of the bot or its data; the panel says so and none of them is ever preticked.
 DEVELOPER_PERMISSIONS = [
-    "dev_announcements",
-    "dev_bumpscan",
-    "dev_cogs",
-    "dev_emoji",
-    "dev_error",
-    "dev_eval",
-    "dev_minibots",
-    "dev_official",
-    "dev_presence",
-    "dev_reload",
-    "dev_servers",
-    "dev_shutdown",
-    "dev_sql",
-    "dev_stats",
-    "dev_sync",
-    "dev_vault",
+    "dev_code",        # Run code inside the bot
+    "dev_database",    # Read and write the database
+    "dev_vault",       # Erase or block stored message history
+    "dev_deploy",      # Reload code, switch features off, sync commands
+    "dev_power",       # Shut the bot down
+    "dev_monitoring",  # Errors and technical statistics
+    "dev_servers",     # The servers the bot is on
+    "dev_minibots",    # The mini-bots
+    "dev_appearance",  # Status, emojis, announcement relay
 ]
 
 SENSITIVE_DEVELOPER_PERMISSIONS: FrozenSet[str] = frozenset({
-    "dev_eval", "dev_sql", "dev_shutdown", "dev_vault", "dev_reload", "dev_cogs",
+    "dev_code", "dev_database", "dev_vault", "dev_deploy", "dev_power",
 })
 
-#: Role -> what it opens. Manager and Admin are not listed: ``has_staff_node``
-#: answers for them, so a node added tomorrow is theirs without touching this.
-ROLE_NODES: Dict[str, FrozenSet[str]] = {
-    "Moderator": frozenset(MODERATOR_PERMISSIONS),
-    "Support": frozenset(SUPPORT_PERMISSIONS),
-    "Communication": frozenset(COMMUNICATION_PERMISSIONS),
+#: ``/dev`` command -> the permission that opens it.
+DEVELOPER_COMMAND_PERMISSIONS: Dict[str, str] = {
+    "eval": "dev_code",
+    "sql": "dev_database",
+    "vault": "dev_vault",
+    "reload": "dev_deploy", "cogs": "dev_deploy", "sync": "dev_deploy",
+    "shutdown": "dev_power",
+    "error": "dev_monitoring", "stats": "dev_monitoring",
+    "servers": "dev_servers", "official": "dev_servers", "join": "dev_servers",
+    "leave": "dev_servers", "bumpscan": "dev_servers",
+    "minibots": "dev_minibots",
+    "presence": "dev_appearance", "emoji": "dev_appearance",
+    "announcements": "dev_appearance",
+}
+
+# Roles that say who someone is (badge, team page) and open nothing: no staff
+# command, no dashboard access, no TEAM attribute. The backend keeps the same
+# list (app/database/models.py).
+BADGE_ONLY_ROLES = frozenset({"Product_Manager", "Tester", "Docs", "Compliance", "Recruit", "Team"})
+
+
+def _merged(*lists: List[str]) -> List[str]:
+    return list(dict.fromkeys(node for source in lists for node in source))
+
+
+#: Role -> the permissions that can be picked for it. Manager and Admin are not
+#: listed: they hold everything of theirs without a pick.
+ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
+    "Dev": DEVELOPER_PERMISSIONS,
+    "Team_Manager": _merged(MODERATOR_PERMISSIONS, SUPPORT_PERMISSIONS),
+    "Community_Manager": COMMUNICATION_PERMISSIONS,
+    "Moderator": MODERATOR_PERMISSIONS,
+    "Support": SUPPORT_PERMISSIONS,
+    "Communication": COMMUNICATION_PERMISSIONS,
 }
 
 
-def nodes_of(roles: List[str]) -> List[str]:
-    """The nodes a set of department roles opens, in declaration order."""
-    seen: List[str] = []
-    for source, role in ((MODERATOR_PERMISSIONS, "Moderator"),
-                         (SUPPORT_PERMISSIONS, "Support"),
-                         (COMMUNICATION_PERMISSIONS, "Communication")):
-        if role in roles:
-            seen.extend(node for node in source if node not in seen)
-    return seen
+def default_permissions(role: str) -> List[str]:
+    """What a role starts with when it is given: all of its own, so it works at
+    once, except for a Developer, where everything is an explicit choice."""
+    return [] if role == "Dev" else list(ROLE_PERMISSIONS_MAP.get(role, []))
 
 
 def get_permission_label(permission: str, locale: str = "en-US") -> str:
-    """Readable label of a node, in the reader's language."""
+    """Readable label of a permission, in the reader's language."""
     from utils.i18n import t
     return t(f"staff.permissions.{permission}", locale=locale)
 
@@ -115,6 +132,6 @@ def get_role_display_name(role: str, locale: str = "en-US") -> str:
 
 
 def get_role_summary(role: str, locale: str = "en-US") -> str:
-    """One line saying what the role opens."""
+    """One line saying what the role is for."""
     from utils.i18n import t
     return t(f"staff.roles.{role.lower()}.summary", locale=locale)
