@@ -22,9 +22,11 @@ roles do not) has Moddy Max without paying:
 - `get_subscription` answers `tier = "Moddy Max (staff)"`, `staff: True`;
 - a server listed for them in `subscription_servers` is premium.
 
-It is computed on each read, never written to Redis or to the billing columns.
-**The backend does not know about it**: the dashboard, and linking a server there,
-need the same rule on its side.
+The backend also grants it **in Stripe** (`website-backend`,
+`app/support/staff_grant.py`): a real subscription with a 100 % coupon, so the
+dashboard and linked servers treat it like any other. The bot then reads it as a
+paid subscription; the `TEAM` rule above remains the fallback while Stripe has
+not caught up.
 
 ---
 
