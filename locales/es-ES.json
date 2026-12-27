@@ -7221,7 +7221,7 @@
         "title": "Tus herramientas",
         "roles": "Tus roles",
         "commands": "Comandos",
-        "mention": "Los botones están en la ficha abierta. Cada comando existe también como slash: {bot} t.user = /team user.",
+        "mention": "Escribe los comandos después de {bot}. Los botones están en la ficha abierta. Los nueve primeros existen también como slash (/team).",
         "lines": {
           "user": "todo sobre una persona: suscripción, moderación, insignias",
           "server": "todo sobre un servidor: acceso, moderación, invitación",

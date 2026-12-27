@@ -416,7 +416,7 @@ class TestMessages:
     async def test_help_by_mention(self, router):
         reply = await self._send(router, STAFFER, "<@42> t.help")
         text = _texts(reply.await_args.kwargs["view"])
-        assert "/team user" in text and "/dev" not in text      # a manager has no /dev
+        assert "t.user" in text and "d.eval" not in text      # a manager has no /dev
 
     @pytest.mark.parametrize("content", ["<@42> help", "<@42> user 123", "<@42> hello"])
     async def test_a_bare_word_is_left_to_the_text_commands(self, router, content):
@@ -546,8 +546,56 @@ async def test_help_lists_every_button_by_role_and_fits(router):
     await router.on_message(message)
     view = router.reply_with_tracking.await_args.kwargs["view"]
     text = _texts(view)
-    assert "t.user" in text and "d.eval" in text and "/team user" not in text.split("= /team")[0]
+    assert "t.user" in text and "d.eval" in text and "/team user" not in text
     for action in ACTIONS.values():
         label = t(f"staff.hub.actions.{action.key}.label", locale="en-US")
         assert label in text, action.key
     assert view.content_length() <= 4000
+
+
+class TestTypedActions:
+    """The card actions kept as typed commands (staff/framework/typed.py)."""
+
+    async def test_each_one_is_reachable_by_message(self, router):
+        from staff.framework.typed import TYPED, typed_words
+        for identity in TYPED:
+            command = router.actions[identity]
+            prefix, _, rest = typed_words(command).partition(".")
+            assert router.message_index[(prefix, rest)] is command
+
+    @pytest.mark.parametrize("content, identity, options", [
+        ("<@42> mod.case view ABC123", "mod.case.view", {"reference": "ABC123"}),
+        ("<@42> mod.global lift ABC123 wrong person", "mod.global.lift",
+         {"target": "ABC123", "reason": "wrong person"}),
+        (f"<@42> m.rank <@{TARGET}> support", "m.rank", {"role": "Support"}),
+        (f"<@42> m.stripe cancel {TARGET} now", "m.stripe.cancel",
+         {"user_id": str(TARGET), "immediate": True}),
+    ])
+    async def test_typed_arguments_reach_the_command(self, router, content, identity, options):
+        router.load_access = AsyncMock(return_value=ADMIN)
+        router._invoke = AsyncMock()
+        router.begin_command = lambda message: None
+        router.bot.get_user = lambda uid: SimpleNamespace(id=uid, bot=False)
+        await router.on_message(SimpleNamespace(
+            content=content, guild=None, channel=None, id=5,
+            author=SimpleNamespace(id=STAFFER, bot=False, name="x")))
+        command, ctx = router._invoke.await_args.args
+        assert command.identity == identity
+        assert {k: ctx.options[k] for k in options} == options
+        if identity == "m.rank":
+            assert ctx.options["user"].id == TARGET
+
+    async def test_a_typed_action_keeps_its_permission(self, router):
+        router.load_access = AsyncMock(return_value=StaffAccess(team=True))
+        reply = await self._refused(router, f"<@42> m.stripe refund {TARGET}")
+        reply.assert_awaited_once()
+        router._invoke.assert_not_awaited()
+
+    async def _refused(self, router, content):
+        router._invoke = AsyncMock()
+        router.reply_with_tracking = AsyncMock()
+        router.begin_command = lambda message: None
+        await router.on_message(SimpleNamespace(
+            content=content, guild=None, channel=None, id=5,
+            author=SimpleNamespace(id=STAFFER, bot=False, name="x")))
+        return router.reply_with_tracking

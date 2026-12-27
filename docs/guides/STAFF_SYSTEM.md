@@ -27,6 +27,15 @@ Slash commands exist on **OFFICIAL** servers only. Everywhere else, mention the 
 `t.` for the `/team` ones and `d.` for the developer ones: a bare word such as
 `@Moddy help` is the text version of `/help`. The other old prefixes are gone.
 
+## Quick typed actions
+
+Some card actions can also be typed (`staff/framework/typed.py`, the only list),
+with the same permission as their button: `@Moddy mod.case view ABC123`,
+`@Moddy m.rank @someone support`, `@Moddy m.stripe cancel @someone`. No slash
+form. A typed action skips the button's confirmation: only those that ask one
+themselves (`m.unrank`, `mod.interserver_delete`) still do.
+`t.help` lists them by role. To add one, add its line to `TYPED`.
+
 ## Roles
 
 | Role | Who has it | What it opens |

@@ -14,6 +14,7 @@ from moddy.ui import Collapsible, CollapsibleItem
 from staff.framework import StaffCommand, staff_command, design, CommandType
 from staff.framework import badges
 from staff.framework.layout import CARDS
+from staff.framework.typed import TYPED, typed_words
 from utils import emojis
 from utils.i18n import t
 from utils.staff_permissions import StaffRole, COMMAND_TYPE_ROLES, dev_node
@@ -112,6 +113,16 @@ class HelpCommand(StaffCommand):
 
         buttons = buttons_by_fold(ctx, mention)
         dev = sorted(allowed_commands(ctx, CommandType.DEV), key=lambda c: c.name)
+        quick: Dict[str, List[str]] = {}
+        for identity, usage in TYPED.items():
+            command = ctx.cog.actions.get(identity)
+            if command is None or ctx.access.refusal(
+                    command.command_type, command.name, command.permission):
+                continue
+            for fold in folds_of(command):
+                quick.setdefault(fold, []).append(
+                    f"`{f'{typed_words(command)} {usage}'.strip()}`")
+
         for fold in ROLE_FOLDS:
             lines = [f"{where}\n-# {' · '.join(labels)}"
                      for where, labels in buttons.get(fold, {}).items()]
@@ -127,6 +138,8 @@ class HelpCommand(StaffCommand):
                 count = len(dev)
             if not count:
                 continue
+            if quick.get(fold):
+                lines = ["\n".join(quick[fold])] + lines
             # A fold title is plain text: the icon and the name sit above it.
             if fold == EVERYONE:
                 head = (f"{badges.role_badge('Team')} "

@@ -7221,7 +7221,7 @@
         "title": "Your tools",
         "roles": "Your roles",
         "commands": "Commands",
-        "mention": "Buttons sit on the card you open. Each command also exists as a slash: {bot} t.user = /team user.",
+        "mention": "Type the commands after {bot}. Buttons sit on the card you open. The first nine also exist as slash commands (/team).",
         "lines": {
           "user": "everything about a person: subscription, moderation, badges",
           "server": "everything about a server: access, moderation, invite",

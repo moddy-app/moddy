@@ -7221,7 +7221,7 @@
         "title": "Suas ferramentas",
         "roles": "Seus cargos",
         "commands": "Comandos",
-        "mention": "Os botões ficam na ficha aberta. Cada comando também existe como slash: {bot} t.user = /team user.",
+        "mention": "Digite os comandos depois de {bot}. Os botões ficam na ficha aberta. Os nove primeiros também existem como slash (/team).",
         "lines": {
           "user": "tudo sobre uma pessoa: assinatura, moderação, selos",
           "server": "tudo sobre um servidor: acesso, moderação, convite",

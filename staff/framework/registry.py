@@ -24,6 +24,7 @@ from discord import app_commands
 from utils.i18n import get_locale
 from utils.staff_permissions import CommandType
 from staff.framework.command import StaffCommand, SlashOption, get_registered_commands
+from staff.framework.typed import TYPED
 
 logger = logging.getLogger("moddy.staff.registry")
 
@@ -169,6 +170,12 @@ def build(bot, runner: Callable, may_run: Callable, only: Optional[set] = None):
             for word in (cmd.name, *cmd.aliases):
                 index[(ctype.value, word)] = cmd
         groups.append(group)
+
+    # Card actions quick enough to type keep a message form (typed.py).
+    for identity, cmd in actions.items():
+        if identity in TYPED:
+            index[(cmd.command_type.value,
+                   f"{cmd.group} {cmd.name}" if cmd.group else cmd.name)] = cmd
 
     return index, actions, groups
 

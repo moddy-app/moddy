@@ -7221,7 +7221,7 @@
         "title": "Tes outils",
         "roles": "Tes rôles",
         "commands": "Commandes",
-        "mention": "Les boutons apparaissent sur la fiche ouverte. Chaque commande existe aussi en slash : {bot} t.user = /team user.",
+        "mention": "Tape les commandes après {bot}. Les boutons sont sur la fiche ouverte. Les neuf premières existent aussi en slash (/team).",
         "lines": {
           "user": "tout sur une personne : abonnement, modération, badges",
           "server": "tout sur un serveur : accès, modération, invitation",

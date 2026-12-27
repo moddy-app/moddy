@@ -29,9 +29,20 @@ class RankCommand(StaffCommand):
                     choices=[r.value for r in ASSIGNABLE_ROLES]),
     ]
 
+    def parse_message(self, raw: str) -> dict:
+        """``m.rank <@user|id> <role>``: the role is the rest, in any case."""
+        user, _, role = (raw or "").strip().partition(" ")
+        wanted = role.strip().lower().replace(" ", "_")
+        return {"user": user, "role": next(
+            (r.value for r in ASSIGNABLE_ROLES if r.value.lower() == wanted), None)}
+
     async def execute(self, ctx):
         bot = ctx.bot
         locale = ctx.locale
+        if ctx.opt("role") is None:
+            roles = "|".join(r.value for r in ASSIGNABLE_ROLES)
+            await ctx.send(view=design.invalid_usage(locale, f"m.rank <@user> <{roles}>"))
+            return
         user, role = ctx.opt("user"), StaffRole(ctx.opt("role"))
         uid = user.id
 

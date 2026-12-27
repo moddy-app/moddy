@@ -28,6 +28,9 @@ from utils import staff_badges
 from utils.staff_permissions import CommandType
 from utils.i18n import t
 
+from staff.framework.parsing import parse_user_id
+from staff.framework.typed import TYPED, USER_OBJECT, typed_words
+
 logger = logging.getLogger("moddy.staff.router")
 
 
@@ -103,6 +106,13 @@ class StaffCommandsRouter(StaffCommandsCog):
             return
         command_type, command_name, args = parsed
         command = self.message_index.get((command_type.value, command_name))
+        if command is None:
+            # A family of actions: "mod.case create …".
+            word, _, rest = args.strip().partition(" ")
+            command = self.message_index.get(
+                (command_type.value, f"{command_name} {word.lower()}"))
+            if command is not None:
+                args = rest.strip()
         # The hub (/team) is typed with the team prefix: @Moddy t.help.
         if command is None and command_type is CommandType.TEAM:
             command = self.message_index.get((CommandType.STAFF.value, command_name))
@@ -138,7 +148,25 @@ class StaffCommandsRouter(StaffCommandsCog):
             options = {}
         ctx = StaffContext.from_message(self.bot, command, message, options, args, cog=self)
         ctx.access = access
+        if command.identity in USER_OBJECT:
+            user = await self._typed_user(options.get("user"))
+            if user is None:
+                await self.reply_with_tracking(message, design.invalid_usage(
+                    locale, f"@{self.bot.user.display_name} {typed_words(command)} "
+                            f"{TYPED[command.identity]}"))
+                return
+            options["user"] = user
         await self._invoke(command, ctx)
+
+    async def _typed_user(self, value):
+        """The account behind a typed mention or id, ``None`` when there is none."""
+        user_id = parse_user_id(str(value or ""))
+        if not user_id:
+            return None
+        try:
+            return self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
+        except discord.HTTPException:
+            return None
 
     # --- slash transport ---------------------------------------------------
 
