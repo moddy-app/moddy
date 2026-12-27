@@ -20,3 +20,9 @@ tests (`tests/test_surveillance.py`). See `docs/features/SURVEILLANCE.md`.
 ## Icon
 
 Module icon added afterwards: `visibility` / `visibility_dark` (`utils/emojis.py`, `SURVEILLANCE`), on the module, the config panel, the setup, opening and list cards.
+
+## Follow-up: no more "Everything else"
+
+The catch-all action hid ~140 log events behind one choice. It is replaced by 12
+named actions (22 in total, a select holds 25). A test fails when a new log event
+has no action. "Cases and reports" has no icon (nothing means exactly that).

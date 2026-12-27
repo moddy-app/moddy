@@ -28,7 +28,14 @@ def _stamp(moment, style: str = "f") -> str:
     return f"<t:{int(moment.timestamp())}:{style}>"
 
 
-def _action_names(actions: List[str], locale: str) -> str:
+def _action_emoji(action: str) -> Optional[discord.PartialEmoji]:
+    name = events.ACTION_ICONS.get(action)
+    return discord.PartialEmoji.from_str(log_emoji(name)) if name else None
+
+
+def _action_names(actions: List[str], mode: str, locale: str) -> str:
+    if set(actions) >= set(events.actions_for_mode(mode)):
+        return t(f"{_P}.actions.all", locale=locale)
     return ", ".join(t(f"{_P}.actions.{a}", locale=locale) for a in actions)
 
 
@@ -50,7 +57,7 @@ def opening_card(row: Dict[str, Any], member, locale: str) -> ui.LayoutView:
         f"**{t(f'{_P}.post.opened_by', locale=locale)}:** <@{row['opened_by']}>",
         f"**{t(f'{_P}.post.reason', locale=locale)}:** "
         f"{discord.utils.escape_markdown(row['reason'])}",
-        f"**{t(f'{_P}.post.actions', locale=locale)}:** {_action_names(row['actions'], locale)}",
+        f"**{t(f'{_P}.post.actions', locale=locale)}:** {_action_names(row['actions'], row['mode'], locale)}",
     ]
     if row.get("ends_at"):
         lines.append(f"**{t(f'{_P}.post.ends', locale=locale)}:** {_stamp(row['ends_at'])}")
@@ -233,7 +240,7 @@ class SetupActions(ui.DynamicItem[ui.Select],
             min_values=1, max_values=len(available),
             options=[discord.SelectOption(
                 value=a, label=t(f"{_P}.actions.{a}", locale=locale)[:100],
-                emoji=discord.PartialEmoji.from_str(log_emoji(events.ACTION_ICONS[a])),
+                emoji=_action_emoji(a),
                 default=a in chosen) for a in available]))
 
     @classmethod

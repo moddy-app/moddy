@@ -6045,7 +6045,19 @@
         "arrivals": "Beitritte und Austritte",
         "sanctions": "Sanktionen",
         "commands": "Benutzte Befehle",
-        "other": "Alles andere"
+        "messages_published": "Veröffentlichte Nachrichten",
+        "channels": "Kanäle",
+        "threads": "Threads",
+        "role_management": "Rollenverwaltung",
+        "server_settings": "Servereinstellungen",
+        "invites": "Einladungen",
+        "expressions": "Emojis, Sticker und Sounds",
+        "events": "Events und Stages",
+        "polls": "Umfragen",
+        "integrations": "Webhooks und Apps",
+        "automod_rules": "AutoMod-Regeln",
+        "cases": "Fälle und Meldungen",
+        "all": "Alle Aktionen"
       },
       "events": {
         "message_send": "Eine Nachricht wurde gesendet",

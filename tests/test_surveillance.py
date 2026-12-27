@@ -21,6 +21,8 @@ from core.surveillance import events
 from modules.logs import LogsModule
 from services.surveillance_service import SurveillanceError, SurveillanceService
 from utils.emojis import log_emoji
+from core.serverlogs import registry as log_registry
+from utils.emojis import log_emoji
 from tests.actions.config_fakes import (ADMIN, BOT, GUILD, MEMBER, ROLE_HIGH, ROLE_LOW,
                                         FakeMember,
                                         ctx_for, make_bot)
@@ -203,6 +205,15 @@ def test_ping_mode_cannot_watch_what_the_logs_never_say():
     ping = events.actions_for_mode(core.MODE_PING)
     assert "messages_sent" not in ping and "reactions" not in ping
     assert "messages_sent" in events.actions_for_mode(core.MODE_FORUM)
+
+
+def test_every_log_event_belongs_to_a_named_action():
+    """No catch-all: an event added to the logs has to be given an action."""
+    missing = [key for key, spec in log_registry.EVENTS.items()
+               if spec.event not in events.SELF_EVENTS and events.action_of(key) is None]
+    assert not missing
+    assert len(events.ALL_ACTIONS) <= 25
+    assert all(events.ACTIONS.values())
 
 
 def test_every_action_has_a_name_in_the_five_locales():
@@ -428,6 +439,8 @@ def test_several_roles_are_pinged_at_once():
     run(scenario())
 
 
-def test_every_action_has_a_log_icon():
-    for action in events.ALL_ACTIONS:
-        assert log_emoji(events.ACTION_ICONS[action]), action
+def test_every_action_icon_is_a_log_icon():
+    for action, name in events.ACTION_ICONS.items():
+        assert log_emoji(name), action
+    # Every action has one, except the cases: nothing means exactly that.
+    assert set(events.ALL_ACTIONS) - set(events.ACTION_ICONS) == {"cases"}

@@ -6045,7 +6045,19 @@
         "arrivals": "Joins and leaves",
         "sanctions": "Sanctions",
         "commands": "Commands used",
-        "other": "Everything else"
+        "messages_published": "Messages published",
+        "channels": "Channels",
+        "threads": "Threads",
+        "role_management": "Role management",
+        "server_settings": "Server settings",
+        "invites": "Invites",
+        "expressions": "Emojis, stickers and sounds",
+        "events": "Events and stages",
+        "polls": "Polls",
+        "integrations": "Webhooks and apps",
+        "automod_rules": "AutoMod rules",
+        "cases": "Cases and reports",
+        "all": "All actions"
       },
       "events": {
         "message_send": "A message was sent",

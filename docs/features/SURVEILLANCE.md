@@ -23,8 +23,11 @@ At most 25 running surveillances per server; a member has at most one.
 ## Actions
 
 `core/surveillance/events.py` maps log events to the actions of the card:
-messages sent / edited / deleted, reactions, voice, roles, nickname and avatar,
-joins and leaves, sanctions, commands, everything else. **Messages sent and
+messages sent / edited / deleted / published, reactions, voice, roles, nickname
+and avatar, joins and leaves, sanctions, commands, channels, threads, role
+management, server settings, invites, emojis / stickers / sounds, events and
+stages, polls, webhooks and apps, AutoMod rules, cases / reports / notes. There
+is no catch-all: a new log event must be given an action (a test checks it). **Messages sent and
 reactions are not server log events**: only the forum mode can watch them
 (`cogs/surveillance.py` listens for them). Presence is not watched (the intent
 is off).
