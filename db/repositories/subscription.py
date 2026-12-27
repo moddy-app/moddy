@@ -74,7 +74,8 @@ class SubscriptionRepository:
         """Whether a guild is linked to an active subscription (premium).
 
         A guild is premium when it appears in ``subscription_servers`` for a user
-        whose subscription is active (has a tier and is not expired). This is the
+        whose subscription is active (has a tier and is not expired), or who is
+        Moddy staff (``TEAM`` attribute: staff have Moddy Max). This is the
         source of truth for premium — there is no per-guild ``PREMIUM`` attribute.
         """
         try:
@@ -86,9 +87,10 @@ class SubscriptionRepository:
                         FROM subscription_servers ss
                         JOIN users u ON u.user_id = ss.user_id::bigint
                         WHERE ss.server_id = $1
-                          AND u.subscription_tier IS NOT NULL
-                          AND (u.subscription_expires_at IS NULL
-                               OR u.subscription_expires_at > NOW())
+                          AND (u.attributes ? 'TEAM'
+                               OR (u.subscription_tier IS NOT NULL
+                                   AND (u.subscription_expires_at IS NULL
+                                        OR u.subscription_expires_at > NOW())))
                     )
                     """,
                     str(guild_id),

@@ -28,6 +28,8 @@ _GUILD_CACHE_KEY = "sub:guild:{guild_id}"
 # Short TTL: the backend also invalidates explicitly on premium_activated /
 # premium_deactivated, the TTL is only there so a missed event self-heals.
 _GUILD_CACHE_TTL = 300
+# Shown as the tier of the Moddy Max every staff member has.
+STAFF_TIER = "Moddy Max (staff)"
 
 
 def _cache_key(user_id: int) -> str:
@@ -46,9 +48,39 @@ def _ttl_seconds(expires_at: Optional[datetime]) -> Optional[int]:
     return max(delta, 0)
 
 
+async def is_moddy_staff(bot, user_id: int) -> bool:
+    """Whether this person works in the Moddy team (the ``TEAM`` attribute).
+
+    Badge-only roles do not set it. Never raises: unknown means no.
+    """
+    if not bot.db:
+        return False
+    try:
+        return bool(await bot.db.has_attribute('user', user_id, 'TEAM'))
+    except Exception as e:
+        logger.warning(f"[Subscription] Staff lookup failed for {user_id}: {e}")
+        return False
+
+
 async def get_subscription(bot, user_id: int) -> Optional[Dict[str, Any]]:
     """
-    Return subscription info dict or None.
+    The Moddy Max a user has: what they pay for, or else what being staff gives.
+
+    Same dict as :func:`_paid_subscription`; a staff grant also carries
+    ``staff: True`` (nothing is billed, so nothing can be cancelled).
+    """
+    paid = await _paid_subscription(bot, user_id)
+    if paid and paid.get('is_active'):
+        return paid
+    if not await is_moddy_staff(bot, user_id):
+        return paid
+    return {**(paid or {'stripe_customer_id': None}), 'tier': STAFF_TIER,
+            'expires_at': None, 'is_active': True, 'staff': True}
+
+
+async def _paid_subscription(bot, user_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Return the billed subscription info dict or None.
 
     Dict keys: tier, expires_at (datetime|None), stripe_customer_id, is_active.
     Reads Redis first; falls back to DB and caches the result.

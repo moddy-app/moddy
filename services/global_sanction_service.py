@@ -585,7 +585,8 @@ class GlobalSanctionService:
         try:
             from utils.subscription import get_subscription
             sub = await get_subscription(self.bot, int(user_id))
-            return bool(sub and sub.get("is_active"))
+            # A staff grant is not billed: there is nothing to cancel.
+            return bool(sub and sub.get("is_active") and not sub.get("staff"))
         except Exception as exc:
             logger.debug("[GlobalSanction] Premium lookup failed for %s: %s", user_id, exc)
             return False

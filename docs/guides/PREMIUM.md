@@ -14,6 +14,20 @@ Mixing them up is the most common bug in this area.
 
 ---
 
+## Moddy staff have Moddy Max
+
+Whoever holds the `TEAM` attribute (a staff role that grants something; badge-only
+roles do not) has Moddy Max without paying:
+
+- `get_subscription` answers `tier = "Moddy Max (staff)"`, `staff: True`;
+- a server listed for them in `subscription_servers` is premium.
+
+It is computed on each read, never written to Redis or to the billing columns.
+**The backend does not know about it**: the dashboard, and linking a server there,
+need the same rule on its side.
+
+---
+
 ## The model
 
 A subscriber (`users.subscription_tier` set, `subscription_expires_at` in the
