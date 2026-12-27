@@ -309,6 +309,13 @@ async def open_main_config(interaction: discord.Interaction) -> None:
 async def open_parent_config(interaction: discord.Interaction, module_id: str) -> None:
     """Back from a module home to the screen that lists it: its group's screen
     (``ModuleBase.CONFIG_GROUP``), or the main screen when it has none."""
+    if config_home(module_id) == "staff" and module_id != "staff" and not standalone_module():
+        from modules.configs.staff_config import build
+        await ack(interaction)
+        await show(interaction, await build(
+            interaction.client, interaction.guild_id, "home", "-",
+            i18n.get_user_locale(interaction)))
+        return
     group = config_group(module_id)
     if not group or standalone_module():
         await open_main_config(interaction)

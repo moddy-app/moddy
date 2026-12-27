@@ -1041,10 +1041,6 @@
       "name": "yedek",
       "description": "Bu sunucuyu kaydet veya ona bir yedek uygula"
     },
-    "message": {
-      "name": "message",
-      "description": "Moddy adıyla mesaj gönder ve düzenle"
-    },
     "unban": {
       "name": "unban",
       "description": "Birinin yasağını kaldırır"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Bir dosyanın kanıtlarını kaldırır"
+    },
+    "recruitment": {
+      "name": "ekip-alimi",
+      "description": "Ekip alımlarını yönet"
+    },
+    "rank": {
+      "name": "yükselt",
+      "description": "Bir yetkiliyi yükselt veya ona görev ver",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
+        }
+      }
+    },
+    "derank": {
+      "name": "düşür",
+      "description": "Bir yetkilinin rütbesini düşür veya görevden al",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Üye"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Yeni rütbe"
+        }
+      }
+    },
+    "absence": {
+      "name": "izin",
+      "description": "İzinlerini bildir, gör veya iptal et"
+    },
+    "staff": {
+      "name": "ekip",
+      "description": "Sunucu ekibini gör",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bakılacak kişi"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy adıyla mesaj gönder ve düzenle"
     },
     "surveillance": {
       "name": "gözetim",

@@ -43,6 +43,8 @@ ACTION_MODULES: tuple = (
     "services.channel_actions",
     "actions.undo",
     "services.sanction_appeal_actions",
+    "services.recruitment_actions",
+    "services.staff_actions",
     "services.surveillance_actions",
 )
 

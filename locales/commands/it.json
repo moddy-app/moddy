@@ -1041,10 +1041,6 @@
       "name": "backup",
       "description": "Salva questo server o applicagli un backup"
     },
-    "message": {
-      "name": "message",
-      "description": "Invia e modifica messaggi come Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Revoca il ban di qualcuno"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Rimuove le prove di un caso"
+    },
+    "recruitment": {
+      "name": "reclutamento",
+      "description": "Gestisci il reclutamento dello staff"
+    },
+    "rank": {
+      "name": "promuovi",
+      "description": "Promuovi un membro dello staff o assegnagli un ruolo",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro"
+        },
+        "role": {
+          "name": "ruolo",
+          "description": "Il nuovo grado"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrocedi",
+      "description": "Retrocedi un membro dello staff o rimuovilo da un ruolo",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Il membro"
+        },
+        "role": {
+          "name": "ruolo",
+          "description": "Il nuovo grado"
+        }
+      }
+    },
+    "absence": {
+      "name": "assenza",
+      "description": "Dichiara, guarda o annulla le tue assenze"
+    },
+    "staff": {
+      "name": "staff",
+      "description": "Guarda lo staff del server",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "La persona da vedere"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Invia e modifica messaggi come Moddy"
     },
     "surveillance": {
       "name": "sorveglianza",

@@ -1041,10 +1041,6 @@
       "name": "backup",
       "description": "Deze server opslaan of er een back-up op toepassen"
     },
-    "message": {
-      "name": "message",
-      "description": "Berichten sturen en bewerken als Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Hef iemands ban op"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Verwijder het bewijs van een zaak"
+    },
+    "recruitment": {
+      "name": "werving",
+      "description": "Beheer de werving van het team"
+    },
+    "rank": {
+      "name": "promoveren",
+      "description": "Promoveer een teamlid of geef een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "degraderen",
+      "description": "Degradeer een teamlid of haal uit een functie",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Het lid"
+        },
+        "role": {
+          "name": "rol",
+          "description": "De nieuwe rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "afwezigheid",
+      "description": "Afwezigheid melden, bekijken of annuleren"
+    },
+    "staff": {
+      "name": "team",
+      "description": "Bekijk het serverteam",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "De persoon"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Berichten sturen en bewerken als Moddy"
     },
     "surveillance": {
       "name": "toezicht",

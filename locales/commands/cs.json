@@ -1041,10 +1041,6 @@
       "name": "záloha",
       "description": "Uložit tento server nebo na něj použít zálohu"
     },
-    "message": {
-      "name": "message",
-      "description": "Posílej a upravuj zprávy jménem Moddyho"
-    },
     "unban": {
       "name": "unban",
       "description": "Zruší ban uživatele"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Odebere důkazy z případu"
+    },
+    "recruitment": {
+      "name": "nabor",
+      "description": "Spravovat nábor do týmu"
+    },
+    "rank": {
+      "name": "povysit",
+      "description": "Povýšit člena týmu nebo mu dát pozici",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradovat",
+      "description": "Degradovat člena týmu nebo ho odebrat z pozice",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Člen"
+        },
+        "role": {
+          "name": "role",
+          "description": "Nová hodnost"
+        }
+      }
+    },
+    "absence": {
+      "name": "nepritomnost",
+      "description": "Nahlásit, zobrazit nebo zrušit nepřítomnost"
+    },
+    "staff": {
+      "name": "tym",
+      "description": "Zobrazit tým serveru",
+      "parameters": {
+        "member": {
+          "name": "clen",
+          "description": "Koho zobrazit"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Posílej a upravuj zprávy jménem Moddyho"
     },
     "surveillance": {
       "name": "dohled",

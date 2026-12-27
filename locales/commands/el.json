@@ -1041,10 +1041,6 @@
       "name": "αντίγραφο",
       "description": "Αποθήκευσε τον διακομιστή ή εφάρμοσε ένα αντίγραφο"
     },
-    "message": {
-      "name": "message",
-      "description": "Στείλε και επεξεργάσου μηνύματα ως Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Αίρει τον αποκλεισμό κάποιου"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Αφαιρεί τις αποδείξεις μιας υπόθεσης"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Διαχείριση στρατολόγησης προσωπικού"
+    },
+    "rank": {
+      "name": "προαγωγή",
+      "description": "Προαγωγή μέλους του προσωπικού ή ανάθεση θέσης",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος"
+        },
+        "role": {
+          "name": "ρόλος",
+          "description": "Ο νέος βαθμός"
+        }
+      }
+    },
+    "derank": {
+      "name": "υποβιβασμός",
+      "description": "Υποβιβασμός μέλους ή αφαίρεση από θέση",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το μέλος"
+        },
+        "role": {
+          "name": "ρόλος",
+          "description": "Ο νέος βαθμός"
+        }
+      }
+    },
+    "absence": {
+      "name": "απουσία",
+      "description": "Δήλωση, προβολή ή ακύρωση απουσιών"
+    },
+    "staff": {
+      "name": "προσωπικό",
+      "description": "Προβολή του προσωπικού του διακομιστή",
+      "parameters": {
+        "member": {
+          "name": "μέλος",
+          "description": "Το άτομο"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Στείλε και επεξεργάσου μηνύματα ως Moddy"
     },
     "surveillance": {
       "name": "επιτήρηση",

@@ -1041,10 +1041,6 @@
       "name": "बैकअप",
       "description": "इस सर्वर को सहेजें या इस पर बैकअप लागू करें"
     },
-    "message": {
-      "name": "message",
-      "description": "Moddy के नाम से संदेश भेजें और बदलें"
-    },
     "unban": {
       "name": "unban",
       "description": "किसी का प्रतिबंध हटाएँ"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "किसी मामले के सबूत हटाएँ"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "स्टाफ़ भर्ती प्रबंधित करें"
+    },
+    "rank": {
+      "name": "पदोन्नति",
+      "description": "स्टाफ़ सदस्य को पदोन्नत करें या पद दें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
+        }
+      }
+    },
+    "derank": {
+      "name": "पदावनति",
+      "description": "स्टाफ़ सदस्य का पद घटाएँ या हटाएँ",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "सदस्य"
+        },
+        "role": {
+          "name": "role",
+          "description": "नई रैंक"
+        }
+      }
+    },
+    "absence": {
+      "name": "अनुपस्थिति",
+      "description": "अपनी अनुपस्थिति दर्ज करें, देखें या रद्द करें"
+    },
+    "staff": {
+      "name": "स्टाफ़",
+      "description": "सर्वर का स्टाफ़ देखें",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "जिसे देखना है"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddy के नाम से संदेश भेजें और बदलें"
     },
     "surveillance": {
       "name": "निगरानी",

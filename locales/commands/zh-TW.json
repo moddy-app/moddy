@@ -1041,10 +1041,6 @@
       "name": "備份",
       "description": "儲存此伺服器，或對其套用備份"
     },
-    "message": {
-      "name": "message",
-      "description": "以 Moddy 的名義傳送和編輯訊息"
-    },
     "unban": {
       "name": "unban",
       "description": "解除某人的停權"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "移除案件的證據"
+    },
+    "recruitment": {
+      "name": "招募",
+      "description": "管理伺服器的團隊招募"
+    },
+    "rank": {
+      "name": "晉升",
+      "description": "晉升工作人員或授予職位",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "目標成員"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的職級"
+        }
+      }
+    },
+    "derank": {
+      "name": "降級",
+      "description": "降級工作人員或移出職位",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "目標成員"
+        },
+        "role": {
+          "name": "role",
+          "description": "新的職級"
+        }
+      }
+    },
+    "absence": {
+      "name": "請假",
+      "description": "申請、查看或取消請假"
+    },
+    "staff": {
+      "name": "團隊",
+      "description": "查看伺服器團隊",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "要查看的人"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "以 Moddy 的名義傳送和編輯訊息"
     },
     "surveillance": {
       "name": "監控",

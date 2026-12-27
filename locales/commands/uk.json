@@ -1041,10 +1041,6 @@
       "name": "копія",
       "description": "Зберегти сервер або застосувати до нього копію"
     },
-    "message": {
-      "name": "message",
-      "description": "Надсилайте та редагуйте повідомлення від імені Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Зняти бан з користувача"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Видалити докази зі справи"
+    },
+    "recruitment": {
+      "name": "набір",
+      "description": "Керування набором персоналу"
+    },
+    "rank": {
+      "name": "підвищити",
+      "description": "Підвищити учасника команди або дати посаду",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
+        }
+      }
+    },
+    "derank": {
+      "name": "понизити",
+      "description": "Понизити учасника команди або зняти з посади",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Учасник"
+        },
+        "role": {
+          "name": "role",
+          "description": "Новий ранг"
+        }
+      }
+    },
+    "absence": {
+      "name": "відсутність",
+      "description": "Повідомити, переглянути чи скасувати відсутність"
+    },
+    "staff": {
+      "name": "команда",
+      "description": "Показати команду сервера",
+      "parameters": {
+        "member": {
+          "name": "учасник",
+          "description": "Кого переглянути"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Надсилайте та редагуйте повідомлення від імені Moddy"
     },
     "surveillance": {
       "name": "нагляд",

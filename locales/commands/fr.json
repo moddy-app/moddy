@@ -1041,10 +1041,6 @@
       "name": "sauvegarde",
       "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
     },
-    "message": {
-      "name": "message",
-      "description": "Envoyer et modifier des messages au nom de Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Lève le bannissement de quelqu'un"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Retire les preuves d'un dossier"
+    },
+    "recruitment": {
+      "name": "recrutement",
+      "description": "Gérer le recrutement du staff"
+    },
+    "rank": {
+      "name": "promouvoir",
+      "description": "Promouvoir un membre de l'équipe ou lui donner un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrograder",
+      "description": "Rétrograder un membre de l'équipe ou le retirer d'un poste",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Le membre"
+        },
+        "role": {
+          "name": "role",
+          "description": "Le nouveau rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "absence",
+      "description": "Déclarer, voir ou annuler vos absences"
+    },
+    "staff": {
+      "name": "equipe",
+      "description": "Voir l'équipe du serveur",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "La personne à regarder"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Envoyer et modifier des messages au nom de Moddy"
     },
     "surveillance": {
       "name": "surveillance",

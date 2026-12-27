@@ -55,6 +55,8 @@ from db.repositories.surveillance import SurveillanceRepository
 from db.repositories.bump_prospects import BumpProspectRepository
 from db.repositories.member_applications import MemberApplicationRepository
 from db.repositories.sanction_appeals import SanctionAppealRepository
+from db.repositories.recruitment import RecruitmentRepository
+from db.repositories.staff_team import StaffTeamRepository
 from db.repositories.announcement_translations import AnnouncementTranslationRepository
 from db.repositories.announcement_verifications import AnnouncementVerificationRepository
 from db.repositories.stats import StatsRepository
@@ -205,6 +207,8 @@ class ModdyDatabase(
     LogForumPostRepository,
     BumpProspectRepository,
     SanctionAppealRepository,
+    RecruitmentRepository,
+    StaffTeamRepository,
     MemberApplicationRepository,
     AnnouncementTranslationRepository,
     AnnouncementVerificationRepository,
@@ -899,6 +903,99 @@ class ModdyDatabase(
                 "CREATE INDEX IF NOT EXISTS idx_sanction_appeals_reminder "
                 "ON sanction_appeals (next_appeal_at) "
                 "WHERE status = 'refused' AND reminder_sent = FALSE")
+
+            # recruitment_applications — staff applications (the `recruitment`
+            # module): a form filled on the website, posted in the position's
+            # forum. One open application per member and position, so no two
+            # posts for the same one. See docs/features/RECRUITMENT.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS recruitment_applications (
+                    id              UUID        PRIMARY KEY,
+                    guild_id        BIGINT      NOT NULL,
+                    user_id         BIGINT      NOT NULL,
+                    position_id     TEXT        NOT NULL,
+                    status          TEXT        NOT NULL DEFAULT 'draft',
+                    form            JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    thread_id       BIGINT,
+                    message_id      BIGINT,
+                    decided_by      BIGINT,
+                    decision_reason TEXT,
+                    decided_at      TIMESTAMPTZ,
+                    submitted_at    TIMESTAMPTZ,
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            # The status list grew (expired, withdrawn): replace the constraint.
+            await conn.execute(
+                "ALTER TABLE recruitment_applications "
+                "DROP CONSTRAINT IF EXISTS recruitment_applications_status_check")
+            await conn.execute(
+                "ALTER TABLE recruitment_applications "
+                "ADD CONSTRAINT recruitment_applications_status_check CHECK (status IN "
+                "('draft','pending','accepted','refused','expired','withdrawn'))")
+            await conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_recruitment_open "
+                "ON recruitment_applications (guild_id, user_id, position_id) "
+                "WHERE status IN ('draft','pending')")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_recruitment_guild "
+                "ON recruitment_applications (guild_id, status, created_at)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS recruitment_panels (
+                    guild_id   BIGINT PRIMARY KEY,
+                    channel_id BIGINT NOT NULL,
+                    message_id BIGINT NOT NULL
+                )
+            """)
+
+            # staff_events / staff_absences — the `staff` module (staff team): the
+            # history of rank changes and the declared absences. The backend
+            # reads them. No CHECK on `kind`: warnings or reviews may be added.
+            # See docs/features/STAFF_TEAM.md.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS staff_events (
+                    id             UUID        PRIMARY KEY,
+                    guild_id       BIGINT      NOT NULL,
+                    user_id        BIGINT      NOT NULL,
+                    actor_id       BIGINT,
+                    kind           TEXT        NOT NULL,
+                    ladder_id      TEXT,
+                    pole_name      TEXT,
+                    from_grade_id  TEXT,
+                    to_grade_id    TEXT,
+                    from_name      TEXT,
+                    to_name        TEXT,
+                    reason         TEXT,
+                    source         TEXT        NOT NULL DEFAULT 'command',
+                    data           JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_staff_events "
+                "ON staff_events (guild_id, user_id, created_at DESC)")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS staff_absences (
+                    id              UUID        PRIMARY KEY,
+                    guild_id        BIGINT      NOT NULL,
+                    user_id         BIGINT      NOT NULL,
+                    starts_at       TIMESTAMPTZ NOT NULL,
+                    ends_at         TIMESTAMPTZ NOT NULL,
+                    reason          TEXT,
+                    status          TEXT        NOT NULL DEFAULT 'pending'
+                        CHECK (status IN ('pending','approved','refused','cancelled','ended')),
+                    decided_by      BIGINT,
+                    decision_reason TEXT,
+                    decided_at      TIMESTAMPTZ,
+                    channel_id      BIGINT,
+                    message_id      BIGINT,
+                    role_given      BOOLEAN     NOT NULL DEFAULT FALSE,
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_staff_absences "
+                "ON staff_absences (guild_id, status, ends_at)")
 
             # case_enforcements — the appeal countdown of a global sanction
             # *group*. When the Moddy team sanctions someone, the consequences

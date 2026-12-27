@@ -150,6 +150,13 @@ SOURCES: Tuple[Source, ...] = (
     Source("sanction_appeals", "sanction_appeals", f"user_id = {ME}",
            ("case_id", "guild_id", "status", "form->'sections' AS sections", "decision_reason",
             "submitted_at", "decided_at", "next_appeal_at", "created_at")),
+    # Staff team of a server: its own history, kept like the server's other records.
+    Source("staff_history", "staff_events", f"user_id = {ME}",
+           ("guild_id", "kind", "pole_name", "from_name", "to_name", "reason", "source",
+            "created_at")),
+    Source("staff_absences", "staff_absences", f"user_id = {ME}",
+           ("guild_id", "starts_at", "ends_at", "reason", "status", "decision_reason",
+            "decided_at", "created_at")),
     Source("global_sanction_deadlines", "case_enforcements",
            f"subject_type::text IN ('discord_user', 'moddy_user') AND subject_id = {ME_TEXT}",
            ("level", "deadline", "status", "created_at", "executed_at")),
@@ -197,6 +204,12 @@ SOURCES: Tuple[Source, ...] = (
     Source("member_applications", "member_applications", f"user_id = {ME}",
            ("guild_id", "status", "request", "rejection_reason", "submitted_at", "reviewed_at"),
            AUTO),
+    # Staff applications: the answers of the form; who decided is left out. The
+    # forum post stays in Discord.
+    Source("staff_applications", "recruitment_applications", f"user_id = {ME}",
+           ("guild_id", "position_id", "status", "form->'sections' AS sections",
+            "form->'requirements' AS requirements", "decision_reason", "submitted_at",
+            "decided_at"), ERASE),
     Source("server_installations", "guild_installs", f"installer_id = {ME}",
            ("guild_id", "source", "utm", "first_seen_at", "confirmed_at")),
     Source("server_backups", "guild_backups", f"author_id = {ME}",
@@ -234,6 +247,7 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
     "guild_backup_assets": _SERVER, "guild_backup_jobs": _SERVER, "log_forum_posts": _SERVER,
     "channel_locks": _SERVER, "channel_slowmode_holds": _SERVER, "app_guilds": _SERVER,
     "guild_events": _SERVER, "custom_message_templates": _SERVER,
+    "recruitment_panels": _SERVER,
     "mass_actions": "deleted as soon as the action ends",
     "privacy_erasures": "deleted as soon as the erasure is complete",
     "automod_precedents": "message text without its author",
@@ -308,6 +322,7 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         f"UPDATE economy_purchases SET member_id = 0, note = NULL WHERE member_id = {ME} "
         "AND (status IN ('refunded', 'expired') OR (status = 'done' AND expires_at IS NULL))",
         f"DELETE FROM activity_invites WHERE member_id = {ME} OR inviter_id = {ME}",
+        f"DELETE FROM recruitment_applications WHERE user_id = {ME}",
     ),
     "messages": (
         "UPDATE interserver_messages SET content = NULL, author_username = NULL "

@@ -5923,6 +5923,655 @@
         "description": "El miembro lo leerá."
       }
     },
+    "recruitment": {
+      "name": "Reclutamiento",
+      "description": "Deja que tus miembros se postulen a los puestos del equipo",
+      "errors": {
+        "title": "Reclutamiento",
+        "unavailable": "El reclutamiento no está disponible ahora, inténtalo en un momento.",
+        "inactive": "El reclutamiento no está activo en este servidor.",
+        "closed": "Las candidaturas para este puesto están cerradas.",
+        "already_pending": "Ya tienes una candidatura pendiente para este puesto.",
+        "form_changed": "El formulario ha cambiado, recarga la página antes de enviar.",
+        "invalid_answers": "Faltan respuestas o algunas no son válidas.",
+        "forum_unavailable": "No se encuentra el foro de este puesto, avisa al equipo del servidor.",
+        "not_member": "Debes ser miembro del servidor para postularte.",
+        "application_not_found": "Esta candidatura ya no existe.",
+        "not_reviewer": "Solo los reclutadores de este puesto pueden tratar esta candidatura.",
+        "already_decided": "Esta candidatura ya fue tratada.",
+        "role_unavailable": "No puedo dar el rol previsto: comprueba que existe, que está por debajo de mi rol y que tengo Gestionar roles. La candidatura sigue pendiente.",
+        "member_left": "Este miembro ha abandonado el servidor: la candidatura no puede aceptarse.",
+        "role_refused": "Discord rechazó dar el rol. La candidatura sigue pendiente.",
+        "not_admin": "Reservado a quienes gestionan el servidor o el reclutamiento.",
+        "too_many_positions": "{max} puestos como máximo.",
+        "image_url": "La imagen debe ser un enlace que empiece por `https://`.",
+        "forum_missing": "El puesto {position} está abierto sin foro.",
+        "form_missing": "El puesto {position} está abierto sin preguntas.",
+        "channel_not_found": "No se encuentra el canal del anuncio.",
+        "channel_type": "El anuncio necesita un canal de texto o de anuncios.",
+        "forum_not_found": "No se encuentra el foro de {position}.",
+        "forum_type": "El canal de {position} debe ser un foro.",
+        "manage_roles": "Necesito Gestionar roles para dar un rol a los candidatos aceptados.",
+        "everyone_role": "@everyone no puede elegirse como rol.",
+        "name_required": "El puesto necesita un nombre.",
+        "places_number": "El número de plazas debe ser un número.",
+        "open_forum_missing": "Elige el foro antes de abrir este puesto.",
+        "open_form_missing": "Añade al menos una pregunta antes de abrir este puesto.",
+        "choices_required": "Una pregunta de opciones necesita al menos dos, una por línea.",
+        "question_required": "La pregunta está vacía.",
+        "requirements_unmet": "No cumples todas las condiciones de este puesto.",
+        "confirmation_missing": "Marca todas las condiciones obligatorias antes de enviar.",
+        "self": "No puedes decidir tu propia candidatura.",
+        "not_pending": "No tienes ninguna candidatura pendiente para este puesto.",
+        "grade_unavailable": "El rango previsto ya no está disponible. La candidatura sigue pendiente.",
+        "staff_role_above_you": "Solo puedes elegir un rol por debajo del tuyo, con «Gestionar roles».",
+        "closing_date": "Fecha ilegible o ya pasada. Ejemplo: `31/01/2027 18:00`.",
+        "condition_value": "Este valor no es válido.",
+        "role_too_high": "El rol previsto está por encima del mío. La candidatura sigue pendiente.",
+        "role_missing": "El rol previsto ya no existe. La candidatura sigue pendiente.",
+        "missing_manage_roles": "Necesito el permiso «Gestionar roles».",
+        "target_owner": "El propietario del servidor no puede recibir un puesto.",
+        "target_bot": "Un bot no puede recibir un puesto.",
+        "reason_required": "Este servidor exige un motivo.",
+        "number_bounds": "Escribe dos números en orden, por ejemplo `13 - 99`. Con uno basta: `13 -`.",
+        "scale_steps": "Una escala llega hasta un número entre 3 y 10.",
+        "min_length": "El número de caracteres debe ser un número."
+      },
+      "panel": {
+        "default_title": "Estamos reclutando",
+        "default_description": "Elige el puesto que te interesa para enviar tu candidatura.",
+        "placeholder": "Elige un puesto",
+        "apply": "Postularse",
+        "closed": "Cerrado",
+        "nothing_open": "No hay ningún puesto abierto ahora.",
+        "places": "Plazas: {count}",
+        "conditions": "Requisitos",
+        "link_hint": "Este enlace está a tu nombre: inicia sesión con esta cuenta de Discord. La respuesta te llegará por mensaje privado.",
+        "open_form": "Rellenar mi candidatura",
+        "closes": "Cierra el {date}",
+        "blocked": "Todavía no cumples todas las condiciones para postularte.",
+        "steps": "{count} pasos",
+        "steps_one": "{count} paso",
+        "questions": "{count} preguntas",
+        "questions_one": "{count} pregunta",
+        "requirements": "{count} condiciones",
+        "requirements_one": "{count} condición",
+        "to_confirm": "Para confirmar en el formulario"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Candidato",
+          "name": "Nombre",
+          "id": "ID",
+          "position": "Puesto",
+          "received": "Recibida",
+          "status": "Estado",
+          "decided_by": "Tratada por",
+          "decided_at": "Tratada el",
+          "decision_reason": "Motivo",
+          "server": "Servidor",
+          "steps": "Pasos",
+          "questions": "Preguntas",
+          "places": "Plazas"
+        },
+        "status": {
+          "pending": "Pendiente",
+          "accepted": "Aceptada",
+          "refused": "Rechazada",
+          "expired": "Caducada",
+          "withdrawn": "Retirada por el candidato"
+        },
+        "title": "Candidatura",
+        "footer": "Las respuestas están abajo.",
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "dashboard": "Ver en el panel",
+        "undelivered": "El candidato no recibió el mensaje privado.",
+        "thread_name": "{name} · {position}",
+        "by": "por {user} {date}"
+      },
+      "dm": {
+        "accepted_title": "Candidatura aceptada",
+        "refused_title": "Candidatura rechazada",
+        "open_page": "Ver mi solicitud",
+        "expired_title": "Candidatura cerrada",
+        "expired_body": "Ha quedado sin respuesta demasiado tiempo."
+      },
+      "answers": {
+        "yes": "Sí",
+        "no": "No",
+        "format_date": "%d/%m/%Y",
+        "format_time": "%H:%M",
+        "format_datetime": "%d/%m/%Y %H:%M",
+        "none": "Sin respuesta"
+      },
+      "decision_modal": {
+        "accept_title": "Aceptar la candidatura",
+        "refuse_title": "Rechazar la candidatura",
+        "label": "Motivo (opcional)",
+        "description": "El candidato lo recibirá con la decisión."
+      },
+      "config": {
+        "title": "Reclutamiento",
+        "description": "Tus puestos y el anuncio que los presenta.",
+        "channel": {
+          "title": "Anuncio",
+          "description": "El canal donde se muestran los puestos abiertos.",
+          "placeholder": "Canal del anuncio"
+        },
+        "positions": {
+          "title": "Puestos",
+          "description": "Hasta {max} puestos, cada uno con su formulario, foro y roles.",
+          "placeholder": "Abrir un puesto",
+          "empty": "Ningún puesto por ahora."
+        },
+        "admin_roles": {
+          "title": "Roles administradores",
+          "description": "Todos los derechos sobre el reclutamiento, con `/recruitment` (hasta {max} roles).",
+          "placeholder": "Roles administradores"
+        },
+        "retention": {
+          "title": "Conservación",
+          "description": "Las candidaturas tratadas se eliminan después. Las publicaciones del foro se conservan.",
+          "days": "{count} días",
+          "forever": "Siempre"
+        },
+        "forum": {
+          "title": "Foro de candidaturas",
+          "description": "Cada candidatura abre una publicación.",
+          "placeholder": "Foro"
+        },
+        "reviewer_roles": {
+          "title": "Reclutadores",
+          "description": "Aceptan o rechazan las candidaturas de este puesto (hasta {max} roles).",
+          "placeholder": "Roles reclutadores"
+        },
+        "ping_roles": {
+          "title": "Roles a mencionar",
+          "description": "Mencionados en cada candidatura nueva (hasta {max}).",
+          "placeholder": "Roles a mencionar"
+        },
+        "accepted_role": {
+          "title": "Rol al ser aceptado",
+          "description": "Opcional. Mi rol debe estar por encima.",
+          "placeholder": "Ningún rol"
+        },
+        "buttons": {
+          "announcement": "Personalizar anuncio",
+          "texts": "Textos de botones",
+          "add_position": "Nuevo puesto",
+          "edit": "Editar",
+          "form": "Formulario",
+          "open": "Abrir",
+          "close": "Cerrar",
+          "up": "Subir",
+          "down": "Bajar",
+          "hide": "Ocultar",
+          "show": "Mostrar",
+          "delete": "Eliminar",
+          "add_section": "Nuevo paso",
+          "add_question": "Nueva pregunta",
+          "edit_section": "Título y descripción",
+          "settings": "Ajustes",
+          "make_indicative": "Hacer indicativa",
+          "make_blocking": "Hacer bloqueante",
+          "add_custom": "Condición para marcar"
+        },
+        "status": {
+          "open": "Abierto",
+          "closed": "Cerrado",
+          "hidden": "Oculto"
+        },
+        "fields": {
+          "status": "Estado",
+          "description": "Descripción",
+          "conditions": "Requisitos",
+          "places": "Plazas",
+          "questions": "Preguntas",
+          "type": "Tipo de respuesta",
+          "required": "Obligatoria",
+          "choices": "Opciones",
+          "closes_at": "Cierre automático",
+          "auto_close": "Cerrar al cubrir las plazas",
+          "min_length": "Longitud mínima",
+          "picks": "Opciones a marcar",
+          "scale_labels": "Extremos"
+        },
+        "none": "Ninguno",
+        "yes": "Sí",
+        "no": "No",
+        "optional": "opcional",
+        "problems": {
+          "forum_missing": "Elige un foro para poder abrir este puesto.",
+          "form_missing": "Añade una pregunta para poder abrir este puesto."
+        },
+        "delete": {
+          "title": "¿Eliminar este puesto?",
+          "description": "**{position}** y su formulario se eliminarán. Las candidaturas recibidas se conservan."
+        },
+        "form": {
+          "title": "Formulario",
+          "description": "Esto es lo que verá el candidato, en orden.",
+          "count": "preguntas: {count}",
+          "placeholder": "Abrir un paso",
+          "step": "Paso {index}",
+          "empty": "Ninguna pregunta. Elige un tipo de respuesta para añadir la primera."
+        },
+        "section": {
+          "placeholder": "Abrir una pregunta",
+          "empty": "Ninguna pregunta. Elige un tipo de respuesta para añadir una.",
+          "add": "Añadir una pregunta"
+        },
+        "types": {
+          "text": "Texto",
+          "number": "Número",
+          "choice": "Opciones",
+          "yes_no": "Sí o no",
+          "date": "Fecha",
+          "scale": "Escala",
+          "link": "Enlace"
+        },
+        "styles": {
+          "buttons": "Un botón por puesto",
+          "select": "Un menú de selección"
+        },
+        "modals": {
+          "announcement": "Anuncio de reclutamiento",
+          "texts": "Textos de botones",
+          "new_position": "Nuevo puesto",
+          "edit_position": "Editar el puesto",
+          "new_section": "Nuevo paso",
+          "edit_section": "Editar el paso",
+          "title": "Título",
+          "panel_description": "Texto del anuncio",
+          "color": "Color",
+          "image": "Imagen",
+          "image_description": "Enlace https de una imagen, o vacío.",
+          "style": "Cómo elegir",
+          "button_label": "Texto del botón (un solo puesto abierto)",
+          "placeholder": "Texto del menú",
+          "name": "Nombre del puesto",
+          "description": "Descripción",
+          "conditions": "Requisitos",
+          "places": "Número de plazas",
+          "places_description": "Vacío para no mostrarlo.",
+          "section_title": "Título del paso",
+          "section_description": "Descripción del paso",
+          "question": "Pregunta",
+          "required": "Respuesta obligatoria",
+          "choices": "Opciones",
+          "choices_description": "Una por línea, de 2 a 10.",
+          "closes_at": "Cierre automático",
+          "closes_at_description": "DD/MM/AAAA HH:MM, UTC. Vacío: sin fecha.",
+          "auto_close": "Cerrar al cubrir las plazas",
+          "auto_close_description": "Según las candidaturas aceptadas.",
+          "help": "Ayuda bajo la pregunta",
+          "condition_text": "Condición",
+          "condition_text_description": "El candidato marca una casilla para confirmarla.",
+          "amount": "Duración mínima",
+          "unit": "Unidad",
+          "value_level": "Nivel mínimo",
+          "value_balance": "Cantidad mínima",
+          "value_invites": "Mínimo de invitados",
+          "value_no_sanction": "Días sin sanción (0 = nunca)",
+          "value_cooldown": "Días tras un rechazo",
+          "roles": "Roles (basta con uno)",
+          "strict": "Bloqueante",
+          "strict_description": "No se puede enviar sin cumplirla.",
+          "format_text": "Longitud",
+          "format_choice": "Número de respuestas",
+          "format_date": "Lo que se pide",
+          "bounds": "Límites",
+          "bounds_description": "El menor y el mayor: 13 - 99. Vacío: sin límite.",
+          "steps": "Nota máxima",
+          "steps_description": "De 3 a 10. La nota empieza en 1.",
+          "min_length": "Longitud mínima",
+          "min_length_description": "Número de caracteres. Vacío: sin mínimo."
+        },
+        "settings": {
+          "title": "Ajustes"
+        },
+        "pending": {
+          "title": "Candidaturas sin respuesta",
+          "description": "Se cierran pasado este plazo y se avisa al candidato.",
+          "never": "Nunca"
+        },
+        "parts": {
+          "presentation": "Presentación",
+          "conditions": "Condiciones",
+          "form": "Formulario",
+          "applications": "Candidaturas"
+        },
+        "no_limit": "Sin número de plazas",
+        "no_forum": "Sin foro elegido",
+        "no_description": "Sin descripción",
+        "no_closing": "Sin fecha",
+        "conditions_intro": "Lo que hace falta para postularse. Moddy comprueba unas y el candidato marca las otras.",
+        "pick_condition": "Abrir una condición",
+        "add_condition": "Añadir una condición comprobada por Moddy",
+        "blocking": "Bloqueante",
+        "indicative": "Indicativa",
+        "blocking_help": "No se puede enviar la candidatura sin cumplirla.",
+        "indicative_help": "La candidatura se envía igual; los reclutadores ven si se cumple.",
+        "unavailable": {
+          "module_off": "Módulo apagado: sin verificar",
+          "no_tag": "El servidor no tiene etiqueta: sin verificar",
+          "not_tracked": "Invitaciones sin seguimiento: sin verificar"
+        },
+        "condition_types": {
+          "custom": "Condición personalizada",
+          "level": "Nivel",
+          "balance": "Dinero",
+          "server_days": "Antigüedad en el servidor",
+          "account_days": "Antigüedad de la cuenta",
+          "role": "Rol requerido",
+          "not_role": "Rol excluido",
+          "no_sanction": "Sin sanciones",
+          "invites": "Invitaciones",
+          "boosting": "Mejora del servidor",
+          "server_tag": "Etiqueta del servidor",
+          "altguard": "Verificado por AltGuard",
+          "cooldown": "Espera tras un rechazo"
+        },
+        "units": {
+          "days": "Días",
+          "months": "Meses",
+          "years": "Años"
+        },
+        "grade": {
+          "title": "Rango otorgado al aceptar",
+          "description": "Opcional. Sustituye al rol de arriba.",
+          "none": "Sin rango"
+        },
+        "type_help": {
+          "text": "Una respuesta corta o larga",
+          "number": "Una edad, un número de horas…",
+          "choice": "Una o varias respuestas de una lista",
+          "yes_no": "Dos botones, nada que escribir",
+          "date": "Una fecha, una hora o ambas",
+          "scale": "Una nota, hasta 10 como máximo",
+          "link": "La dirección de una página o un documento"
+        },
+        "formats": {
+          "long": "Texto largo",
+          "short": "Texto corto",
+          "single": "Una sola opción",
+          "multiple": "Varias opciones",
+          "date": "Fecha",
+          "time": "Hora",
+          "datetime": "Fecha y hora"
+        },
+        "conditions_checked": {
+          "title": "Comprobadas por Moddy",
+          "empty": "Ninguna."
+        },
+        "conditions_ticked": {
+          "title": "Marcadas por el candidato",
+          "empty": "Ninguna. Escribe las tuyas: «He leído las normas», «Tengo más de 16 años»…"
+        },
+        "first_step": "Tu candidatura"
+      },
+      "duration": {
+        "days_one": "{count} día",
+        "days_other": "{count} días",
+        "months_one": "{count} mes",
+        "months_other": "{count} meses",
+        "years_one": "{count} año",
+        "years_other": "{count} años"
+      },
+      "conditions": {
+        "level": "Nivel {count} como mínimo",
+        "balance": "Al menos {amount}",
+        "coins": "monedas",
+        "server_days": "En el servidor desde hace {time}",
+        "account_days": "Cuenta de Discord de al menos {time}",
+        "role": "Tener el rol {roles}",
+        "not_role": "No tener el rol {roles}",
+        "no_sanction": "Sin sanciones en {time}",
+        "no_sanction_ever": "Sin sanciones en este servidor",
+        "invites": "Al menos {count} miembros invitados que sigan aquí",
+        "boosting": "Estar mejorando el servidor",
+        "server_tag": "Llevar la etiqueta del servidor",
+        "altguard": "Cuenta verificada por AltGuard",
+        "cooldown": "Sin rechazos para este puesto en {time}",
+        "current": "actualmente {value}",
+        "confirmed": "Confirmado por el candidato",
+        "not_confirmed": "Sin marcar",
+        "unknown": "Sin verificar",
+        "optional": "no bloqueante"
+      }
+    },
+    "staff": {
+      "name": "Equipo",
+      "description": "Jerarquía, rangos, ausencias y reclutamiento",
+      "error_title": "Acción imposible",
+      "errors": {
+        "self": "No puede hacerlo sobre sí mismo.",
+        "target_owner": "No se puede modificar al propietario del servidor.",
+        "target_bot": "Un bot no puede formar parte del equipo.",
+        "not_manager": "Usted no gestiona este puesto.",
+        "not_in_team": "Esta persona no tiene ese puesto.",
+        "already_has_post": "Esta persona ya tiene un grado en esta escala.",
+        "no_higher": "No hay un grado superior.",
+        "no_lower": "No hay un grado inferior.",
+        "wrong_direction": "Ese grado va en la dirección contraria.",
+        "grade_not_found": "Este grado ya no existe.",
+        "role_missing": "El rol de este grado fue eliminado.",
+        "role_too_high": "El rol está por encima del de Moddy. Suba el rol de Moddy.",
+        "missing_manage_roles": "A Moddy le falta el permiso «Gestionar roles».",
+        "reason_required": "Este servidor exige un motivo.",
+        "inactive": "Esta función no está activada en este servidor.",
+        "not_member": "Esta persona ya no está en el servidor.",
+        "role_refused": "Discord rechazó el cambio de rol. No se modificó nada.",
+        "unavailable": "No disponible por el momento. Inténtelo de nuevo.",
+        "absence_invalid_dates": "Fechas no válidas. Escriba DD/MM/AAAA, con un final posterior al inicio.",
+        "absence_too_long": "Esta ausencia supera la duración permitida.",
+        "absence_overlap": "Ya tiene una ausencia en esas fechas.",
+        "absence_not_found": "Esta ausencia ya no existe.",
+        "already_decided": "Esta solicitud ya fue tratada.",
+        "staff_cycle": "Dos escalas se gestionan entre sí.",
+        "staff_too_deep": "La jerarquía supera los 8 niveles.",
+        "staff_unknown_manager": "El grado responsable no existe.",
+        "staff_unknown_pole": "Este departamento no existe.",
+        "staff_duplicate_role": "Un rol solo puede usarse en un grado.",
+        "staff_role_not_found": "Este rol ya no existe.",
+        "staff_role_everyone": "No se puede usar el rol @everyone.",
+        "staff_role_managed": "Este rol lo gestiona una integración.",
+        "staff_channel_required": "Elija primero un canal para las solicitudes de ausencia.",
+        "staff_role_above_you": "Necesita «Gestionar roles» y un rol por encima de los afectados.",
+        "limits": "Límite alcanzado: 10 departamentos, 30 escalas, 50 grados.",
+        "name_required": "Indique un nombre.",
+        "max_days": "Indique un número de días entre 0 y 365."
+      },
+      "fields": {
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rango",
+        "pole": "Departamento",
+        "by": "Por",
+        "reason": "Motivo",
+        "period": "Periodo",
+        "status": "Estado",
+        "answer": "Respuesta",
+        "current": "Actualmente",
+        "change": "Cambio",
+        "common": "Rol común",
+        "old_rank": "Rango anterior",
+        "new_rank": "Nuevo rango",
+        "absence": "Ausencia"
+      },
+      "announce": {
+        "hired": "Bienvenida al equipo",
+        "post_added": "Nuevo puesto",
+        "promoted": "Ascenso"
+      },
+      "log": {
+        "hired": "Entrada en el equipo",
+        "post_added": "Puesto añadido",
+        "promoted": "Ascenso",
+        "demoted": "Descenso",
+        "post_removed": "Puesto retirado",
+        "dismissed": "Salida del equipo"
+      },
+      "done": {
+        "hired": "La persona se unió al equipo.",
+        "post_added": "Puesto añadido.",
+        "promoted": "Ascenso realizado.",
+        "demoted": "Descenso realizado.",
+        "post_removed": "Puesto retirado.",
+        "dismissed": "La persona ya no forma parte del equipo.",
+        "absence_pending": "Solicitud enviada.",
+        "absence_approved": "Ausencia registrada.",
+        "absence_refused": "Solicitud rechazada.",
+        "absence_cancelled": "Ausencia cancelada."
+      },
+      "dm": {
+        "hired": "Te unes al equipo",
+        "post_added": "Tienes un nuevo puesto",
+        "promoted": "Has recibido un ascenso",
+        "demoted": "Has bajado de rango",
+        "post_removed": "Se te ha retirado un puesto",
+        "dismissed": "Ya no formas parte del equipo",
+        "absence_approved": "Tu ausencia ha sido aceptada",
+        "absence_refused": "Tu ausencia ha sido rechazada"
+      },
+      "rank": {
+        "title": "Cambiar el rango",
+        "hint": "Elige un rol: Moddy deduce si es un ascenso, un descenso o un nuevo puesto. El rol actual retira del puesto.",
+        "pick_role": "Elegir un rol",
+        "not_a_rank": "{role} no es un rango de la jerarquía.",
+        "givable": "Rangos que puedes dar: {roles}",
+        "removal": "{role} retirado",
+        "dismiss": "Retirar del equipo",
+        "no_post": "Ningún puesto",
+        "confirm": "Confirmar",
+        "confirm_title": "Confirmar el cambio",
+        "reason_hint": "Se guarda en el historial de la persona."
+      },
+      "absence": {
+        "card_title": "Ausencia",
+        "title": "Sus ausencias",
+        "none": "No hay ausencias previstas.",
+        "period": "Del {start} al {end}",
+        "status": {
+          "pending": "Pendiente",
+          "approved": "Aceptada",
+          "refused": "Rechazada",
+          "cancelled": "Cancelada",
+          "ended": "Terminada"
+        },
+        "accept": "Aceptar",
+        "refuse": "Rechazar",
+        "refuse_title": "Rechazar la ausencia",
+        "refuse_hint": "Se envía a la persona.",
+        "new": "Declarar una ausencia",
+        "cancel": "Cancelar",
+        "start": "Inicio",
+        "end": "Fin",
+        "date_hint": "DD/MM/AAAA",
+        "start_hint": "Deje vacío para hoy.",
+        "end_hint": "Último día de ausencia, incluido.",
+        "reason_hint": "Visible en el canal de ausencias."
+      },
+      "team": {
+        "title": "El equipo",
+        "count": "Miembros: {count}",
+        "pick_member": "Ver la ficha de una persona",
+        "absents": "Ausentes",
+        "no_absent": "Nadie está ausente.",
+        "back": "El equipo",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "member_title": "Ficha",
+        "history": "Historial",
+        "no_history": "No hay cambios registrados."
+      },
+      "config": {
+        "open": "Abrir",
+        "edit": "Editar",
+        "on": "Activado",
+        "off": "Desactivado",
+        "yes": "sí",
+        "no": "no",
+        "home": {
+          "description": "Organice su staff. Cada función se activa por separado.",
+          "needs_hierarchy": "Añada primero un grado",
+          "hierarchy_state": "Escalas: {ladders} · Grados: {grades}",
+          "hierarchy_empty": "Aún no hay grados",
+          "recruitment_state": "Puestos: {total} · Abiertos: {open}",
+          "recruitment_empty": "Aún no hay puestos",
+          "common_state": "Roles: {count}"
+        },
+        "hierarchy": {
+          "title": "Jerarquía",
+          "description": "Los grados y quién gestiona a quién.",
+          "role_too_high": "Por encima de Moddy, no se pueden dar: {roles}",
+          "help": "En una tarjeta, el grado de arriba es el siguiente ascenso. Una línea va del grado que gestiona a los que gestiona.",
+          "empty": "Elija todos los roles de su staff a la vez. Moddy los coloca en el orden del servidor y luego usted los ajusta.",
+          "edit": "Modificar un grado",
+          "pick_grade": "Elegir un grado",
+          "next_page": "Más grados",
+          "add": "Añadir grados",
+          "pick_roles": "Elegir uno o varios roles",
+          "missing_role": "Rol eliminado",
+          "pick_again": "Este rol ya no existe",
+          "too_high": "Por encima del rol de Moddy",
+          "empty_pole": "Ningún grado",
+          "dashboard": "Modificar en el panel web"
+        },
+        "ladder": {
+          "no_pole": "Sin departamento",
+          "new_pole": "Nuevo departamento",
+          "rename_pole": "Renombrar departamento",
+          "pole_name": "Nombre del departamento"
+        },
+        "grade": {
+          "next": "Siguiente ascenso",
+          "no_next": "Ninguno, es el más alto",
+          "manager": "Gestionado por",
+          "no_manager": "Solo los administradores",
+          "whole_card": "Se aplica a toda la tarjeta.",
+          "pole_roles": "Roles comunes del departamento",
+          "pole_roles_note": "Se dan a todos los miembros del departamento y se retiran cuando lo dejan.",
+          "pole": "Departamento",
+          "change_role": "Elegir otro rol",
+          "remove": "Retirar este grado"
+        },
+        "ranks": {
+          "title": "Rangos",
+          "description": "Ascender y descender con /rank y /derank.",
+          "enabled": "Activados",
+          "notify": "MD a la persona",
+          "reason": "Motivo obligatorio",
+          "announce": "Canal de anuncios (entradas y ascensos)",
+          "log": "Canal de registro (todos los cambios)"
+        },
+        "absences": {
+          "title": "Ausencias",
+          "description": "Declarar y validar ausencias con /absence.",
+          "enabled": "Activadas",
+          "approval": "Con validación",
+          "managers": "Mencionar responsables",
+          "channel": "Canal de solicitudes",
+          "role": "Rol durante la ausencia",
+          "max": "Duración máxima",
+          "max_modal": "Días máximos (0: sin límite)",
+          "days": "Días: {count}",
+          "no_limit": "Sin límite"
+        },
+        "recruitment": {
+          "title": "Reclutamiento",
+          "description": "Puestos y candidaturas."
+        },
+        "common": {
+          "title": "Roles comunes",
+          "description": "Se dan a todos los miembros de un departamento o del equipo, y se retiran cuando se van.",
+          "team": "Todo el equipo",
+          "no_pole": "Ningún departamento. Crea uno desde un rango de la jerarquía: tendrá aquí su rol común."
+        }
+      }
+    },
     "surveillance": {
       "name": "Vigilancia",
       "description": "Sigue la actividad de un miembro durante un tiempo limitado",
@@ -7328,7 +7977,8 @@
       "levels": "Niveles",
       "economy": "Economía",
       "backups": "Copias de seguridad",
-      "privacy": "Datos personales"
+      "privacy": "Datos personales",
+      "recruitment": "Reclutamiento"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -9431,6 +10081,56 @@
       "decide": {
         "description": "Acepta (se levanta la sanción) o rechaza una apelación pendiente.",
         "human": "Resolver una apelación"
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Envía al equipo del servidor la candidatura rellenada por el miembro.",
+        "human": "Enviar la candidatura"
+      },
+      "decide": {
+        "description": "Acepta o rechaza una candidatura pendiente.",
+        "human": "Tratar una candidatura"
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo de reclutamiento: estado, ajustes y qué puede cambiarse. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo de reclutamiento, con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo de reclutamiento. Para quienes gestionan el servidor."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Retirar una candidatura"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Asciende, desciende o retira a un miembro del equipo.",
+        "human": "Cambiar un rango"
+      },
+      "absence": {
+        "description": "Declara una ausencia de quien la pide.",
+        "human": "Declarar una ausencia"
+      },
+      "absence_decide": {
+        "description": "Acepta o rechaza una solicitud de ausencia.",
+        "human": "Tratar una ausencia"
+      },
+      "absence_cancel": {
+        "description": "Cancela una ausencia.",
+        "human": "Cancelar una ausencia"
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Equipo (jerarquía, rangos y ausencias; siempre con confirmación). Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Modificar la configuración del módulo Equipo (siempre con confirmación), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Equipo (siempre con confirmación). Para quienes gestionan el servidor."
       }
     },
     "surveillance": {

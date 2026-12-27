@@ -1041,10 +1041,6 @@
       "name": "kopija",
       "description": "Spremi ovaj server ili primijeni kopiju na njega"
     },
-    "message": {
-      "name": "message",
-      "description": "Šalji i uređuj poruke kao Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Ukloni nečiju zabranu"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Ukloni dokaze iz slučaja"
+    },
+    "recruitment": {
+      "name": "regrutacija",
+      "description": "Upravljaj regrutacijom osoblja"
+    },
+    "rank": {
+      "name": "promakni",
+      "description": "Promakni člana osoblja ili mu dodijeli položaj",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradiraj",
+      "description": "Degradiraj člana osoblja ili ga makni s položaja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Član"
+        },
+        "role": {
+          "name": "uloga",
+          "description": "Novi čin"
+        }
+      }
+    },
+    "absence": {
+      "name": "izostanak",
+      "description": "Prijavi, pogledaj ili otkaži izostanke"
+    },
+    "staff": {
+      "name": "osoblje",
+      "description": "Pogledaj osoblje poslužitelja",
+      "parameters": {
+        "member": {
+          "name": "clan",
+          "description": "Osoba"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Šalji i uređuj poruke kao Moddy"
     },
     "surveillance": {
       "name": "nadzor",

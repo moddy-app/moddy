@@ -1041,10 +1041,6 @@
       "name": "kopia",
       "description": "Zapisz ten serwer lub zastosuj na nim kopię"
     },
-    "message": {
-      "name": "message",
-      "description": "Wysyłaj i edytuj wiadomości jako Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Zdejmuje komuś bana"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Usuwa dowody ze sprawy"
+    },
+    "recruitment": {
+      "name": "rekrutacja",
+      "description": "Zarządzaj rekrutacją do zespołu"
+    },
+    "rank": {
+      "name": "awansuj",
+      "description": "Awansuj członka ekipy lub daj mu stanowisko",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Członek"
+        },
+        "role": {
+          "name": "rola",
+          "description": "Nowa ranga"
+        }
+      }
+    },
+    "derank": {
+      "name": "degraduj",
+      "description": "Zdegraduj członka ekipy lub usuń go ze stanowiska",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Członek"
+        },
+        "role": {
+          "name": "rola",
+          "description": "Nowa ranga"
+        }
+      }
+    },
+    "absence": {
+      "name": "nieobecnosc",
+      "description": "Zgłoś, sprawdź lub anuluj nieobecności"
+    },
+    "staff": {
+      "name": "ekipa",
+      "description": "Zobacz ekipę serwera",
+      "parameters": {
+        "member": {
+          "name": "osoba",
+          "description": "Kogo sprawdzić"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Wysyłaj i edytuj wiadomości jako Moddy"
     },
     "surveillance": {
       "name": "nadzór",

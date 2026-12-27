@@ -5923,6 +5923,655 @@
         "description": "The member will read it."
       }
     },
+    "recruitment": {
+      "name": "Recruitment",
+      "description": "Let members apply to your staff positions",
+      "errors": {
+        "title": "Recruitment",
+        "unavailable": "Recruitment is unavailable right now, try again in a moment.",
+        "inactive": "Recruitment is not active on this server.",
+        "closed": "Applications for this position are closed.",
+        "already_pending": "You already have a pending application for this position.",
+        "form_changed": "The form has changed, reload the page before sending.",
+        "invalid_answers": "Some answers are missing or invalid.",
+        "forum_unavailable": "The forum of this position cannot be found, tell the server team.",
+        "not_member": "You need to be a member of the server to apply.",
+        "application_not_found": "This application no longer exists.",
+        "not_reviewer": "Only the recruiters of this position can handle this application.",
+        "already_decided": "This application has already been handled.",
+        "role_unavailable": "I cannot give the role set for this position: check that it exists, sits below my role and that I have Manage Roles. The application is still pending.",
+        "member_left": "This member has left the server: the application cannot be accepted.",
+        "role_refused": "Discord refused to give the role. The application is still pending.",
+        "not_admin": "Reserved for members who manage the server or its recruitment.",
+        "too_many_positions": "{max} positions at most.",
+        "image_url": "The picture must be a link starting with `https://`.",
+        "forum_missing": "The position {position} is open without a forum.",
+        "form_missing": "The position {position} is open without any question.",
+        "channel_not_found": "The announcement channel cannot be found.",
+        "channel_type": "The announcement needs a text or announcement channel.",
+        "forum_not_found": "The forum of {position} cannot be found.",
+        "forum_type": "The channel of {position} must be a forum.",
+        "manage_roles": "I need Manage Roles to give a role to accepted candidates.",
+        "everyone_role": "@everyone cannot be picked as a role.",
+        "name_required": "The position needs a name.",
+        "places_number": "The number of places must be a number.",
+        "open_forum_missing": "Choose the forum before opening this position.",
+        "open_form_missing": "Add at least one question before opening this position.",
+        "choices_required": "A choice question needs at least two choices, one per line.",
+        "question_required": "The question is empty.",
+        "requirements_unmet": "You do not meet all the conditions of this position.",
+        "confirmation_missing": "Tick all the required conditions before sending.",
+        "self": "You cannot decide your own application.",
+        "not_pending": "You have no pending application for this position.",
+        "grade_unavailable": "The planned rank is no longer available. The application stays pending.",
+        "staff_role_above_you": "You can only pick a role below yours, with Manage Roles.",
+        "closing_date": "Unreadable or past date. Example: `31/01/2027 18:00`.",
+        "condition_value": "This value is not valid.",
+        "role_too_high": "The planned role is above mine. The application stays pending.",
+        "role_missing": "The planned role no longer exists. The application stays pending.",
+        "missing_manage_roles": "I need the Manage Roles permission.",
+        "target_owner": "The server owner cannot be given a position.",
+        "target_bot": "A bot cannot be given a position.",
+        "reason_required": "This server requires a reason.",
+        "number_bounds": "Write two numbers in order, for example `13 - 99`. One is enough: `13 -`.",
+        "scale_steps": "A scale goes up to a number between 3 and 10.",
+        "min_length": "The number of characters must be a number."
+      },
+      "panel": {
+        "default_title": "We are recruiting",
+        "default_description": "Pick the position you want to send your application.",
+        "placeholder": "Choose a position",
+        "apply": "Apply",
+        "closed": "Closed",
+        "nothing_open": "No position is open at the moment.",
+        "places": "Places: {count}",
+        "conditions": "Requirements",
+        "link_hint": "This link is in your name: sign in with this Discord account. The answer reaches you by direct message.",
+        "open_form": "Fill in my application",
+        "closes": "Closes {date}",
+        "blocked": "You do not meet all the conditions to apply yet.",
+        "steps": "{count} steps",
+        "steps_one": "{count} step",
+        "questions": "{count} questions",
+        "questions_one": "{count} question",
+        "requirements": "{count} conditions",
+        "requirements_one": "{count} condition",
+        "to_confirm": "To confirm on the form"
+      },
+      "card": {
+        "field": "> **{label}:** {value}",
+        "fields": {
+          "member": "Candidate",
+          "name": "Name",
+          "id": "ID",
+          "position": "Position",
+          "received": "Received",
+          "status": "Status",
+          "decided_by": "Handled by",
+          "decided_at": "Handled on",
+          "decision_reason": "Reason",
+          "server": "Server",
+          "steps": "Steps",
+          "questions": "Questions",
+          "places": "Places"
+        },
+        "status": {
+          "pending": "Pending",
+          "accepted": "Accepted",
+          "refused": "Refused",
+          "expired": "Expired",
+          "withdrawn": "Withdrawn by the applicant"
+        },
+        "title": "Application",
+        "footer": "The answers are below.",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "dashboard": "Open on the dashboard",
+        "undelivered": "The candidate did not receive the direct message.",
+        "thread_name": "{name} · {position}",
+        "by": "by {user} {date}"
+      },
+      "dm": {
+        "accepted_title": "Application accepted",
+        "refused_title": "Application refused",
+        "open_page": "View my application",
+        "expired_title": "Application closed",
+        "expired_body": "It went unanswered for too long."
+      },
+      "answers": {
+        "yes": "Yes",
+        "no": "No",
+        "format_date": "%Y-%m-%d",
+        "format_time": "%H:%M",
+        "format_datetime": "%Y-%m-%d %H:%M",
+        "none": "No answer"
+      },
+      "decision_modal": {
+        "accept_title": "Accept the application",
+        "refuse_title": "Refuse the application",
+        "label": "Reason (optional)",
+        "description": "The candidate receives it with the decision."
+      },
+      "config": {
+        "title": "Recruitment",
+        "description": "Your positions and the announcement listing them.",
+        "channel": {
+          "title": "Announcement",
+          "description": "The channel where open positions are listed.",
+          "placeholder": "Announcement channel"
+        },
+        "positions": {
+          "title": "Positions",
+          "description": "Up to {max} positions, each with its form, forum and roles.",
+          "placeholder": "Open a position",
+          "empty": "No position yet."
+        },
+        "admin_roles": {
+          "title": "Administrator roles",
+          "description": "Every right on recruitment, through `/recruitment` (up to {max} roles).",
+          "placeholder": "Administrator roles"
+        },
+        "retention": {
+          "title": "Retention",
+          "description": "Handled applications are then deleted. The forum posts stay.",
+          "days": "{count} days",
+          "forever": "Forever"
+        },
+        "forum": {
+          "title": "Application forum",
+          "description": "Each application opens a post there.",
+          "placeholder": "Forum"
+        },
+        "reviewer_roles": {
+          "title": "Recruiters",
+          "description": "They accept or refuse the applications of this position (up to {max} roles).",
+          "placeholder": "Recruiter roles"
+        },
+        "ping_roles": {
+          "title": "Roles to mention",
+          "description": "Mentioned on each new application (up to {max}).",
+          "placeholder": "Roles to mention"
+        },
+        "accepted_role": {
+          "title": "Role given when accepted",
+          "description": "Optional. My role must be above it.",
+          "placeholder": "No role"
+        },
+        "buttons": {
+          "announcement": "Customize announcement",
+          "texts": "Button texts",
+          "add_position": "New position",
+          "edit": "Edit",
+          "form": "Form",
+          "open": "Open",
+          "close": "Close",
+          "up": "Move up",
+          "down": "Move down",
+          "hide": "Hide",
+          "show": "Show",
+          "delete": "Delete",
+          "add_section": "New step",
+          "add_question": "New question",
+          "edit_section": "Title and description",
+          "settings": "Settings",
+          "make_indicative": "Make indicative",
+          "make_blocking": "Make blocking",
+          "add_custom": "Condition to tick"
+        },
+        "status": {
+          "open": "Open",
+          "closed": "Closed",
+          "hidden": "Hidden"
+        },
+        "fields": {
+          "status": "Status",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Places",
+          "questions": "Questions",
+          "type": "Answer type",
+          "required": "Required",
+          "choices": "Choices",
+          "closes_at": "Automatic closing",
+          "auto_close": "Close when every place is taken",
+          "min_length": "Minimum length",
+          "picks": "Choices to tick",
+          "scale_labels": "Ends"
+        },
+        "none": "None",
+        "yes": "Yes",
+        "no": "No",
+        "optional": "optional",
+        "problems": {
+          "forum_missing": "Choose a forum to be able to open this position.",
+          "form_missing": "Add a question to be able to open this position."
+        },
+        "delete": {
+          "title": "Delete this position?",
+          "description": "**{position}** and its form will be deleted. Applications already received are kept."
+        },
+        "form": {
+          "title": "Form",
+          "description": "This is what the candidate goes through, in order.",
+          "count": "questions: {count}",
+          "placeholder": "Open a step",
+          "step": "Step {index}",
+          "empty": "No question. Pick a type of answer to add the first one."
+        },
+        "section": {
+          "placeholder": "Open a question",
+          "empty": "No question. Pick a type of answer to add one.",
+          "add": "Add a question"
+        },
+        "types": {
+          "text": "Text",
+          "number": "Number",
+          "choice": "Choice",
+          "yes_no": "Yes or no",
+          "date": "Date",
+          "scale": "Scale",
+          "link": "Link"
+        },
+        "styles": {
+          "buttons": "One button per position",
+          "select": "A selection menu"
+        },
+        "modals": {
+          "announcement": "Recruitment announcement",
+          "texts": "Button texts",
+          "new_position": "New position",
+          "edit_position": "Edit the position",
+          "new_section": "New step",
+          "edit_section": "Edit the step",
+          "title": "Title",
+          "panel_description": "Announcement text",
+          "color": "Colour",
+          "image": "Picture",
+          "image_description": "https link of a picture, or empty.",
+          "style": "How to pick",
+          "button_label": "Button text (one open position)",
+          "placeholder": "Menu text",
+          "name": "Position name",
+          "description": "Description",
+          "conditions": "Requirements",
+          "places": "Number of places",
+          "places_description": "Empty to not show it.",
+          "section_title": "Step title",
+          "section_description": "Step description",
+          "question": "Question",
+          "required": "Answer required",
+          "choices": "Choices",
+          "choices_description": "One per line, from 2 to 10.",
+          "closes_at": "Automatic closing",
+          "closes_at_description": "DD/MM/YYYY HH:MM, UTC. Empty: no date.",
+          "auto_close": "Close once places are filled",
+          "auto_close_description": "Based on the number of accepted applications.",
+          "help": "Help under the question",
+          "condition_text": "Condition",
+          "condition_text_description": "The applicant ticks a box to confirm it.",
+          "amount": "Minimum duration",
+          "unit": "Unit",
+          "value_level": "Minimum level",
+          "value_balance": "Minimum amount",
+          "value_invites": "Minimum invited members",
+          "value_no_sanction": "Days without sanction (0 = ever)",
+          "value_cooldown": "Days after a refusal",
+          "roles": "Roles (any of them)",
+          "strict": "Blocking",
+          "strict_description": "Cannot be sent without meeting it.",
+          "format_text": "Length",
+          "format_choice": "Number of answers",
+          "format_date": "What is asked",
+          "bounds": "Limits",
+          "bounds_description": "The lowest and the highest: 13 - 99. Empty: no limit.",
+          "steps": "Highest rating",
+          "steps_description": "From 3 to 10. The rating starts at 1.",
+          "min_length": "Minimum length",
+          "min_length_description": "Number of characters. Empty: no minimum."
+        },
+        "settings": {
+          "title": "Settings"
+        },
+        "pending": {
+          "title": "Unanswered applications",
+          "description": "Closed after this delay, and the applicant is told.",
+          "never": "Never"
+        },
+        "parts": {
+          "presentation": "Overview",
+          "conditions": "Conditions",
+          "form": "Form",
+          "applications": "Applications"
+        },
+        "no_limit": "No number of places",
+        "no_forum": "No forum chosen",
+        "no_description": "No description",
+        "no_closing": "No date",
+        "conditions_intro": "What it takes to apply. Moddy checks some, the candidate ticks the others.",
+        "pick_condition": "Open a condition",
+        "add_condition": "Add a condition checked by Moddy",
+        "blocking": "Blocking",
+        "indicative": "Indicative",
+        "blocking_help": "The application cannot be sent without meeting it.",
+        "indicative_help": "The application is sent anyway; recruiters see whether it is met.",
+        "unavailable": {
+          "module_off": "Module off: not verified",
+          "no_tag": "The server has no tag: not verified",
+          "not_tracked": "Invites not tracked: not verified"
+        },
+        "condition_types": {
+          "custom": "Custom condition",
+          "level": "Level",
+          "balance": "Money",
+          "server_days": "Time on the server",
+          "account_days": "Account age",
+          "role": "Required role",
+          "not_role": "Excluded role",
+          "no_sanction": "No sanction",
+          "invites": "Invites",
+          "boosting": "Server boost",
+          "server_tag": "Server tag",
+          "altguard": "Verified by AltGuard",
+          "cooldown": "Delay after a refusal"
+        },
+        "units": {
+          "days": "Days",
+          "months": "Months",
+          "years": "Years"
+        },
+        "grade": {
+          "title": "Rank given on acceptance",
+          "description": "Optional. It replaces the role above.",
+          "none": "No rank"
+        },
+        "type_help": {
+          "text": "A short or a long answer",
+          "number": "An age, a number of hours…",
+          "choice": "One or several answers from a list",
+          "yes_no": "Two buttons, nothing to type",
+          "date": "A date, a time or both",
+          "scale": "A rating, up to 10 at most",
+          "link": "The address of a page or a document"
+        },
+        "formats": {
+          "long": "Long text",
+          "short": "Short text",
+          "single": "One choice",
+          "multiple": "Several choices",
+          "date": "Date",
+          "time": "Time",
+          "datetime": "Date and time"
+        },
+        "conditions_checked": {
+          "title": "Checked by Moddy",
+          "empty": "None."
+        },
+        "conditions_ticked": {
+          "title": "Ticked by the candidate",
+          "empty": "None. Write your own: “I have read the rules”, “I am over 16”…"
+        },
+        "first_step": "Your application"
+      },
+      "duration": {
+        "days_one": "{count} day",
+        "days_other": "{count} days",
+        "months_one": "{count} month",
+        "months_other": "{count} months",
+        "years_one": "{count} year",
+        "years_other": "{count} years"
+      },
+      "conditions": {
+        "level": "Level {count} or higher",
+        "balance": "At least {amount}",
+        "coins": "coins",
+        "server_days": "On the server for {time}",
+        "account_days": "Discord account at least {time} old",
+        "role": "Have the role {roles}",
+        "not_role": "Not have the role {roles}",
+        "no_sanction": "No sanction in the last {time}",
+        "no_sanction_ever": "No sanction on this server",
+        "invites": "At least {count} invited members still here",
+        "boosting": "Be boosting the server",
+        "server_tag": "Wear the server tag",
+        "altguard": "Account verified by AltGuard",
+        "cooldown": "No refusal for this position in the last {time}",
+        "current": "currently {value}",
+        "confirmed": "Confirmed by the applicant",
+        "not_confirmed": "Not ticked",
+        "unknown": "Not verified",
+        "optional": "not blocking"
+      }
+    },
+    "staff": {
+      "name": "Staff team",
+      "description": "Staff hierarchy, ranks, absences and recruitment",
+      "error_title": "Not possible",
+      "errors": {
+        "self": "You can't do this to yourself.",
+        "target_owner": "The server owner can't be changed.",
+        "target_bot": "A bot can't be on the team.",
+        "not_manager": "You don't manage this post.",
+        "not_in_team": "This person doesn't hold that post.",
+        "already_has_post": "This person already has a rank in this ladder.",
+        "no_higher": "There is no higher rank.",
+        "no_lower": "There is no lower rank.",
+        "wrong_direction": "That rank goes the wrong way.",
+        "grade_not_found": "This rank no longer exists.",
+        "role_missing": "The role of this rank was deleted.",
+        "role_too_high": "The role is above Moddy's. Move Moddy's role up.",
+        "missing_manage_roles": "Moddy is missing the Manage Roles permission.",
+        "reason_required": "This server requires a reason.",
+        "inactive": "This feature is not enabled on this server.",
+        "not_member": "This person is no longer in the server.",
+        "role_refused": "Discord refused the role change. Nothing was changed.",
+        "unavailable": "Temporarily unavailable. Try again.",
+        "absence_invalid_dates": "Invalid dates. Write DD/MM/YYYY, ending after the start.",
+        "absence_too_long": "This absence is longer than allowed.",
+        "absence_overlap": "You already have an absence on these dates.",
+        "absence_not_found": "This absence no longer exists.",
+        "already_decided": "This request was already handled.",
+        "staff_cycle": "Two ladders manage each other.",
+        "staff_too_deep": "The hierarchy is deeper than 8 levels.",
+        "staff_unknown_manager": "The managing rank does not exist.",
+        "staff_unknown_pole": "This department does not exist.",
+        "staff_duplicate_role": "A role can only be used by one rank.",
+        "staff_role_not_found": "This role no longer exists.",
+        "staff_role_everyone": "The @everyone role can't be used.",
+        "staff_role_managed": "This role is managed by an integration.",
+        "staff_channel_required": "Pick a channel for absence requests first.",
+        "staff_role_above_you": "You need Manage Roles and a role above the ones concerned.",
+        "limits": "Limit reached: 10 departments, 30 ladders, 50 ranks.",
+        "name_required": "Enter a name.",
+        "max_days": "Enter a number of days between 0 and 365."
+      },
+      "fields": {
+        "line": "**{label}:** {value}",
+        "staff": "Staff",
+        "rank": "Rank",
+        "pole": "Department",
+        "by": "By",
+        "reason": "Reason",
+        "period": "Period",
+        "status": "Status",
+        "answer": "Answer",
+        "current": "Current",
+        "change": "Change",
+        "common": "Shared role",
+        "old_rank": "Previous rank",
+        "new_rank": "New rank",
+        "absence": "Absence"
+      },
+      "announce": {
+        "hired": "Welcome to the team",
+        "post_added": "New post",
+        "promoted": "Promotion"
+      },
+      "log": {
+        "hired": "Joined the team",
+        "post_added": "Post added",
+        "promoted": "Promotion",
+        "demoted": "Demotion",
+        "post_removed": "Post removed",
+        "dismissed": "Removed from the team"
+      },
+      "done": {
+        "hired": "The member joined the team.",
+        "post_added": "Post added.",
+        "promoted": "Promotion done.",
+        "demoted": "Demotion done.",
+        "post_removed": "Post removed.",
+        "dismissed": "The member is no longer on the team.",
+        "absence_pending": "Request sent.",
+        "absence_approved": "Absence recorded.",
+        "absence_refused": "Request refused.",
+        "absence_cancelled": "Absence cancelled."
+      },
+      "dm": {
+        "hired": "You're joining the team",
+        "post_added": "You have a new post",
+        "promoted": "You've been promoted",
+        "demoted": "You've been demoted",
+        "post_removed": "A post was taken away from you",
+        "dismissed": "You're no longer part of the team",
+        "absence_approved": "Your absence is approved",
+        "absence_refused": "Your absence is refused"
+      },
+      "rank": {
+        "title": "Change the rank",
+        "hint": "Pick a role: Moddy works out whether it is a promotion, a demotion or a new post. The current role takes the post away.",
+        "pick_role": "Pick a role",
+        "not_a_rank": "{role} is not a rank of the hierarchy.",
+        "givable": "Ranks you can give: {roles}",
+        "removal": "{role} removed",
+        "dismiss": "Remove from the team",
+        "no_post": "No post",
+        "confirm": "Confirm",
+        "confirm_title": "Confirm the change",
+        "reason_hint": "Kept in the member's history."
+      },
+      "absence": {
+        "card_title": "Absence",
+        "title": "Your absences",
+        "none": "No absence planned.",
+        "period": "From {start} to {end}",
+        "status": {
+          "pending": "Pending",
+          "approved": "Accepted",
+          "refused": "Refused",
+          "cancelled": "Cancelled",
+          "ended": "Ended"
+        },
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "refuse_title": "Refuse the absence",
+        "refuse_hint": "Sent to the member.",
+        "new": "Declare an absence",
+        "cancel": "Cancel",
+        "start": "Start",
+        "end": "End",
+        "date_hint": "DD/MM/YYYY",
+        "start_hint": "Leave empty for today.",
+        "end_hint": "Last day away, included.",
+        "reason_hint": "Shown in the absence channel."
+      },
+      "team": {
+        "title": "The team",
+        "count": "Members: {count}",
+        "pick_member": "See someone's profile",
+        "absents": "Away",
+        "no_absent": "Nobody is away.",
+        "back": "The team",
+        "previous": "Previous",
+        "next": "Next",
+        "member_title": "Profile",
+        "history": "History",
+        "no_history": "No change recorded."
+      },
+      "config": {
+        "open": "Open",
+        "edit": "Edit",
+        "on": "Enabled",
+        "off": "Disabled",
+        "yes": "yes",
+        "no": "no",
+        "home": {
+          "description": "Organise your staff. Each feature works on its own.",
+          "needs_hierarchy": "Add a rank first",
+          "hierarchy_state": "Ladders: {ladders} · Ranks: {grades}",
+          "hierarchy_empty": "No rank yet",
+          "recruitment_state": "Positions: {total} · Open: {open}",
+          "recruitment_empty": "No position yet",
+          "common_state": "Roles: {count}"
+        },
+        "hierarchy": {
+          "title": "Hierarchy",
+          "description": "Ranks, and who manages whom.",
+          "role_too_high": "Above Moddy, cannot be given: {roles}",
+          "help": "On a card, the rank above is the next promotion. A line goes from the rank that manages to the ones it manages.",
+          "empty": "Pick all your staff roles at once. Moddy puts them in the order of the server, then you adjust.",
+          "edit": "Edit a rank",
+          "pick_grade": "Pick a rank",
+          "next_page": "More ranks",
+          "add": "Add ranks",
+          "pick_roles": "Pick one or more roles",
+          "missing_role": "Deleted role",
+          "pick_again": "This role no longer exists",
+          "too_high": "Above Moddy's role",
+          "empty_pole": "No rank",
+          "dashboard": "Edit on the dashboard"
+        },
+        "ladder": {
+          "no_pole": "No department",
+          "new_pole": "New department",
+          "rename_pole": "Rename department",
+          "pole_name": "Department name"
+        },
+        "grade": {
+          "next": "Next promotion",
+          "no_next": "None, it is the highest",
+          "manager": "Managed by",
+          "no_manager": "Administrators only",
+          "whole_card": "Applies to the whole card.",
+          "pole_roles": "Roles shared by the department",
+          "pole_roles_note": "Given to everyone in the department, removed when they leave it.",
+          "pole": "Department",
+          "change_role": "Pick another role",
+          "remove": "Remove this rank"
+        },
+        "ranks": {
+          "title": "Ranks",
+          "description": "Promote and demote with /rank and /derank.",
+          "enabled": "Enabled",
+          "notify": "DM the member",
+          "reason": "Reason required",
+          "announce": "Announcement channel (arrivals and promotions)",
+          "log": "Log channel (every change)"
+        },
+        "absences": {
+          "title": "Absences",
+          "description": "Declare and approve time off with /absence.",
+          "enabled": "Enabled",
+          "approval": "Approval needed",
+          "managers": "Mention managers",
+          "channel": "Request channel",
+          "role": "Role held while away",
+          "max": "Longest absence",
+          "max_modal": "Maximum days (0: no limit)",
+          "days": "Days: {count}",
+          "no_limit": "No limit"
+        },
+        "recruitment": {
+          "title": "Recruitment",
+          "description": "Open positions and applications."
+        },
+        "common": {
+          "title": "Shared roles",
+          "description": "Given to everyone in a department or in the team, and taken back when they leave.",
+          "team": "The whole team",
+          "no_pole": "No department. Create one from a rank of the hierarchy: it will have its shared role here."
+        }
+      }
+    },
     "surveillance": {
       "name": "Surveillance",
       "description": "Watch one member's activity for a limited time",
@@ -7328,7 +7977,8 @@
       "levels": "Levels",
       "economy": "Economy",
       "backups": "Backups",
-      "privacy": "Personal data"
+      "privacy": "Personal data",
+      "recruitment": "Recruitment"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -9517,6 +10167,56 @@
       "decide": {
         "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
         "human": "Decide an appeal"
+      }
+    },
+    "recruitment": {
+      "apply": {
+        "description": "Sends the application the member filled in to the server team.",
+        "human": "Send the application"
+      },
+      "decide": {
+        "description": "Accepts or refuses a pending application.",
+        "human": "Handle an application"
+      },
+      "get_config": {
+        "description": "Read the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed): its state, its settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the configuration of the Recruitment module (positions, forms and roles of staff applications; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Recruitment module (always confirmed). For members who manage the server."
+      },
+      "withdraw": {
+        "description": "Withdraw your own pending application to a position.",
+        "human": "Withdraw an application"
+      }
+    },
+    "staff": {
+      "rank": {
+        "description": "Promotes, demotes or removes a staff member.",
+        "human": "Change a rank"
+      },
+      "absence": {
+        "description": "Declares an absence for the requester.",
+        "human": "Declare an absence"
+      },
+      "absence_decide": {
+        "description": "Accepts or refuses an absence request.",
+        "human": "Decide an absence"
+      },
+      "absence_cancel": {
+        "description": "Cancels an absence.",
+        "human": "Cancel an absence"
+      },
+      "get_config": {
+        "description": "Read the Staff team module settings (hierarchy, ranks and absences; always confirmed): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Staff team module settings (hierarchy, ranks and absences; always confirmed), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Staff team module (always confirmed). For members who manage the server."
       }
     },
     "surveillance": {

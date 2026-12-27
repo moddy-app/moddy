@@ -1041,10 +1041,6 @@
       "name": "backup",
       "description": "Spara servern, eller använd en backup på den"
     },
-    "message": {
-      "name": "message",
-      "description": "Skicka och redigera meddelanden som Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Häv någons bannlysning"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Ta bort bevisen från ett ärende"
+    },
+    "recruitment": {
+      "name": "rekrytering",
+      "description": "Hantera rekryteringen till teamet"
+    },
+    "rank": {
+      "name": "befordra",
+      "description": "Befordra en i personalen eller ge en tjänst",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen"
+        },
+        "role": {
+          "name": "roll",
+          "description": "Den nya rangen"
+        }
+      }
+    },
+    "derank": {
+      "name": "degradera",
+      "description": "Degradera en i personalen eller ta bort från en tjänst",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmen"
+        },
+        "role": {
+          "name": "roll",
+          "description": "Den nya rangen"
+        }
+      }
+    },
+    "absence": {
+      "name": "franvaro",
+      "description": "Anmäl, se eller avbryt din frånvaro"
+    },
+    "staff": {
+      "name": "personal",
+      "description": "Se serverns personal",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Personen att visa"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Skicka och redigera meddelanden som Moddy"
     },
     "surveillance": {
       "name": "övervakning",

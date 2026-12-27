@@ -1041,10 +1041,6 @@
       "name": "sikkerhetskopi",
       "description": "Lagre serveren, eller bruk en kopi på den"
     },
-    "message": {
-      "name": "message",
-      "description": "Send og rediger meldinger som Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Opphev utestengelsen av noen"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Fjern bevisene fra en sak"
+    },
+    "recruitment": {
+      "name": "rekruttering",
+      "description": "Administrer rekrutteringen til teamet"
+    },
+    "rank": {
+      "name": "forfrem",
+      "description": "Forfrem et stabsmedlem eller gi en stilling",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rangen"
+        }
+      }
+    },
+    "derank": {
+      "name": "degrader",
+      "description": "Degrader et stabsmedlem eller fjern fra en stilling",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Medlemmet"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Den nye rangen"
+        }
+      }
+    },
+    "absence": {
+      "name": "fravaer",
+      "description": "Meld, se eller avbryt fraværet ditt"
+    },
+    "staff": {
+      "name": "stab",
+      "description": "Se serverens stab",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Personen"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Send og rediger meldinger som Moddy"
     },
     "surveillance": {
       "name": "overvåking",

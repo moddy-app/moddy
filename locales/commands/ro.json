@@ -1041,10 +1041,6 @@
       "name": "copie",
       "description": "Salvează acest server sau aplică-i o copie"
     },
-    "message": {
-      "name": "message",
-      "description": "Trimite și editează mesaje ca Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Ridică banul cuiva"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Elimină dovezile unui caz"
+    },
+    "recruitment": {
+      "name": "recrutare",
+      "description": "Gestionează recrutarea echipei"
+    },
+    "rank": {
+      "name": "promoveaza",
+      "description": "Promovează un membru staff sau dă-i un post",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Noul rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "retrogradeaza",
+      "description": "Retrogradează un membru staff sau scoate-l dintr-un post",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Membrul"
+        },
+        "role": {
+          "name": "rol",
+          "description": "Noul rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "absenta",
+      "description": "Anunță, vezi sau anulează absențele"
+    },
+    "staff": {
+      "name": "echipa",
+      "description": "Vezi echipa serverului",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Persoana"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Trimite și editează mesaje ca Moddy"
     },
     "surveillance": {
       "name": "supraveghere",

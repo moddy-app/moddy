@@ -1041,10 +1041,6 @@
       "name": "sao-lưu",
       "description": "Lưu máy chủ này hoặc áp dụng một bản sao lưu"
     },
-    "message": {
-      "name": "message",
-      "description": "Gửi và sửa tin nhắn dưới tên Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Gỡ cấm cho một người"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Xóa bằng chứng của một hồ sơ"
+    },
+    "recruitment": {
+      "name": "tuyen-dung",
+      "description": "Quản lý tuyển dụng đội ngũ"
+    },
+    "rank": {
+      "name": "thăng-chức",
+      "description": "Thăng chức hoặc giao vị trí cho nhân sự",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên"
+        },
+        "role": {
+          "name": "role",
+          "description": "Cấp bậc mới"
+        }
+      }
+    },
+    "derank": {
+      "name": "giáng-chức",
+      "description": "Giáng chức hoặc bỏ vị trí của nhân sự",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên"
+        },
+        "role": {
+          "name": "role",
+          "description": "Cấp bậc mới"
+        }
+      }
+    },
+    "absence": {
+      "name": "vắng-mặt",
+      "description": "Báo, xem hoặc hủy lịch vắng mặt"
+    },
+    "staff": {
+      "name": "đội-ngũ",
+      "description": "Xem đội ngũ của máy chủ",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Người cần xem"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Gửi và sửa tin nhắn dưới tên Moddy"
     },
     "surveillance": {
       "name": "giám-sát",

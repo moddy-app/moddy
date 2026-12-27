@@ -1041,10 +1041,6 @@
       "name": "архив",
       "description": "Запази сървъра или приложи архив към него"
     },
-    "message": {
-      "name": "message",
-      "description": "Изпращай и редактирай съобщения от името на Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "Премахва бана на някого"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Премахва доказателствата от досие"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "Управление на набирането на екип"
+    },
+    "rank": {
+      "name": "повиши",
+      "description": "Повиши член на екипа или му дай длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        },
+        "role": {
+          "name": "роля",
+          "description": "Новият ранг"
+        }
+      }
+    },
+    "derank": {
+      "name": "понижи",
+      "description": "Понижи член на екипа или го махни от длъжност",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Членът"
+        },
+        "role": {
+          "name": "роля",
+          "description": "Новият ранг"
+        }
+      }
+    },
+    "absence": {
+      "name": "отсъствие",
+      "description": "Заяви, виж или отмени отсъствия"
+    },
+    "staff": {
+      "name": "екип",
+      "description": "Виж екипа на сървъра",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Човекът"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Изпращай и редактирай съобщения от името на Moddy"
     },
     "surveillance": {
       "name": "наблюдение",

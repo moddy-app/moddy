@@ -1041,10 +1041,6 @@
       "name": "สำรอง",
       "description": "บันทึกเซิร์ฟเวอร์นี้ หรือนำข้อมูลสำรองมาใช้"
     },
-    "message": {
-      "name": "message",
-      "description": "ส่งและแก้ไขข้อความในนาม Moddy"
-    },
     "unban": {
       "name": "unban",
       "description": "ปลดแบนผู้ใช้"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "ลบหลักฐานของคดี"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "จัดการการรับสมัครทีมงาน"
+    },
+    "rank": {
+      "name": "เลื่อนขั้น",
+      "description": "เลื่อนขั้นทีมงานหรือมอบตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
+        }
+      }
+    },
+    "derank": {
+      "name": "ลดขั้น",
+      "description": "ลดขั้นทีมงานหรือถอดจากตำแหน่ง",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "สมาชิก"
+        },
+        "role": {
+          "name": "role",
+          "description": "ตำแหน่งใหม่"
+        }
+      }
+    },
+    "absence": {
+      "name": "ลา",
+      "description": "แจ้ง ดู หรือยกเลิกการลา"
+    },
+    "staff": {
+      "name": "ทีมงาน",
+      "description": "ดูทีมงานของเซิร์ฟเวอร์",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "คนที่ต้องการดู"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "ส่งและแก้ไขข้อความในนาม Moddy"
     },
     "surveillance": {
       "name": "เฝ้าระวัง",

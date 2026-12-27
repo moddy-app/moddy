@@ -151,6 +151,7 @@
 | AltGuard | `FINGERPRINT` | `<:fingerprint:1558791867988971620>` | `fingerprint_dark` |
 | Server logs | `NEWSPAPER` | `<:newspaper:1558791863228567603>` | `newspaper_dark` |
 | Member applications | `ASSIGNMENT` | `<:assignment:1558791861802639400>` | `assignment_dark` |
+| Recruitment | `PERSON_ADD` | `<:person_add:1585758514931044496>` | `person_add_dark` |
 | Adaptive slowmode | `TIMER` | `<:timer:1558791855297269880>` | `timer_dark` |
 | Utilities (group) | `UTILITIES` | `<:utilities:1584935948011966506>` | `utilities_dark` |
 | Auto restore roles | `REFRESH` | `<:refresh:1558791853745250314>` | `refresh_dark` |
@@ -159,6 +160,13 @@
 
 Every `<name>_dark` twin lives in `utils/emojis.py::DARK_VARIANTS` (see
 [ICON_THEME.md](ICON_THEME.md)).
+
+## Staff team icons
+
+| Use | Constant | Emoji | Light-theme twin |
+|---|---|---|---|
+| Ranks | `MILITARY_TECH` | `<:military_tech:1586753542285299903>` | `military_tech_dark` |
+| Absences | `EVENT_BUSY` | `<:event_busy:1586753537075978290>` | `event_busy_dark` |
 
 ## Temporary voice icons — `utils/emojis.py` block "TEMPORARY VOICE CHANNELS MODULE"
 
@@ -541,3 +549,10 @@ keeps the stand-in icon.
 (`assets/emojis/connection/`, `.svg` sources next to them): the title of `/ping`, only
 through `utils/connection_icons.py`. They read on both themes: no `_dark` twin.
 Uploaded by Moddy.
+
+## Staff modules (`utils/staff_icons.py`)
+
+Uploaded by Moddy from `assets/emojis/team`. Coloured round statuses with sharp glyphs
+(`team_promoted`, `team_demoted`, `team_added`, `team_pending`…), and white Material Symbols only
+where Moddy had none: `construction`, `rule`, `checklist`, `toggle_on`, `calendar_month`, `linear_scale`.
+Text, number and link questions reuse `TEXT`, `NUMBERS` and `LINK`.

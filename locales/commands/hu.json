@@ -1041,10 +1041,6 @@
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
     },
-    "message": {
-      "name": "message",
-      "description": "Üzenetek küldése és szerkesztése Moddyként"
-    },
     "unban": {
       "name": "unban",
       "description": "Valaki kitiltásának feloldása"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Egy ügy bizonyítékainak törlése"
+    },
+    "recruitment": {
+      "name": "toborzas",
+      "description": "A csapattoborzás kezelése"
+    },
+    "rank": {
+      "name": "eloleptet",
+      "description": "Stábtag előléptetése vagy tisztség adása",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "lefokoz",
+      "description": "Stábtag lefokozása vagy eltávolítása egy tisztségből",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A tag"
+        },
+        "role": {
+          "name": "rang",
+          "description": "Az új rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "tavollet",
+      "description": "Távollét bejelentése, megtekintése vagy törlése"
+    },
+    "staff": {
+      "name": "stab",
+      "description": "A szerver stábjának megtekintése",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "A személy"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Üzenetek küldése és szerkesztése Moddyként"
     },
     "surveillance": {
       "name": "megfigyelés",

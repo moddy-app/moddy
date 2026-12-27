@@ -1041,10 +1041,6 @@
       "name": "sicherung",
       "description": "Diesen Server sichern oder eine Sicherung anwenden"
     },
-    "message": {
-      "name": "message",
-      "description": "Nachrichten als Moddy senden und bearbeiten"
-    },
     "unban": {
       "name": "unban",
       "description": "Hebt den Bann von jemandem auf"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "Entfernt die Beweise eines Falls"
+    },
+    "recruitment": {
+      "name": "bewerbungen",
+      "description": "Team-Bewerbungen verwalten"
+    },
+    "rank": {
+      "name": "befördern",
+      "description": "Ein Teammitglied befördern oder ihm einen Posten geben",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Der neue Rang"
+        }
+      }
+    },
+    "derank": {
+      "name": "herabstufen",
+      "description": "Ein Teammitglied herabstufen oder von einem Posten entfernen",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Das Mitglied"
+        },
+        "role": {
+          "name": "rolle",
+          "description": "Der neue Rang"
+        }
+      }
+    },
+    "absence": {
+      "name": "abwesenheit",
+      "description": "Abwesenheiten melden, ansehen oder stornieren"
+    },
+    "staff": {
+      "name": "team",
+      "description": "Das Serverteam ansehen",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Die Person"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Nachrichten als Moddy senden und bearbeiten"
     },
     "surveillance": {
       "name": "überwachung",

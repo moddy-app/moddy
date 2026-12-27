@@ -1041,10 +1041,6 @@
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
     },
-    "message": {
-      "name": "message",
-      "description": "Moddyとしてメッセージを送信・編集"
-    },
     "unban": {
       "name": "unban",
       "description": "ユーザーのBANを解除します"
@@ -1072,6 +1068,56 @@
     "delproof": {
       "name": "delproof",
       "description": "ケースの証拠を削除します"
+    },
+    "recruitment": {
+      "name": "recruitment",
+      "description": "スタッフ募集を管理します"
+    },
+    "rank": {
+      "name": "昇格",
+      "description": "スタッフを昇格させる、または役職を与えます",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
+        }
+      }
+    },
+    "derank": {
+      "name": "降格",
+      "description": "スタッフを降格させる、または役職から外します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "対象のメンバー"
+        },
+        "role": {
+          "name": "role",
+          "description": "新しいランク"
+        }
+      }
+    },
+    "absence": {
+      "name": "欠勤",
+      "description": "欠勤の申請、確認、取り消し"
+    },
+    "staff": {
+      "name": "スタッフ",
+      "description": "サーバーのスタッフを表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "表示するメンバー"
+        }
+      }
+    },
+    "message": {
+      "name": "message",
+      "description": "Moddyとしてメッセージを送信・編集"
     },
     "surveillance": {
       "name": "監視",
