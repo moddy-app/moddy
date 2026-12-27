@@ -30,7 +30,7 @@ class ServerCommand(StaffCommand):
         if not wanted and ctx.guild:
             wanted = str(ctx.guild.id)
         if not wanted:
-            await ctx.send(view=design.invalid_usage(locale, "@Moddy server <id>"))
+            await ctx.send(view=design.invalid_usage(locale, "@Moddy t.server <id>"))
             return
 
         found = find_guilds(bot, wanted)

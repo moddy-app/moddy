@@ -63,7 +63,7 @@ class StaffCommand:
     """
 
     #: ``STAFF`` and ``DEV`` commands are typed (``/team user``, ``/dev sql``,
-    #: ``@Moddy user``, ``@Moddy d.sql``). Every other type is an **action**: it
+    #: ``@Moddy t.user``, ``@Moddy d.sql``). Every other type is an **action**: it
     #: has no slash command, a button of a card runs it (``layout.py``).
     command_type: CommandType = CommandType.DEV
     #: Command name.

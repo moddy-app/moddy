@@ -3,7 +3,7 @@
 The staff command system is built around a single, scalable engine that
 exposes every staff command through **two transports** from **one definition**:
 
-- **Message command** — `@Moddy user …`, `@Moddy d.eval …` — available everywhere
+- **Message command** — `@Moddy t.user …`, `@Moddy d.eval …` — available everywhere
   Moddy is. Each bot answers its own mention only: on a test bot, write
   `@TestBot d.eval …`.
 - **Slash command** — `/team user …`, `/dev eval …` — synced **only** to **OFFICIAL** Moddy

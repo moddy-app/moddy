@@ -259,7 +259,7 @@ async def test_unknown_target_is_rejected_before_any_lookup():
     ctx = FakeContext(bot, {"user_id": "not-an-id"})
     await command.execute(ctx)
     assert ctx.sent is not None
-    assert "@Moddy user" in _texts(ctx.sent)
+    assert "@Moddy t.user" in _texts(ctx.sent)
 
 
 async def test_without_a_database_the_command_says_so():

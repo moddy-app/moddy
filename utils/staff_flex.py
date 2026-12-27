@@ -2,7 +2,7 @@
 
 Built in one place for its two entry points:
 
-- ``/team flex`` / ``@Moddy flex`` (``staff/commands/team/flex.py``);
+- ``/team flex`` / ``@Moddy t.flex`` (``staff/commands/team/flex.py``);
 - the **Flex** button ``/user`` adds when a staffer looks themselves up in a
   DM or a group DM (``cogs/user.py``). Clicking it answers the interaction
   with the card, **not** ephemerally: the person on the other side of the DM

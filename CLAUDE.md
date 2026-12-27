@@ -1169,8 +1169,8 @@ Server features are implemented as modules in `modules/`:
 - Two slash groups, on official servers only: `/team` (9 commands opening cards with
   buttons) and `/dev` (precise developer commands). **A new staff feature is a button**
   (an `Action` in `staff/framework/layout.py`), not a new command.
-- By message, mention the bot: `@Moddy user @someone`, `@Moddy d.reload cog_name`. Each
-  bot answers its own mention: `@TestBot help` on a test bot.
+- By message, mention the bot: `@Moddy t.user @someone`, `@Moddy d.reload cog_name`. Each
+  bot answers its own mention: `@TestBot t.help` on a test bot.
 - Admin = the bot's Discord developer team, always everything. Assignable roles: Manager,
   Developer (its `/dev` commands picked one by one), Moderator, Support, Communication.
 - See → [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)

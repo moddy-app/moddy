@@ -94,7 +94,7 @@ class UserCommand(StaffCommand):
         target = ctx.opt("user")
         user_id = target.id if target else parse_user_id(ctx.opt("user_id") or "")
         if not user_id:
-            await ctx.send(view=design.invalid_usage(locale, "@Moddy user <@user|id>"))
+            await ctx.send(view=design.invalid_usage(locale, "@Moddy t.user <@user|id>"))
             return
 
         await ctx.defer()

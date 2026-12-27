@@ -8,7 +8,7 @@ What these guard:
   that exist, and every text it shows is written in the five locales.
 * **The clicks.** Rights are read again on each one, a card belongs to who
   opened it, a form asks what is missing, a section opens in place.
-* **Silence.** "@Moddy user…" said by somebody outside the team is not answered.
+* **Silence.** "@Moddy t.user…" said by somebody outside the team is not answered.
 """
 
 from __future__ import annotations
@@ -417,18 +417,18 @@ class TestMessages:
         return router.reply_with_tracking
 
     async def test_help_by_mention(self, router):
-        reply = await self._send(router, STAFFER, "<@42> help")
+        reply = await self._send(router, STAFFER, "<@42> t.help")
         text = _texts(reply.await_args.kwargs["view"])
         assert "/team user" in text and "/dev" not in text      # a manager has no /dev
 
-    @pytest.mark.parametrize("author, content", [
-        (STAFFER, "<@42> hello"), (OTHER, "<@42> user 123"), (OTHER, "<@42> help")])
-    async def test_ordinary_sentences_are_left_alone(self, router, author, content):
-        (await self._send(router, author, content)).assert_not_awaited()
+    @pytest.mark.parametrize("content", ["<@42> help", "<@42> user 123", "<@42> hello"])
+    async def test_a_bare_word_is_left_to_the_text_commands(self, router, content):
+        """``/help`` and ``/user`` are text commands: staff must not answer too."""
+        (await self._send(router, STAFFER, content)).assert_not_awaited()
 
-    async def test_the_old_form_is_gone(self, router):
-        reply = await self._send(router, STAFFER, "<@42> t.user 123")
-        assert "t.user" in _texts(reply.await_args.args[1])
+    async def test_outside_the_team_is_refused(self, router):
+        reply = await self._send(router, OTHER, "<@42> t.help")
+        assert "/team user" not in _texts(reply.await_args.args[1])
 
 
 # --------------------------------------------------------------------------- #

@@ -6,7 +6,7 @@ Responsibilities:
   run, slash groups).
 - Publish ``/team`` and ``/dev`` on ``bot.staff_slash_groups`` so the per-guild
   sync (see ``bot.py``) can register them on OFFICIAL guilds only.
-- Route message commands (``@Moddy user 123``, ``@Moddy d.jsk …``).
+- Route message commands (``@Moddy t.user 123``, ``@Moddy d.jsk …``).
 - Provide the slash runner (``/team user``) with the shared ``incognito`` flag.
 - Centralize permission checks, audit logging and error handling so individual
   commands stay focused on their behaviour.
@@ -81,8 +81,7 @@ class StaffCommandsRouter(StaffCommandsCog):
         await self.reply_with_tracking(message, design.error(
             t("staff.common.unknown_command.title", locale=locale),
             t("staff.common.unknown_command.description", locale=locale,
-              command=command_name if command_type is CommandType.STAFF
-              else f"{command_type.value}.{command_name}"),
+              command=f"{command_type.value}.{command_name}"),
         ))
 
     async def load_access(self, user_id: int):
@@ -104,9 +103,9 @@ class StaffCommandsRouter(StaffCommandsCog):
             return
         command_type, command_name, args = parsed
         command = self.message_index.get((command_type.value, command_name))
-        # "@Moddy hello": somebody talking, not a command.
-        if command is None and command_type is CommandType.STAFF:
-            return
+        # The hub (/team) is typed with the team prefix: @Moddy t.help.
+        if command is None and command_type is CommandType.TEAM:
+            command = self.message_index.get((CommandType.STAFF.value, command_name))
 
         locale = resolve_message_locale(self.bot, message.author.id, message.guild)
         try:
@@ -114,15 +113,11 @@ class StaffCommandsRouter(StaffCommandsCog):
         except Exception as exc:  # noqa: BLE001 - permission store (database) unreachable
             logger.error("Staff permission check failed for %s.%s: %s",
                          command_type.value, command_name, exc)
-            if command_type is not CommandType.STAFF:
-                self.begin_command(message)
-                await self.reply_with_tracking(message, design.error(
-                    t("staff.common.error.title", locale=locale),
-                    t("staff.common.error.description", locale=locale),
-                ))
-            return
-        # "user", "help" or "send" are ordinary words: outside the team, silence.
-        if command_type is CommandType.STAFF and not access.team:
+            self.begin_command(message)
+            await self.reply_with_tracking(message, design.error(
+                t("staff.common.error.title", locale=locale),
+                t("staff.common.error.description", locale=locale),
+            ))
             return
 
         # Tracked from here on, before anything is sent: a command deleted

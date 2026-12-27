@@ -23,8 +23,9 @@ sees a button they may not use. Developers keep precise commands, `/dev …`.
 | `/team help` | your roles and your commands |
 
 Slash commands exist on **OFFICIAL** servers only. Everywhere else, mention the bot:
-`@Moddy user @someone`, `@Moddy server 1234567890`, `@Moddy d.reload all`. The old
-prefixes other than `d.` (`t.`, `m.`, `mod.`, `com.`, `sup.`) are gone.
+`@Moddy t.user @someone`, `@Moddy t.server 1234567890`, `@Moddy d.reload all`. A staff command typed by message always has a prefix,
+`t.` for the `/team` ones and `d.` for the developer ones: a bare word such as
+`@Moddy help` is the text version of `/help`. The other old prefixes are gone.
 
 ## Roles
 

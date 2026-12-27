@@ -256,13 +256,12 @@ class StaffPermissionManager:
 
     def parse_staff_command(self, content: str, bot_id: Optional[int] = None) -> Optional[tuple]:
         """
-        Parse staff command syntax: ``@bot user 123`` (the /team hub) or
-        ``@bot d.sql …`` (developer commands).
+        Parse staff command syntax: ``@bot t.user 123`` (the /team hub and the
+        team commands) or ``@bot d.sql …`` (developer commands).
         Returns: (command_type: CommandType, command_name: str, args: str) or None
 
-        An undotted word is only a *candidate* hub command: it may just as well
-        be somebody saying "@Moddy hello". The router checks it is one of the
-        nine, and that the author is in the team, before answering anything.
+        A staff command always has its prefix: without one, the mention belongs
+        to the text version of the slash commands.
 
         Every bot answers its own mention, and only that one: Moddy ``@Moddy``,
         a test bot ``@TestBot``, a mini-bot ``@BumpReminder``. ``bot_id`` is the
@@ -290,9 +289,9 @@ class StaffPermissionManager:
 
         # Parse type.command
         command_part = parts[0]
+        # A bare word belongs to the text commands (@Moddy help, @Moddy user).
         if '.' not in command_part:
-            args = parts[1] if len(parts) > 1 else ""
-            return (CommandType.STAFF, command_part.lower(), args)
+            return None
 
         type_str, command_name = command_part.split('.', 1)
 
