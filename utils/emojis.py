@@ -245,6 +245,11 @@ TICKET_STAFF_SERVER = "<:support_agent:1586441887596945660>"  # the server the s
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 
 # =============================================================================
+# SURVEILLANCE MODULE
+# =============================================================================
+SURVEILLANCE = "<:visibility:1586731517395075228>"           # module icon — Material `visibility`
+
+# =============================================================================
 # TEMPORARY VOICE CHANNELS MODULE
 # -----------------------------------------------------------------------------
 # White icons of the main set only, never the grey ones of LOG_EMOJIS.
@@ -375,6 +380,7 @@ EMOJIS = {
     "info": INFO,
     "warning": WARNING,
     "exclamation": EXCLAMATION,
+    "surveillance": SURVEILLANCE,
     "error": ERROR,
     # Actions
     "add": ADD,
@@ -899,6 +905,7 @@ DARK_VARIANTS: Dict[str, int] = {
     "trophy_dark": 1584929373683843074,
     "undo_dark": 1584929377244815430,
     "visibility_off_dark": 1584929381707681793,
+    "visibility_dark": 1586731519689494658,
     # /config groups
     "utilities_dark": 1584935946183245955,
     # Utility tools

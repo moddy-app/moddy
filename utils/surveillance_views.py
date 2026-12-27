@@ -16,7 +16,7 @@ from cogs.error_handler import BaseView
 from config import COLORS
 from core.surveillance import config as core
 from core.surveillance import events
-from utils.emojis import DONE, PLAY, UNDONE, log_emoji
+from utils.emojis import DONE, PLAY, SURVEILLANCE, UNDONE, log_emoji
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.surveillance.views")
@@ -56,7 +56,7 @@ def opening_card(row: Dict[str, Any], member, locale: str) -> ui.LayoutView:
         lines.append(f"**{t(f'{_P}.post.ends', locale=locale)}:** {_stamp(row['ends_at'])}")
     view = ui.LayoutView(timeout=None)
     view.add_item(ui.Container(
-        ui.TextDisplay(f"### {t(f'{_P}.post.title', locale=locale)}"),
+        ui.TextDisplay(f"### {SURVEILLANCE} {t(f'{_P}.post.title', locale=locale)}"),
         ui.TextDisplay("\n".join(lines)),
         accent_colour=COLORS["warning"]))
     return view
@@ -74,7 +74,7 @@ def status_card(status: str, actor_id: Optional[int], locale: str) -> ui.LayoutV
 
 def list_card(rows: List[Dict[str, Any]], locale: str) -> ui.LayoutView:
     container = ui.Container(accent_colour=COLORS["primary"])
-    container.add_item(ui.TextDisplay(f"### {t(f'{_P}.list.title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(f"### {SURVEILLANCE} {t(f'{_P}.list.title', locale=locale)}"))
     if not rows:
         container.add_item(ui.TextDisplay(t(f"{_P}.list.empty", locale=locale)))
     blocks = []
@@ -134,7 +134,7 @@ class SetupView(BaseView):
         loc = locale
         mode = options["mode"]
         container = ui.Container(accent_colour=COLORS["primary"])
-        container.add_item(ui.TextDisplay(f"### {t(f'{_P}.setup.title', locale=loc)}"))
+        container.add_item(ui.TextDisplay(f"### {SURVEILLANCE} {t(f'{_P}.setup.title', locale=loc)}"))
         if row:
             days = t(f"{_P}.setup.days", locale=loc, days=row["duration_days"])
             container.add_item(ui.TextDisplay(

@@ -32,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from core.surveillance import config as core
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
+from utils.emojis import SURVEILLANCE
 from utils.bot_permissions import WRITE_IN_POSTS, channel_map, channel_validation_error
 from utils.i18n import t
 
@@ -70,8 +71,7 @@ class SurveillanceModule(ModuleBase):
     CONFIG_DELETABLE = True
     MODULE_NAME = "Surveillance"
     MODULE_DESCRIPTION = "Watch one member's activity for a limited time"
-    # No icon yet: see docs/features/SURVEILLANCE.md.
-    MODULE_EMOJI = ""
+    MODULE_EMOJI = SURVEILLANCE
     MODULE_ORDER = 26
     REQUIRED_BOT_PERMISSIONS: List[str] = []
     SENDS_MESSAGES = False

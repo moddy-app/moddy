@@ -16,3 +16,7 @@ tests (`tests/test_surveillance.py`). See `docs/features/SURVEILLANCE.md`.
 ## Follow-ups
 - No module icon yet: Material Symbols `visibility` proposed.
 - The privacy export reveals a surveillance to its target: to be decided.
+
+## Icon
+
+Module icon added afterwards: `visibility` / `visibility_dark` (`utils/emojis.py`, `SURVEILLANCE`), on the module, the config panel, the setup, opening and list cards.

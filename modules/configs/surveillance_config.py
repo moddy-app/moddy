@@ -23,7 +23,7 @@ from modules.configs._common import (
     state_accent,
 )
 from modules.surveillance import MODULE_ID
-from utils.emojis import BACK, SAVE, UNDONE
+from utils.emojis import BACK, SAVE, UNDONE, SURVEILLANCE
 from utils.i18n import i18n, t
 
 _CID = "moddy:surveillance:config"
@@ -89,7 +89,7 @@ class SurveillanceConfigView(BaseView):
         state = config_state(self.current_config) if self.has_existing_config else None
         container = ui.Container(accent_colour=state_accent(state))
         container.add_item(crumb(loc, MODULE_ID))
-        container.add_item(ui.TextDisplay(f"### {t(f'{_P}.title', locale=loc)}"))
+        container.add_item(ui.TextDisplay(f"### {SURVEILLANCE} {t(f'{_P}.title', locale=loc)}"))
         container.add_item(ui.TextDisplay(t(f"{_P}.description", locale=loc)))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
