@@ -7746,13 +7746,15 @@
             "description": "Markdown supported. Write it as the final message.",
             "placeholder": "The notification content…"
           },
-          "link_label": {
-            "label": "Button label (optional)",
-            "placeholder": "Learn more"
+          "links": {
+            "label": "Link buttons (optional)",
+            "description": "One per line: Text | https://… (5 at most).",
+            "placeholder": "Website | https://moddy.app"
           },
-          "link_url": {
-            "label": "Button link (optional)",
-            "description": "Must start with https://"
+          "signature": {
+            "label": "Signature",
+            "moddy": "Sent by Moddy",
+            "moddy_team": "Sent by the Moddy Team"
           }
         },
         "confirm": {
@@ -7805,6 +7807,10 @@
           "failed": {
             "title": "Cannot send",
             "description": "The message could not be sent to **{user}**."
+          },
+          "bad_link": {
+            "title": "Invalid button",
+            "description": "This line cannot become a button: `{line}`\nWrite `Text | https://…`, {max} lines at most. Nothing was sent."
           }
         },
         "how": {

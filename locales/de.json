@@ -7746,13 +7746,15 @@
             "description": "Markdown wird unterstützt. Schreibe sie als finale Nachricht.",
             "placeholder": "Der Inhalt der Benachrichtigung…"
           },
-          "link_label": {
-            "label": "Button-Text (optional)",
-            "placeholder": "Mehr erfahren"
+          "links": {
+            "label": "Link-Buttons (optional)",
+            "description": "Einer pro Zeile: Text | https://… (höchstens 5).",
+            "placeholder": "Website | https://moddy.app"
           },
-          "link_url": {
-            "label": "Button-Link (optional)",
-            "description": "Muss mit https:// beginnen"
+          "signature": {
+            "label": "Signatur",
+            "moddy": "Gesendet von Moddy",
+            "moddy_team": "Gesendet von Moddy Team"
           }
         },
         "confirm": {
@@ -7805,6 +7807,10 @@
           "failed": {
             "title": "Senden nicht möglich",
             "description": "Die Nachricht konnte nicht an **{user}** gesendet werden."
+          },
+          "bad_link": {
+            "title": "Ungültiger Button",
+            "description": "Diese Zeile kann kein Button werden: `{line}`\nSchreibe `Text | https://…`, höchstens {max} Zeilen. Es wurde nichts gesendet."
           }
         },
         "how": {

@@ -7746,13 +7746,15 @@
             "description": "Markdown accepté. Rédige-le comme un message final.",
             "placeholder": "Le contenu de la notification…"
           },
-          "link_label": {
-            "label": "Libellé du bouton (facultatif)",
-            "placeholder": "En savoir plus"
+          "links": {
+            "label": "Boutons liens (facultatif)",
+            "description": "Un par ligne : Texte | https://… (5 maximum).",
+            "placeholder": "Site | https://moddy.app"
           },
-          "link_url": {
-            "label": "Lien du bouton (facultatif)",
-            "description": "Doit commencer par https://"
+          "signature": {
+            "label": "Signature",
+            "moddy": "Envoyé par Moddy",
+            "moddy_team": "Envoyé par Moddy Team"
           }
         },
         "confirm": {
@@ -7805,6 +7807,10 @@
           "failed": {
             "title": "Envoi impossible",
             "description": "Le message n'a pas pu être envoyé à **{user}**."
+          },
+          "bad_link": {
+            "title": "Bouton invalide",
+            "description": "Cette ligne ne peut pas devenir un bouton : `{line}`\nÉcris `Texte | https://…`, {max} lignes au maximum. Rien n'a été envoyé."
           }
         },
         "how": {

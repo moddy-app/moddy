@@ -211,7 +211,8 @@ async def _handle_composed(interaction: discord.Interaction, ctx, *, target: str
     locale = ctx.locale
     content = _build_content(payload)
     source = NotificationSource.service(
-        "moddy", author=ContentAuthor.STAFF, actor_id=interaction.user.id)
+        payload.get("signature") or "moddy", author=ContentAuthor.STAFF,
+        actor_id=interaction.user.id)
 
     if target == "user":
         await interaction.response.defer(ephemeral=True, thinking=True)
@@ -249,7 +250,8 @@ async def _handle_composed(interaction: discord.Interaction, ctx, *, target: str
         + (f"\n\n{emojis.WARNING} **"
            f"{t('staff.com.send.confirm.large', locale=locale)}**"
            if total >= LARGE_AUDIENCE else "")
-        + f"\n\n**{payload['title']}**\n-# {payload['body'][:300]}",
+        + f"\n\n**{payload['title']}**\n-# {payload['body'][:300]}"
+        + f"\n-# {t('staff.com.send.modal.signature.' + source.service_id, locale=locale)}",
         confirm_label=t("staff.com.send.confirm.button", locale=locale),
         danger=True, emoji=emojis.MESSAGE,
         on_confirm=lambda i: _start_broadcast(

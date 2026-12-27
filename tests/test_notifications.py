@@ -537,3 +537,19 @@ def test_modal_titles_fit_discords_limit(locale):
                 "notifications.review.decision.refuse.title",
                 "staff.com.send.modal.title"):
         assert len(_lookup(data, key)) <= 45, f"{key} too long in {locale}"
+
+
+def test_staff_send_takes_several_link_buttons():
+    from staff.commands.com._send_modal import parse_links
+    links, bad = parse_links("Site | https://moddy.app\n\nhttps://docs.moddy.app", "More")
+    assert bad is None
+    assert links == [{"label": "Site", "url": "https://moddy.app"},
+                     {"label": "More", "url": "https://docs.moddy.app"}]
+    assert parse_links("Site | moddy.app", "More") == ([], "Site | moddy.app")
+    assert parse_links("\n".join(["https://moddy.app"] * 6), "More")[1] == "https://moddy.app"
+
+
+def test_staff_send_signatures_are_known_services():
+    from notifications.models import get_service
+    from staff.commands.com._send_modal import SIGNATURES
+    assert all(get_service(s) for s in SIGNATURES)
