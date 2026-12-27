@@ -101,7 +101,7 @@ stays in. Servers run by the AltGuard mini-bot are asked through
 `minibots:control` (`altguard_reset`); it re-reads the pending request in the
 database, so the message alone cannot take a verification away.
 
-## For someone else: the Personal data button (`m.privacy`)
+## For someone else: the Personal data button (m.privacy)
 
 For a request received by email or by the support. Node `privacy_manage`
 (Managers have it), checked again on every click.
