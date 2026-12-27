@@ -3908,7 +3908,11 @@
           "reports_ignore": "Meldung ignoriert",
           "reports_accept": "Meldung angenommen",
           "user_note_add": "Notiz hinzugefügt",
-          "user_note_remove": "Notiz entfernt"
+          "user_note_remove": "Notiz entfernt",
+          "surveillance_open": "Überwachung geöffnet",
+          "surveillance_pause": "Überwachung pausiert",
+          "surveillance_resume": "Überwachung fortgesetzt",
+          "surveillance_end": "Überwachung beendet"
         },
         "channels": {
           "channel_create": "Kanal erstellt",
@@ -4112,7 +4116,11 @@
           "reports_ignore": "Eine Meldung wurde ignoriert",
           "reports_accept": "Eine Meldung wurde angenommen",
           "user_note_add": "Zu einem Nutzer wurde eine Notiz hinzugefügt",
-          "user_note_remove": "Von einem Nutzer wurde eine Notiz entfernt"
+          "user_note_remove": "Von einem Nutzer wurde eine Notiz entfernt",
+          "surveillance_open": "Eine Überwachung wurde geöffnet",
+          "surveillance_pause": "Eine Überwachung wurde pausiert",
+          "surveillance_resume": "Eine Überwachung wurde fortgesetzt",
+          "surveillance_end": "Eine Überwachung wurde beendet"
         },
         "channels": {
           "channel_create": "Kanal erstellt",
@@ -5883,6 +5891,136 @@
         "title": "Einspruch ablehnen",
         "label": "Ablehnungsgrund",
         "description": "Das Mitglied liest ihn."
+      }
+    },
+    "surveillance": {
+      "name": "Überwachung",
+      "description": "Verfolge die Aktivität eines Mitglieds für eine begrenzte Zeit",
+      "config": {
+        "title": "Überwachung",
+        "description": "Verfolge ein Mitglied mit `/überwachung öffnen`: Entweder wird eine Rolle bei den zugehörigen Server-Logs erwähnt, oder alles wird in einen Forum-Beitrag geschrieben.",
+        "forum": {
+          "title": "Forum",
+          "description": "Ein Beitrag pro überwachtem Mitglied. Nur für das Team.",
+          "placeholder": "Forum wählen"
+        },
+        "ping_role": {
+          "title": "Zu erwähnende Rolle",
+          "description": "Nötig für Erwähnungen in den Logs (Logs-Modul), im Forum optional.",
+          "placeholder": "Keine Erwähnung"
+        },
+        "staff_roles": {
+          "title": "Berechtigte Rollen",
+          "description": "Dürfen /surveillance nutzen, zusätzlich zu Mitgliedern mit Server verwalten.",
+          "placeholder": "Nur Server verwalten"
+        },
+        "max_duration": {
+          "title": "Höchstdauer",
+          "description": "Eine Überwachung endet spätestens nach dieser Zeit von selbst."
+        },
+        "retention": {
+          "title": "Aufbewahrung nach Ende",
+          "description": "Danach werden Überwachung und Beitrag gelöscht."
+        },
+        "days": "{days} Tage",
+        "privacy_notice": "Du bist für die erhobenen Daten verantwortlich: Überwache ein Mitglied nur aus einem konkreten, berechtigten Grund."
+      },
+      "errors": {
+        "title": "Überwachung",
+        "nothing_set": "Wähle ein Forum oder eine Rolle.",
+        "too_many_roles": "Höchstens {max} Rollen.",
+        "forum_type": "Wähle einen Forum-Kanal.",
+        "role_not_found": "Diese Rolle kann nicht erwähnt werden.",
+        "staff_only": "Nur für berechtigte Rollen oder mit Server verwalten.",
+        "bot": "Bots können nicht überwacht werden.",
+        "self": "Du kannst dich nicht selbst überwachen.",
+        "duration": "Gib eine Dauer in Tagen oder Wochen an (`7d`, `2w`), höchstens {max} Tage.",
+        "nothing_usable": "Nichts zum Überwachen: Richte ein Forum oder eine Rolle mit dem Logs-Modul ein.",
+        "module_off": "Das Überwachungsmodul ist pausiert oder nicht eingerichtet.",
+        "already_watched": "Dieses Mitglied wird bereits überwacht.",
+        "too_many": "Höchstens {max} Überwachungen gleichzeitig.",
+        "no_action": "Wähle mindestens eine Aktion.",
+        "no_ping_role": "Keine Rolle zum Erwähnen eingerichtet.",
+        "logs_needed": "Die Server-Logs erfassen keine dieser Aktionen.",
+        "no_forum": "Kein Überwachungsforum eingerichtet.",
+        "post_failed": "Discord hat den Beitrag in <#{channel}> abgelehnt. Prüfe Moddys Rechte.",
+        "expired": "Diese Einrichtung ist abgelaufen: Nutze `/überwachung öffnen` erneut.",
+        "not_watched": "Dieses Mitglied wird nicht überwacht.",
+        "already_paused": "Die Überwachung ist bereits pausiert.",
+        "not_paused": "Die Überwachung ist nicht pausiert.",
+        "role_not_pingable": "Diese Rolle ist nicht erwähnbar: Mache sie erwähnbar, damit die Erwähnung wirkt.",
+        "hierarchy": "Du kannst weder den Serverinhaber noch ein Mitglied mit gleicher oder höherer Rolle überwachen."
+      },
+      "setup": {
+        "title": "Neue Überwachung",
+        "days": "{days} Tage",
+        "mode": "Wie benachrichtigen",
+        "modes": {
+          "ping": "Erwähnung in den Logs",
+          "ping_description": "Die Rolle wird bei jedem Log erwähnt",
+          "forum": "Ein Forum-Beitrag",
+          "forum_description": "Ein Beitrag mit allem, was er tut"
+        },
+        "forum_only": "Ein Forum-Beitrag. Für Erwähnungen braucht es eine Rolle und passende Logs.",
+        "forum_only_no_logs": "Ein Forum-Beitrag. Die Logs sind nicht eingerichtet, daher der einzige Weg.",
+        "actions": "Aktionen",
+        "ping_note": "{role} wird bei den Logs zu diesen Aktionen erwähnt.",
+        "ping": "Erwähnung",
+        "ping_no": "Ohne Erwähnung",
+        "ping_yes": "{role} bei jeder Nachricht erwähnen",
+        "start": "Überwachung starten",
+        "cancelled": "Überwachung abgebrochen."
+      },
+      "started": {
+        "title": "Überwachung gestartet",
+        "body": "{user} wird bis {date} überwacht."
+      },
+      "mode_line": {
+        "ping": "Erwähnung in den Logs",
+        "forum": "Forum-Beitrag, ohne Erwähnung",
+        "forum_ping": "Forum-Beitrag, mit Erwähnung"
+      },
+      "post": {
+        "title": "Überwachtes Mitglied",
+        "member": "Mitglied",
+        "opened_by": "Geöffnet von",
+        "reason": "Grund",
+        "actions": "Aktionen",
+        "ends": "Endet"
+      },
+      "status": {
+        "paused": "Überwachung von {moderator} pausiert.",
+        "resumed": "Überwachung von {moderator} fortgesetzt.",
+        "ended": "Überwachung von {moderator} beendet.",
+        "ended_auto": "Überwachung beendet: Dauer abgelaufen."
+      },
+      "tags": {
+        "active": "Aktiv",
+        "paused": "Pausiert",
+        "ended": "Beendet"
+      },
+      "list": {
+        "title": "Überwachte Mitglieder",
+        "empty": "Niemand wird überwacht.",
+        "ends": "endet {date}"
+      },
+      "actions": {
+        "messages_sent": "Gesendete Nachrichten",
+        "messages_edited": "Bearbeitete Nachrichten",
+        "messages_deleted": "Gelöschte Nachrichten",
+        "reactions": "Reaktionen",
+        "voice": "Sprachkanäle",
+        "roles": "Rollen",
+        "profile": "Nickname und Avatar",
+        "arrivals": "Beitritte und Austritte",
+        "sanctions": "Sanktionen",
+        "commands": "Benutzte Befehle",
+        "other": "Alles andere"
+      },
+      "events": {
+        "message_send": "Eine Nachricht wurde gesendet",
+        "reaction_add": "Eine Reaktion wurde hinzugefügt",
+        "reaction_remove": "Eine Reaktion wurde entfernt"
       }
     }
   },
@@ -8864,7 +9002,8 @@
       "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
-      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`."
+      "lock_duration": "Eine Sperre dauert zwischen `1m` und `30d`.",
+      "surveillance_staff_only": "Nur für berechtigte Rollen oder mit Server verwalten."
     },
     "slash": {
       "done": "Erledigt",
@@ -9229,6 +9368,33 @@
       "decide": {
         "description": "Nimmt einen offenen Einspruch an (Sanktion aufgehoben) oder lehnt ihn ab.",
         "human": "Über einen Einspruch entscheiden"
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Startet die Überwachung eines Mitglieds (nur Team).",
+        "human": "Überwachung von <@{user}> gestartet."
+      },
+      "pause": {
+        "description": "Pausiert die Überwachung eines Mitglieds.",
+        "human": "Überwachung von <@{user}> pausiert."
+      },
+      "resume": {
+        "description": "Setzt die Überwachung eines Mitglieds fort.",
+        "human": "Überwachung von <@{user}> fortgesetzt."
+      },
+      "end": {
+        "description": "Beendet die Überwachung eines Mitglieds.",
+        "human": "Überwachung von <@{user}> beendet."
+      },
+      "get_config": {
+        "description": "Liest die Konfiguration des Moduls Überwachung (Forum, erwähnte Rolle, berechtigte Rollen, Dauern): Status, Einstellungen und was änderbar ist. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Ändert die Konfiguration des Moduls Überwachung (Forum, erwähnte Rolle, berechtigte Rollen, Dauern), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Pausiert oder reaktiviert das Modul Überwachung. Für Mitglieder, die den Server verwalten."
       }
     }
   },

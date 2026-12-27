@@ -3908,7 +3908,11 @@
           "reports_ignore": "Report ignored",
           "reports_accept": "Report accepted",
           "user_note_add": "Note added",
-          "user_note_remove": "Note removed"
+          "user_note_remove": "Note removed",
+          "surveillance_open": "Surveillance opened",
+          "surveillance_pause": "Surveillance paused",
+          "surveillance_resume": "Surveillance resumed",
+          "surveillance_end": "Surveillance ended"
         },
         "channels": {
           "channel_create": "Channel create",
@@ -4112,7 +4116,11 @@
           "reports_ignore": "A report was ignored",
           "reports_accept": "A report was accepted",
           "user_note_add": "A note was added to a user",
-          "user_note_remove": "A note was removed from a user"
+          "user_note_remove": "A note was removed from a user",
+          "surveillance_open": "A surveillance was opened",
+          "surveillance_pause": "A surveillance was paused",
+          "surveillance_resume": "A surveillance was resumed",
+          "surveillance_end": "A surveillance was ended"
         },
         "channels": {
           "channel_create": "Channel created",
@@ -5883,6 +5891,136 @@
         "title": "Refuse the appeal",
         "label": "Refusal reason",
         "description": "The member will read it."
+      }
+    },
+    "surveillance": {
+      "name": "Surveillance",
+      "description": "Watch one member's activity for a limited time",
+      "config": {
+        "title": "Surveillance",
+        "description": "Follow one member with `/surveillance open`: either a role is pinged on their server logs, or everything they do is written in a forum post.",
+        "forum": {
+          "title": "Forum",
+          "description": "One post per watched member. Keep it for the staff only.",
+          "placeholder": "Choose a forum"
+        },
+        "ping_role": {
+          "title": "Role to ping",
+          "description": "Needed to ping on the server logs (Logs module), optional in a forum.",
+          "placeholder": "No ping"
+        },
+        "staff_roles": {
+          "title": "Allowed roles",
+          "description": "May use /surveillance, besides members with Manage Server.",
+          "placeholder": "Manage Server only"
+        },
+        "max_duration": {
+          "title": "Maximum duration",
+          "description": "A surveillance ends by itself at the latest after this time."
+        },
+        "retention": {
+          "title": "Retention after the end",
+          "description": "Then the surveillance and its forum post are deleted."
+        },
+        "days": "{days} days",
+        "privacy_notice": "You are responsible for the personal data collected: only watch a member for a specific, legitimate reason."
+      },
+      "errors": {
+        "title": "Surveillance",
+        "nothing_set": "Choose a forum or a role to ping.",
+        "too_many_roles": "{max} allowed roles at most.",
+        "forum_type": "Choose a forum channel.",
+        "role_not_found": "This role cannot be pinged.",
+        "staff_only": "Only the staff roles of the surveillance, or members with Manage Server.",
+        "bot": "A bot cannot be watched.",
+        "self": "You cannot watch yourself.",
+        "duration": "Give a duration in days or weeks (`7d`, `2w`), {max} days at most.",
+        "nothing_usable": "Nothing to watch with: configure a forum, or a role to ping with the Logs module.",
+        "module_off": "The Surveillance module is paused or not configured.",
+        "already_watched": "This member is already watched.",
+        "too_many": "{max} surveillances at once at most.",
+        "no_action": "Choose at least one action.",
+        "no_ping_role": "No role to ping is configured.",
+        "logs_needed": "The server logs record none of these actions.",
+        "no_forum": "No surveillance forum is configured.",
+        "post_failed": "Discord refused the post in <#{channel}>. Check Moddy's permissions there.",
+        "expired": "This setup has expired: run `/surveillance open` again.",
+        "not_watched": "This member is not watched.",
+        "already_paused": "The surveillance is already paused.",
+        "not_paused": "The surveillance is not paused.",
+        "role_not_pingable": "This role is not mentionable: make it mentionable so the ping works.",
+        "hierarchy": "You cannot watch the server owner, nor a member whose role is at or above yours."
+      },
+      "setup": {
+        "title": "New surveillance",
+        "days": "{days} days",
+        "mode": "How to be told",
+        "modes": {
+          "ping": "Ping on the server logs",
+          "ping_description": "The role is pinged on each log about the member",
+          "forum": "A forum post",
+          "forum_description": "One post for this member, with everything they do"
+        },
+        "forum_only": "A forum post for this member. Ping on the logs needs a role to ping and logs that record these actions.",
+        "forum_only_no_logs": "A forum post for this member. The server logs are not configured, so this is the only way.",
+        "actions": "Actions",
+        "ping_note": "{role} is pinged on the server logs that record these actions.",
+        "ping": "Ping",
+        "ping_no": "No ping",
+        "ping_yes": "Ping {role} on each message",
+        "start": "Start watching",
+        "cancelled": "Surveillance cancelled."
+      },
+      "started": {
+        "title": "Surveillance started",
+        "body": "{user} is watched until {date}."
+      },
+      "mode_line": {
+        "ping": "Ping on the server logs",
+        "forum": "Forum post, no ping",
+        "forum_ping": "Forum post, with ping"
+      },
+      "post": {
+        "title": "Member under surveillance",
+        "member": "Member",
+        "opened_by": "Opened by",
+        "reason": "Reason",
+        "actions": "Actions",
+        "ends": "Ends"
+      },
+      "status": {
+        "paused": "Surveillance paused by {moderator}.",
+        "resumed": "Surveillance resumed by {moderator}.",
+        "ended": "Surveillance ended by {moderator}.",
+        "ended_auto": "Surveillance ended: its duration is over."
+      },
+      "tags": {
+        "active": "Active",
+        "paused": "Paused",
+        "ended": "Ended"
+      },
+      "list": {
+        "title": "Watched members",
+        "empty": "Nobody is watched.",
+        "ends": "ends {date}"
+      },
+      "actions": {
+        "messages_sent": "Messages sent",
+        "messages_edited": "Messages edited",
+        "messages_deleted": "Messages deleted",
+        "reactions": "Reactions",
+        "voice": "Voice channels",
+        "roles": "Roles",
+        "profile": "Nickname and avatar",
+        "arrivals": "Joins and leaves",
+        "sanctions": "Sanctions",
+        "commands": "Commands used",
+        "other": "Everything else"
+      },
+      "events": {
+        "message_send": "A message was sent",
+        "reaction_add": "A reaction was added",
+        "reaction_remove": "A reaction was removed"
       }
     }
   },
@@ -8950,7 +9088,8 @@
       "case_unknown": "This case does not exist on this server, or is about someone else.",
       "no_warning": "There is no active warning to remove.",
       "no_proof": "There is no proof to handle.",
-      "lock_duration": "A lock lasts between `1m` and `30d`."
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "surveillance_staff_only": "Only the staff roles of the surveillance, or members with Manage Server."
     },
     "slash": {
       "done": "Done",
@@ -9315,6 +9454,33 @@
       "decide": {
         "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
         "human": "Decide an appeal"
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Start watching a member (staff only).",
+        "human": "Surveillance of <@{user}> started."
+      },
+      "pause": {
+        "description": "Pause the surveillance of a member.",
+        "human": "Surveillance of <@{user}> paused."
+      },
+      "resume": {
+        "description": "Resume the surveillance of a member.",
+        "human": "Surveillance of <@{user}> resumed."
+      },
+      "end": {
+        "description": "End the surveillance of a member.",
+        "human": "Surveillance of <@{user}> ended."
+      },
+      "get_config": {
+        "description": "Read the Surveillance module configuration (forum, pinged role, allowed roles, durations): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Surveillance module configuration (forum, pinged role, allowed roles, durations), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Surveillance module. For members who manage the server."
       }
     }
   },

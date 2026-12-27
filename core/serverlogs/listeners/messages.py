@@ -67,7 +67,12 @@ async def on_raw_message_delete(service, guild: discord.Guild,
     entry = await service.open(guild, "message_delete", channel=channel)
     if entry is None:
         return
+    surveillance = getattr(service, "surveillance", None)
+    if surveillance is not None:
+        entry.involves(surveillance.author_of(payload.message_id))
     record = await _recover(service, guild, payload.message_id)
+    if record is not None:
+        entry.involves(record.author_id)
     if record is not None and await _ignored_author(service, guild, record):
         return
     entry.line("channel", fmt_channel(channel) if channel else f"<#{payload.channel_id}>")
@@ -248,6 +253,7 @@ async def on_raw_message_edit(service, guild: discord.Guild,
     if await _ignored_author(service, guild, before):
         return
 
+    entry.involves(before.author_id)
     author = guild.get_member(before.author_id)
     entry.line("channel", fmt_channel(channel) if channel else f"<#{payload.channel_id}>")
     entry.line("message_id", f"`{payload.message_id}`")
@@ -311,6 +317,7 @@ def _fill_bulk(entry, guild, channel, messages: Sequence[discord.Message],
     """The lines and the transcript of a bulk deletion."""
     ordered = sorted(messages, key=lambda m: m.created_at)
     authors = {m.author.id for m in ordered if m.author}
+    entry.involves(*authors)
 
     entry.line("channel", fmt_channel(channel))
     entry.line("count", fmt_number(len(ordered)))

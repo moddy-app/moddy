@@ -1068,6 +1068,62 @@
     "delproof": {
       "name": "delproof",
       "description": "ケースの証拠を削除します"
+    },
+    "surveillance": {
+      "name": "監視",
+      "description": "期間を限定してメンバーを監視します"
+    },
+    "surveillance open": {
+      "name": "開始",
+      "description": "メンバーの監視を開始します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視するメンバー"
+        },
+        "reason": {
+          "name": "理由",
+          "description": "このメンバーを監視する理由"
+        },
+        "duration": {
+          "name": "期間",
+          "description": "期間（例：7d、2w）"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "一時停止",
+      "description": "メンバーの監視を一時停止します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "再開",
+      "description": "メンバーの監視を再開します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "終了",
+      "description": "メンバーの監視を終了します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "監視中のメンバー"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "一覧",
+      "description": "現在監視中のメンバー"
     }
   },
   "choices": {

@@ -3908,7 +3908,11 @@
           "reports_ignore": "Denuncia ignorada",
           "reports_accept": "Denuncia aceptada",
           "user_note_add": "Nota añadida",
-          "user_note_remove": "Nota eliminada"
+          "user_note_remove": "Nota eliminada",
+          "surveillance_open": "Vigilancia abierta",
+          "surveillance_pause": "Vigilancia en pausa",
+          "surveillance_resume": "Vigilancia reanudada",
+          "surveillance_end": "Vigilancia terminada"
         },
         "channels": {
           "channel_create": "Canal creado",
@@ -4112,7 +4116,11 @@
           "reports_ignore": "Se ha ignorado una denuncia",
           "reports_accept": "Se ha aceptado una denuncia",
           "user_note_add": "Se ha añadido una nota a un usuario",
-          "user_note_remove": "Se ha eliminado una nota de un usuario"
+          "user_note_remove": "Se ha eliminado una nota de un usuario",
+          "surveillance_open": "Se abrió una vigilancia",
+          "surveillance_pause": "Se pausó una vigilancia",
+          "surveillance_resume": "Se reanudó una vigilancia",
+          "surveillance_end": "Se terminó una vigilancia"
         },
         "channels": {
           "channel_create": "Canal creado",
@@ -5883,6 +5891,136 @@
         "title": "Rechazar la apelación",
         "label": "Motivo del rechazo",
         "description": "El miembro lo leerá."
+      }
+    },
+    "surveillance": {
+      "name": "Vigilancia",
+      "description": "Sigue la actividad de un miembro durante un tiempo limitado",
+      "config": {
+        "title": "Vigilancia",
+        "description": "Sigue a un miembro con `/vigilancia abrir`: se menciona un rol en los registros que lo afectan, o todo lo que hace se escribe en una publicación de foro.",
+        "forum": {
+          "title": "Foro",
+          "description": "Una publicación por miembro vigilado. Resérvalo al staff.",
+          "placeholder": "Elige un foro"
+        },
+        "ping_role": {
+          "title": "Rol a mencionar",
+          "description": "Necesario para mencionar en los registros (módulo Logs), opcional en un foro.",
+          "placeholder": "Sin mención"
+        },
+        "staff_roles": {
+          "title": "Roles autorizados",
+          "description": "Pueden usar /surveillance, además de quienes pueden gestionar el servidor.",
+          "placeholder": "Solo Gestionar servidor"
+        },
+        "max_duration": {
+          "title": "Duración máxima",
+          "description": "Una vigilancia termina sola como máximo tras este plazo."
+        },
+        "retention": {
+          "title": "Conservación tras el final",
+          "description": "Después se eliminan la vigilancia y su publicación."
+        },
+        "days": "{days} días",
+        "privacy_notice": "Eres responsable de los datos personales recogidos: vigila a un miembro solo por un motivo concreto y legítimo."
+      },
+      "errors": {
+        "title": "Vigilancia",
+        "nothing_set": "Elige un foro o un rol a mencionar.",
+        "too_many_roles": "Máximo {max} roles autorizados.",
+        "forum_type": "Elige un canal de foro.",
+        "role_not_found": "Este rol no puede mencionarse.",
+        "staff_only": "Reservado a los roles autorizados o a Gestionar servidor.",
+        "bot": "No se puede vigilar a un bot.",
+        "self": "No puedes vigilarte a ti mismo.",
+        "duration": "Indica una duración en días o semanas (`7d`, `2w`), {max} días como máximo.",
+        "nothing_usable": "Nada para vigilar: configura un foro, o un rol a mencionar con el módulo Logs.",
+        "module_off": "El módulo Vigilancia está en pausa o sin configurar.",
+        "already_watched": "Este miembro ya está vigilado.",
+        "too_many": "Máximo {max} vigilancias a la vez.",
+        "no_action": "Elige al menos una acción.",
+        "no_ping_role": "No hay ningún rol a mencionar configurado.",
+        "logs_needed": "Los registros del servidor no anotan ninguna de estas acciones.",
+        "no_forum": "No hay ningún foro de vigilancia configurado.",
+        "post_failed": "Discord rechazó la publicación en <#{channel}>. Revisa los permisos de Moddy.",
+        "expired": "Esta preparación ha caducado: vuelve a usar `/vigilancia abrir`.",
+        "not_watched": "Este miembro no está vigilado.",
+        "already_paused": "La vigilancia ya está en pausa.",
+        "not_paused": "La vigilancia no está en pausa.",
+        "role_not_pingable": "Este rol no se puede mencionar: hazlo mencionable para que la mención funcione.",
+        "hierarchy": "No puedes vigilar al propietario ni a un miembro con un rol igual o superior al tuyo."
+      },
+      "setup": {
+        "title": "Nueva vigilancia",
+        "days": "{days} días",
+        "mode": "Cómo avisarte",
+        "modes": {
+          "ping": "Mención en los registros",
+          "ping_description": "El rol se menciona en cada registro del miembro",
+          "forum": "Una publicación de foro",
+          "forum_description": "Una publicación con todo lo que hace"
+        },
+        "forum_only": "Una publicación de foro. La mención en los registros requiere un rol y registros que anoten estas acciones.",
+        "forum_only_no_logs": "Una publicación de foro. Los registros no están configurados, es la única forma.",
+        "actions": "Acciones",
+        "ping_note": "{role} se menciona en los registros que anotan estas acciones.",
+        "ping": "Mención",
+        "ping_no": "Sin mención",
+        "ping_yes": "Mencionar {role} en cada mensaje",
+        "start": "Empezar la vigilancia",
+        "cancelled": "Vigilancia cancelada."
+      },
+      "started": {
+        "title": "Vigilancia iniciada",
+        "body": "{user} está vigilado hasta el {date}."
+      },
+      "mode_line": {
+        "ping": "Mención en los registros",
+        "forum": "Publicación de foro, sin mención",
+        "forum_ping": "Publicación de foro, con mención"
+      },
+      "post": {
+        "title": "Miembro vigilado",
+        "member": "Miembro",
+        "opened_by": "Abierta por",
+        "reason": "Motivo",
+        "actions": "Acciones",
+        "ends": "Termina"
+      },
+      "status": {
+        "paused": "Vigilancia pausada por {moderator}.",
+        "resumed": "Vigilancia reanudada por {moderator}.",
+        "ended": "Vigilancia terminada por {moderator}.",
+        "ended_auto": "Vigilancia terminada: se cumplió su duración."
+      },
+      "tags": {
+        "active": "Activa",
+        "paused": "En pausa",
+        "ended": "Terminada"
+      },
+      "list": {
+        "title": "Miembros vigilados",
+        "empty": "No hay nadie vigilado.",
+        "ends": "termina {date}"
+      },
+      "actions": {
+        "messages_sent": "Mensajes enviados",
+        "messages_edited": "Mensajes editados",
+        "messages_deleted": "Mensajes eliminados",
+        "reactions": "Reacciones",
+        "voice": "Canales de voz",
+        "roles": "Roles",
+        "profile": "Apodo y avatar",
+        "arrivals": "Entradas y salidas",
+        "sanctions": "Sanciones",
+        "commands": "Comandos usados",
+        "other": "Todo lo demás"
+      },
+      "events": {
+        "message_send": "Se envió un mensaje",
+        "reaction_add": "Se añadió una reacción",
+        "reaction_remove": "Se quitó una reacción"
       }
     }
   },
@@ -8864,7 +9002,8 @@
       "case_unknown": "Ese caso no existe en este servidor o es de otra persona.",
       "no_warning": "No hay ninguna advertencia activa que retirar.",
       "no_proof": "No hay ninguna prueba.",
-      "lock_duration": "Un bloqueo dura entre `1m` y `30d`."
+      "lock_duration": "Un bloqueo dura entre `1m` y `30d`.",
+      "surveillance_staff_only": "Reservado a los roles autorizados o a Gestionar servidor."
     },
     "slash": {
       "done": "Hecho",
@@ -9229,6 +9368,33 @@
       "decide": {
         "description": "Acepta (se levanta la sanción) o rechaza una apelación pendiente.",
         "human": "Resolver una apelación"
+      }
+    },
+    "surveillance": {
+      "open": {
+        "description": "Inicia la vigilancia de un miembro (solo staff).",
+        "human": "Vigilancia de <@{user}> iniciada."
+      },
+      "pause": {
+        "description": "Pausa la vigilancia de un miembro.",
+        "human": "Vigilancia de <@{user}> en pausa."
+      },
+      "resume": {
+        "description": "Reanuda la vigilancia de un miembro.",
+        "human": "Vigilancia de <@{user}> reanudada."
+      },
+      "end": {
+        "description": "Termina la vigilancia de un miembro.",
+        "human": "Vigilancia de <@{user}> terminada."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Vigilancia (foro, rol mencionado, roles autorizados, duraciones): su estado, ajustes y lo que puede cambiarse. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Modificar la configuración del módulo Vigilancia (foro, rol mencionado, roles autorizados, duraciones), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Vigilancia. Para quienes gestionan el servidor."
       }
     }
   },

@@ -181,6 +181,8 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
             "mute_add", "mute_remove", "warn_add", "warn_remove",
             "report_create", "reports_ignore", "reports_accept",
             "user_note_add", "user_note_remove",
+            "surveillance_open", "surveillance_pause", "surveillance_resume",
+            "surveillance_end",
         ),
     ),
     (
@@ -372,6 +374,8 @@ _EVENT_ICONS: Dict[str, str] = {
     "user_timed_out": "timedout", "user_timeout_removed": "timeout",
     "warn_add": "Warn", "warn_remove": "accept",
     "user_name_update": "updatemember", "user_avatar_update": "updatemember",
+    "surveillance_open": "modview", "surveillance_pause": "modview",
+    "surveillance_resume": "modview", "surveillance_end": "modview",
     "user_roles_update": "updatemember",
     "user_roles_add": "addrole", "user_roles_remove": "removeuserfromrole",
     # -- Moddy cases ----------------------------------------------------- #
@@ -496,11 +500,19 @@ _EVENT_ICONS: Dict[str, str] = {
 }
 
 
+#: Entries that are no server log: what only a surveillance relays.
+_SURVEILLANCE_ICONS: Dict[str, str] = {
+    "surveillance.message_send": "messages_icon",
+    "surveillance.reaction_add": "messages_icon",
+    "surveillance.reaction_remove": "messageremove",
+}
+
+
 def event_emoji(key: str) -> str:
     """Icon of one event — its own if it has one, else its category's."""
     spec = EVENTS.get(key)
     if spec is None:
-        return log_emoji(_EVENT_ICONS.get(key, ""))
+        return log_emoji(_EVENT_ICONS.get(key) or _SURVEILLANCE_ICONS.get(key, ""))
     icon = _EVENT_ICONS.get(spec.event)
     if icon:
         return log_emoji(icon)

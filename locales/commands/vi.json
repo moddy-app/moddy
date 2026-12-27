@@ -1068,6 +1068,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Xóa bằng chứng của một hồ sơ"
+    },
+    "surveillance": {
+      "name": "giám-sát",
+      "description": "Giám sát một thành viên trong thời gian giới hạn"
+    },
+    "surveillance open": {
+      "name": "mở",
+      "description": "Bắt đầu giám sát một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên cần giám sát"
+        },
+        "reason": {
+          "name": "lý-do",
+          "description": "Lý do giám sát thành viên này"
+        },
+        "duration": {
+          "name": "thời-lượng",
+          "description": "Trong bao lâu, vd. 7d hoặc 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "tạm-dừng",
+      "description": "Tạm dừng giám sát một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên đang bị giám sát"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "tiếp-tục",
+      "description": "Tiếp tục giám sát một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên đang bị giám sát"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "kết-thúc",
+      "description": "Kết thúc giám sát một thành viên",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Thành viên đang bị giám sát"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "danh-sách",
+      "description": "Các thành viên đang bị giám sát"
     }
   },
   "choices": {

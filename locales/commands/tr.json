@@ -1068,6 +1068,62 @@
     "delproof": {
       "name": "delproof",
       "description": "Bir dosyanın kanıtlarını kaldırır"
+    },
+    "surveillance": {
+      "name": "gözetim",
+      "description": "Bir üyeyi sınırlı süreyle izle"
+    },
+    "surveillance open": {
+      "name": "başlat",
+      "description": "Bir üyeyi izlemeye başla",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenecek üye"
+        },
+        "reason": {
+          "name": "neden",
+          "description": "Bu üye neden izleniyor"
+        },
+        "duration": {
+          "name": "süre",
+          "description": "Ne kadar süre, örn. 7d veya 2w"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "duraklat",
+      "description": "Bir üyenin izlenmesini duraklat",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "sürdür",
+      "description": "Bir üyenin izlenmesini sürdür",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "bitir",
+      "description": "Bir üyenin izlenmesini bitir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "İzlenen üye"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "liste",
+      "description": "Şu anda izlenen üyeler"
     }
   },
   "choices": {

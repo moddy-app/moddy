@@ -1068,6 +1068,62 @@
     "delproof": {
       "name": "delproof",
       "description": "케이스의 증거를 삭제합니다"
+    },
+    "surveillance": {
+      "name": "감시",
+      "description": "제한된 기간 동안 멤버를 감시합니다"
+    },
+    "surveillance open": {
+      "name": "시작",
+      "description": "멤버 감시를 시작합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "감시할 멤버"
+        },
+        "reason": {
+          "name": "사유",
+          "description": "이 멤버를 감시하는 이유"
+        },
+        "duration": {
+          "name": "기간",
+          "description": "기간 (예: 7d 또는 2w)"
+        }
+      }
+    },
+    "surveillance pause": {
+      "name": "일시중지",
+      "description": "멤버 감시를 일시중지합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "감시 중인 멤버"
+        }
+      }
+    },
+    "surveillance resume": {
+      "name": "재개",
+      "description": "멤버 감시를 재개합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "감시 중인 멤버"
+        }
+      }
+    },
+    "surveillance end": {
+      "name": "종료",
+      "description": "멤버 감시를 종료합니다",
+      "parameters": {
+        "member": {
+          "name": "멤버",
+          "description": "감시 중인 멤버"
+        }
+      }
+    },
+    "surveillance list": {
+      "name": "목록",
+      "description": "현재 감시 중인 멤버"
     }
   },
   "choices": {

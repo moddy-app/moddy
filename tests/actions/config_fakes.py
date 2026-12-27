@@ -65,6 +65,10 @@ class FakeRole:
     def __init__(self, role_id: int, position: int, *, managed: bool = False):
         self.id, self.position, self.managed = role_id, position, managed
         self.mention = f"<@&{role_id}>"
+        self.mentionable = True
+
+    def is_default(self):
+        return False
 
     def __ge__(self, other):
         return self.position >= other.position
