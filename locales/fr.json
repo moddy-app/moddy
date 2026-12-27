@@ -6394,8 +6394,6 @@
         "off": "Désactivé",
         "yes": "oui",
         "no": "non",
-        "up": "Monter",
-        "down": "Descendre",
         "home": {
           "description": "Organisez votre staff. Chaque fonction s'active seule.",
           "needs_hierarchy": "Ajoutez d'abord un grade",
@@ -6407,33 +6405,35 @@
         "hierarchy": {
           "title": "Hiérarchie",
           "description": "Les grades, et qui gère qui.",
-          "help": "Une progression va du grade le plus haut au plus bas. Chaque grade est un rôle.",
-          "empty": "Choisissez un rôle ci-dessous pour créer la première progression.",
-          "managed_by": "Gérée par {role}",
-          "more": "La suite est visible sur le dashboard.",
           "role_too_high": "Au-dessus de Moddy, impossible à donner : {roles}",
-          "pick_ladder": "Modifier une progression",
-          "next_page": "Progressions suivantes",
-          "new_ladder": "Nouvelle progression : son premier grade",
-          "dashboard": "Organigramme en ligne"
+          "help": "Sur une carte, le grade du dessus est la promotion suivante. Un trait part du grade qui gère vers ceux qu'il gère.",
+          "empty": "Choisissez tous les rôles de votre staff d'un coup. Moddy les range dans l'ordre du serveur, vous ajustez ensuite.",
+          "edit": "Modifier un grade",
+          "pick_grade": "Choisir un grade",
+          "next_page": "Grades suivants",
+          "add": "Ajouter des grades",
+          "pick_roles": "Choisir un ou plusieurs rôles",
+          "missing_role": "Rôle supprimé",
+          "pick_again": "Ce rôle n'existe plus",
+          "too_high": "Au-dessus du rôle de Moddy",
+          "empty_pole": "Aucun grade",
+          "dashboard": "Modifier sur le dashboard"
         },
         "ladder": {
-          "title": "Progression",
-          "pick_grade": "Déplacer ou retirer un grade",
-          "add_grade": "Ajouter un grade en bas",
-          "no_manager": "Gérée par les administrateurs",
-          "managed_by": "Gérée par {role}",
           "no_pole": "Aucun pôle",
           "new_pole": "Nouveau pôle",
           "rename_pole": "Renommer le pôle",
-          "pole_name": "Nom du pôle",
-          "delete": "Supprimer"
+          "pole_name": "Nom du pôle"
         },
         "grade": {
-          "title": "Grade",
-          "rank": "Position {rank} sur {total}, à partir du haut",
-          "change_role": "Changer de rôle",
-          "remove": "Retirer"
+          "next": "Promotion suivante",
+          "no_next": "Aucune, c'est le plus haut",
+          "manager": "Géré par",
+          "no_manager": "Les administrateurs seulement",
+          "whole_card": "Vaut pour toute la carte.",
+          "pole": "Pôle",
+          "change_role": "Choisir un autre rôle",
+          "remove": "Retirer ce grade"
         },
         "ranks": {
           "title": "Rangs",

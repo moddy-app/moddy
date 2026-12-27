@@ -4,7 +4,7 @@ Configuration UI for the staff team (``/config`` -> Staff team).
 One entry for the ``staff`` and ``recruitment`` modules (``CONFIG_PARENT``):
 
   Home (four functions and their state)
-   ├── Hierarchy ──► one ladder ──► one grade
+   ├── Hierarchy (the chart of the dashboard, as a picture) ──► one grade
    ├── Ranks
    ├── Absences
    └── Recruitment (its own screens, modules/configs/recruitment_config.py)
@@ -15,8 +15,11 @@ which screen and which ladder / grade); auth: Manage Server, on every click.
 
 from __future__ import annotations
 
+import asyncio
+import io
 import logging
 import re
+import time
 from typing import Any, Callable, Dict, List, Optional
 
 import discord
@@ -24,7 +27,7 @@ from discord import ui
 
 from cogs.error_handler import BaseModal, BaseView
 from config import DASHBOARD_URL
-from core.staff import rules
+from core.staff import chart, rules
 from modules.configs._common import (
     ack, check_bot_perms, check_guild_perms, config_state, crumb, load_before_modal,
     merged_state, module_manage_button, open_main_config, say, show, state_accent,
@@ -38,7 +41,7 @@ logger = logging.getLogger("moddy.modules.staff_config")
 MODULE_ID = "staff"
 _P = "modules.staff.config"
 _CID = "moddy:staffcfg"
-#: Ladders listed per page of the hierarchy (a select takes 25 options).
+#: Grades listed per page of a select (25 options at most, one for "more").
 PAGE = 24
 TEXT_TYPES = [discord.ChannelType.text, discord.ChannelType.news]
 
@@ -66,12 +69,8 @@ def _role_name(guild, role_id: int) -> str:
     return role.name if role else str(role_id)
 
 
-def _ladder_label(guild, ladder) -> str:
-    grades = ladder["grades"]
-    text = _role_name(guild, grades[0]["role_id"])
-    if len(grades) > 1:
-        text += f" → {_role_name(guild, grades[-1]['role_id'])}"
-    return text[:100]
+def _grade_ids(config) -> List[str]:
+    return [g["id"] for l in config["ladders"] for g in l["grades"]]
 
 
 # --------------------------------------------------------------------------- #
@@ -91,14 +90,56 @@ def _back(screen: str, arg: str, locale: str) -> "CfgButton":
                      emoji=BACK)
 
 
-def _ladder_tree(config, ladder, locale: str) -> str:
-    """The grades, highest first, indented; then who manages the ladder."""
-    lines = [f"{'  ' * min(i, 4)}- <@&{g['role_id']}>" for i, g in enumerate(ladder["grades"])]
-    found = rules.find_grade(config, ladder["manager_grade_id"])
-    if found:
-        role = f"<@&{found[1]['role_id']}>"
-        lines.append(f"-# {_t('hierarchy.managed_by', locale, role=role)}")
-    return "\n".join(lines)
+_PICTURE = "hierarchy.png"
+_COUNTS_TTL = 60
+_counts: Dict[int, Any] = {}
+
+
+async def _member_counts(guild) -> Dict[int, int]:
+    """Members per role. The member cache is partial, so Discord is asked."""
+    now = time.monotonic()
+    for old in [g for g, (at, _) in _counts.items() if now - at > _COUNTS_TTL]:
+        del _counts[old]
+    if guild.id not in _counts:
+        try:
+            found = await guild.role_member_counts()
+        except (discord.HTTPException, asyncio.TimeoutError):
+            return {}
+        _counts[guild.id] = (now, {role.id: count for role, count in found.items()})
+    return _counts[guild.id][1]
+
+
+async def _picture(guild, config, selected: Optional[str], locale: str) -> Optional[discord.File]:
+    """The chart of the dashboard; None when it cannot be drawn (the menus still work)."""
+    if guild is None or not (config["ladders"] or config["poles"]):
+        return None
+    try:
+        counts = await _member_counts(guild)
+        grades = {}
+        for ladder in config["ladders"]:
+            for grade in ladder["grades"]:
+                role = guild.get_role(grade["role_id"])
+                if role is None:
+                    info = chart.GradeInfo(_t("hierarchy.missing_role", locale),
+                                           warning=_t("hierarchy.pick_again", locale))
+                else:
+                    info = chart.GradeInfo(
+                        role.name, role.colour.value, counts.get(role.id),
+                        "" if role.is_assignable() else _t("hierarchy.too_high", locale))
+                grades[grade["id"]] = info
+        data = await asyncio.to_thread(chart.render, config, grades, selected=selected,
+                                       empty_pole=_t("hierarchy.empty_pole", locale))
+    except Exception:  # noqa: BLE001 - a picture never blocks the panel
+        logger.warning("Staff chart not drawn", exc_info=True, extra={"guild_id": guild.id})
+        return None
+    return discord.File(io.BytesIO(data), filename=_PICTURE)
+
+
+def _add_picture(view, container, picture: Optional[discord.File], locale: str) -> None:
+    if picture is not None:
+        view.picture = picture
+        container.add_item(ui.MediaGallery(discord.MediaGalleryItem(
+            f"attachment://{_PICTURE}", description=_t("hierarchy.title", locale))))
 
 
 def _role_warning(guild, role_ids, locale: str) -> str:
@@ -150,46 +191,38 @@ def home_screen(config, *, state, mixed, recruitment, locale: str) -> ui.LayoutV
     return view
 
 
-def hierarchy_screen(guild, config, *, start: int, locale: str) -> ui.LayoutView:
+def _setting(container, title: str, control, note: str = "") -> None:
+    container.add_item(ui.TextDisplay(f"**{title}**" + (f"\n-# {note}" if note else "")))
+    container.add_item(ui.ActionRow(control))
+
+
+def hierarchy_screen(guild, config, *, start: int, locale: str,
+                     picture: Optional[discord.File] = None) -> ui.LayoutView:
     view, container = _page(locale, _t("hierarchy.title", locale))
+    grades = _grade_ids(config)
     container.add_item(ui.TextDisplay(
-        f"### {ACCOUNT_TREE} {_t('hierarchy.title', locale)}\n{_t('hierarchy.help', locale)}"))
-    budget = 3000
-    for pole in [None, *config["poles"]]:
-        pole_id = pole["id"] if pole else None
-        trees = [_ladder_tree(config, l, locale) for l in config["ladders"]
-                 if l["pole_id"] == pole_id]
-        if not trees:
-            continue
-        head = f"**{discord.utils.escape_markdown(pole['name'])}**\n" if pole else ""
-        block = head + "\n\n".join(trees)
-        if len(block) > budget:
-            container.add_item(ui.TextDisplay(f"-# {_t('hierarchy.more', locale)}"))
-            break
-        budget -= len(block)
-        container.add_item(ui.Separator())
-        container.add_item(ui.TextDisplay(block))
-    if not config["ladders"]:
-        container.add_item(ui.TextDisplay(_t("hierarchy.empty", locale)))
-    warning = _role_warning(guild, rules.grade_role_ids(config), locale)
+        f"### {ACCOUNT_TREE} {_t('hierarchy.title', locale)}\n"
+        + _t("hierarchy.help" if grades else "hierarchy.empty", locale)))
+    _add_picture(view, container, picture, locale)
+    # The chart already says it under the name of the grade.
+    warning = "" if picture else _role_warning(guild, rules.grade_role_ids(config), locale)
     if warning:
         container.add_item(ui.TextDisplay(warning))
-    container.add_item(ui.Separator())
-    ladders = config["ladders"]
-    if ladders:
-        start = start if 0 <= start < len(ladders) else 0
-        options = [discord.SelectOption(label=_ladder_label(guild, l), value=l["id"])
-                   for l in ladders[start:start + PAGE]]
-        if len(ladders) > PAGE:
+    if grades:
+        start = start if 0 <= start < len(grades) else 0
+        options = [_grade_option(guild, config, g) for g in grades[start:start + PAGE]]
+        if len(grades) > PAGE:
             options.append(discord.SelectOption(
                 label=_t("hierarchy.next_page", locale),
-                value=f"more.{start + PAGE if start + PAGE < len(ladders) else 0}"))
-        container.add_item(ui.ActionRow(CfgSelect(
-            "pick_ladder", "-", options=options,
-            placeholder=_t("hierarchy.pick_ladder", locale))))
-    if len(ladders) < rules.MAX_LADDERS:
-        container.add_item(ui.ActionRow(CfgRoleSelect(
-            "new_ladder", "-", placeholder=_t("hierarchy.new_ladder", locale))))
+                value=f"more.{start + PAGE if start + PAGE < len(grades) else 0}"))
+        _setting(container, _t("hierarchy.edit", locale), CfgSelect(
+            "pick_grade", "-", options=options,
+            placeholder=_t("hierarchy.pick_grade", locale)))
+    free = rules.MAX_GRADES - len(grades)
+    if free > 0 and len(config["ladders"]) < rules.MAX_LADDERS:
+        _setting(container, _t("hierarchy.add", locale), CfgRoleSelect(
+            "add_grades", "-", placeholder=_t("hierarchy.pick_roles", locale),
+            max_values=min(free, 25)))
     view.add_item(ui.ActionRow(
         _back("home", "-", locale),
         ui.Button(label=_t("hierarchy.dashboard", locale), style=discord.ButtonStyle.link,
@@ -198,92 +231,64 @@ def hierarchy_screen(guild, config, *, start: int, locale: str) -> ui.LayoutView
     return view
 
 
-def manager_options(config, ladder) -> List[str]:
-    """Grades of the other ladders that would not create a loop."""
-    result = []
-    for other in config["ladders"]:
-        if other["id"] == ladder["id"]:
-            continue
-        current, seen = other, set()
-        while current and current["id"] != ladder["id"] and current["id"] not in seen:
-            seen.add(current["id"])
-            found = rules.find_grade(config, current["manager_grade_id"])
-            current = found[0] if found else None
-        if current is None or current["id"] != ladder["id"]:
-            result += [g["id"] for g in other["grades"]]
-    return result
-
-
-def ladder_screen(guild, config, ladder, *, locale: str) -> ui.LayoutView:
-    view, container = _page(locale, _t("hierarchy.title", locale))
+def _grade_option(guild, config, grade_id: str, *, default: bool = False) -> discord.SelectOption:
+    ladder, grade, _ = rules.find_grade(config, grade_id)
     pole = rules.pole_by_id(config, ladder["pole_id"])
-    head = f"  ·  {discord.utils.escape_markdown(pole['name'])}" if pole else ""
-    container.add_item(ui.TextDisplay(
-        f"### {_t('ladder.title', locale)}{head}\n{_ladder_tree(config, ladder, locale)}"))
-    warning = _role_warning(guild, [g["role_id"] for g in ladder["grades"]], locale)
-    if warning:
-        container.add_item(ui.TextDisplay(warning))
-    lid = ladder["id"]
-    container.add_item(ui.Separator())
-    container.add_item(ui.ActionRow(CfgSelect("pick_grade", lid, options=[
-        discord.SelectOption(label=_role_name(guild, g["role_id"])[:100], value=g["id"])
-        for g in ladder["grades"][:25]], placeholder=_t("ladder.pick_grade", locale))))
-    if sum(len(l["grades"]) for l in config["ladders"]) < rules.MAX_GRADES:
-        container.add_item(ui.ActionRow(CfgRoleSelect(
-            "add_grade", lid, placeholder=_t("ladder.add_grade", locale))))
-    managers = manager_options(config, ladder)
-    current = ladder["manager_grade_id"]
-    if current and current not in managers[:24]:
-        managers.insert(0, current)
-    if managers:
-        options = [discord.SelectOption(label=_t("ladder.no_manager", locale), value="none",
-                                        default=not current)]
-        for grade_id in managers[:24]:
-            role_id = rules.find_grade(config, grade_id)[1]["role_id"]
-            options.append(discord.SelectOption(
-                label=_t("ladder.managed_by", locale, role=_role_name(guild, role_id))[:100],
-                value=grade_id, default=grade_id == current))
-        container.add_item(ui.ActionRow(CfgSelect("manager", lid, options=options)))
-    if config["poles"]:
-        options = [discord.SelectOption(label=_t("ladder.no_pole", locale), value="none",
-                                        default=pole is None)]
-        options += [discord.SelectOption(label=p["name"][:100] or "—", value=p["id"],
-                                         default=pole is not None and p["id"] == pole["id"])
-                    for p in config["poles"]]
-        container.add_item(ui.ActionRow(CfgSelect("pole", lid, options=options)))
-    pole_row = ui.ActionRow()
-    if len(config["poles"]) < rules.MAX_POLES:
-        pole_row.add_item(CfgButton("new_pole", "ladder", lid, label=_t("ladder.new_pole", locale)))
-    if pole is not None:
-        pole_row.add_item(CfgButton("rename_pole", "ladder", lid,
-                                    label=_t("ladder.rename_pole", locale)))
-    if pole_row.children:
-        container.add_item(pole_row)
-    index = config["ladders"].index(ladder)
-    view.add_item(ui.ActionRow(
-        _back("hierarchy", "-", locale),
-        CfgButton("ladder_up", "ladder", lid, label=_t("up", locale), disabled=index == 0),
-        CfgButton("ladder_down", "ladder", lid, label=_t("down", locale),
-                  disabled=index == len(config["ladders"]) - 1),
-        CfgButton("delete_ladder", "ladder", lid, label=_t("ladder.delete", locale),
-                  style=discord.ButtonStyle.danger)))
-    return view
+    return discord.SelectOption(label=_role_name(guild, grade["role_id"])[:100], value=grade_id,
+                                description=pole["name"][:100] or None if pole else None,
+                                default=default)
 
 
-def grade_screen(guild, config, grade_id: str, *, locale: str) -> ui.LayoutView:
+def _grade_choices(guild, config, grade_ids: List[str], current: Optional[str],
+                   nobody: str) -> List[discord.SelectOption]:
+    """"Nobody" then the grades, the current one always among the 25."""
+    shown = grade_ids[:PAGE]
+    if current and current not in shown:
+        shown = [current, *shown[:PAGE - 1]]
+    return [discord.SelectOption(label=nobody[:100], value="none", default=not current),
+            *(_grade_option(guild, config, g, default=g == current) for g in shown)]
+
+
+def grade_screen(guild, config, grade_id: str, *, locale: str,
+                 picture: Optional[discord.File] = None) -> ui.LayoutView:
+    """Three questions: what is above it, who manages it, which pole."""
     ladder, grade, index = rules.find_grade(config, grade_id)
     view, container = _page(locale, _t("hierarchy.title", locale))
-    container.add_item(ui.TextDisplay(
-        f"### {_t('grade.title', locale)}\n<@&{grade['role_id']}>\n-# "
-        + _t("grade.rank", locale, rank=index + 1, total=len(ladder["grades"]))))
-    container.add_item(ui.ActionRow(CfgRoleSelect(
-        "change_role", grade_id, placeholder=_t("grade.change_role", locale),
-        defaults=[grade["role_id"]])))
+    container.add_item(ui.TextDisplay(f"### <@&{grade['role_id']}>"))
+    _add_picture(view, container, picture, locale)
+    warning = _role_warning(guild, [grade["role_id"]], locale)
+    if warning:
+        container.add_item(ui.TextDisplay(warning))
+    if guild and guild.get_role(grade["role_id"]) is None:
+        _setting(container, _t("hierarchy.pick_again", locale), CfgRoleSelect(
+            "change_role", grade_id, placeholder=_t("grade.change_role", locale)))
+    options = rules.next_options(config, grade_id)
+    if options:
+        _setting(container, _t("grade.next", locale), CfgSelect(
+            "next", grade_id, options=_grade_choices(
+                guild, config, options, ladder["grades"][index - 1]["id"] if index else None,
+                _t("grade.no_next", locale))))
+    managers = rules.manager_options(config, ladder)
+    if managers:
+        _setting(container, _t("grade.manager", locale), CfgSelect(
+            "manager", grade_id, options=_grade_choices(
+                guild, config, managers, ladder["manager_grade_id"],
+                _t("grade.no_manager", locale))),
+            _t("grade.whole_card", locale) if len(ladder["grades"]) > 1 else "")
+    pole = rules.pole_by_id(config, ladder["pole_id"])
+    choices = [discord.SelectOption(label=_t("ladder.no_pole", locale), value="none",
+                                    default=pole is None)]
+    choices += [discord.SelectOption(label=p["name"][:100] or "—", value=p["id"],
+                                     default=p is pole) for p in config["poles"]]
+    if len(config["poles"]) < rules.MAX_POLES:
+        choices.append(discord.SelectOption(label=f"{_t('ladder.new_pole', locale)}…",
+                                            value="new"))
+    if pole:
+        choices.append(discord.SelectOption(label=f"{_t('ladder.rename_pole', locale)}…",
+                                            value="rename"))
+    _setting(container, _t("grade.pole", locale), CfgSelect("pole", grade_id, options=choices))
     view.add_item(ui.ActionRow(
-        _back("ladder", ladder["id"], locale),
-        CfgButton("grade_up", "grade", grade_id, label=_t("up", locale), disabled=index == 0),
-        CfgButton("grade_down", "grade", grade_id, label=_t("down", locale),
-                  disabled=index == len(ladder["grades"]) - 1),
+        _back("hierarchy", "-", locale),
         CfgButton("remove_grade", "grade", grade_id, label=_t("grade.remove", locale),
                   style=discord.ButtonStyle.danger)))
     return view
@@ -359,18 +364,15 @@ async def build(bot, guild_id: int, screen: str, arg: str, locale: str) -> ui.La
     stored = await _load(bot, guild_id)
     config = rules.normalize_config(stored)
     guild = bot.get_guild(guild_id)
+    if screen == "grade" and not rules.find_grade(config, arg):
+        screen, arg = "hierarchy", "-"
     if screen == "grade":
-        if rules.find_grade(config, arg):
-            return grade_screen(guild, config, arg, locale=locale)
-        screen, arg = "hierarchy", "-"
-    if screen == "ladder":
-        ladder = rules.ladder_by_id(config, arg)
-        if ladder:
-            return ladder_screen(guild, config, ladder, locale=locale)
-        screen, arg = "hierarchy", "-"
+        return grade_screen(guild, config, arg, locale=locale,
+                            picture=await _picture(guild, config, arg, locale))
     if screen == "hierarchy":
         return hierarchy_screen(guild, config, start=int(arg) if arg.isdigit() else 0,
-                                locale=locale)
+                                locale=locale,
+                                picture=await _picture(guild, config, None, locale))
     if screen == "ranks":
         return ranks_screen(guild, config, locale=locale)
     if screen == "absences":
@@ -387,8 +389,11 @@ async def build(bot, guild_id: int, screen: str, arg: str, locale: str) -> ui.La
 # --------------------------------------------------------------------------- #
 
 async def _render(interaction, screen: str, arg: str) -> None:
-    await show(interaction, await build(interaction.client, interaction.guild_id, screen, arg,
-                                        i18n.get_user_locale(interaction)))
+    """Always after ``ack``. The attachments follow the screen: chart or none."""
+    view = await build(interaction.client, interaction.guild_id, screen, arg,
+                       i18n.get_user_locale(interaction))
+    picture = getattr(view, "picture", None)
+    await interaction.edit_original_response(view=view, attachments=[picture] if picture else [])
 
 
 async def save(interaction: discord.Interaction,
@@ -401,13 +406,16 @@ async def save(interaction: discord.Interaction,
     client = interaction.client
     locale = i18n.get_user_locale(interaction)
     config = rules.normalize_config(await _load(client, interaction.guild_id))
+    used_before = {l["pole_id"] for l in config["ladders"]}
     problem = change(config)
     if problem:
         await say(interaction, t(f"modules.staff.errors.{problem}", locale=locale))
     else:
-        # A pole is only a label of ladders: an empty one disappears.
+        # A pole that just lost its last grade disappears; the empty ones made
+        # on the dashboard stay.
         used = {l["pole_id"] for l in config["ladders"]}
-        config["poles"] = [p for p in config["poles"] if p["id"] in used]
+        config["poles"] = [p for p in config["poles"] 
+                           if p["id"] in used or p["id"] not in used_before]
         ok, error = await client.module_manager.save_module_config(
             interaction.guild_id, MODULE_ID, config, actor_id=interaction.user.id,
             locale=locale)
@@ -416,36 +424,12 @@ async def save(interaction: discord.Interaction,
     await _render(interaction, screen, arg)
 
 
-def _move(items: List[Any], index: int, step: int) -> None:
-    other = index + step
-    if 0 <= other < len(items):
-        items[index], items[other] = items[other], items[index]
-
-
-def _clean_managers(config) -> None:
-    """A grade that disappeared manages nothing any more."""
-    for ladder in config["ladders"]:
-        if ladder["manager_grade_id"] and not rules.find_grade(config, ladder["manager_grade_id"]):
-            ladder["manager_grade_id"] = None
-
-
 def _on_grade(grade_id: str, apply: Callable) -> Callable:
     def change(config):
         found = rules.find_grade(config, grade_id)
         if found is None:
             return "grade_not_found"
-        apply(config, *found)
-        config["ladders"] = [l for l in config["ladders"] if l["grades"]]
-        _clean_managers(config)
-    return change
-
-
-def _on_ladder(ladder_id: str, apply: Callable) -> Callable:
-    def change(config):
-        ladder = rules.ladder_by_id(config, ladder_id)
-        if ladder is None:
-            return "grade_not_found"
-        return apply(config, ladder)
+        return apply(config, *found)
     return change
 
 
@@ -478,37 +462,6 @@ async def _button(interaction, action: str, screen: str, arg: str) -> None:
             await _render(interaction, screen, arg)
     elif action == "back":
         await open_main_config(interaction)
-    elif action == "new_pole":
-        async def create(inner, name):
-            def apply(config, ladder):
-                if not name:
-                    return "name_required"
-                if len(config["poles"]) >= rules.MAX_POLES:
-                    return "limits"
-                pole = {"id": rules.new_id("pl"), "name": name, "color": None}
-                config["poles"].append(pole)
-                ladder["pole_id"] = pole["id"]
-            await save(inner, _on_ladder(arg, apply), "ladder", arg)
-        await interaction.response.send_modal(_TextModal(
-            _t("ladder.pole_name", locale), "", create, max_length=rules.MAX_NAME))
-    elif action == "rename_pole":
-        ok, stored = await load_before_modal(interaction, _load(interaction.client,
-                                                                interaction.guild_id))
-        if not ok:
-            return
-        config = rules.normalize_config(stored)
-        ladder = rules.ladder_by_id(config, arg)
-        pole = rules.pole_by_id(config, ladder["pole_id"]) if ladder else None
-
-        async def rename(inner, name):
-            def apply(config, ladder):
-                current = rules.pole_by_id(config, ladder["pole_id"])
-                if current and name:
-                    current["name"] = name
-            await save(inner, _on_ladder(arg, apply), "ladder", arg)
-        await interaction.response.send_modal(_TextModal(
-            _t("ladder.pole_name", locale), pole["name"] if pole else "", rename,
-            max_length=rules.MAX_NAME))
     elif action == "max_days":
         async def set_days(inner, value):
             def apply(config):
@@ -518,27 +471,9 @@ async def _button(interaction, action: str, screen: str, arg: str) -> None:
             await save(inner, apply, "absences", "-")
         await interaction.response.send_modal(_TextModal(
             _t("absences.max_modal", locale), "", set_days, max_length=3))
-    elif action in ("ladder_up", "ladder_down"):
-        step = -1 if action == "ladder_up" else 1
-        await save(interaction, _on_ladder(
-            arg, lambda c, l: _move(c["ladders"], c["ladders"].index(l), step)), "ladder", arg)
-    elif action == "delete_ladder":
-        def delete(config, ladder):
-            config["ladders"].remove(ladder)
-            _clean_managers(config)
-        await save(interaction, _on_ladder(arg, delete), "hierarchy", "-")
-    elif action in ("grade_up", "grade_down"):
-        step = -1 if action == "grade_up" else 1
-        await save(interaction, _on_grade(
-            arg, lambda c, l, g, i: _move(l["grades"], i, step)), "grade", arg)
     elif action == "remove_grade":
-        await ack(interaction)
-        found = rules.find_grade(rules.normalize_config(
-            await _load(interaction.client, interaction.guild_id)), arg)
-
-        def remove(config, ladder, grade, index):
-            del ladder["grades"][index]
-        await save(interaction, _on_grade(arg, remove), "ladder", found[0]["id"] if found else "-")
+        await save(interaction, _on_grade(
+            arg, lambda c, l, g, i: rules.remove_grade(c, arg)), "hierarchy", "-")
     elif action in _SWITCHES:
         section, key = _SWITCHES[action]
 
@@ -549,39 +484,70 @@ async def _button(interaction, action: str, screen: str, arg: str) -> None:
 
 async def _select(interaction, action: str, arg: str, values: List[str]) -> None:
     value = values[0] if values else None
-    if action == "pick_ladder":
+    if action == "pick_grade":
         await ack(interaction)
         if value and value.startswith("more."):
             await _render(interaction, "hierarchy", value[5:])
         else:
-            await _render(interaction, "ladder", value or "-")
-    elif action == "pick_grade":
-        await ack(interaction)
-        await _render(interaction, "grade", value or "-")
-    elif action in ("manager", "pole"):
-        key = "manager_grade_id" if action == "manager" else "pole_id"
+            await _render(interaction, "grade", value or "-")
+    elif action == "pole" and value in ("new", "rename"):
+        await _name_pole(interaction, arg, new=value == "new")
+    elif action in ("next", "manager", "pole"):
+        choice = None if value in (None, "none") else value
 
-        def apply(config, ladder):
-            ladder[key] = None if value in (None, "none") else value
-        await save(interaction, _on_ladder(arg, apply), "ladder", arg)
+        def apply(config, ladder, grade, index):
+            if action == "next":
+                rules.set_next(config, arg, choice)
+            elif action == "manager":
+                rules.set_manager(config, ladder, choice)
+            else:
+                rules.set_pole(config, ladder, choice)
+        await save(interaction, _on_grade(arg, apply), "grade", arg)
+
+
+async def _name_pole(interaction, grade_id: str, *, new: bool) -> None:
+    """Name of a new pole for the grade, or of the one it is in."""
+    locale = i18n.get_user_locale(interaction)
+    current = ""
+    if not new:
+        ok, stored = await load_before_modal(
+            interaction, _load(interaction.client, interaction.guild_id))
+        if not ok:
+            return
+        config = rules.normalize_config(stored)
+        found = rules.find_grade(config, grade_id)
+        pole = rules.pole_by_id(config, found[0]["pole_id"]) if found else None
+        current = pole["name"] if pole else ""
+
+    async def submit(inner, name):
+        def apply(config, ladder, grade, index):
+            if not name:
+                return "name_required"
+            pole = rules.pole_by_id(config, ladder["pole_id"])
+            if new:
+                if len(config["poles"]) >= rules.MAX_POLES:
+                    return "limits"
+                pole = {"id": rules.new_id("pl"), "color": None}
+                config["poles"].append(pole)
+                rules.set_pole(config, ladder, pole["id"])
+            if pole:
+                pole["name"] = name
+        await save(inner, _on_grade(grade_id, apply), "grade", grade_id)
+    await interaction.response.send_modal(_TextModal(
+        _t("ladder.pole_name", locale), current, submit, max_length=rules.MAX_NAME))
 
 
 async def _role(interaction, action: str, arg: str, values: List[str]) -> None:
     role_id = int(values[0]) if values else None
 
-    def new_grade():
-        return {"id": rules.new_id("g"), "role_id": role_id}
+    if action == "add_grades":
+        # The order of the server is the best first guess: highest role on top.
+        roles = {int(v): interaction.guild.get_role(int(v)) for v in values}
+        ordered = sorted(roles, key=lambda r: -(roles[r].position if roles[r] else 0))
 
-    if action == "new_ladder" and role_id:
-        ladder_id = rules.new_id("l")
-
-        def create(config):
-            config["ladders"].append({"id": ladder_id, "pole_id": None,
-                                      "manager_grade_id": None, "grades": [new_grade()]})
-        await save(interaction, create, "ladder", ladder_id)
-    elif action == "add_grade" and role_id:
-        await save(interaction, _on_ladder(
-            arg, lambda c, l: l["grades"].append(new_grade())), "ladder", arg)
+        def add(config):
+            return None if rules.add_grades(config, ordered) else "staff_duplicate_role"
+        await save(interaction, add, "hierarchy", "-")
     elif action == "change_role" and role_id:
         await save(interaction, _on_grade(
             arg, lambda c, l, g, i: g.update(role_id=role_id)), "grade", arg)
@@ -672,13 +638,14 @@ class CfgSelect(ui.DynamicItem[ui.Select],
 class CfgRoleSelect(ui.DynamicItem[ui.RoleSelect],
                     template=rf"{_CID}:role:(?P<action>[a-z_]+):{_ARG}"):
     def __init__(self, action: str, arg: str, *, placeholder: str = "",
-                 defaults: Optional[List[int]] = None, item: Optional[ui.RoleSelect] = None):
+                 defaults: Optional[List[int]] = None, max_values: int = 1,
+                 item: Optional[ui.RoleSelect] = None):
         if item is None:
             # Settings can be emptied; adding or changing a grade needs a role.
             item = ui.RoleSelect(
                 custom_id=f"{_CID}:role:{action}:{arg}",
                 min_values=0 if action in ("staff_role", "absent_role") else 1,
-                placeholder=placeholder[:150] or None)
+                max_values=max_values, placeholder=placeholder[:150] or None)
             if defaults:
                 item.default_values = [discord.Object(id=r) for r in defaults]
         super().__init__(item)

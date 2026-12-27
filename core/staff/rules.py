@@ -161,6 +161,107 @@ def manageable_grade_ids(config, role_ids: Iterable[int]) -> List[str]:
             for g in l["grades"]]
 
 
+# ------------------------------------------------------------------ editing (/config)
+
+def grades_under(config, grade_ids: Iterable[str]) -> Set[str]:
+    """Every grade managed by one of ``grade_ids``, directly or not."""
+    result: Set[str] = set()
+    todo = set(grade_ids)
+    while todo:
+        below = {g["id"] for l in config["ladders"] if l["manager_grade_id"] in todo
+                 for g in l["grades"]}
+        todo = below - result
+        result |= below
+    return result
+
+
+def _drop_empty(config) -> None:
+    config["ladders"] = [l for l in config["ladders"] if l["grades"]]
+
+
+def add_grades(config, role_ids: Iterable[int]) -> List[str]:
+    """One new ladder with these roles, highest first; the ids of its grades."""
+    used = grade_role_ids(config)
+    grades = [{"id": new_id("g"), "role_id": r} for r in dict.fromkeys(role_ids) if r not in used]
+    if grades:
+        config["ladders"].append({"id": new_id("l"), "pole_id": None, "manager_grade_id": None,
+                                  "grades": grades})
+    return [g["id"] for g in grades]
+
+
+def next_options(config, grade_id: str) -> List[str]:
+    """Grades that can come right above ``grade_id`` without making a loop."""
+    ladder, _, index = find_grade(config, grade_id)
+    own = [g["id"] for g in ladder["grades"]]
+    under = grades_under(config, own if index == 0 else [grade_id])
+    return [g["id"] for l in config["ladders"] for g in l["grades"]
+            if g["id"] != grade_id and g["id"] not in under]
+
+
+def set_next(config, grade_id: str, next_id: Optional[str]) -> None:
+    """``next_id`` becomes the promotion after ``grade_id`` (None: there is none).
+
+    The top grade of a ladder brings the whole ladder along; any other grade
+    moves alone.
+    """
+    ladder, grade, index = find_grade(config, grade_id)
+    if next_id is None:
+        if index:
+            del ladder["grades"][index]
+            config["ladders"].insert(config["ladders"].index(ladder) + 1, {
+                "id": new_id("l"), "pole_id": ladder["pole_id"],
+                "manager_grade_id": ladder["manager_grade_id"], "grades": [grade]})
+        return
+    if next_id not in next_options(config, grade_id):
+        return
+    host = find_grade(config, next_id)[0]
+    moved = ladder["grades"][:] if index == 0 and host is not ladder else [grade]
+    ladder["grades"] = [g for g in ladder["grades"] if g not in moved]
+    at = find_grade(config, next_id)[2] + 1
+    host["grades"][at:at] = moved
+    _drop_empty(config)
+    under = grades_under(config, [g["id"] for g in moved])
+    for other in config["ladders"]:
+        if host["pole_id"] and other["grades"][0]["id"] in under:
+            other["pole_id"] = host["pole_id"]
+
+
+def set_manager(config, ladder, grade_id: Optional[str]) -> None:
+    """The ladder joins the pole of the grade that manages it, when it has one."""
+    ladder["manager_grade_id"] = grade_id
+    found = find_grade(config, grade_id)
+    if found and found[0]["pole_id"]:
+        set_pole(config, ladder, found[0]["pole_id"])
+
+
+def manager_options(config, ladder) -> List[str]:
+    """Grades of the other ladders that can manage ``ladder`` without a loop."""
+    own = {g["id"] for g in ladder["grades"]}
+    under = grades_under(config, own)
+    return [g["id"] for l in config["ladders"] for g in l["grades"]
+            if g["id"] not in own and g["id"] not in under]
+
+
+def set_pole(config, ladder, pole_id: Optional[str]) -> None:
+    """The ladder and everything it manages change pole."""
+    under = grades_under(config, [g["id"] for g in ladder["grades"]])
+    for other in config["ladders"]:
+        if other is ladder or other["grades"][0]["id"] in under:
+            other["pole_id"] = pole_id
+
+
+def remove_grade(config, grade_id: str) -> None:
+    """What the grade managed goes to its neighbour, else to its own manager."""
+    ladder, _, index = find_grade(config, grade_id)
+    del ladder["grades"][index]
+    rest = ladder["grades"]
+    heir = rest[max(index - 1, 0)]["id"] if rest else ladder["manager_grade_id"]
+    for other in config["ladders"]:
+        if other["manager_grade_id"] == grade_id:
+            other["manager_grade_id"] = heir
+    _drop_empty(config)
+
+
 # ------------------------------------------------------------------ config problems
 
 def config_problem(config) -> Optional[str]:

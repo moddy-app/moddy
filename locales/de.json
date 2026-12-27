@@ -6394,8 +6394,6 @@
         "off": "Deaktiviert",
         "yes": "ja",
         "no": "nein",
-        "up": "Nach oben",
-        "down": "Nach unten",
         "home": {
           "description": "Organisieren Sie Ihr Team. Jede Funktion ist einzeln nutzbar.",
           "needs_hierarchy": "Fügen Sie zuerst einen Rang hinzu",
@@ -6407,33 +6405,35 @@
         "hierarchy": {
           "title": "Hierarchie",
           "description": "Ränge und wer wen verwaltet.",
-          "help": "Eine Laufbahn geht vom höchsten zum niedrigsten Rang. Jeder Rang ist eine Rolle.",
-          "empty": "Wählen Sie unten eine Rolle, um die erste Laufbahn anzulegen.",
-          "managed_by": "Verwaltet von {role}",
-          "more": "Der Rest ist im Dashboard.",
           "role_too_high": "Über Moddy, nicht vergebbar: {roles}",
-          "pick_ladder": "Laufbahn bearbeiten",
-          "next_page": "Weitere Laufbahnen",
-          "new_ladder": "Neue Laufbahn: erster Rang",
-          "dashboard": "Organigramm im Web"
+          "help": "Auf einer Karte ist der Rang darüber die nächste Beförderung. Eine Linie führt vom verwaltenden Rang zu den verwalteten.",
+          "empty": "Wählen Sie alle Teamrollen auf einmal. Moddy ordnet sie wie auf dem Server, danach passen Sie an.",
+          "edit": "Rang bearbeiten",
+          "pick_grade": "Rang wählen",
+          "next_page": "Weitere Ränge",
+          "add": "Ränge hinzufügen",
+          "pick_roles": "Eine oder mehrere Rollen wählen",
+          "missing_role": "Gelöschte Rolle",
+          "pick_again": "Diese Rolle gibt es nicht mehr",
+          "too_high": "Über der Rolle von Moddy",
+          "empty_pole": "Kein Rang",
+          "dashboard": "Im Dashboard bearbeiten"
         },
         "ladder": {
-          "title": "Laufbahn",
-          "pick_grade": "Rang verschieben oder entfernen",
-          "add_grade": "Rang unten hinzufügen",
-          "no_manager": "Von Administratoren verwaltet",
-          "managed_by": "Verwaltet von {role}",
           "no_pole": "Keine Abteilung",
           "new_pole": "Neue Abteilung",
           "rename_pole": "Abteilung umbenennen",
-          "pole_name": "Name der Abteilung",
-          "delete": "Löschen"
+          "pole_name": "Name der Abteilung"
         },
         "grade": {
-          "title": "Rang",
-          "rank": "Position {rank} von {total}, von oben",
-          "change_role": "Rolle ändern",
-          "remove": "Entfernen"
+          "next": "Nächste Beförderung",
+          "no_next": "Keine, höchster Rang",
+          "manager": "Verwaltet von",
+          "no_manager": "Nur Administratoren",
+          "whole_card": "Gilt für die ganze Karte.",
+          "pole": "Abteilung",
+          "change_role": "Andere Rolle wählen",
+          "remove": "Diesen Rang entfernen"
         },
         "ranks": {
           "title": "Ränge",

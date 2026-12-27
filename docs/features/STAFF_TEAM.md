@@ -10,6 +10,7 @@ covered: staff warnings, activity quotas, reviews (the history can host them).
 |---|---|
 | `core/staff/rules.py` | Pure rules: config, posts, who may manage whom, rank changes, absence dates |
 | `modules/staff.py` | `CONFIG_SCHEMA`, validation, `staff_role_above_you` |
+| `core/staff/chart.py` | The hierarchy as a picture, same chart as the dashboard (port of its `hierarchy-layout.ts` and dark theme: change both together) |
 | `modules/configs/staff_config.py` | `/config` → Équipe (recruitment has `CONFIG_PARENT = "staff"`) |
 | `services/staff_service.py` | Role changes, absences, sweep, dashboard tasks |
 | `services/staff_actions.py` | `staff.rank`, `staff.absence`, `staff.absence_decide`, `staff.absence_cancel` |
@@ -51,3 +52,12 @@ survives restarts.
 `team_access`, `team_members`, `team_rank`, `team_absence_decide`,
 `team_absence_cancel`; replies `<type>_result` on `moddy:dashboard`,
 `{ok: true, …}` or `{ok: false, error}`.
+
+## Hierarchy in `/config`
+
+Two screens, both with the chart of the dashboard drawn on top (redrawn after each
+change, member counts from Discord, cached 60 s): the whole hierarchy (pick a grade,
+add one or several roles at once, ordered as on the server) and one grade (outlined
+on the chart): next promotion, managed by, pole. The top grade of a card brings its
+whole card along; any other grade moves alone. No offered choice can make a loop.
+If the picture cannot be drawn, the menus still work without it.

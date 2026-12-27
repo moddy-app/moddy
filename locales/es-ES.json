@@ -6394,8 +6394,6 @@
         "off": "Desactivado",
         "yes": "sí",
         "no": "no",
-        "up": "Subir",
-        "down": "Bajar",
         "home": {
           "description": "Organice su staff. Cada función se activa por separado.",
           "needs_hierarchy": "Añada primero un grado",
@@ -6407,33 +6405,35 @@
         "hierarchy": {
           "title": "Jerarquía",
           "description": "Los grados y quién gestiona a quién.",
-          "help": "Una escala va del grado más alto al más bajo. Cada grado es un rol.",
-          "empty": "Elija un rol abajo para crear la primera escala.",
-          "managed_by": "Gestionada por {role}",
-          "more": "El resto está en el panel web.",
           "role_too_high": "Por encima de Moddy, no se pueden dar: {roles}",
-          "pick_ladder": "Editar una escala",
-          "next_page": "Más escalas",
-          "new_ladder": "Nueva escala: su primer grado",
-          "dashboard": "Organigrama en la web"
+          "help": "En una tarjeta, el grado de arriba es el siguiente ascenso. Una línea va del grado que gestiona a los que gestiona.",
+          "empty": "Elija todos los roles de su staff a la vez. Moddy los coloca en el orden del servidor y luego usted los ajusta.",
+          "edit": "Modificar un grado",
+          "pick_grade": "Elegir un grado",
+          "next_page": "Más grados",
+          "add": "Añadir grados",
+          "pick_roles": "Elegir uno o varios roles",
+          "missing_role": "Rol eliminado",
+          "pick_again": "Este rol ya no existe",
+          "too_high": "Por encima del rol de Moddy",
+          "empty_pole": "Ningún grado",
+          "dashboard": "Modificar en el panel web"
         },
         "ladder": {
-          "title": "Escala",
-          "pick_grade": "Mover o retirar un grado",
-          "add_grade": "Añadir un grado abajo",
-          "no_manager": "Gestionada por los administradores",
-          "managed_by": "Gestionada por {role}",
           "no_pole": "Sin departamento",
           "new_pole": "Nuevo departamento",
           "rename_pole": "Renombrar departamento",
-          "pole_name": "Nombre del departamento",
-          "delete": "Eliminar"
+          "pole_name": "Nombre del departamento"
         },
         "grade": {
-          "title": "Grado",
-          "rank": "Posición {rank} de {total}, desde arriba",
-          "change_role": "Cambiar de rol",
-          "remove": "Retirar"
+          "next": "Siguiente ascenso",
+          "no_next": "Ninguno, es el más alto",
+          "manager": "Gestionado por",
+          "no_manager": "Solo los administradores",
+          "whole_card": "Se aplica a toda la tarjeta.",
+          "pole": "Departamento",
+          "change_role": "Elegir otro rol",
+          "remove": "Retirar este grado"
         },
         "ranks": {
           "title": "Rangos",

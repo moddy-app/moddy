@@ -6394,8 +6394,6 @@
         "off": "Desativado",
         "yes": "sim",
         "no": "não",
-        "up": "Subir",
-        "down": "Descer",
         "home": {
           "description": "Organize sua equipe. Cada função funciona sozinha.",
           "needs_hierarchy": "Adicione antes um nível",
@@ -6407,33 +6405,35 @@
         "hierarchy": {
           "title": "Hierarquia",
           "description": "Os níveis e quem gerencia quem.",
-          "help": "Uma trilha vai do nível mais alto ao mais baixo. Cada nível é um cargo.",
-          "empty": "Escolha um cargo abaixo para criar a primeira trilha.",
-          "managed_by": "Gerenciada por {role}",
-          "more": "O restante está no painel.",
           "role_too_high": "Acima do Moddy, não podem ser dados: {roles}",
-          "pick_ladder": "Editar uma trilha",
-          "next_page": "Mais trilhas",
-          "new_ladder": "Nova trilha: seu primeiro nível",
-          "dashboard": "Organograma na web"
+          "help": "Em um cartão, o nível de cima é a próxima promoção. Uma linha vai do nível que gerencia aos que ele gerencia.",
+          "empty": "Escolha todos os cargos da sua equipe de uma vez. O Moddy os coloca na ordem do servidor e depois você ajusta.",
+          "edit": "Editar um nível",
+          "pick_grade": "Escolher um nível",
+          "next_page": "Mais níveis",
+          "add": "Adicionar níveis",
+          "pick_roles": "Escolher um ou mais cargos",
+          "missing_role": "Cargo excluído",
+          "pick_again": "Este cargo não existe mais",
+          "too_high": "Acima do cargo do Moddy",
+          "empty_pole": "Nenhum nível",
+          "dashboard": "Editar no painel"
         },
         "ladder": {
-          "title": "Trilha",
-          "pick_grade": "Mover ou remover um nível",
-          "add_grade": "Adicionar um nível abaixo",
-          "no_manager": "Gerenciada pelos administradores",
-          "managed_by": "Gerenciada por {role}",
           "no_pole": "Sem departamento",
           "new_pole": "Novo departamento",
           "rename_pole": "Renomear departamento",
-          "pole_name": "Nome do departamento",
-          "delete": "Excluir"
+          "pole_name": "Nome do departamento"
         },
         "grade": {
-          "title": "Nível",
-          "rank": "Posição {rank} de {total}, de cima",
-          "change_role": "Trocar de cargo",
-          "remove": "Remover"
+          "next": "Próxima promoção",
+          "no_next": "Nenhuma, é o mais alto",
+          "manager": "Gerenciado por",
+          "no_manager": "Somente os administradores",
+          "whole_card": "Vale para o cartão inteiro.",
+          "pole": "Departamento",
+          "change_role": "Escolher outro cargo",
+          "remove": "Remover este nível"
         },
         "ranks": {
           "title": "Cargos",

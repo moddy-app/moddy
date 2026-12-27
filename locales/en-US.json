@@ -6394,8 +6394,6 @@
         "off": "Disabled",
         "yes": "yes",
         "no": "no",
-        "up": "Up",
-        "down": "Down",
         "home": {
           "description": "Organise your staff. Each feature works on its own.",
           "needs_hierarchy": "Add a rank first",
@@ -6407,33 +6405,35 @@
         "hierarchy": {
           "title": "Hierarchy",
           "description": "Ranks, and who manages whom.",
-          "help": "A ladder goes from the highest rank to the lowest. Each rank is a role.",
-          "empty": "Pick a role below to create the first ladder.",
-          "managed_by": "Managed by {role}",
-          "more": "The rest is on the dashboard.",
           "role_too_high": "Above Moddy, cannot be given: {roles}",
-          "pick_ladder": "Edit a ladder",
-          "next_page": "More ladders",
-          "new_ladder": "New ladder: its first rank",
-          "dashboard": "Chart on the web"
+          "help": "On a card, the rank above is the next promotion. A line goes from the rank that manages to the ones it manages.",
+          "empty": "Pick all your staff roles at once. Moddy puts them in the order of the server, then you adjust.",
+          "edit": "Edit a rank",
+          "pick_grade": "Pick a rank",
+          "next_page": "More ranks",
+          "add": "Add ranks",
+          "pick_roles": "Pick one or more roles",
+          "missing_role": "Deleted role",
+          "pick_again": "This role no longer exists",
+          "too_high": "Above Moddy's role",
+          "empty_pole": "No rank",
+          "dashboard": "Edit on the dashboard"
         },
         "ladder": {
-          "title": "Ladder",
-          "pick_grade": "Move or remove a rank",
-          "add_grade": "Add a rank at the bottom",
-          "no_manager": "Managed by administrators",
-          "managed_by": "Managed by {role}",
           "no_pole": "No department",
           "new_pole": "New department",
           "rename_pole": "Rename department",
-          "pole_name": "Department name",
-          "delete": "Delete"
+          "pole_name": "Department name"
         },
         "grade": {
-          "title": "Rank",
-          "rank": "Position {rank} of {total}, from the top",
-          "change_role": "Change the role",
-          "remove": "Remove"
+          "next": "Next promotion",
+          "no_next": "None, it is the highest",
+          "manager": "Managed by",
+          "no_manager": "Administrators only",
+          "whole_card": "Applies to the whole card.",
+          "pole": "Department",
+          "change_role": "Pick another role",
+          "remove": "Remove this rank"
         },
         "ranks": {
           "title": "Ranks",

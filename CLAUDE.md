@@ -230,6 +230,7 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
+│   ├── staff/                     # Staff team core (pure): rules.py (hierarchy, posts, editing), chart.py (the dashboard chart as a picture)
 │   ├── textcmd/                   # Case references and links typed in the text moderation commands (pure)
 │   ├── tempvoice/                 # Temporary voice core (pure; no Discord, no DB) — docs/features/TEMP_VOICE.md
 │   │   ├── config.py              #   Stored config: defaults, normalize, config_problems

@@ -12,3 +12,12 @@
 ## Rank and absence icons
 
 `military_tech` and `event_busy` uploaded by the owner and wired in (rank and absence screens).
+
+## Simpler hierarchy in /config, with the chart
+
+- `core/staff/chart.py` (new) draws the dashboard chart; `modules/configs/staff_config.py`: the
+  "ladder" screen is gone, a grade is set with three questions. Editing rules moved to `core/staff/rules.py`.
+- Several roles can be added at once; removing a grade leaves what it managed to its neighbour (as on the
+  dashboard); an empty pole made on the dashboard is no longer deleted by a change made in Discord.
+- Google Sans added to `assets/fonts`. Letters outside Latin / Greek / Cyrillic are not drawn on the chart.
+- Tests: `tests/test_staff_chart.py`. Not tried on a real Discord server.
