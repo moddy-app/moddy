@@ -2,8 +2,7 @@
 
 A panel whose menu holds every badge: what is selected is what the user has.
 Staff badges, User (in the database) and Max (Moddy Max) are automatic and are
-not managed here. A whole list at once:
-``badge_import.py``. Verification dates and org lists live in
+not managed here. Verification dates and org lists live in
 ``users.data.verification`` (not in attributes).
 """
 

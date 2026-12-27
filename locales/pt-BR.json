@@ -7235,7 +7235,6 @@
         },
         "everyone": "Toda a equipe",
         "count": "Ver as ações ({count})",
-        "dev_hint": "Digite depois de {bot}.",
         "cards": {
           "case": "Ficha de um caso",
           "global": "Ficha de uma sanção Moddy",
@@ -7561,10 +7560,6 @@
         "assigned_title": "Emblema Atribuído",
         "assigned": "Emblema {badge_key} atribuído a {user}.",
         "orgs": "Organização(ões): {orgs}",
-        "import_fail_title": "Erro de Importação",
-        "import_bad_json": "JSON inválido — esperava-se um array de entradas.",
-        "import_summary": "{ok} ok, {err} erro(s)",
-        "import_title": "Importação de Emblema",
         "panel_title": "Emblemas do usuário",
         "panel_hint": "O que está selecionado é o que o usuário tem. Os emblemas da equipe são automáticos.",
         "placeholder": "Nenhum emblema",
@@ -7582,12 +7577,6 @@
           "max": "Max",
           "bughunter": "Caçador de bugs",
           "manage_legacy": "ManageLegacy"
-        },
-        "import_too_big": "Arquivo grande demais: 1 MB no máximo.",
-        "import_errors": {
-          "entry": "não é uma entrada válida",
-          "user_id": "identificador de usuário inválido",
-          "badge": "selo desconhecido (verified, org ou member)"
         }
       },
       "subrefresh": {
@@ -7994,10 +7983,6 @@
           "label": "Anular AltGuard",
           "hint": "Pede a verificação de novo a uma pessoa."
         },
-        "badge_import": {
-          "label": "Importar uma lista",
-          "hint": "Muitos selos de uma vez, a partir de um arquivo JSON."
-        },
         "user_servers": {
           "label": "Servidores",
           "hint": "Os servidores em que estão a Moddy e esta pessoa."
@@ -8160,8 +8145,6 @@
         "amount_cents": "Valor em centavos",
         "type": "Selo",
         "orgs": "Organizações",
-        "file": "Arquivo JSON",
-        "json": "Ou cole a lista",
         "status": "Status",
         "id": "Número da entrada",
         "role": "Cargo",
@@ -8178,8 +8161,6 @@
         "amount_cents": "500 = 5,00. Vazio: o pagamento inteiro.",
         "type": "Qual selo.",
         "orgs": "Para membro de organização. Várias: separe por vírgulas.",
-        "file": "A lista de selos a dar ou remover.",
-        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
         "status": "Quais exibir.",
         "id": "O número indicado na ficha de rotulagem.",
         "role": "Um para começar; depois você pode adicionar mais.",

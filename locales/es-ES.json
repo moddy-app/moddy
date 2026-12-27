@@ -7235,7 +7235,6 @@
         },
         "everyone": "Todo el equipo",
         "count": "Ver las acciones ({count})",
-        "dev_hint": "Escríbelos después de {bot}.",
         "cards": {
           "case": "Ficha de un expediente",
           "global": "Ficha de una sanción Moddy",
@@ -7561,10 +7560,6 @@
         "assigned_title": "Insignia asignada",
         "assigned": "Se asignó la insignia {badge_key} a {user}.",
         "orgs": "Organización(es): {orgs}",
-        "import_fail_title": "Error de importación",
-        "import_bad_json": "JSON no válido — se esperaba un array de entradas.",
-        "import_summary": "{ok} correctas, {err} error(es)",
-        "import_title": "Importación de insignias",
         "panel_title": "Insignias del usuario",
         "panel_hint": "Lo seleccionado es lo que tiene el usuario. Las insignias del equipo son automáticas.",
         "placeholder": "Ninguna insignia",
@@ -7582,12 +7577,6 @@
           "max": "Max",
           "bughunter": "Cazador de errores",
           "manage_legacy": "ManageLegacy"
-        },
-        "import_too_big": "Archivo demasiado grande: 1 MB como máximo.",
-        "import_errors": {
-          "entry": "no es una entrada válida",
-          "user_id": "identificador de usuario no válido",
-          "badge": "insignia desconocida (verified, org o member)"
         }
       },
       "subrefresh": {
@@ -7994,10 +7983,6 @@
           "label": "Anular AltGuard",
           "hint": "Vuelve a pedir la verificación a una persona."
         },
-        "badge_import": {
-          "label": "Importar una lista",
-          "hint": "Muchas insignias de una vez, desde un archivo JSON."
-        },
         "user_servers": {
           "label": "Servidores",
           "hint": "Los servidores donde están Moddy y esta persona."
@@ -8160,8 +8145,6 @@
         "amount_cents": "Importe en céntimos",
         "type": "Insignia",
         "orgs": "Organizaciones",
-        "file": "Archivo JSON",
-        "json": "O pega la lista",
         "status": "Estado",
         "id": "Número de la entrada",
         "role": "Rol",
@@ -8178,8 +8161,6 @@
         "amount_cents": "500 = 5,00. Vacío: todo el pago.",
         "type": "Qué insignia.",
         "orgs": "Para un miembro de organización. Varias: sepáralas con comas.",
-        "file": "La lista de insignias que dar o quitar.",
-        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
         "status": "Cuáles mostrar.",
         "id": "El número indicado en la ficha de etiquetado.",
         "role": "Uno para empezar; luego puedes añadir más.",

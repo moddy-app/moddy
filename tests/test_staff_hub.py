@@ -536,10 +536,14 @@ class TestFind:
         assert await identify(bot, "A1B2C3D4") == ("interserver", "A1B2C3D4")
 
 
-async def test_help_lists_every_button_by_role_and_fits(router):
+async def test_help_lists_every_button_by_role_and_fits(router, monkeypatch):
     """An Admin sees every button of every card, under Discord's 4000 characters."""
     router.reply_with_tracking = AsyncMock()
     router.begin_command = lambda message: None
+    from utils import staff_badges
+    monkeypatch.setattr(staff_badges, "_loaded", {
+        name: f"<:{name}:1234567890123456789>"
+        for name in staff_badges.ROLE_BADGE_NAMES.values()})     # as long as in production
     router.load_access = AsyncMock(return_value=ADMIN)
     message = SimpleNamespace(content="<@42> t.help", guild=None, channel=None, id=5,
                               author=SimpleNamespace(id=STAFFER, bot=False, name="x"))
@@ -547,10 +551,13 @@ async def test_help_lists_every_button_by_role_and_fits(router):
     view = router.reply_with_tracking.await_args.kwargs["view"]
     text = _texts(view)
     assert "t.user" in text and "d.eval" in text and "/team user" not in text
+    from staff.framework.typed import TYPED, typed_words
     for action in ACTIONS.values():
         label = t(f"staff.hub.actions.{action.key}.label", locale="en-US")
-        assert label in text, action.key
-    assert view.content_length() <= 4000
+        shown = (typed_words(router.actions[action.command])
+                 if action.command in TYPED else label)
+        assert shown in text, action.key
+    assert view.content_length() <= 3900
 
 
 class TestTypedActions:
@@ -599,3 +606,11 @@ class TestTypedActions:
             content=content, guild=None, channel=None, id=5,
             author=SimpleNamespace(id=STAFFER, bot=False, name="x")))
         return router.reply_with_tracking
+
+
+def test_every_card_button_has_an_icon():
+    for name, card in CARDS.items():
+        for section in card.sections:
+            assert section.emoji, (name, section.key)
+        for action in card.every_action():
+            assert action.emoji, (name, action.key)

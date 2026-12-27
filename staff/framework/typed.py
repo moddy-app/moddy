@@ -8,6 +8,8 @@ what to type after the command.
 TYPED = {
     # Team tools (on the server itself, except for the ids)
     "t.invite": "<server>",
+    "t.mutual_servers": "<@user>",
+    "t.page": "",
     "t.config": "",
     "t.access": "[team|manager]",
     "t.see": "[grant|revoke]",
@@ -31,6 +33,7 @@ TYPED = {
     "m.unrank": "<@user>",
     "m.staff": "<@user>",
     "m.badge": "<@user>",
+    "m.privacy": "<@user>",
     "m.refresh_subscription": "<@user>",
     "m.stripe.trial": "<@user> <email> [monthly|yearly] [days]",
     "m.stripe.cancel": "<@user> [now]",

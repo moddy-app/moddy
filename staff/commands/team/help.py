@@ -54,7 +54,7 @@ def folds_of(command) -> List[str]:
     return [EVERYONE] if everyone else ["Manager"]
 
 
-def buttons_by_fold(ctx, mention: str) -> Dict[str, Dict[str, List[str]]]:
+def buttons_by_fold(ctx) -> Dict[str, Dict[str, List[str]]]:
     """``{fold: {where: [button labels]}}``, keeping what the author may press."""
     locale = ctx.locale
     found: Dict[str, Dict[str, List[str]]] = {}
@@ -65,14 +65,15 @@ def buttons_by_fold(ctx, mention: str) -> Dict[str, Dict[str, List[str]]]:
             if not actions:
                 continue
             if name in _TYPED_CARDS:
-                where = f"`{mention} t.{_TYPED_CARDS[name]}`"
+                where = f"`t.{_TYPED_CARDS[name]}`"
             else:
                 where = f"**{t(f'staff.team.help.cards.{name}', locale=locale)}**"
             if section:
                 where += f" › {t(f'staff.hub.sections.{section}.label', locale=locale)}"
             for action in actions:
                 command = ctx.cog.actions.get(action.command)
-                if command is None or ctx.access.refusal(
+                # A typed command is already listed: once is enough.
+                if command is None or action.command in TYPED or ctx.access.refusal(
                         command.command_type, command.name, command.permission):
                     continue
                 label = t(f"staff.hub.actions.{action.key}.label", locale=locale)
@@ -111,7 +112,7 @@ class HelpCommand(StaffCommand):
                 f"`{mention} t.{c.name}` — {t(f'staff.team.help.lines.{c.name}', locale=locale)}"
                 for c in hub)))
 
-        buttons = buttons_by_fold(ctx, mention)
+        buttons = buttons_by_fold(ctx)
         dev = sorted(allowed_commands(ctx, CommandType.DEV), key=lambda c: c.name)
         quick: Dict[str, List[str]] = {}
         for identity, usage in TYPED.items():
@@ -126,7 +127,8 @@ class HelpCommand(StaffCommand):
         for fold in ROLE_FOLDS:
             lines = [f"{where}\n-# {' · '.join(labels)}"
                      for where, labels in buttons.get(fold, {}).items()]
-            count = sum(len(labels) for labels in buttons.get(fold, {}).values())
+            count = len(quick.get(fold, ())) + sum(
+                len(labels) for labels in buttons.get(fold, {}).values())
             if fold == "Dev" and dev:
                 by_node: Dict[str, List[str]] = {}
                 for command in dev:
@@ -134,7 +136,6 @@ class HelpCommand(StaffCommand):
                         f"`d.{command.name}`")
                 lines = [f"**{get_permission_label(node, locale)}**\n{' '.join(names)}"
                          for node, names in by_node.items()]
-                lines.insert(0, f"-# {t('staff.team.help.dev_hint', locale=locale, bot=mention)}")
                 count = len(dev)
             if not count:
                 continue

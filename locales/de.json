@@ -7235,7 +7235,6 @@
         },
         "everyone": "Das ganze Team",
         "count": "Aktionen ansehen ({count})",
-        "dev_hint": "Nach {bot} eingeben.",
         "cards": {
           "case": "Karte eines Falls",
           "global": "Karte einer Moddy-Sanktion",
@@ -7561,10 +7560,6 @@
         "assigned_title": "Abzeichen zugewiesen",
         "assigned": "Das Abzeichen {badge_key} wurde {user} zugewiesen.",
         "orgs": "Organisation(en): {orgs}",
-        "import_fail_title": "Importfehler",
-        "import_bad_json": "Ungültiges JSON — ein Array von Einträgen wird erwartet.",
-        "import_summary": "{ok} ok, {err} Fehler",
-        "import_title": "Abzeichenimport",
         "panel_title": "Abzeichen des Nutzers",
         "panel_hint": "Die Auswahl ist das, was der Nutzer hat. Team-Abzeichen werden automatisch vergeben.",
         "placeholder": "Kein Abzeichen",
@@ -7582,12 +7577,6 @@
           "max": "Max",
           "bughunter": "Bugjäger",
           "manage_legacy": "ManageLegacy"
-        },
-        "import_too_big": "Datei zu groß: höchstens 1 MB.",
-        "import_errors": {
-          "entry": "kein gültiger Eintrag",
-          "user_id": "ungültige Nutzer-ID",
-          "badge": "unbekanntes Abzeichen (verified, org oder member)"
         }
       },
       "subrefresh": {
@@ -7994,10 +7983,6 @@
           "label": "AltGuard zurücknehmen",
           "hint": "Verlangt von einer Person eine neue Prüfung."
         },
-        "badge_import": {
-          "label": "Liste importieren",
-          "hint": "Viele Abzeichen auf einmal, aus einer JSON-Datei."
-        },
         "user_servers": {
           "label": "Server",
           "hint": "Server, auf denen Moddy und diese Person sind."
@@ -8160,8 +8145,6 @@
         "amount_cents": "Betrag in Cent",
         "type": "Abzeichen",
         "orgs": "Organisationen",
-        "file": "JSON-Datei",
-        "json": "Oder Liste einfügen",
         "status": "Status",
         "id": "Nummer des Eintrags",
         "role": "Rolle",
@@ -8178,8 +8161,6 @@
         "amount_cents": "500 = 5,00. Leer: die ganze Zahlung.",
         "type": "Welches Abzeichen.",
         "orgs": "Für Mitglieder einer Organisation. Mehrere mit Kommas trennen.",
-        "file": "Die Liste der Abzeichen zum Geben oder Entfernen.",
-        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
         "status": "Welche angezeigt werden.",
         "id": "Die Nummer auf der Label-Karte.",
         "role": "Erst eine, weitere lassen sich danach hinzufügen.",

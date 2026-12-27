@@ -7235,7 +7235,6 @@
         },
         "everyone": "Toute l'équipe",
         "count": "Voir les actions ({count})",
-        "dev_hint": "À taper après {bot}.",
         "cards": {
           "case": "Fiche d'un dossier",
           "global": "Fiche d'une sanction Moddy",
@@ -7561,10 +7560,6 @@
         "assigned_title": "Badge attribué",
         "assigned": "Badge {badge_key} attribué à {user}.",
         "orgs": "Organisation(s) : {orgs}",
-        "import_fail_title": "Erreur d'import",
-        "import_bad_json": "JSON invalide — un tableau d'entrées est attendu.",
-        "import_summary": "{ok} ok, {err} erreur(s)",
-        "import_title": "Import de badges",
         "panel_title": "Badges de l’utilisateur",
         "panel_hint": "La sélection est ce que l’utilisateur a. Les badges d’équipe sont automatiques.",
         "placeholder": "Aucun badge",
@@ -7582,12 +7577,6 @@
           "max": "Max",
           "bughunter": "Chasseur de bugs",
           "manage_legacy": "ManageLegacy"
-        },
-        "import_too_big": "Fichier trop lourd : 1 Mo maximum.",
-        "import_errors": {
-          "entry": "ce n'est pas une entrée valide",
-          "user_id": "identifiant utilisateur invalide",
-          "badge": "badge inconnu (verified, org ou member)"
         }
       },
       "subrefresh": {
@@ -7994,10 +7983,6 @@
           "label": "Annuler AltGuard",
           "hint": "Redemande la vérification à une personne."
         },
-        "badge_import": {
-          "label": "Importer une liste",
-          "hint": "Beaucoup de badges d'un coup, depuis un fichier JSON."
-        },
         "user_servers": {
           "label": "Serveurs",
           "hint": "Les serveurs où Moddy et cette personne sont tous les deux."
@@ -8160,8 +8145,6 @@
         "amount_cents": "Montant en centimes",
         "type": "Badge",
         "orgs": "Organisations",
-        "file": "Fichier JSON",
-        "json": "Ou colle la liste",
         "status": "Statut",
         "id": "Numéro de l'entrée",
         "role": "Rôle",
@@ -8178,8 +8161,6 @@
         "amount_cents": "500 = 5,00. Vide : tout le paiement.",
         "type": "Quel badge.",
         "orgs": "Pour un membre d'organisation. Plusieurs : sépare par des virgules.",
-        "file": "La liste des badges à donner ou retirer.",
-        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
         "status": "Lesquelles afficher.",
         "id": "Le numéro noté sur la fiche d'étiquetage.",
         "role": "Un seul pour commencer, tu pourras en ajouter ensuite.",

@@ -7235,7 +7235,6 @@
         },
         "everyone": "The whole team",
         "count": "See the actions ({count})",
-        "dev_hint": "Type them after {bot}.",
         "cards": {
           "case": "A case card",
           "global": "A Moddy sanction card",
@@ -7561,10 +7560,6 @@
         "assigned_title": "Badge Assigned",
         "assigned": "Assigned the {badge_key} badge to {user}.",
         "orgs": "Organisation(s): {orgs}",
-        "import_fail_title": "Import Error",
-        "import_bad_json": "Invalid JSON — expected an array of entries.",
-        "import_summary": "{ok} ok, {err} error(s)",
-        "import_title": "Badge Import",
         "panel_title": "User badges",
         "panel_hint": "What is selected is what the user has. Staff badges are automatic.",
         "placeholder": "No badge",
@@ -7582,12 +7577,6 @@
           "max": "Max",
           "bughunter": "Bug hunter",
           "manage_legacy": "ManageLegacy"
-        },
-        "import_too_big": "File too large: 1 MB at most.",
-        "import_errors": {
-          "entry": "this is not a valid entry",
-          "user_id": "invalid user id",
-          "badge": "unknown badge (verified, org or member)"
         }
       },
       "subrefresh": {
@@ -7994,10 +7983,6 @@
           "label": "Undo AltGuard",
           "hint": "Asks a person to verify again."
         },
-        "badge_import": {
-          "label": "Import a list",
-          "hint": "Many badges at once, from a JSON file."
-        },
         "user_servers": {
           "label": "Servers",
           "hint": "The servers Moddy and this person are both in."
@@ -8160,8 +8145,6 @@
         "amount_cents": "Amount in cents",
         "type": "Badge",
         "orgs": "Organizations",
-        "file": "JSON file",
-        "json": "Or paste the list",
         "status": "Status",
         "id": "Entry number",
         "role": "Role",
@@ -8178,8 +8161,6 @@
         "amount_cents": "500 = 5.00. Empty: the whole payment.",
         "type": "Which badge.",
         "orgs": "For a member of an organization. Several: separate with commas.",
-        "file": "The list of badges to give or remove.",
-        "json": "[{\"user_id\": 123, \"badge\": \"verified\"}]",
         "status": "Which ones to show.",
         "id": "The number shown on the labeling card.",
         "role": "One to start with, you can add more afterwards.",
