@@ -273,3 +273,13 @@ def test_i18n_keys_exist_in_every_locale(locale):
         block = json.load(handle)["staff"]["team"]["user"]
     missing = [key for key in USER_KEYS if not block.get(key)]
     assert not missing, f"{locale}: missing {missing}"
+
+
+async def test_no_sanction_shows_no_missing_key(monkeypatch):
+    """``GlobalLevel.NONE`` has no name of its own: never ask i18n for one."""
+    class Clean(FakeDB):
+        async def list_active_global_actions(self, subject_type, subject_id):
+            return []
+
+    text = await _run(FakeBot(db=Clean()), monkeypatch=monkeypatch)
+    assert "[global_sanctions" not in text

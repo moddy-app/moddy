@@ -190,9 +190,9 @@ def _item(label: str, summary: str, *texts: str) -> CollapsibleItem:
 
 def _level_name(level, locale: str) -> Optional[str]:
     """The global sanction level in words, ``None`` when nothing is in force."""
-    key = f"global_sanctions.level.{level.value}"
-    name = t(key, locale=locale)
-    return None if name == key else name
+    if level is global_sanctions.GlobalLevel.NONE:
+        return None
+    return t(f"global_sanctions.level.{level.value}", locale=locale)
 
 
 def _identity_section(bot, user: discord.abc.User, locale: str) -> CollapsibleItem:
