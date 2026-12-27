@@ -51,8 +51,9 @@ class SurveillanceSchema(BaseModel):
 
     forum_channel_id: Optional[Snowflake] = Field(
         None, description="Forum where each watched member gets a post.")
-    ping_role_id: Optional[Snowflake] = Field(
-        None, description="Role pinged when a surveillance asks for a ping.")
+    ping_role_ids: List[Snowflake] = Field(
+        default_factory=list, max_length=core.MAX_PING_ROLES,
+        description="Roles pinged when a surveillance asks for a ping.")
     staff_role_ids: List[Snowflake] = Field(
         default_factory=list, max_length=core.MAX_STAFF_ROLES,
         description="Roles allowed to use /surveillance, besides Manage Server.")
@@ -97,7 +98,7 @@ class SurveillanceModule(ModuleBase):
             self.config = config_data or {}
             self.settings = core.normalize(self.config)
             self.enabled = bool(self.settings["forum_channel_id"]
-                                or self.settings["ping_role_id"])
+                                or self.settings["ping_role_ids"])
             return True
         except Exception as e:
             logger.error(f"Error loading surveillance config: {e}", exc_info=True)
@@ -112,11 +113,12 @@ class SurveillanceModule(ModuleBase):
         def err(key: str, **kwargs):
             return False, t(f"modules.surveillance.errors.{key}", locale=locale, **kwargs)
 
-        if not settings["forum_channel_id"] and not settings["ping_role_id"]:
+        if not settings["forum_channel_id"] and not settings["ping_role_ids"]:
             return err("nothing_set")
-        raw_roles = config_data.get("staff_role_ids") or []
-        if len(raw_roles) > core.MAX_STAFF_ROLES:
-            return err("too_many_roles", max=core.MAX_STAFF_ROLES)
+        for key, maximum in (("staff_role_ids", core.MAX_STAFF_ROLES),
+                             ("ping_role_ids", core.MAX_PING_ROLES)):
+            if len(config_data.get(key) or []) > maximum:
+                return err("too_many_roles", max=maximum)
 
         guild = self.bot.get_guild(self.guild_id) if self.bot else None
         if guild is None:
@@ -129,14 +131,14 @@ class SurveillanceModule(ModuleBase):
             error = channel_validation_error(channel, guild, FORUM_PERMISSIONS, locale)
             if error:
                 return False, error
-        if settings["ping_role_id"]:
-            role = guild.get_role(settings["ping_role_id"])
+        me = guild.me
+        for role_id in settings["ping_role_ids"]:
+            role = guild.get_role(role_id)
             if role is None or role.is_default():
                 return err("role_not_found")
             # A ping that pings nobody is worse than no ping.
-            me = guild.me
             if not role.mentionable and not (me and me.guild_permissions.mention_everyone):
-                return err("role_not_pingable")
+                return err("role_not_pingable", role=role.mention)
         return True, None
 
     # ----------------------------------------------------------------- #

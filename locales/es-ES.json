@@ -5904,11 +5904,6 @@
           "description": "Una publicación por miembro vigilado. Resérvalo al staff.",
           "placeholder": "Elige un foro"
         },
-        "ping_role": {
-          "title": "Rol a mencionar",
-          "description": "Necesario para mencionar en los registros (módulo Logs), opcional en un foro.",
-          "placeholder": "Sin mención"
-        },
         "staff_roles": {
           "title": "Roles autorizados",
           "description": "Pueden usar /surveillance, además de quienes pueden gestionar el servidor.",
@@ -5923,12 +5918,17 @@
           "description": "Después se eliminan la vigilancia y su publicación."
         },
         "days": "{days} días",
-        "privacy_notice": "Eres responsable de los datos personales recogidos: vigila a un miembro solo por un motivo concreto y legítimo."
+        "privacy_notice": "Eres responsable de los datos personales recogidos: vigila a un miembro solo por un motivo concreto y legítimo.",
+        "ping_roles": {
+          "title": "Roles a mencionar",
+          "description": "Necesarios para mencionar en los registros (módulo Logs), opcionales en un foro.",
+          "placeholder": "Sin mención"
+        }
       },
       "errors": {
         "title": "Vigilancia",
         "nothing_set": "Elige un foro o un rol a mencionar.",
-        "too_many_roles": "Máximo {max} roles autorizados.",
+        "too_many_roles": "Máximo {max} roles.",
         "forum_type": "Elige un canal de foro.",
         "role_not_found": "Este rol no puede mencionarse.",
         "staff_only": "Reservado a los roles autorizados o a Gestionar servidor.",
@@ -5948,7 +5948,7 @@
         "not_watched": "Este miembro no está vigilado.",
         "already_paused": "La vigilancia ya está en pausa.",
         "not_paused": "La vigilancia no está en pausa.",
-        "role_not_pingable": "Este rol no se puede mencionar: hazlo mencionable para que la mención funcione.",
+        "role_not_pingable": "{role} no se puede mencionar: hazlo mencionable para que la mención funcione.",
         "hierarchy": "No puedes vigilar al propietario ni a un miembro con un rol igual o superior al tuyo."
       },
       "setup": {
@@ -5964,10 +5964,10 @@
         "forum_only": "Una publicación de foro. La mención en los registros requiere un rol y registros que anoten estas acciones.",
         "forum_only_no_logs": "Una publicación de foro. Los registros no están configurados, es la única forma.",
         "actions": "Acciones",
-        "ping_note": "{role} se menciona en los registros que anotan estas acciones.",
+        "ping_note": "{roles}: se mencionan en los registros que anotan estas acciones.",
         "ping": "Mención",
         "ping_no": "Sin mención",
-        "ping_yes": "Mencionar {role} en cada mensaje",
+        "ping_yes": "Mencionar {roles} en cada mensaje",
         "start": "Empezar la vigilancia",
         "cancelled": "Vigilancia cancelada."
       },

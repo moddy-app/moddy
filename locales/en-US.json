@@ -5904,11 +5904,6 @@
           "description": "One post per watched member. Keep it for the staff only.",
           "placeholder": "Choose a forum"
         },
-        "ping_role": {
-          "title": "Role to ping",
-          "description": "Needed to ping on the server logs (Logs module), optional in a forum.",
-          "placeholder": "No ping"
-        },
         "staff_roles": {
           "title": "Allowed roles",
           "description": "May use /surveillance, besides members with Manage Server.",
@@ -5923,12 +5918,17 @@
           "description": "Then the surveillance and its forum post are deleted."
         },
         "days": "{days} days",
-        "privacy_notice": "You are responsible for the personal data collected: only watch a member for a specific, legitimate reason."
+        "privacy_notice": "You are responsible for the personal data collected: only watch a member for a specific, legitimate reason.",
+        "ping_roles": {
+          "title": "Roles to ping",
+          "description": "Needed to ping on the server logs (Logs module), optional in a forum.",
+          "placeholder": "No ping"
+        }
       },
       "errors": {
         "title": "Surveillance",
         "nothing_set": "Choose a forum or a role to ping.",
-        "too_many_roles": "{max} allowed roles at most.",
+        "too_many_roles": "{max} roles at most.",
         "forum_type": "Choose a forum channel.",
         "role_not_found": "This role cannot be pinged.",
         "staff_only": "Only the staff roles of the surveillance, or members with Manage Server.",
@@ -5948,7 +5948,7 @@
         "not_watched": "This member is not watched.",
         "already_paused": "The surveillance is already paused.",
         "not_paused": "The surveillance is not paused.",
-        "role_not_pingable": "This role is not mentionable: make it mentionable so the ping works.",
+        "role_not_pingable": "{role} is not mentionable: make it mentionable so the ping works.",
         "hierarchy": "You cannot watch the server owner, nor a member whose role is at or above yours."
       },
       "setup": {
@@ -5964,10 +5964,10 @@
         "forum_only": "A forum post for this member. Ping on the logs needs a role to ping and logs that record these actions.",
         "forum_only_no_logs": "A forum post for this member. The server logs are not configured, so this is the only way.",
         "actions": "Actions",
-        "ping_note": "{role} is pinged on the server logs that record these actions.",
+        "ping_note": "{roles}: pinged on the server logs that record these actions.",
         "ping": "Ping",
         "ping_no": "No ping",
-        "ping_yes": "Ping {role} on each message",
+        "ping_yes": "Ping {roles} on each message",
         "start": "Start watching",
         "cancelled": "Surveillance cancelled."
       },

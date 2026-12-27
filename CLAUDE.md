@@ -708,7 +708,9 @@ moddy/
   then. A glyph that fills the frame, or a bolder weight, looks oversized next
   to the others. A
   recoloured log icon is the last resort, when Material has nothing that fits.
-  Only existing exception: the sanctions, redrawn in white from that set at the
+  The actions of the `/surveillance` setup card show the log icons, asked by the
+  owner (`core/surveillance/events.py::ACTION_ICONS`).
+  Other existing exception: the sanctions, redrawn in white from that set at the
   owner's request. **Any message that shows a ban, a kick, a timeout, a warning or
   the status of a case takes its icon from `utils/sanction_icons.py`**, nowhere else.
 - **No "close enough" icons — MANDATORY.** Before using an icon, ask: *seen alone,

@@ -20,7 +20,9 @@ from core.surveillance import config as core
 from core.surveillance import events
 from modules.logs import LogsModule
 from services.surveillance_service import SurveillanceError, SurveillanceService
-from tests.actions.config_fakes import (ADMIN, BOT, GUILD, MEMBER, ROLE_LOW, FakeMember,
+from utils.emojis import log_emoji
+from tests.actions.config_fakes import (ADMIN, BOT, GUILD, MEMBER, ROLE_HIGH, ROLE_LOW,
+                                        FakeMember,
                                         ctx_for, make_bot)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,7 +147,7 @@ def forbidden():
 
 
 def setup(*, config=None, logs=None, forum_error=None):
-    stored = {"forum_channel_id": FORUM, "ping_role_id": ROLE_LOW, "staff_role_ids": [ROLE_LOW]}
+    stored = {"forum_channel_id": FORUM, "ping_role_ids": [ROLE_LOW], "staff_role_ids": [ROLE_LOW]}
     stored.update(config or {})
     modules = {"surveillance": stored}
     if logs:
@@ -391,9 +393,9 @@ def test_a_paused_surveillance_relays_nothing():
 
 @pytest.mark.parametrize("config,ok", [
     ({}, True),
-    ({"forum_channel_id": None, "ping_role_id": None}, False),
+    ({"forum_channel_id": None, "ping_role_ids": []}, False),
     ({"forum_channel_id": 222222222222222222}, False),
-    ({"ping_role_id": 1234}, False),
+    ({"ping_role_ids": [1234]}, False),
 ])
 def test_config_validation(config, ok):
     async def scenario():
@@ -413,3 +415,19 @@ def test_a_role_nobody_can_be_pinged_with_is_refused():
         valid, _ = await module.validate_config(bot.db.modules["surveillance"])
         assert not valid
     run(scenario())
+
+
+def test_several_roles_are_pinged_at_once():
+    async def scenario():
+        bot, repo, forum = setup(config={"ping_role_ids": [ROLE_LOW, ROLE_HIGH]})
+        await open_(bot, ping=True)
+        logs = service_double()
+        await bot.surveillance.deliver(logs, bot.guild, entry_about("message_delete"), [])
+        assert logs.dispatcher.enqueue.call_args.kwargs["ping"] == (
+            f"<@&{ROLE_LOW}> <@&{ROLE_HIGH}>")
+    run(scenario())
+
+
+def test_every_action_has_a_log_icon():
+    for action in events.ALL_ACTIONS:
+        assert log_emoji(events.ACTION_ICONS[action]), action

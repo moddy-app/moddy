@@ -93,7 +93,7 @@ STORED = {
         "sections": [{"title": "Your sanction", "questions": ["What happened?"]}],
         "reviewer_role_ids": [ROLE_LOW], "ping_role_ids": [], "sanction_types": ["ban"]},
     "surveillance": {
-        "forum_channel_id": GENERAL, "ping_role_id": ROLE_LOW, "staff_role_ids": [ROLE_LOW],
+        "forum_channel_id": GENERAL, "ping_role_ids": [ROLE_LOW], "staff_role_ids": [ROLE_LOW],
         "max_duration_days": 14, "retention_days": 30},
 }
 

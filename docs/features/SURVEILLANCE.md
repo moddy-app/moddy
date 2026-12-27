@@ -6,7 +6,7 @@ Watch one member's activity for a limited time (MDY-198). Module `surveillance`.
 
 | Mode | What happens | Needs |
 |---|---|---|
-| `ping` | The server logs ping a role on each log about the member | Logs module logging at least one of the chosen actions, and a role to ping |
+| `ping` | The server logs ping one or several roles on each log about the member | Logs module logging at least one of the chosen actions, and a role to ping |
 | `forum` | One forum post per member; the log messages about them are written in it, with or without a ping | A surveillance forum |
 
 Without the Logs module, only `forum` is offered. Mode, ping and actions are
@@ -54,12 +54,12 @@ is off).
 | Key | Type | Default |
 |---|---|---|
 | `forum_channel_id` | snowflake \| null | null |
-| `ping_role_id` | snowflake \| null | null |
+| `ping_role_ids` | list (≤ 5) | `[]` |
 | `staff_role_ids` | list (≤ 10) | `[]` |
 | `max_duration_days` | 1..90 | 30 |
 | `retention_days` | 1..90 | 30 |
 
-A config needs a forum or a role. Table: `surveillances` (bot writes, backend reads).
+A config needs a forum or a role to ping. Table: `surveillances` (bot writes, backend reads).
 
 ## Limits
 

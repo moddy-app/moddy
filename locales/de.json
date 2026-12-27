@@ -5904,11 +5904,6 @@
           "description": "Ein Beitrag pro überwachtem Mitglied. Nur für das Team.",
           "placeholder": "Forum wählen"
         },
-        "ping_role": {
-          "title": "Zu erwähnende Rolle",
-          "description": "Nötig für Erwähnungen in den Logs (Logs-Modul), im Forum optional.",
-          "placeholder": "Keine Erwähnung"
-        },
         "staff_roles": {
           "title": "Berechtigte Rollen",
           "description": "Dürfen /surveillance nutzen, zusätzlich zu Mitgliedern mit Server verwalten.",
@@ -5923,7 +5918,12 @@
           "description": "Danach werden Überwachung und Beitrag gelöscht."
         },
         "days": "{days} Tage",
-        "privacy_notice": "Du bist für die erhobenen Daten verantwortlich: Überwache ein Mitglied nur aus einem konkreten, berechtigten Grund."
+        "privacy_notice": "Du bist für die erhobenen Daten verantwortlich: Überwache ein Mitglied nur aus einem konkreten, berechtigten Grund.",
+        "ping_roles": {
+          "title": "Zu erwähnende Rollen",
+          "description": "Nötig für Erwähnungen in den Logs (Logs-Modul), im Forum optional.",
+          "placeholder": "Keine Erwähnung"
+        }
       },
       "errors": {
         "title": "Überwachung",
@@ -5948,7 +5948,7 @@
         "not_watched": "Dieses Mitglied wird nicht überwacht.",
         "already_paused": "Die Überwachung ist bereits pausiert.",
         "not_paused": "Die Überwachung ist nicht pausiert.",
-        "role_not_pingable": "Diese Rolle ist nicht erwähnbar: Mache sie erwähnbar, damit die Erwähnung wirkt.",
+        "role_not_pingable": "{role} ist nicht erwähnbar: Mache sie erwähnbar, damit die Erwähnung wirkt.",
         "hierarchy": "Du kannst weder den Serverinhaber noch ein Mitglied mit gleicher oder höherer Rolle überwachen."
       },
       "setup": {
@@ -5964,10 +5964,10 @@
         "forum_only": "Ein Forum-Beitrag. Für Erwähnungen braucht es eine Rolle und passende Logs.",
         "forum_only_no_logs": "Ein Forum-Beitrag. Die Logs sind nicht eingerichtet, daher der einzige Weg.",
         "actions": "Aktionen",
-        "ping_note": "{role} wird bei den Logs zu diesen Aktionen erwähnt.",
+        "ping_note": "{roles}: werden bei den Logs zu diesen Aktionen erwähnt.",
         "ping": "Erwähnung",
         "ping_no": "Ohne Erwähnung",
-        "ping_yes": "{role} bei jeder Nachricht erwähnen",
+        "ping_yes": "{roles} bei jeder Nachricht erwähnen",
         "start": "Überwachung starten",
         "cancelled": "Überwachung abgebrochen."
       },

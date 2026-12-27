@@ -5904,11 +5904,6 @@
           "description": "Un post par membre surveillé. Réserve-le au staff.",
           "placeholder": "Choisis un forum"
         },
-        "ping_role": {
-          "title": "Rôle à pinguer",
-          "description": "Nécessaire pour le ping sur les logs (module Logs), facultatif en forum.",
-          "placeholder": "Aucun ping"
-        },
         "staff_roles": {
           "title": "Rôles autorisés",
           "description": "Peuvent utiliser /surveillance, en plus des membres ayant Gérer le serveur.",
@@ -5923,12 +5918,17 @@
           "description": "Ensuite la surveillance et son post sont supprimés."
         },
         "days": "{days} jours",
-        "privacy_notice": "Tu es responsable des données personnelles collectées : ne surveille un membre que pour un motif précis et légitime."
+        "privacy_notice": "Tu es responsable des données personnelles collectées : ne surveille un membre que pour un motif précis et légitime.",
+        "ping_roles": {
+          "title": "Rôles à pinguer",
+          "description": "Nécessaires pour le ping sur les logs (module Logs), facultatifs en forum.",
+          "placeholder": "Aucun ping"
+        }
       },
       "errors": {
         "title": "Surveillance",
         "nothing_set": "Choisis un forum ou un rôle à pinguer.",
-        "too_many_roles": "{max} rôles autorisés au maximum.",
+        "too_many_roles": "{max} rôles au maximum.",
         "forum_type": "Choisis un salon forum.",
         "role_not_found": "Ce rôle ne peut pas être pingué.",
         "staff_only": "Réservé aux rôles autorisés de la surveillance, ou à la permission Gérer le serveur.",
@@ -5948,7 +5948,7 @@
         "not_watched": "Ce membre n'est pas surveillé.",
         "already_paused": "La surveillance est déjà en pause.",
         "not_paused": "La surveillance n'est pas en pause.",
-        "role_not_pingable": "Ce rôle n'est pas mentionnable : rends-le mentionnable pour que le ping fonctionne.",
+        "role_not_pingable": "{role} n'est pas mentionnable : rends-le mentionnable pour que le ping fonctionne.",
         "hierarchy": "Tu ne peux pas surveiller le propriétaire du serveur, ni un membre dont le rôle est au niveau du tien ou plus haut."
       },
       "setup": {
@@ -5964,10 +5964,10 @@
         "forum_only": "Un post de forum pour ce membre. Le ping sur les logs demande un rôle à pinguer et des logs qui enregistrent ces actions.",
         "forum_only_no_logs": "Un post de forum pour ce membre. Les logs ne sont pas configurés, c'est donc la seule façon.",
         "actions": "Actions",
-        "ping_note": "{role} est pingué sur les logs du serveur qui enregistrent ces actions.",
+        "ping_note": "{roles} : pingués sur les logs du serveur qui enregistrent ces actions.",
         "ping": "Ping",
         "ping_no": "Sans ping",
-        "ping_yes": "Pinguer {role} à chaque message",
+        "ping_yes": "Pinguer {roles} à chaque message",
         "start": "Démarrer la surveillance",
         "cancelled": "Surveillance annulée."
       },

@@ -16,7 +16,7 @@ from cogs.error_handler import BaseView
 from config import COLORS
 from core.surveillance import config as core
 from core.surveillance import events
-from utils.emojis import DONE, PLAY, UNDONE
+from utils.emojis import DONE, PLAY, UNDONE, log_emoji
 from utils.i18n import i18n, t
 
 logger = logging.getLogger("moddy.surveillance.views")
@@ -102,10 +102,10 @@ async def options_for(bot, guild, row: Dict[str, Any]) -> Dict[str, Any]:
     service = bot.surveillance
     module = await service.module(guild.id)
     settings = module.settings if module else core.default_config()
-    role = guild.get_role(settings["ping_role_id"] or 0)
+    roles = service.ping_roles(guild, settings)
     forum = guild.get_channel(settings["forum_channel_id"] or 0)
     logs = await service.logs_module(guild.id)
-    can_ping_logs = role is not None and service.logs_that_ping(
+    can_ping_logs = bool(roles) and service.logs_that_ping(
         logs, events.actions_for_mode(core.MODE_PING))
     modes = []
     if can_ping_logs:
@@ -114,8 +114,8 @@ async def options_for(bot, guild, row: Dict[str, Any]) -> Dict[str, Any]:
         modes.append(core.MODE_FORUM)
     mode = row["mode"] if row["mode"] in modes else (modes[-1] if modes else core.MODE_FORUM)
     actions = events.clean_actions(row["actions"], mode)
-    return {"modes": modes, "mode": mode, "actions": actions, "role": role,
-            "ping": bool(row["ping"]) and role is not None,
+    return {"modes": modes, "mode": mode, "actions": actions, "roles": roles,
+            "ping": bool(row["ping"]) and bool(roles),
             "logs": logs is not None, "forum": forum}
 
 
@@ -129,7 +129,7 @@ class SetupView(BaseView):
         super().__init__()
         draft = row["id"] if row else 0
         options = options or {"modes": [core.MODE_PING, core.MODE_FORUM], "mode": "forum",
-                              "actions": list(events.ALL_ACTIONS), "role": None,
+                              "actions": list(events.ALL_ACTIONS), "roles": [],
                               "ping": False, "logs": True, "forum": None}
         loc = locale
         mode = options["mode"]
@@ -155,11 +155,11 @@ class SetupView(BaseView):
 
         if mode == core.MODE_PING:
             container.add_item(ui.TextDisplay(
-                f"-# {t(f'{_P}.setup.ping_note', locale=loc, role=_role(options, loc))}"))
-        elif options["role"] is not None:
+                f"-# {t(f'{_P}.setup.ping_note', locale=loc, roles=_roles(options))}"))
+        elif options["roles"]:
             container.add_item(ui.TextDisplay(f"**{t(f'{_P}.setup.ping', locale=loc)}**"))
             container.add_item(ui.ActionRow(
-                SetupPing(draft, options["ping"], options["role"].name, loc)))
+                SetupPing(draft, options["ping"], ", ".join(r.name for r in options["roles"]), loc)))
 
         self.add_item(container)
         self.add_item(ui.ActionRow(SetupStart(draft, loc), SetupCancel(draft, loc)))
@@ -169,9 +169,8 @@ class SetupView(BaseView):
         bot.add_dynamic_items(SetupMode, SetupActions, SetupPing, SetupStart, SetupCancel)
 
 
-def _role(options, locale) -> str:
-    role = options["role"]
-    return role.mention if role else "@"
+def _roles(options) -> str:
+    return " ".join(r.mention for r in options["roles"]) or "@"
 
 
 async def _draft(interaction: discord.Interaction, draft_id: int) -> Optional[Dict[str, Any]]:
@@ -234,6 +233,7 @@ class SetupActions(ui.DynamicItem[ui.Select],
             min_values=1, max_values=len(available),
             options=[discord.SelectOption(
                 value=a, label=t(f"{_P}.actions.{a}", locale=locale)[:100],
+                emoji=discord.PartialEmoji.from_str(log_emoji(events.ACTION_ICONS[a])),
                 default=a in chosen) for a in available]))
 
     @classmethod
@@ -248,7 +248,7 @@ class SetupActions(ui.DynamicItem[ui.Select],
 
 
 class SetupPing(ui.DynamicItem[ui.Select], template=r"moddy:surveillance:ping:(?P<id>\d+)"):
-    def __init__(self, draft_id: int, ping: bool = False, role: str = "",
+    def __init__(self, draft_id: int, ping: bool = False, roles: str = "",
                  locale: str = "en-US"):
         self.draft_id = draft_id
         super().__init__(ui.Select(
@@ -259,7 +259,7 @@ class SetupPing(ui.DynamicItem[ui.Select], template=r"moddy:surveillance:ping:(?
                     default=not ping),
                 discord.SelectOption(
                     value="yes",
-                    label=t(f"{_P}.setup.ping_yes", locale=locale, role=role)[:100],
+                    label=t(f"{_P}.setup.ping_yes", locale=locale, roles=roles)[:100],
                     default=ping),
             ]))
 

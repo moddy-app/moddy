@@ -6,6 +6,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 MAX_STAFF_ROLES = 10
+MAX_PING_ROLES = 5
 
 DEFAULT_MAX_DAYS = 30
 MAX_DAYS = 90
@@ -35,24 +36,28 @@ def _days(value: Any, default: int, maximum: int) -> int:
 def default_config() -> Dict[str, Any]:
     return {
         "forum_channel_id": None,
-        "ping_role_id": None,
+        "ping_role_ids": [],
         "staff_role_ids": [],
         "max_duration_days": DEFAULT_MAX_DAYS,
         "retention_days": DEFAULT_RETENTION_DAYS,
     }
 
 
+def _ids(values: Any, maximum: int) -> List[int]:
+    found: List[int] = []
+    for value in values if isinstance(values, (list, tuple)) else []:
+        number = _id(value)
+        if number and number not in found:
+            found.append(number)
+    return found[:maximum]
+
+
 def normalize(raw: Any) -> Dict[str, Any]:
     raw = raw if isinstance(raw, dict) else {}
-    roles: List[int] = []
-    for value in raw.get("staff_role_ids") or []:
-        role = _id(value)
-        if role and role not in roles:
-            roles.append(role)
     return {
         "forum_channel_id": _id(raw.get("forum_channel_id")),
-        "ping_role_id": _id(raw.get("ping_role_id")),
-        "staff_role_ids": roles[:MAX_STAFF_ROLES],
+        "ping_role_ids": _ids(raw.get("ping_role_ids"), MAX_PING_ROLES),
+        "staff_role_ids": _ids(raw.get("staff_role_ids"), MAX_STAFF_ROLES),
         "max_duration_days": _days(raw.get("max_duration_days"), DEFAULT_MAX_DAYS, MAX_DAYS),
         "retention_days": _days(raw.get("retention_days"), DEFAULT_RETENTION_DAYS,
                                 MAX_RETENTION_DAYS),

@@ -39,6 +39,21 @@ OTHER = "other"
 
 ALL_ACTIONS: Tuple[str, ...] = tuple(ACTIONS) + (OTHER,)
 
+#: Server-log icon of each action (``utils.emojis.log_emoji`` names).
+ACTION_ICONS = {
+    "messages_sent": "messages_icon",
+    "messages_edited": "Edit",
+    "messages_deleted": "messageremove",
+    "reactions": "Emojis_icon",
+    "voice": "voice_icon",
+    "roles": "roleicon_icon",
+    "profile": "updatemember",
+    "arrivals": "members_icon",
+    "sanctions": "mod_icon",
+    "commands": "slash",
+    OTHER: "moreoptions",
+}
+
 #: Actions the server logs cannot tell: unavailable when pinging in the logs.
 FORUM_ONLY = frozenset({"messages_sent", "reactions"})
 

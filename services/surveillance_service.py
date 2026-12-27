@@ -132,6 +132,11 @@ class SurveillanceService:
                 rows.append(row)
         return rows
 
+    @staticmethod
+    def ping_roles(guild, settings) -> List[Any]:
+        """The configured roles that still exist."""
+        return [role for role in map(guild.get_role, settings["ping_role_ids"]) if role]
+
     async def deliver(self, service, guild: discord.Guild, entry, destinations) -> Optional[str]:
         """Relay an entry to the forum posts it concerns, and return the ping
         to put on the server log (ping mode), ``None`` for no ping.
@@ -148,9 +153,7 @@ class SurveillanceService:
         module = await self.module(guild.id)
         if module is None:
             return None
-        role_id = module.settings["ping_role_id"]
-        role = guild.get_role(role_id) if role_id else None
-        mention = role.mention if role else None
+        mention = " ".join(r.mention for r in self.ping_roles(guild, module.settings)) or None
 
         ping = None
         for row in rows:
@@ -302,8 +305,7 @@ class SurveillanceService:
         actions = events.clean_actions(actions, mode)
         if not actions:
             raise SurveillanceError("no_action")
-        role = guild.get_role(settings["ping_role_id"] or 0)
-        if (mode == core.MODE_PING or ping) and role is None:
+        if (mode == core.MODE_PING or ping) and not self.ping_roles(guild, settings):
             raise SurveillanceError("no_ping_role")
         forum = None
         if mode == core.MODE_PING:

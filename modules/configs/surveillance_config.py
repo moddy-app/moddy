@@ -1,5 +1,5 @@
 """
-Configuration UI for the Surveillance module: the forum, the role that is
+Configuration UI for the Surveillance module: the forum, the roles that are
 pinged, who may use /surveillance, and the durations.
 """
 
@@ -32,7 +32,7 @@ _CID_SAVE = f"{_CID}:save"
 _CID_CANCEL = f"{_CID}:cancel"
 _P = "modules.surveillance.config"
 #: Settings that make a configuration exist.
-_KEYS = ("forum_channel_id", "ping_role_id")
+_KEYS = ("forum_channel_id", "ping_role_ids")
 _DAY_CHOICES = (7, 14, 30, 60, 90)
 
 
@@ -58,7 +58,7 @@ class SurveillanceConfigView(BaseView):
         self.locale = locale
 
         default_config = core.default_config()
-        if current_config and any(current_config.get(k) is not None for k in _KEYS):
+        if current_config and any(current_config.get(k) for k in _KEYS):
             self.current_config = {**default_config, **current_config}
             self.has_existing_config = True
         else:
@@ -101,13 +101,14 @@ class SurveillanceConfigView(BaseView):
         forum.callback = self.on_forum
         self._section(container, "forum", forum)
 
-        ping = ui.RoleSelect(min_values=0, max_values=1,
-                             placeholder=t(f"{_P}.ping_role.placeholder", locale=loc),
-                             custom_id=f"{_CID}:ping_role")
-        if self.working_config.get("ping_role_id"):
-            ping.default_values = [discord.Object(id=int(self.working_config["ping_role_id"]))]
-        ping.callback = self.on_ping_role
-        self._section(container, "ping_role", ping)
+        ping = ui.RoleSelect(min_values=0, max_values=core.MAX_PING_ROLES,
+                             placeholder=t(f"{_P}.ping_roles.placeholder", locale=loc),
+                             custom_id=f"{_CID}:ping_roles")
+        pinged = self.working_config.get("ping_role_ids") or []
+        if pinged:
+            ping.default_values = [discord.Object(id=int(r)) for r in pinged]
+        ping.callback = self.on_ping_roles
+        self._section(container, "ping_roles", ping)
 
         staff = ui.RoleSelect(min_values=0, max_values=core.MAX_STAFF_ROLES,
                               placeholder=t(f"{_P}.staff_roles.placeholder", locale=loc),
@@ -188,7 +189,7 @@ class SurveillanceConfigView(BaseView):
         bot = interaction.client
         config = _default_config(bot, interaction.guild_id)
         saved = await bot.module_manager.get_module_config(interaction.guild_id, MODULE_ID)
-        if saved and any(saved.get(k) is not None for k in _KEYS):
+        if saved and any(saved.get(k) for k in _KEYS):
             config.update(saved)
         return config
 
@@ -224,11 +225,12 @@ class SurveillanceConfigView(BaseView):
         values = interaction.data.get("values") or []
         await self._update(interaction, "forum_channel_id", int(values[0]) if values else None)
 
-    async def on_ping_role(self, interaction: discord.Interaction):
+    async def on_ping_roles(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
             return
         values = interaction.data.get("values") or []
-        await self._update(interaction, "ping_role_id", int(values[0]) if values else None)
+        await self._update(interaction, "ping_role_ids",
+                           [int(v) for v in values][:core.MAX_PING_ROLES])
 
     async def on_staff_roles(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):

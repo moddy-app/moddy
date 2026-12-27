@@ -5904,11 +5904,6 @@
           "description": "Uma publicação por membro vigiado. Reserve-o para a equipe.",
           "placeholder": "Escolha um fórum"
         },
-        "ping_role": {
-          "title": "Cargo a mencionar",
-          "description": "Necessário para mencionar nos logs (módulo Logs), opcional no fórum.",
-          "placeholder": "Sem menção"
-        },
         "staff_roles": {
           "title": "Cargos autorizados",
           "description": "Podem usar /surveillance, além de quem gerencia o servidor.",
@@ -5923,12 +5918,17 @@
           "description": "Depois a vigilância e a publicação são excluídas."
         },
         "days": "{days} dias",
-        "privacy_notice": "Você é responsável pelos dados pessoais coletados: só vigie um membro por um motivo específico e legítimo."
+        "privacy_notice": "Você é responsável pelos dados pessoais coletados: só vigie um membro por um motivo específico e legítimo.",
+        "ping_roles": {
+          "title": "Cargos a mencionar",
+          "description": "Necessários para mencionar nos logs (módulo Logs), opcionais no fórum.",
+          "placeholder": "Sem menção"
+        }
       },
       "errors": {
         "title": "Vigilância",
         "nothing_set": "Escolha um fórum ou um cargo a mencionar.",
-        "too_many_roles": "No máximo {max} cargos autorizados.",
+        "too_many_roles": "No máximo {max} cargos.",
         "forum_type": "Escolha um canal de fórum.",
         "role_not_found": "Este cargo não pode ser mencionado.",
         "staff_only": "Reservado aos cargos autorizados ou a Gerenciar servidor.",
@@ -5948,7 +5948,7 @@
         "not_watched": "Este membro não está sendo vigiado.",
         "already_paused": "A vigilância já está pausada.",
         "not_paused": "A vigilância não está pausada.",
-        "role_not_pingable": "Este cargo não é mencionável: torne-o mencionável para a menção funcionar.",
+        "role_not_pingable": "{role} não é mencionável: torne-o mencionável para a menção funcionar.",
         "hierarchy": "Você não pode vigiar o dono do servidor nem um membro com cargo igual ou superior ao seu."
       },
       "setup": {
@@ -5964,10 +5964,10 @@
         "forum_only": "Uma publicação de fórum. A menção nos logs exige um cargo e logs que registrem essas ações.",
         "forum_only_no_logs": "Uma publicação de fórum. Os logs não estão configurados, é a única forma.",
         "actions": "Ações",
-        "ping_note": "{role} é mencionado nos logs que registram essas ações.",
+        "ping_note": "{roles}: mencionados nos logs que registram essas ações.",
         "ping": "Menção",
         "ping_no": "Sem menção",
-        "ping_yes": "Mencionar {role} em cada mensagem",
+        "ping_yes": "Mencionar {roles} em cada mensagem",
         "start": "Iniciar vigilância",
         "cancelled": "Vigilância cancelada."
       },
