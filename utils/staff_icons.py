@@ -38,6 +38,7 @@ STATUS: Dict[str, str] = {
 #: White, with a ``_dark`` twin for the light theme.
 WHITE: Dict[str, str] = {
     "team_tools": emojis.GROUPS,
+    "team_conditions": emojis.CHECK,
     "question_choice": emojis.CHECK,
     "question_yes_no": emojis.TOGGLE_ON,
     "question_date": emojis.TIME,
@@ -62,7 +63,7 @@ _NAMES = {
     "confirm": "team_accepted",
     # positions
     "open": "team_open", "closed": "team_closed", "draft": "team_draft",
-    "tools": "team_tools",
+    "tools": "team_tools", "conditions": "team_conditions",
 }
 
 

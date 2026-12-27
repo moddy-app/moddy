@@ -5995,7 +5995,8 @@
         "questions": "{count} perguntas",
         "questions_one": "{count} pergunta",
         "requirements": "{count} condições",
-        "requirements_one": "{count} condição"
+        "requirements_one": "{count} condição",
+        "to_confirm": "Para confirmar no formulário"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -6028,7 +6029,6 @@
         "dashboard": "Ver no painel",
         "undelivered": "O candidato não recebeu a mensagem direta.",
         "thread_name": "{name} · {position}",
-        "step": "Etapa {index} de {total}",
         "by": "por {user} {date}"
       },
       "dm": {
@@ -6043,7 +6043,8 @@
         "no": "Não",
         "format_date": "%d/%m/%Y",
         "format_time": "%H:%M",
-        "format_datetime": "%d/%m/%Y %H:%M"
+        "format_datetime": "%d/%m/%Y %H:%M",
+        "none": "Sem resposta"
       },
       "decision_modal": {
         "accept_title": "Aceitar a candidatura",
@@ -6335,7 +6336,6 @@
         "altguard": "Conta verificada pelo AltGuard",
         "cooldown": "Sem recusas para esta vaga há {time}",
         "current": "atualmente {value}",
-        "to_confirm": "Marcar no formulário",
         "confirmed": "Confirmado pelo candidato",
         "not_confirmed": "Não marcado",
         "unknown": "Não verificado",

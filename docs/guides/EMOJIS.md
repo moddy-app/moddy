@@ -554,5 +554,5 @@ Uploaded by Moddy.
 
 Uploaded by Moddy from `assets/emojis/team`. Coloured round statuses with sharp glyphs
 (`team_promoted`, `team_demoted`, `team_added`, `team_pending`…), and white Material Symbols only
-where Moddy had none: `construction`, `checklist`, `toggle_on`, `calendar_month`, `linear_scale`.
+where Moddy had none: `construction`, `rule`, `checklist`, `toggle_on`, `calendar_month`, `linear_scale`.
 Text, number and link questions reuse `TEXT`, `NUMBERS` and `LINK`.

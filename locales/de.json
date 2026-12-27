@@ -5995,7 +5995,8 @@
         "questions": "{count} Fragen",
         "questions_one": "{count} Frage",
         "requirements": "{count} Bedingungen",
-        "requirements_one": "{count} Bedingung"
+        "requirements_one": "{count} Bedingung",
+        "to_confirm": "Im Formular zu bestätigen"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -6028,7 +6029,6 @@
         "dashboard": "Im Dashboard öffnen",
         "undelivered": "Die Direktnachricht kam beim Bewerber nicht an.",
         "thread_name": "{name} · {position}",
-        "step": "Schritt {index} von {total}",
         "by": "von {user} {date}"
       },
       "dm": {
@@ -6043,7 +6043,8 @@
         "no": "Nein",
         "format_date": "%d.%m.%Y",
         "format_time": "%H:%M",
-        "format_datetime": "%d.%m.%Y %H:%M"
+        "format_datetime": "%d.%m.%Y %H:%M",
+        "none": "Keine Antwort"
       },
       "decision_modal": {
         "accept_title": "Bewerbung annehmen",
@@ -6335,7 +6336,6 @@
         "altguard": "Von AltGuard verifiziertes Konto",
         "cooldown": "Keine Ablehnung für diese Stelle seit {time}",
         "current": "aktuell {value}",
-        "to_confirm": "Im Formular anzukreuzen",
         "confirmed": "Vom Bewerber bestätigt",
         "not_confirmed": "Nicht angekreuzt",
         "unknown": "Nicht geprüft",

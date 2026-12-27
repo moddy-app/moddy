@@ -1396,7 +1396,7 @@ def _conditions_screen(config, *, stored, locale, manage_guild, target, ctx) -> 
     off = ctx.get("unavailable") or {}
     container = _part(stored, locale, position, "conditions")
     container.add_item(ui.TextDisplay(
-        f"### {t(f'{_P}.parts.conditions', locale=locale)}\n"
+        f"### {staff_icon('conditions')} {t(f'{_P}.parts.conditions', locale=locale)}\n"
         f"{t(f'{_P}.conditions_intro', locale=locale)}"))
     container.add_item(_separator())
     # Two kinds, never mixed: what Moddy checks alone, what the candidate ticks.
@@ -1594,9 +1594,10 @@ def _section_screen(config, *, stored, locale, manage_guild, target, ctx) -> ui.
     container.add_item(ui.TextDisplay(head))
     container.add_item(_separator())
     if questions:
-        container.add_item(ui.TextDisplay("\n".join(
-            f"{_question_line(i + 1, q, locale)}\n-# {_type_text(q, locale)}"
-            for i, q in enumerate(questions))))
+        # One text per question: Discord spaces them, each keeps its own type.
+        for i, q in enumerate(questions):
+            container.add_item(ui.TextDisplay(
+                f"{_question_line(i + 1, q, locale)}\n-# {_type_text(q, locale)}"))
         container.add_item(ui.ActionRow(CfgSelect(
             "pick_question", here,
             placeholder=t(f"{_P}.section.placeholder", locale=locale),

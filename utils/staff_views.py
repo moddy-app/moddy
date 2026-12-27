@@ -159,7 +159,8 @@ def announcement_card(event: Dict[str, Any], locale: str,
                  icon=staff_icon(kind), colour=EVENT_COLOURS[kind], thumbnail=avatar_url)
 
 
-def log_card(event: Dict[str, Any], locale: str) -> ui.LayoutView:
+def log_card(event: Dict[str, Any], locale: str,
+             avatar_url: Optional[str] = None) -> ui.LayoutView:
     kind = event["kind"]
     lines = _event_lines(event, locale)
     if event.get("actor_id"):
@@ -167,7 +168,7 @@ def log_card(event: Dict[str, Any], locale: str) -> ui.LayoutView:
     if event.get("reason"):
         lines.append(_words("reason", event["reason"], locale))
     return _card(_t(f"log.{kind}", locale), "\n".join(lines), icon=staff_icon(kind),
-                 colour=EVENT_COLOURS[kind])
+                 colour=EVENT_COLOURS[kind], thumbnail=avatar_url)
 
 
 _ABSENCE_COLOURS = {
@@ -186,7 +187,8 @@ def absence_status(status: str, locale: str) -> str:
 
 
 def absence_card(row: Dict[str, Any], locale: str,
-                 manager_role_ids: Sequence[int] = ()) -> ui.LayoutView:
+                 manager_role_ids: Sequence[int] = (),
+                 avatar_url: Optional[str] = None) -> ui.LayoutView:
     """The request in the absence channel, redrawn at each step."""
     status = row["status"]
     lines = [field("staff", f"<@{row['user_id']}>", locale),
@@ -203,7 +205,7 @@ def absence_card(row: Dict[str, Any], locale: str,
         rows.append(ui.ActionRow(AbsenceDecision("yes", str(row["id"]), locale=locale),
                                  AbsenceDecision("no", str(row["id"]), locale=locale)))
     return _card(_t("absence.card_title", locale), "\n".join(lines), icon=EVENT_BUSY,
-                 colour=_ABSENCE_COLOURS[status], rows=rows,
+                 colour=_ABSENCE_COLOURS[status], rows=rows, thumbnail=avatar_url,
                  above=" ".join(f"<@&{r}>" for r in manager_role_ids))
 
 

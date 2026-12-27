@@ -211,11 +211,9 @@ def condition_line(entry: Dict[str, Any], locale: str, *, candidate: bool) -> st
     text = condition_text(entry, locale)
     note = ""
     if entry["type"] == "custom":
-        key = {"confirm": "to_confirm" if candidate else "confirmed",
-               "unmet": "not_confirmed"}.get(status)
+        key = {"confirm": "confirmed", "unmet": "not_confirmed"}.get(status)
         note = f" · {t(f'{_P}.conditions.{key}', locale=locale)}" if key else ""
-        icon = {"confirm": "" if candidate else staff_icon("met"),
-                "unmet": staff_icon("unmet")}.get(status, "")
+        icon = {"confirm": staff_icon("met"), "unmet": staff_icon("unmet")}.get(status, "")
     else:
         note = _current(entry, locale, candidate=candidate)
         if status == "unknown":
@@ -228,10 +226,18 @@ def condition_line(entry: Dict[str, Any], locale: str, *, candidate: bool) -> st
 
 
 def _conditions_block(entries: Sequence[Dict[str, Any]], locale: str, *,
-                      candidate: bool) -> str:
-    title = f"**{t(f'{_P}.panel.conditions', locale=locale)}**"
-    return "\n".join([title] + [condition_line(e, locale, candidate=candidate)
-                                for e in entries])
+                      candidate: bool) -> List[ui.TextDisplay]:
+    """What Moddy checked, then what the candidate still has to tick (they have
+    not seen the form yet: it cannot carry a status)."""
+    later = [e for e in entries if candidate and e["type"] == "custom"]
+    parts = []
+    checked = [condition_line(e, locale, candidate=candidate) for e in entries if e not in later]
+    if checked:
+        parts.append([f"**{t(f'{_P}.panel.conditions', locale=locale)}**", *checked])
+    if later:
+        parts.append([f"**{t(f'{_P}.panel.to_confirm', locale=locale)}**",
+                      *(f"- {condition_text(e, locale)}" for e in later)])
+    return [ui.TextDisplay("\n".join(part)) for part in parts]
 
 
 # --------------------------------------------------------------------------- #
@@ -317,7 +323,7 @@ def apply_card(position: Dict[str, Any], url: str, *, locale: str,
     items: List[ui.Item] = [
         ui.Section(head, accessory=ui.Thumbnail(icon_url)) if icon_url else head]
     if report:
-        items.append(ui.TextDisplay(_conditions_block(report, locale, candidate=True)))
+        items += _conditions_block(report, locale, candidate=True)
     blocked = any(e["strict"] and e["status"] == "unmet" for e in report)
     items.append(ui.TextDisplay(
         "-# " + t(f"{_P}.panel.{'blocked' if blocked else 'link_hint'}", locale=locale)))
@@ -425,7 +431,8 @@ def _answer_blocks(section: Dict[str, Any], locale: str) -> List[str]:
     for index, question in enumerate(section.get("questions") or []):
         answer = answer_text(question, answers[index] if index < len(answers) else "", locale)
         label = " ".join(str(question.get("label") or "").split())
-        value = _truncate(_plain(answer), MESSAGE_BUDGET - 300) if answer else "—"
+        value = (_quote(_truncate(_plain(answer), MESSAGE_BUDGET - 400)) if answer
+                 else f"-# {t(f'{_P}.answers.none', locale=locale)}")
         blocks.append(f"**{_name(label)}**\n{value}")
     return blocks
 
@@ -468,7 +475,7 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
     user_id = int(application["user_id"])
     status = application.get("status") or "pending"
 
-    who = [f"### {member_name(member, user_id)}",
+    who = [f"### {PERSON_ADD} {member_name(member, user_id)}",
            _field("member", f"<@{user_id}> (`{user_id}`)", locale),
            _field("position", _name(position_of(application).get("name") or "—"), locale)]
     received = _date(application.get("submitted_at"), "R")
@@ -481,8 +488,7 @@ def build_post(application: Dict[str, Any], *, locale: str, dashboard_url: str,
         ui.Section(head, accessory=ui.Thumbnail(avatar)) if avatar else head]
     entries = form.get("requirements") or []
     if entries:
-        items += [_separator(),
-                  ui.TextDisplay(_conditions_block(entries, locale, candidate=False))]
+        items += [_separator(), *_conditions_block(entries, locale, candidate=False)]
 
     view = ui.LayoutView(timeout=None)
     if mention_role_ids:
@@ -511,32 +517,27 @@ def answer_views(application: Dict[str, Any], *, locale: str) -> List[ui.LayoutV
         items, size = [], 0
 
     sections = sections_of(application)
-    for number, section in enumerate(sections, start=1):
+    for section in sections:
         head = [f"### {_name(section.get('title') or '')}"]
-        if len(sections) > 1:
-            step = t(f"{_P}.card.step", locale=locale, index=number, total=len(sections))
-            head.append(f"-# {step}")
         if section.get("description"):
             head.append(discord.utils.escape_mentions(
                 " ".join(section["description"].split())))
         heading = "\n".join(head)
+        # One text per question: Discord spaces them, the answer stays under its own.
         blocks = _answer_blocks(section, locale) or ["—"]
         whole = len(heading) + sum(len(b) + 2 for b in blocks)
-        if items and (size + whole > MESSAGE_BUDGET or len(items) + 3 > MESSAGE_ITEMS):
+        if items and (size + whole > MESSAGE_BUDGET
+                      or len(items) + len(blocks) + 2 > MESSAGE_ITEMS):
             flush()
         if items:
             items.append(_separator())
-        body = ""
         items.append(ui.TextDisplay(heading))
         size += len(heading)
         for block in blocks:
-            if size + len(block) > MESSAGE_BUDGET and body:
-                items.append(ui.TextDisplay(body))
+            if size + len(block) > MESSAGE_BUDGET or len(items) >= MESSAGE_ITEMS:
                 flush()
-                body = ""
-            body = f"{body}\n\n{block}" if body else block
+            items.append(ui.TextDisplay(block))
             size += len(block) + 2
-        items.append(ui.TextDisplay(body))
     flush()
 
     views = []

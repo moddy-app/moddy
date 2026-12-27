@@ -5995,7 +5995,8 @@
         "questions": "{count} preguntas",
         "questions_one": "{count} pregunta",
         "requirements": "{count} condiciones",
-        "requirements_one": "{count} condición"
+        "requirements_one": "{count} condición",
+        "to_confirm": "Para confirmar en el formulario"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -6028,7 +6029,6 @@
         "dashboard": "Ver en el panel",
         "undelivered": "El candidato no recibió el mensaje privado.",
         "thread_name": "{name} · {position}",
-        "step": "Paso {index} de {total}",
         "by": "por {user} {date}"
       },
       "dm": {
@@ -6043,7 +6043,8 @@
         "no": "No",
         "format_date": "%d/%m/%Y",
         "format_time": "%H:%M",
-        "format_datetime": "%d/%m/%Y %H:%M"
+        "format_datetime": "%d/%m/%Y %H:%M",
+        "none": "Sin respuesta"
       },
       "decision_modal": {
         "accept_title": "Aceptar la candidatura",
@@ -6335,7 +6336,6 @@
         "altguard": "Cuenta verificada por AltGuard",
         "cooldown": "Sin rechazos para este puesto en {time}",
         "current": "actualmente {value}",
-        "to_confirm": "Se marca en el formulario",
         "confirmed": "Confirmado por el candidato",
         "not_confirmed": "Sin marcar",
         "unknown": "Sin verificar",

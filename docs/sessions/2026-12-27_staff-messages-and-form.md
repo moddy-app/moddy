@@ -6,3 +6,9 @@
 - Recruitment: seven question types with settings, custom conditions apart, form link on the dashboard.
 
 Not tested on a real Discord server. Deploy: bot, backend, dashboard, website.
+
+## Second design pass
+
+- Answers of an application: one text per question, the answer quoted under it, "No answer" when blank.
+- Apply card: what Moddy checked and what is left to confirm are two blocks.
+- The person's picture on rank logs and absence cards. New white icon `team_conditions` (Material `rule`).

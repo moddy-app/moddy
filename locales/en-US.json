@@ -5995,7 +5995,8 @@
         "questions": "{count} questions",
         "questions_one": "{count} question",
         "requirements": "{count} conditions",
-        "requirements_one": "{count} condition"
+        "requirements_one": "{count} condition",
+        "to_confirm": "To confirm on the form"
       },
       "card": {
         "field": "> **{label}:** {value}",
@@ -6028,7 +6029,6 @@
         "dashboard": "Open on the dashboard",
         "undelivered": "The candidate did not receive the direct message.",
         "thread_name": "{name} · {position}",
-        "step": "Step {index} of {total}",
         "by": "by {user} {date}"
       },
       "dm": {
@@ -6043,7 +6043,8 @@
         "no": "No",
         "format_date": "%Y-%m-%d",
         "format_time": "%H:%M",
-        "format_datetime": "%Y-%m-%d %H:%M"
+        "format_datetime": "%Y-%m-%d %H:%M",
+        "none": "No answer"
       },
       "decision_modal": {
         "accept_title": "Accept the application",
@@ -6335,7 +6336,6 @@
         "altguard": "Account verified by AltGuard",
         "cooldown": "No refusal for this position in the last {time}",
         "current": "currently {value}",
-        "to_confirm": "To tick on the form",
         "confirmed": "Confirmed by the applicant",
         "not_confirmed": "Not ticked",
         "unknown": "Not verified",

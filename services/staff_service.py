@@ -72,6 +72,12 @@ def absence_json(row: Dict[str, Any]) -> Dict[str, Any]:
     return result
 
 
+def _avatar(guild, row) -> Optional[str]:
+    """The absent person's picture; none when they left or are not in cache."""
+    member = guild.get_member(row["user_id"])
+    return member.display_avatar.url if member else None
+
+
 class StaffService:
     def __init__(self, bot):
         self.bot = bot
@@ -261,7 +267,8 @@ class StaffService:
                 event, locale, avatar_url=target.display_avatar.url),
                           discord.AllowedMentions(users=[target], roles=False, everyone=False)))
         if ranks["log_channel_id"]:
-            sends.append((ranks["log_channel_id"], log_card(event, locale),
+            sends.append((ranks["log_channel_id"], log_card(
+                event, locale, avatar_url=target.display_avatar.url),
                           discord.AllowedMentions.none()))
         for channel_id, view, mentions in sends:
             channel = guild.get_channel(channel_id)
@@ -405,7 +412,8 @@ class StaffService:
             managers = self._manager_role_ids(config, roles) if absences["notify_managers"] else []
             try:
                 message = await channel.send(
-                    view=absence_card(row, await guild_locale(self.bot, guild), managers),
+                    view=absence_card(row, await guild_locale(self.bot, guild), managers,
+                                      _avatar(guild, row)),
                     allowed_mentions=discord.AllowedMentions(
                         roles=[discord.Object(id=r) for r in managers], users=False,
                         everyone=False))
@@ -521,7 +529,8 @@ class StaffService:
             return
         try:
             await channel.get_partial_message(row["message_id"]).edit(
-                view=absence_card(row, await guild_locale(self.bot, guild)),
+                view=absence_card(row, await guild_locale(self.bot, guild),
+                                  avatar_url=_avatar(guild, row)),
                 allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException as exc:
             logger.info("Absence card not redrawn in %s: %s", guild.id, exc)
