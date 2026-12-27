@@ -7100,7 +7100,8 @@
           "slug_taken": "O endereço {address} já está em uso.",
           "link_invalid": "Links recusados (é esperado um endereço https://): {lines}.",
           "too_many_links": "Só os primeiros {max} links são mantidos."
-        }
+        },
+        "configure": "Configurar minha página"
       },
       "server_notfound_title": "Servidor Não Encontrado",
       "server_notfound": "O Moddy não está em um servidor com o id {id}.",
@@ -8293,6 +8294,13 @@
       "banner_manage": "Gerenciar banners",
       "redirect_manage": "Gerenciar redirecionamentos",
       "bump_prospect": "Contatar servidores que fazem bumps"
+    },
+    "welcome": {
+      "title": "Boas-vindas à Moddy Team",
+      "intro": "Agora você faz parte da equipe do Moddy. Que bom ter você aqui!",
+      "roles": "Seus cargos",
+      "tools": "Escreva `{bot} t.help` para ver tudo o que você pode fazer.",
+      "page": "Você também tem sua página em moddy.app/team: apresente-se e adicione seus links."
     }
   },
   "transcription": {

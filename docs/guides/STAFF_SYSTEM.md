@@ -36,6 +36,12 @@ form. A typed action skips the button's confirmation: only those that ask one
 themselves (`m.unrank`, `mod.interserver_delete`) still do.
 `t.help` lists them by role. To add one, add its line to `TYPED`.
 
+## Welcome message
+
+Someone entering the team (`m.rank` or the member panel, not a role change) gets
+a DM from the Moddy Team (`utils/staff_welcome.py`): their roles, `t.help`, and a
+button opening their page on moddy.app/team.
+
 ## Roles
 
 | Role | Who has it | What it opens |

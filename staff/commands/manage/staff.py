@@ -20,6 +20,8 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
+from utils.background import spawn
+from utils.staff_welcome import welcome_staff_member
 from services.staff_events import (
     notify_staff_change, EVENT_RANKED, EVENT_UNRANKED, EVENT_UPDATED,
 )
@@ -291,6 +293,9 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
                         self.target_id, role.value, default_permissions(role.value), self.modifier_id)
             await notify_staff_change(
                 bot, self.target_id, event=EVENT_UPDATED if before else EVENT_RANKED, roles=values)
+            if not before:
+                spawn(welcome_staff_member(bot, self.target_id, values, self.modifier_id),
+                      name="staff-welcome")
         logger.info("Staff %s set the roles of %s to %s", self.modifier_id, self.target_id,
                     sorted(role.value for role in wanted))
         # A role just given opens on its permissions.

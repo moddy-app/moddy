@@ -614,3 +614,23 @@ def test_every_card_button_has_an_icon():
             assert section.emoji, (name, section.key)
         for action in card.every_action():
             assert action.emoji, (name, action.key)
+
+
+async def test_joining_the_team_sends_the_welcome_dm():
+    from utils.staff_welcome import welcome_staff_member
+    send_dm = AsyncMock()
+    bot = SimpleNamespace(user=SimpleNamespace(display_name="Moddy"),
+                          get_user=lambda uid: SimpleNamespace(id=uid),
+                          notifications=SimpleNamespace(send_dm=send_dm))
+    await welcome_staff_member(bot, TARGET, ["Support"], STAFFER)
+    kwargs = send_dm.await_args.kwargs
+    assert "`@Moddy t.help`" in _texts(kwargs["view"])
+    assert f"moddy:staffpage:open:{TARGET}" in _ids(kwargs["view"].children)
+    assert kwargs["source"].service_id == "moddy_team"
+
+
+async def test_a_closed_dm_does_not_undo_the_rank():
+    from utils.staff_welcome import welcome_staff_member
+    bot = SimpleNamespace(user=None, get_user=lambda uid: SimpleNamespace(id=uid),
+                          notifications=SimpleNamespace(send_dm=AsyncMock(side_effect=RuntimeError)))
+    await welcome_staff_member(bot, TARGET, ["Support"], STAFFER)

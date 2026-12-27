@@ -165,7 +165,7 @@ def _dynamic_item_cases():
     )
     from utils.staff_flex import FlexSendButton
     from staff.commands.team.team_role import FinishWindowButton
-    from staff.commands.team.page import StaffPageButton
+    from staff.commands.team.page import StaffPageButton, StaffPageOpenButton
     from modules.configs.levels_config import (
         LevelsConfigButton, LevelsConfigChannels, LevelsConfigRoles, LevelsConfigSelect,
     )
@@ -286,6 +286,7 @@ def _dynamic_item_cases():
         (LeaderboardButton, ("next", "levels", _SNOWFLAKE, 2)),
         (NavButton, ("home",)),
         (StaffPageButton, (_SNOWFLAKE, _SNOWFLAKE)),
+        (StaffPageOpenButton, (_SNOWFLAKE,)),
         (BackupButton, ("use", f"b.{_U}")),
         (OptionsButton, (f"b.{_U}", 127, 3, True)),
         (RetryButton, (f"b.{_U}", 127, True)),

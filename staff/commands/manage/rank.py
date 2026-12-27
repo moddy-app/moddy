@@ -14,6 +14,7 @@ from utils.staff_role_permissions import (
 )
 from staff.commands.manage.staff import ASSIGNABLE_ROLES, build_panel
 from services.staff_events import notify_staff_change, EVENT_RANKED, EVENT_UPDATED
+from utils.staff_welcome import welcome_staff_member
 
 logger = logging.getLogger("moddy.staff.manage.rank")
 
@@ -94,6 +95,8 @@ class RankCommand(StaffCommand):
             event=EVENT_UPDATED if is_staff else EVENT_RANKED,
             roles=role_values,
         )
+        if not is_staff:
+            await welcome_staff_member(bot, uid, role_values, ctx.author.id)
 
         await ctx.send(view=design.success(
             t("staff.manage.rank.done_title", locale=locale),

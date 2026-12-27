@@ -114,13 +114,48 @@ class StaffPageCard(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        bot.add_dynamic_items(StaffPageButton)
+        bot.add_dynamic_items(StaffPageButton, StaffPageOpenButton)
 
     @classmethod
     async def build(cls, bot, target_id: int, modifier_id: int, locale: str) -> "StaffPageCard":
         user = bot.get_user(target_id) or await bot.fetch_user(target_id)
         profile = await bot.db.get_staff_profile(target_id)
         return cls(user, profile, modifier_id=modifier_id, locale=locale)
+
+
+class StaffPageOpenButton(ui.DynamicItem[ui.Button],
+                          template=r"moddy:staffpage:open:(?P<target>\d{1,20})"):
+    """Show your own page card, from the welcome DM: the message stays."""
+
+    def __init__(self, target_id: int, *, locale: str = "en-US"):
+        super().__init__(ui.Button(
+            label=_text("configure", locale)[:80],
+            style=discord.ButtonStyle.primary,
+            emoji=discord.PartialEmoji.from_str(emojis.WEB),
+            custom_id=f"moddy:staffpage:open:{target_id}",
+        ))
+        self.target_id = target_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Button,
+                             match: re.Match):
+        return cls(int(match["target"]), locale=i18n.get_user_locale(interaction))
+
+    async def callback(self, interaction: discord.Interaction):
+        try:
+            bot = interaction.client
+            locale = i18n.get_user_locale(interaction)
+            if not await can_edit(bot, interaction.user.id, self.target_id):
+                await interaction.response.send_message(
+                    view=design.permission_denied(locale, _text("denied", locale)),
+                    ephemeral=True)
+                return
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            await interaction.followup.send(
+                view=await StaffPageCard.build(bot, self.target_id, self.target_id, locale),
+                ephemeral=True)
+        except Exception as error:  # noqa: BLE001 - funnelled to the error handler
+            await report_component_error(interaction, error, type(self).__name__)
 
 
 class StaffPageButton(ui.DynamicItem[ui.Button], template=_CID_TEMPLATE):
