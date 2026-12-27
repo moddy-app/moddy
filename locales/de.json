@@ -7166,7 +7166,8 @@
         "notifications_last": "Letzte:",
         "privacy": "Personenbezogene Daten — diese Abfrage wird protokolliert. Teile sie nicht außerhalb des Supports.",
         "no_db": "Die Datenbank ist nicht verfügbar.",
-        "restricted": "E-Mail, Abrechnung und Einstellungen: nur für die Rollen Support und Manager."
+        "restricted": "E-Mail, Abrechnung und Einstellungen: nur für die Rollen Support und Manager.",
+        "all_permissions": "Alle Berechtigungen ({count})"
       },
       "mutual": {
         "title": "Gemeinsame Server ({count})",
@@ -7527,17 +7528,22 @@
         "done": "{user} hat jetzt die Rolle {role}."
       },
       "staff": {
-        "title": "Teammitglied",
+        "title": "Staff-Verwaltung",
         "roles_placeholder": "Rollen auswählen…",
         "cannot_assign": "Du kannst nicht zuweisen: {roles}.",
         "bot_title": "Ungültiges Ziel",
         "bot": "Bots können nicht zum Staff-Team hinzugefügt werden.",
         "no_role": "Keine Rolle im Team.",
-        "applies": "Wird sofort gespeichert. Ohne Rolle verlässt die Person das Team.",
         "admin_hint": "Mitglied des Entwicklerteams der Discord-App: immer alle Rechte. Das wird im Entwicklerportal von Discord geändert.",
         "dev_warning": "Rechte mit diesem Symbol geben volle Kontrolle über den Bot oder seine Daten.",
         "perms_placeholder": "Rechte: {role}",
-        "no_permission": "Keine Rechte."
+        "no_permission": "Keine Rechte.",
+        "subtitle": "Rollen vergeben und Berechtigungen einstellen. Wird sofort gespeichert.",
+        "roles": "Rollen",
+        "roles_hint": "Wähle aus, welche Rollen dieses Mitglied hat. Ohne Rolle verlässt die Person das Team.",
+        "perms": "Berechtigungen",
+        "perms_hint": "Wähle einen Bereich und dann die zu gewährenden Berechtigungen.",
+        "scope_placeholder": "Berechtigungen konfigurieren für…"
       },
       "badge": {
         "removed_title": "Abzeichen entfernt",

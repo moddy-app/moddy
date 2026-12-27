@@ -32,9 +32,9 @@ prefixes other than `d.` (`t.`, `m.`, `mod.`, `com.`, `sup.`) are gone.
 |---|---|---|
 | **Admin** | The bot's Discord developer team (and the super admin). Never stored, never given | Everything |
 | **Manager** | Given from `/team` | Everything except the developer permissions |
-| **Developer** (`Dev`) | Given by an Admin only | The `dev_*` permissions picked for that person. None by default |
 | **Team Manager** | Given by a Manager | Moderation and support permissions picked for them; may give `Moderator` and `Support` |
 | **Community Manager** | Given by a Manager | Communication permissions picked for them; may give `Communication` |
+| **Developer** (`Dev`) | Given (and taken back) by an Admin only | The `dev_*` permissions picked for that person. None by default |
 | **Moderator**, **Support**, **Communication** | Given by a Manager or their department lead | The permissions of their department picked for them |
 | **Product Manager, Tester, Docs, Compliance, Recruit, Team** | Given by a Manager | A badge only: nothing |
 
@@ -42,6 +42,10 @@ Permissions are picked person by person, role by role, on the member's panel.
 They say what somebody may do ("Read and change the database"), never which
 command they may type. A department role starts with all of its permissions
 ticked, so it works at once; a Developer starts with none.
+
+A Developer ranks like any department member: a Manager or a department lead may
+remove them from the team, but only an Admin gives the role or picks its
+permissions.
 
 To add somebody: `/team members` → *Add somebody*. To change them: pick them in
 the list; the panel saves each choice at once, and removing the last role takes

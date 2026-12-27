@@ -204,7 +204,7 @@ async def test_panel_shows_the_account_data(monkeypatch):
     assert "jules@example.com" in text          # the whole point of the command
     assert "cus_ABC123" in text                 # Stripe customer
     assert "Europe/Paris" in text               # stored preference
-    assert "`Support`" in text                  # staff role
+    assert "**Support**" in text                  # staff role
     assert "base de données" in text or "database" in text  # the permissions of a developer
     assert "`Limité`" in text                  # global sanction level
     assert "`7`" in text and "`2`" in text      # cases: total / open
@@ -218,7 +218,7 @@ async def test_personal_data_is_hidden_without_the_node(monkeypatch):
     assert "cus_ABC123" not in text             # Stripe customer
     assert "Europe/Paris" not in text           # stored preference
     assert "rôles Support et Manager" in text   # the panel says what is missing
-    assert "`Support`" in text                  # everything else still renders
+    assert "**Support**" in text                  # everything else still renders
     assert "`Limité`" in text
 
 
@@ -233,7 +233,7 @@ async def test_one_failing_read_does_not_sink_the_panel(monkeypatch):
     text = await _run(FakeBot(db=FakeDB(fail={"list_notifications", "get_subscription"})),
                       monkeypatch=monkeypatch)
     assert "jules@example.com" in text
-    assert "`Support`" in text
+    assert "**Support**" in text
 
 
 async def test_missing_email_is_explicit(monkeypatch):

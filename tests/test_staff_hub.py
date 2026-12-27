@@ -231,7 +231,7 @@ class TestRoles:
         assert await perms.can_modify_user(1, 4)
         assert not await perms.can_modify_user(1, 2)      # another manager
         assert not await perms.can_modify_user(1, 1)      # oneself
-        assert not await perms.can_modify_user(1, 3)      # a developer
+        assert await perms.can_modify_user(1, 3)          # a developer, a member like any other
         assert not await perms.can_modify_user(1, 9)      # an admin
         assert not await perms.can_modify_user(3, 4)      # a developer runs nobody
         assert await perms.can_modify_user(9, 3)

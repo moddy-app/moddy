@@ -44,6 +44,7 @@ ASSIGNABLE_ROLES = [role for role in StaffRole if role is not StaffRole.ADMIN]
 # Both ids are encoded: whose record is edited, and who opened the panel.
 # One template per class, never overlapping (docs/guides/PERSISTENT_VIEWS.md).
 _CID_ROLES_TEMPLATE = r"moddy:staffpanel:roles:(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
+_CID_SCOPE_TEMPLATE = r"moddy:staffpanel:scope:(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
 _CID_PERMS_TEMPLATE = (r"moddy:staffpanel:perms:(?P<target>\d{1,20}):(?P<modifier>\d{1,20})"
                        r":(?P<role>[A-Za-z_]{1,30})")
 
@@ -69,11 +70,18 @@ async def grantable_roles(modifier_id: int) -> List[StaffRole]:
             if await _permissions().can_assign_role(modifier_id, role)]
 
 
-async def build_panel(bot, target: discord.abc.User, modifier_id: int, locale: str) -> BaseView:
+def configurable(roles: List[StaffRole]) -> List[StaffRole]:
+    """The roles held that have permissions to pick."""
+    return [role for role in ASSIGNABLE_ROLES
+            if role in roles and role.value in ROLE_PERMISSIONS_MAP]
+
+
+async def build_panel(bot, target: discord.abc.User, modifier_id: int, locale: str,
+                      scope: Optional[StaffRole] = None) -> BaseView:
     """The panel, from what is stored now."""
     record = await bot.db.get_staff_permissions(target.id)
     return StaffManagerPanel(
-        target=target, modifier_id=modifier_id, locale=locale,
+        target=target, modifier_id=modifier_id, locale=locale, scope=scope,
         roles=[StaffRole(role) for role in record["roles"]],
         picks=record.get("role_permissions") or {},
         grantable=await grantable_roles(modifier_id),
@@ -93,6 +101,7 @@ class StaffManagerPanel(BaseView):
                  locale: str = "en-US", roles: Optional[List[StaffRole]] = None,
                  picks: Optional[dict] = None,
                  grantable: Optional[List[StaffRole]] = None, editable: bool = True,
+                 scope: Optional[StaffRole] = None,
                  is_admin: bool = False, since=None):
         super().__init__()  # timeout=None
         roles, grantable, picks = roles or [], grantable or [], picks or {}
@@ -103,7 +112,8 @@ class StaffManagerPanel(BaseView):
             return
 
         lines = [design.title_line(team_badge(), t("staff.manage.staff.title", locale=locale)),
-                 f"{target.mention} (`{target.id}`)"]
+                 f"{target.mention} (`{target.id}`)",
+                 f"-# {t('staff.manage.staff.subtitle', locale=locale)}"]
         if since:
             lines.append(f"-# {t('staff.team.user.staff_since', locale=locale)} "
                          f"<t:{int(since.timestamp())}:D>")
@@ -125,35 +135,47 @@ class StaffManagerPanel(BaseView):
             container.add_item(ui.TextDisplay(f"-# {t('staff.manage.hierarchy', locale=locale)}"))
             return
 
+        container.add_item(ui.TextDisplay(
+            f"**{t('staff.manage.staff.roles', locale=locale)}**\n"
+            f"-# {t('staff.manage.staff.roles_hint', locale=locale)}"))
         container.add_item(ui.ActionRow(StaffPanelRolesSelect(
             target.id, modifier_id, locale=locale, roles=roles, grantable=grantable)))
-        container.add_item(ui.TextDisplay(f"-# {t('staff.manage.staff.applies', locale=locale)}"))
 
-        for role in roles:
-            if role is StaffRole.MANAGER:
-                container.add_item(ui.TextDisplay(_role_line(role, locale)))
-                continue
-            if role.value not in ROLE_PERMISSIONS_MAP:
-                continue  # a badge: nothing it opens
-            text = _role_line(role, locale)
-            if role not in grantable:
-                held = [get_permission_label(node, locale)
-                        for node in ROLE_PERMISSIONS_MAP[role.value] if node in picks.get(role.value, [])]
-                container.add_item(ui.TextDisplay(
-                    f"{text}\n{', '.join(held) or t('staff.manage.staff.no_permission', locale=locale)}"))
-                continue
-            if role is StaffRole.DEV:
-                text += f"\n{emojis.WARNING} {t('staff.manage.staff.dev_warning', locale=locale)}"
-            container.add_item(ui.TextDisplay(text))
-            container.add_item(ui.ActionRow(StaffPanelPermsSelect(
-                target.id, modifier_id, role.value, locale=locale,
-                granted=picks.get(role.value))))
+        # One role at a time: pick it, then what it may do.
+        scopes = configurable(roles)
+        if not scopes:
+            for role in roles:
+                if role is StaffRole.MANAGER:
+                    container.add_item(ui.TextDisplay(_role_line(role, locale)))
+            return
+        scope = scope if scope in scopes else scopes[0]
+
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(ui.TextDisplay(
+            f"**{t('staff.manage.staff.perms', locale=locale)}**\n"
+            f"-# {t('staff.manage.staff.perms_hint', locale=locale)}"))
+        container.add_item(ui.ActionRow(StaffPanelScopeSelect(
+            target.id, modifier_id, locale=locale, scopes=scopes, scope=scope)))
+
+        if scope not in grantable:
+            held = [get_permission_label(node, locale)
+                    for node in ROLE_PERMISSIONS_MAP[scope.value] if node in picks.get(scope.value, [])]
+            container.add_item(ui.TextDisplay(
+                ", ".join(held) or t("staff.manage.staff.no_permission", locale=locale)))
+            return
+        if scope is StaffRole.DEV:
+            container.add_item(ui.TextDisplay(
+                f"{emojis.WARNING} {t('staff.manage.staff.dev_warning', locale=locale)}"))
+        container.add_item(ui.ActionRow(StaffPanelPermsSelect(
+            target.id, modifier_id, scope.value, locale=locale,
+            granted=picks.get(scope.value))))
 
     @classmethod
     def register_persistent(cls, bot) -> None:
         """Auth model: the person who opened the panel (encoded), whose right
         to edit this member is read again on every click."""
-        bot.add_dynamic_items(StaffPanelRolesSelect, StaffPanelPermsSelect)
+        bot.add_dynamic_items(StaffPanelRolesSelect, StaffPanelScopeSelect,
+                              StaffPanelPermsSelect)
 
 
 def _role_line(role: StaffRole, locale: str) -> str:
@@ -181,11 +203,12 @@ async def _allowed_to_edit(interaction: discord.Interaction, modifier_id: int, t
     return False
 
 
-async def _redraw(interaction: discord.Interaction, target_id: int, locale: str) -> None:
+async def _redraw(interaction: discord.Interaction, target_id: int, locale: str,
+                  scope: Optional[StaffRole] = None) -> None:
     """Show what is stored now, keeping the buttons under the panel."""
     bot = interaction.client
     target = bot.get_user(target_id) or await bot.fetch_user(target_id)
-    view = await build_panel(bot, target, interaction.user.id, locale)
+    view = await build_panel(bot, target, interaction.user.id, locale, scope)
     router = getattr(bot, "staff_router", None)
     if router is not None:
         access = await router.load_access(interaction.user.id)
@@ -270,7 +293,38 @@ class StaffPanelRolesSelect(ui.DynamicItem[ui.Select], template=_CID_ROLES_TEMPL
                 bot, self.target_id, event=EVENT_UPDATED if before else EVENT_RANKED, roles=values)
         logger.info("Staff %s set the roles of %s to %s", self.modifier_id, self.target_id,
                     sorted(role.value for role in wanted))
-        await _redraw(interaction, self.target_id, locale)
+        # A role just given opens on its permissions.
+        added = configurable(list(wanted - before))
+        await _redraw(interaction, self.target_id, locale, added[0] if added else None)
+
+
+class StaffPanelScopeSelect(ui.DynamicItem[ui.Select], template=_CID_SCOPE_TEMPLATE):
+    """Which role's permissions the select below edits."""
+
+    def __init__(self, target_id: int, modifier_id: int, *, locale: str = "en-US",
+                 scopes: Optional[List[StaffRole]] = None, scope: Optional[StaffRole] = None):
+        super().__init__(ui.Select(
+            placeholder=t("staff.manage.staff.scope_placeholder", locale=locale),
+            options=[discord.SelectOption(
+                label=get_role_display_name(role.value, locale), value=role.value,
+                emoji=_emoji(badges.role_badge(role.value)), default=role is scope,
+            ) for role in scopes or []] or [discord.SelectOption(label="—", value="none")],
+            custom_id=f"moddy:staffpanel:scope:{target_id}:{modifier_id}",
+        ))
+        self.target_id, self.modifier_id = target_id, modifier_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: ui.Select, match: re.Match):
+        return cls(int(match["target"]), int(match["modifier"]))
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        locale = i18n.get_user_locale(interaction)
+        if not await _allowed_to_edit(interaction, self.modifier_id, self.target_id, locale):
+            return
+        values = (interaction.data or {}).get("values") or []
+        scope = next((r for r in ASSIGNABLE_ROLES if r.value in values), None)
+        await _redraw(interaction, self.target_id, locale, scope)
 
 
 class StaffPanelPermsSelect(ui.DynamicItem[ui.Select], template=_CID_PERMS_TEMPLATE):
@@ -315,7 +369,7 @@ class StaffPanelPermsSelect(ui.DynamicItem[ui.Select], template=_CID_PERMS_TEMPL
             await notify_staff_change(interaction.client, self.target_id, event=EVENT_UPDATED)
             logger.info("Staff %s set the %s permissions of %s to %s",
                         self.modifier_id, self.role, self.target_id, nodes)
-        await _redraw(interaction, self.target_id, locale)
+        await _redraw(interaction, self.target_id, locale, StaffRole(self.role))
 
 
 @staff_command

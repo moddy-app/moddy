@@ -7166,7 +7166,8 @@
         "notifications_last": "Dernière :",
         "privacy": "Données personnelles — cette consultation est journalisée. Ne les partage pas hors du support.",
         "no_db": "La base de données est indisponible.",
-        "restricted": "Email, facturation et préférences : réservés aux rôles Support et Manager."
+        "restricted": "Email, facturation et préférences : réservés aux rôles Support et Manager.",
+        "all_permissions": "Toutes les permissions ({count})"
       },
       "mutual": {
         "title": "Serveurs en commun ({count})",
@@ -7527,17 +7528,22 @@
         "done": "{user} a maintenant le rôle {role}."
       },
       "staff": {
-        "title": "Membre de l'équipe",
+        "title": "Gestion du staff",
         "roles_placeholder": "Choisir les rôles…",
         "cannot_assign": "Tu ne peux pas attribuer : {roles}.",
         "bot_title": "Cible invalide",
         "bot": "Les bots ne peuvent pas être ajoutés à l'équipe staff.",
         "no_role": "Aucun rôle dans l'équipe.",
-        "applies": "Enregistré dès que tu choisis. Sans aucun rôle, la personne quitte l'équipe.",
         "admin_hint": "Membre de l'équipe de développement de l'application Discord : tous les droits, toujours. Ça se change sur le portail développeur de Discord.",
         "dev_warning": "Les permissions marquées de ce symbole donnent un contrôle total sur le bot ou ses données.",
         "perms_placeholder": "Permissions : {role}",
-        "no_permission": "Aucune permission."
+        "no_permission": "Aucune permission.",
+        "subtitle": "Attribue des rôles et configure les permissions. Enregistré dès que tu choisis.",
+        "roles": "Rôles",
+        "roles_hint": "Sélectionne les rôles de ce membre. Sans aucun rôle, la personne quitte l'équipe.",
+        "perms": "Permissions",
+        "perms_hint": "Choisis une portée, puis les permissions à accorder.",
+        "scope_placeholder": "Configurer les permissions pour…"
       },
       "badge": {
         "removed_title": "Badge retiré",

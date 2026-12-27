@@ -40,6 +40,11 @@ def perms():
     })
 
 
+def test_a_developer_ranks_like_any_department_member():
+    from utils.staff_permissions import ROLE_HIERARCHY as levels
+    assert levels[StaffRole.DEV] == levels[StaffRole.MODERATOR] < levels[StaffRole.TEAM_MANAGER]
+
+
 def test_every_role_has_a_name_and_a_badge_picture():
     for role in StaffRole:
         assert get_role_display_name(role.value)

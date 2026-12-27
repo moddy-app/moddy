@@ -7166,7 +7166,8 @@
         "notifications_last": "Last:",
         "privacy": "Personal data — this lookup is logged. Do not share it outside support.",
         "no_db": "The database is unavailable.",
-        "restricted": "Email, billing and preferences: only for the Support and Manager roles."
+        "restricted": "Email, billing and preferences: only for the Support and Manager roles.",
+        "all_permissions": "All permissions ({count})"
       },
       "mutual": {
         "title": "Mutual Servers ({count})",
@@ -7527,17 +7528,22 @@
         "done": "{user} now has the role {role}."
       },
       "staff": {
-        "title": "Team member",
+        "title": "Staff Management",
         "roles_placeholder": "Choose the roles…",
         "cannot_assign": "You can't assign: {roles}.",
         "bot_title": "Invalid Target",
         "bot": "Bots can't be added to the staff team.",
         "no_role": "No role in the team.",
-        "applies": "Saved as soon as you choose. With no role left, the person leaves the team.",
         "admin_hint": "Member of the Discord app's developer team: every right, always. It is changed in the Discord developer portal.",
         "dev_warning": "Permissions with this symbol give full control of the bot or its data.",
         "perms_placeholder": "Permissions: {role}",
-        "no_permission": "No permission."
+        "no_permission": "No permission.",
+        "subtitle": "Assign roles and configure permissions. Saved as soon as you choose.",
+        "roles": "Roles",
+        "roles_hint": "Select which roles this member holds. With no role left, the person leaves the team.",
+        "perms": "Permissions",
+        "perms_hint": "Pick a scope, then choose the permissions to grant.",
+        "scope_placeholder": "Configure permissions for…"
       },
       "badge": {
         "removed_title": "Badge Removed",

@@ -23,12 +23,14 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import discord
+from discord import ui
 
+from cogs.error_handler import BaseView
+from moddy.ui import Collapsible, CollapsibleItem
 from staff.framework import (
     StaffCommand, SlashOption, staff_command, design, CommandType, parse_user_id,
 )
 from staff.framework import badges, cards
-from utils.staff_badges import team_badge
 from utils import emojis, global_sanctions
 from utils.i18n import t
 from utils.staff_permissions import StaffRole, has_staff_node
@@ -133,31 +135,41 @@ class UserCommand(StaffCommand):
         verification = ((record or {}).get("data") or {}).get("verification") or {}
         rendered, orgs, tier = badges.render_name(user, attributes, verification)
 
-        description = rendered
+        header = rendered
         if tier == "org_member" and orgs:
-            description += f"\n-# {t('staff.common.affiliation', locale=locale, orgs=', '.join(orgs))}"
+            header += f"\n-# {t('staff.common.affiliation', locale=locale, orgs=', '.join(orgs))}"
+        header += f"\n`{user.id}` · {_stamp(user.created_at, 'D')}"
 
-        fields = [
-            _identity_field(bot, user, locale),
-            _account_field(record, may_see_personal, locale),
-            _subscription_field(subscription, sub_servers, locale),
-            _attributes_field(attributes, locale),
-            _moderation_field(global_actions, cases_total, cases_open, scopes, locale),
-            _notifications_field(notifications, locale),
+        level = global_sanctions.level_from_actions(
+            action["action"] for action in (global_actions or []))
+        level_name = _level_name(level, locale)
+
+        sections = [
+            _identity_section(bot, user, locale),
+            _account_section(record, attributes, may_see_personal, locale),
+            _subscription_section(subscription, sub_servers, locale),
+            _moderation_section(level, level_name, global_actions, cases_total,
+                                cases_open, scopes, locale),
+            _staff_section(staff_perms, locale),
+            _notifications_section(notifications, locale),
         ]
-        staff_field = _staff_field(staff_perms, locale)
-        if staff_field:
-            fields.insert(3, staff_field)
 
-        view = design.panel(
-            "info",
-            t("staff.team.user.title", locale=locale),
-            description,
-            fields=fields,
-            emoji=emojis.MANAGE_USER,
-            accent="primary",
-            footer=t("staff.team.user.privacy", locale=locale) if may_see_personal else None,
-        )
+        view = BaseView()
+        container = design.make_container("primary")
+        container.add_item(ui.TextDisplay(design.title_line(
+            emojis.MANAGE_USER, t("staff.team.user.title", locale=locale))))
+        container.add_item(ui.TextDisplay(header))
+        # A sanction in force is never folded away.
+        if level_name:
+            container.add_item(ui.TextDisplay(
+                f"{global_sanctions.level_emoji(level)} "
+                f"**{t('staff.team.user.global_level', locale=locale)}:** `{level_name}`"))
+        # No Separator around a Collapsible: Discord draws its own line.
+        container.add_item(Collapsible(*[s for s in sections if s]))
+        if may_see_personal:
+            container.add_item(ui.TextDisplay(
+                f"-# {t('staff.team.user.privacy', locale=locale)}"))
+        view.add_item(container)
         await ctx.send(view=cards.attach(ctx, view, "user", user_id))
 
 
@@ -165,111 +177,105 @@ class UserCommand(StaffCommand):
 # Sections
 # --------------------------------------------------------------------------- #
 
-def _identity_field(bot, user: discord.abc.User, locale: str) -> Dict[str, str]:
+def _item(label: str, summary: str, *texts: str) -> CollapsibleItem:
+    """One fold: its title, the answer readable while closed, then the detail.
+
+    Discord draws both lines as plain text: no markdown, no custom emoji.
+    """
+    if len(summary) > 100:
+        summary = summary[:99] + "…"
+    return CollapsibleItem(*[ui.TextDisplay(text) for text in texts],
+                           label=label[:100], description=summary)
+
+
+def _level_name(level, locale: str) -> Optional[str]:
+    """The global sanction level in words, ``None`` when nothing is in force."""
+    key = f"global_sanctions.level.{level.value}"
+    name = t(key, locale=locale)
+    return None if name == key else name
+
+
+def _identity_section(bot, user: discord.abc.User, locale: str) -> CollapsibleItem:
     shared = sum(1 for guild in bot.guilds if guild.get_member(user.id))
-    return {
-        "name": f"{emojis.USER} {t('staff.team.user.basic', locale=locale)}",
-        "value": (
-            f"**ID:** `{user.id}`\n"
-            f"**{t('staff.team.user.username', locale=locale)}:** `@{user.name}`\n"
-            f"**{t('staff.team.user.bot', locale=locale)}:** `{t('staff.common.yes' if user.bot else 'staff.common.no', locale=locale)}`\n"
-            f"**{t('staff.team.user.created', locale=locale)}:** {_stamp(user.created_at)}\n"
-            f"**{t('staff.team.user.shared', locale=locale)}:** `{shared}`"
-        ),
-    }
+    shared_label = t('staff.team.user.shared', locale=locale)
+    return _item(
+        t('staff.team.user.basic', locale=locale),
+        f"@{user.name} · {shared_label}: {shared}",
+        f"**ID:** `{user.id}`\n"
+        f"**{t('staff.team.user.username', locale=locale)}:** `@{user.name}`\n"
+        f"**{t('staff.team.user.bot', locale=locale)}:** `{t('staff.common.yes' if user.bot else 'staff.common.no', locale=locale)}`\n"
+        f"**{t('staff.team.user.created', locale=locale)}:** {_stamp(user.created_at)}\n"
+        f"**{shared_label}:** `{shared}`",
+    )
 
 
-def _account_field(record: Dict[str, Any], may_see_personal: bool, locale: str) -> Dict[str, str]:
+def _account_section(record: Dict[str, Any], attributes: Dict[str, Any],
+                     may_see_personal: bool, locale: str) -> CollapsibleItem:
     """The Moddy row. Email / billing / preferences need the node."""
-    name = f"{emojis.AT} {t('staff.team.user.moddy_account', locale=locale)}"
     lines = [
         f"**{t('staff.team.user.first_seen', locale=locale)}:** {_stamp((record or {}).get('created_at'))}",
         f"**{t('staff.team.user.updated', locale=locale)}:** {_stamp((record or {}).get('updated_at'))}",
     ]
     if not may_see_personal:
         lines.append(f"-# {t('staff.team.user.restricted', locale=locale)}")
-        return {"name": name, "value": "\n".join(lines)}
+    else:
+        data = (record or {}).get("data") or {}
+        email = (record or {}).get("email")
+        lines.insert(0, f"**{t('staff.team.user.email', locale=locale)}:** {_code(email)}")
+        lines.insert(1, f"**Stripe:** {_code((record or {}).get('stripe_customer_id'))}")
+        if data.get("reminder_timezone"):
+            lines.append(f"**{t('staff.team.user.timezone', locale=locale)}:** "
+                         f"{_code(data['reminder_timezone'])}")
+        if not email:
+            lines.append(f"-# {t('staff.team.user.no_email', locale=locale)}")
 
-    data = (record or {}).get("data") or {}
-    email = (record or {}).get("email")
-    lines.insert(0, f"**{t('staff.team.user.email', locale=locale)}:** {_code(email)}")
-    lines.insert(1, f"**Stripe:** {_code((record or {}).get('stripe_customer_id'))}")
-    if data.get("reminder_timezone"):
-        lines.append(f"**{t('staff.team.user.timezone', locale=locale)}:** "
-                     f"{_code(data['reminder_timezone'])}")
-    if not email:
-        lines.append(f"-# {t('staff.team.user.no_email', locale=locale)}")
-    return {"name": name, "value": "\n".join(lines)}
+    label = t('staff.team.attributes', locale=locale)
+    none = t('staff.team.none', locale=locale)
+    values = " • ".join(f"`{key}`" + (f": `{val}`" if val is not True else "")
+                        for key, val in attributes.items())
+    return _item(
+        t('staff.team.user.moddy_account', locale=locale),
+        f"{label}: {', '.join(attributes) or none}",
+        "\n".join(lines),
+        f"**{label}**\n{values or f'-# {none}'}",
+    )
 
 
-def _subscription_field(subscription: Optional[Dict[str, Any]],
-                        servers: List[Dict[str, Any]], locale: str) -> Dict[str, str]:
+def _subscription_section(subscription: Optional[Dict[str, Any]],
+                          servers: List[Dict[str, Any]], locale: str) -> CollapsibleItem:
     active = bool(subscription and subscription.get("is_active"))
     dot = emojis.GREEN_STATUS if active else emojis.RED_STATUS
     status = t("staff.team.subscription.active" if active else "staff.team.subscription.inactive",
                locale=locale)
+    summary = status
     lines = [f"{dot} {status}"]
     if active:
-        lines[0] += f" — `{subscription.get('tier') or 'Moddy Max'}`"
+        tier = subscription.get('tier') or 'Moddy Max'
+        summary += f" · {tier}"
+        lines[0] += f" — `{tier}`"
     if subscription and subscription.get("expires_at"):
         lines.append(f"**{t('staff.team.subscription.expires', locale=locale)}:** "
                      f"{_stamp(subscription['expires_at'], 'f')} ({_stamp(subscription['expires_at'])})")
-    lines.append(f"**{t('staff.team.subscription.servers', locale=locale)}:** `{len(servers)}/5`"
+    servers_label = t('staff.team.subscription.servers', locale=locale)
+    lines.append(f"**{servers_label}:** `{len(servers)}/5`"
                  + ("\n" + "\n".join(f"-# `{s['server_id']}` — {_stamp(s.get('added_at'), 'D')}"
                                      for s in servers[:5]) if servers else ""))
-    return {
-        "name": f"{emojis.PREMIUM} {t('staff.team.subscription.title', locale=locale)}",
-        "value": "\n".join(lines),
-    }
+    return _item(
+        t('staff.team.subscription.title', locale=locale),
+        f"{summary} · {servers_label}: {len(servers)}/5",
+        "\n".join(lines),
+    )
 
 
-def _staff_field(staff_perms: Dict[str, Any], locale: str) -> Optional[Dict[str, str]]:
-    roles = (staff_perms or {}).get("roles") or []
-    if not roles:
-        return None
-    lines = [" ".join(f"{badges.role_badge(role)} `{get_role_display_name(role, locale)}`"
-                      for role in roles)]
-    for role in roles:
-        allowed = ROLE_PERMISSIONS_MAP.get(role)
-        if not allowed:
-            continue
-        picked = ((staff_perms or {}).get("role_permissions") or {}).get(role) or []
-        held = [get_permission_label(node, locale) for node in allowed if node in picked]
-        lines.append(f"**{get_role_display_name(role, locale)}:** "
-                     + (", ".join(held) or f"`{t('staff.team.none', locale=locale)}`"))
-    denied = (staff_perms or {}).get("denied_commands") or []
-    if denied:
-        lines.append(f"**{t('staff.team.user.denied', locale=locale)}:** "
-                     + " • ".join(f"`{cmd}`" for cmd in denied))
-    lines.append(f"-# {t('staff.team.user.staff_since', locale=locale)} "
-                 f"{_stamp((staff_perms or {}).get('created_at'))}")
-    return {
-        "name": f"{team_badge()} {t('staff.team.user.staff', locale=locale)}",
-        "value": "\n".join(lines),
-    }
-
-
-def _attributes_field(attributes: Dict[str, Any], locale: str) -> Dict[str, str]:
-    if attributes:
-        value = " • ".join(f"`{key}`" + (f": `{val}`" if val is not True else "")
-                           for key, val in attributes.items())
-    else:
-        value = f"-# {t('staff.team.none', locale=locale)}"
-    return {"name": f"{emojis.SETTINGS} {t('staff.team.attributes', locale=locale)}",
-            "value": value}
-
-
-def _moderation_field(global_actions: List[Dict[str, Any]], total: int, open_count: int,
-                      scopes: List[Dict[str, Any]], locale: str) -> Dict[str, str]:
-    level = global_sanctions.level_from_actions(
-        action["action"] for action in (global_actions or []))
-    key = f"global_sanctions.level.{level.value}"
-    level_name = t(key, locale=locale)
-    if level_name == key:  # nothing in force
-        level_name = t("staff.team.none", locale=locale)
+def _moderation_section(level, level_name: Optional[str], global_actions: List[Dict[str, Any]],
+                        total: int, open_count: int, scopes: List[Dict[str, Any]],
+                        locale: str) -> CollapsibleItem:
+    cases = t('staff.team.user.cases', locale=locale)
+    cases_open = t('staff.team.user.cases_open', locale=locale)
     lines = [
         f"{global_sanctions.level_emoji(level)} "
-        f"**{t('staff.team.user.global_level', locale=locale)}:** `{level_name}`"
+        f"**{t('staff.team.user.global_level', locale=locale)}:** "
+        f"`{level_name or t('staff.team.none', locale=locale)}`"
     ]
     expiries = [action.get("expires_at") for action in (global_actions or [])
                 if action.get("expires_at")]
@@ -277,24 +283,60 @@ def _moderation_field(global_actions: List[Dict[str, Any]], total: int, open_cou
         lines.append(f"-# {t('staff.team.user.global_expires', locale=locale)} "
                      f"{_stamp(min(expiries), 'f')}")
     lines.append(
-        f"**{t('staff.team.user.cases', locale=locale)}:** `{total}` "
-        f"({t('staff.team.user.cases_open', locale=locale)} `{open_count}`) — "
+        f"**{cases}:** `{total}` ({cases_open} `{open_count}`) — "
         f"`{len(scopes or [])}` {t('staff.team.user.cases_scopes', locale=locale)}"
     )
-    return {"name": f"{emojis.SHIELD} {t('staff.team.user.moderation', locale=locale)}",
-            "value": "\n".join(lines)}
+    return _item(
+        t('staff.team.user.moderation', locale=locale),
+        f"{cases}: {total} ({cases_open} {open_count})",
+        "\n".join(lines),
+    )
 
 
-def _notifications_field(notifications: List[Dict[str, Any]], locale: str) -> Dict[str, str]:
-    name = f"{emojis.MESSAGE} {t('staff.team.user.notifications', locale=locale)}"
+def _staff_section(staff_perms: Dict[str, Any], locale: str) -> Optional[CollapsibleItem]:
+    """The roles, then what each one was given, one block per role."""
+    roles = (staff_perms or {}).get("roles") or []
+    if not roles:
+        return None
+    none = t('staff.team.none', locale=locale)
+    blocks = []
+    for role in roles:
+        lines = [f"{badges.role_badge(role)} **{get_role_display_name(role, locale)}**".strip()]
+        allowed = ROLE_PERMISSIONS_MAP.get(role)
+        if allowed:
+            picked = ((staff_perms or {}).get("role_permissions") or {}).get(role) or []
+            held = [get_permission_label(node, locale) for node in allowed if node in picked]
+            if len(held) == len(allowed):
+                lines.append(f"-# {t('staff.team.user.all_permissions', locale=locale, count=len(held))}")
+            else:
+                lines[0] += f" · `{len(held)}/{len(allowed)}`"
+                lines.append("\n".join(f"- {label}" for label in held) or f"-# {none}")
+        blocks.append("\n".join(lines))
+    denied = (staff_perms or {}).get("denied_commands") or []
+    if denied:
+        blocks.append(f"**{t('staff.team.user.denied', locale=locale)}:** "
+                      + " • ".join(f"`{cmd}`" for cmd in denied))
+    blocks.append(f"-# {t('staff.team.user.staff_since', locale=locale)} "
+                  f"{_stamp((staff_perms or {}).get('created_at'))}")
+    return _item(
+        t('staff.team.user.staff', locale=locale),
+        ", ".join(get_role_display_name(role, locale) for role in roles),
+        *blocks,
+    )
+
+
+def _notifications_section(notifications: List[Dict[str, Any]], locale: str) -> CollapsibleItem:
+    label = t('staff.team.user.notifications', locale=locale)
+    recent = t('staff.team.user.notifications_recent', locale=locale)
     if not notifications:
-        return {"name": name, "value": f"-# {t('staff.team.none', locale=locale)}"}
+        none = t('staff.team.none', locale=locale)
+        return _item(label, f"{recent}: 0", f"-# {none}")
     shown = len(notifications)
-    suffix = "+" if shown >= _NOTIFICATION_SAMPLE else ""
+    count = f"{shown}{'+' if shown >= _NOTIFICATION_SAMPLE else ''}"
     latest = notifications[0]
-    return {"name": name, "value": "\n".join([
-        f"**{t('staff.team.user.notifications_recent', locale=locale)}:** `{shown}{suffix}`",
+    return _item(label, f"{recent}: {count}", "\n".join([
+        f"**{recent}:** `{count}`",
         f"-# {t('staff.team.user.notifications_last', locale=locale)} "
         f"`{latest.get('kind') or '—'}` — {_stamp(latest.get('created_at'))}",
         f"-# `{latest.get('id')}`",
-    ])}
+    ]))

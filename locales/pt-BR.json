@@ -7166,7 +7166,8 @@
         "notifications_last": "Última:",
         "privacy": "Dados pessoais — esta consulta é registrada. Não os compartilhe fora do suporte.",
         "no_db": "O banco de dados está indisponível.",
-        "restricted": "E-mail, cobrança e preferências: só para os cargos Suporte e Manager."
+        "restricted": "E-mail, cobrança e preferências: só para os cargos Suporte e Manager.",
+        "all_permissions": "Todas as permissões ({count})"
       },
       "mutual": {
         "title": "Servidores em Comum ({count})",
@@ -7527,17 +7528,22 @@
         "done": "{user} agora tem o cargo {role}."
       },
       "staff": {
-        "title": "Membro da equipe",
+        "title": "Gerenciamento de Equipe",
         "roles_placeholder": "Escolher os cargos…",
         "cannot_assign": "Você não pode atribuir: {roles}.",
         "bot_title": "Alvo Inválido",
         "bot": "Bots não podem ser adicionados à equipe.",
         "no_role": "Nenhum cargo na equipe.",
-        "applies": "Salvo assim que você escolhe. Sem nenhum cargo, a pessoa sai da equipe.",
         "admin_hint": "Membro da equipe de desenvolvimento do aplicativo Discord: todas as permissões, sempre. Isso é alterado no portal de desenvolvedores do Discord.",
         "dev_warning": "As permissões com este símbolo dão controle total do bot ou dos dados.",
         "perms_placeholder": "Permissões: {role}",
-        "no_permission": "Nenhuma permissão."
+        "no_permission": "Nenhuma permissão.",
+        "subtitle": "Atribua cargos e configure as permissões. Salvo assim que você escolhe.",
+        "roles": "Cargos",
+        "roles_hint": "Selecione quais cargos este membro possui. Sem nenhum cargo, a pessoa sai da equipe.",
+        "perms": "Permissões",
+        "perms_hint": "Escolha um escopo, depois selecione as permissões a conceder.",
+        "scope_placeholder": "Configurar permissões para…"
       },
       "badge": {
         "removed_title": "Emblema Removido",

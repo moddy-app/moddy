@@ -140,7 +140,7 @@ def _dynamic_item_cases():
     )
     from staff.commands.dev.serverlist import ServerListNavButton
     from staff.commands.manage.staff import (
-        StaffPanelRolesSelect, StaffPanelPermsSelect,
+        StaffPanelRolesSelect, StaffPanelScopeSelect, StaffPanelPermsSelect,
     )
     from utils.modmail_views import ModmailButton, ModmailSelect
     from utils.ticket_views import TicketOpenButton, TicketOpenSelect
@@ -222,6 +222,7 @@ def _dynamic_item_cases():
         (CardPickSelect, (_SNOWFLAKE,)),
         (ServerListNavButton, ("prev", _SNOWFLAKE, 2)),
         (StaffPanelRolesSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
+        (StaffPanelScopeSelect, (_SNOWFLAKE, _SNOWFLAKE2)),
         (StaffPanelPermsSelect, (_SNOWFLAKE, _SNOWFLAKE2, "Team_Manager")),
         (FlexSendButton, (_SNOWFLAKE,)),
         (FinishWindowButton, (_SNOWFLAKE, _SNOWFLAKE2)),

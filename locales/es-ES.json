@@ -7166,7 +7166,8 @@
         "notifications_last": "Última:",
         "privacy": "Datos personales — esta consulta queda registrada. No los compartas fuera del soporte.",
         "no_db": "La base de datos no está disponible.",
-        "restricted": "Correo, facturación y preferencias: solo para los roles Soporte y Manager."
+        "restricted": "Correo, facturación y preferencias: solo para los roles Soporte y Manager.",
+        "all_permissions": "Todos los permisos ({count})"
       },
       "mutual": {
         "title": "Servidores compartidos ({count})",
@@ -7527,17 +7528,22 @@
         "done": "{user} ahora tiene el rol {role}."
       },
       "staff": {
-        "title": "Miembro del equipo",
+        "title": "Gestión del staff",
         "roles_placeholder": "Elegir los roles…",
         "cannot_assign": "No puedes asignar: {roles}.",
         "bot_title": "Objetivo no válido",
         "bot": "Los bots no se pueden añadir al equipo de staff.",
         "no_role": "Ningún rol en el equipo.",
-        "applies": "Se guarda en cuanto eliges. Sin ningún rol, la persona deja el equipo.",
         "admin_hint": "Miembro del equipo de desarrollo de la aplicación de Discord: todos los permisos, siempre. Se cambia en el portal de desarrolladores de Discord.",
         "dev_warning": "Los permisos con este símbolo dan control total del bot o sus datos.",
         "perms_placeholder": "Permisos: {role}",
-        "no_permission": "Ningún permiso."
+        "no_permission": "Ningún permiso.",
+        "subtitle": "Asigna roles y configura los permisos. Se guarda en cuanto eliges.",
+        "roles": "Roles",
+        "roles_hint": "Selecciona qué roles tiene este miembro. Sin ningún rol, la persona sale del equipo.",
+        "perms": "Permisos",
+        "perms_hint": "Elige un ámbito y luego los permisos a conceder.",
+        "scope_placeholder": "Configurar permisos para…"
       },
       "badge": {
         "removed_title": "Insignia eliminada",

@@ -28,13 +28,14 @@ class StaffRole(Enum):
     """
     ADMIN = "Admin"
     MANAGER = "Manager"
-    DEV = "Dev"
 
     # Department leads: Team Manager runs moderation and support, Community
     # Manager runs communication.
     TEAM_MANAGER = "Team_Manager"
     COMMUNITY_MANAGER = "Community_Manager"
 
+    # The departments, all on the same level.
+    DEV = "Dev"
     MODERATOR = "Moderator"
     SUPPORT = "Support"
     COMMUNICATION = "Communication"
@@ -96,9 +97,9 @@ class CommandType(Enum):
 ROLE_HIERARCHY = {
     StaffRole.ADMIN: 1000,
     StaffRole.MANAGER: 100,
-    StaffRole.DEV: 100,
     StaffRole.TEAM_MANAGER: 50,
     StaffRole.COMMUNITY_MANAGER: 50,
+    StaffRole.DEV: 10,
     StaffRole.MODERATOR: 10,
     StaffRole.COMMUNICATION: 10,
     StaffRole.SUPPORT: 10,
@@ -229,8 +230,7 @@ class StaffPermissionManager:
         if modifier_id == target_id or self.is_admin(target_id):
             return False
         modifier_roles = await self.get_user_roles(modifier_id)
-        # Level alone is not enough: a Developer is as high as a Manager but
-        # does not run the team.
+        # Level alone is not enough: only these roles run the team.
         if not set(modifier_roles) & {StaffRole.MANAGER, StaffRole.TEAM_MANAGER,
                                       StaffRole.COMMUNITY_MANAGER}:
             return False
