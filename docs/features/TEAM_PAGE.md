@@ -29,9 +29,9 @@ loaded.
 The **banner** is not typed: it is the one of the member's Discord profile. Without
 one, the website shows the Moddy mark on the theme's colour.
 
-- A member edits their own page. A **Manager** can edit the page of someone
-  below them (`/team page user:@…`), which is how members whose only role is a
-  badge (no staff command) get one filled.
+- A member edits their own page and **nobody else's**, Managers included.
+  Members whose only role is a badge open no staff command, so their page keeps
+  the avatar, name and badges only (what was already written stays).
 - An address cannot be another page's address or another member's username.
 - A refused field is reported; the others are saved. Refused links never erase
   the stored ones when none of the new lines is valid.

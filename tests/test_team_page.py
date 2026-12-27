@@ -77,12 +77,11 @@ def bot(monkeypatch):
 
 @pytest.mark.parametrize("modifier, target, allowed", [
     (SUPPORT, SUPPORT, True),
-    (SUPPORT, TESTER, False),     # only a Manager edits someone else
-    (MANAGER, TESTER, True),      # a badge-only member gets a page that way
-    (MANAGER, ADMIN, False),      # never above yourself
-    (ADMIN, MANAGER, True),
-    (MANAGER, NOBODY, False),     # not in the team: no page
-    (NOBODY, NOBODY, False),
+    (SUPPORT, TESTER, False),     # nobody edits another's page
+    (MANAGER, TESTER, False),
+    (ADMIN, MANAGER, False),
+    (MANAGER, MANAGER, True),
+    (NOBODY, NOBODY, False),      # not in the team: no page
 ])
 def test_who_may_edit(bot, modifier, target, allowed):
     assert run(page.can_edit(bot, modifier, target)) is allowed

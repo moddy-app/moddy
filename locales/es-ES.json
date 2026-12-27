@@ -6195,7 +6195,6 @@
     "team": {
       "page": {
         "title_self": "Tu página pública",
-        "title_other": "Página pública de {name}",
         "visible": "Visible para todo el mundo. El banner es el del perfil de Discord.",
         "name": "Nombre mostrado",
         "bio": "Texto",
@@ -6203,7 +6202,7 @@
         "none": "Ninguno",
         "edit": "Editar",
         "view": "Ver la página",
-        "denied": "Solo los miembros del equipo tienen página. Un Manager puede editar la de los demás.",
+        "denied": "Solo los miembros del equipo tienen página, y cada uno edita solo la suya.",
         "modal_title": "Mi página de moddy.app",
         "address": {
           "label": "Dirección de la página",

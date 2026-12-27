@@ -2,8 +2,8 @@
 
 Every member of the team has a page. This card shows what it says and edits it
 through a modal: address, displayed name, text and links (the banner is the one
-of the Discord profile). Managers can edit someone else's page, which is how
-members whose role opens no command get one. See docs/features/TEAM_PAGE.md.
+of the Discord profile). Each member edits their own page and no one else's.
+See docs/features/TEAM_PAGE.md.
 """
 
 import logging
@@ -18,12 +18,11 @@ from cogs.error_handler import BaseModal, BaseView, report_component_error
 from config import WEBSITE_URL
 from core.teampage import profile as rules
 from staff.framework import (
-    CommandType, SlashOption, StaffCommand, design, parse_user_id, staff_command,
+    CommandType, StaffCommand, design, staff_command,
 )
-from utils import emojis, staff_permissions as permissions
+from utils import emojis
 from utils.components_v2 import create_error_message
 from utils.i18n import i18n, t
-from utils.staff_permissions import StaffRole
 
 logger = logging.getLogger("moddy.staff.team.page")
 
@@ -40,16 +39,11 @@ def page_url(slug: str) -> str:
 
 
 async def can_edit(bot, modifier_id: int, target_id: int) -> bool:
-    """Your own page, or anyone below you when you are a Manager."""
-    perms = await bot.db.get_staff_permissions(target_id)
-    if not perms["roles"] and not bot.is_developer(target_id):
+    """Your own page only, while you are in the team. Nobody edits another's."""
+    if modifier_id != target_id:
         return False
-    if modifier_id == target_id:
-        return True
-    manager = permissions.staff_permissions
-    roles = await manager.get_user_roles(modifier_id)
-    return (StaffRole.MANAGER in roles
-            and await manager.can_modify_user(modifier_id, target_id))
+    perms = await bot.db.get_staff_permissions(target_id)
+    return bool(perms["roles"]) or bot.is_developer(target_id)
 
 
 async def _slug_taken(bot, slug: str, target_id: int) -> bool:
@@ -89,13 +83,11 @@ class StaffPageCard(BaseView):
             return
         profile = profile or {}
         url = page_url(profile.get("slug") or user.name)
-        own = user.id == modifier_id
         esc = discord.utils.escape_markdown
         nothing = _text("none", locale)
 
         container = design.make_container("primary")
-        title = (_text("title_self", locale) if own
-                 else _text("title_other", locale, name=f"`{user.display_name}`"))
+        title = _text("title_self", locale)
         container.add_item(ui.TextDisplay(design.title_line(emojis.WEB, title)))
         container.add_item(ui.TextDisplay(f"<{url}>\n-# {_text('visible', locale)}"))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -277,20 +269,12 @@ class PageCommand(StaffCommand):
     name = "page"
     description = "Edit your page on moddy.app/team."
     defer = True
-    options = [
-        SlashOption("user", "user", "Someone else's page (Managers).", required=False),
-    ]
-
-    def parse_message(self, raw: str) -> dict:
-        return {"user_id": (raw or "").strip()}
 
     async def execute(self, ctx):
         locale = ctx.locale
-        target = ctx.opt("user")
-        uid = target.id if target else parse_user_id(ctx.opt("user_id") or "")
-        uid = uid or ctx.author.id
+        uid = ctx.author.id
 
-        if not await can_edit(ctx.bot, ctx.author.id, uid):
+        if not await can_edit(ctx.bot, uid, uid):
             await ctx.send(view=design.permission_denied(locale, _text("denied", locale)))
             return
-        await ctx.send(view=await StaffPageCard.build(ctx.bot, uid, ctx.author.id, locale))
+        await ctx.send(view=await StaffPageCard.build(ctx.bot, uid, uid, locale))
