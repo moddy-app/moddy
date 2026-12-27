@@ -9,14 +9,15 @@ from utils.errors import NotYours
 from discord import app_commands, ui
 from cogs.error_handler import BaseView
 from discord.ext import commands
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Collection
 import aiohttp
 import logging
 from datetime import datetime
 from config import COLORS, WEBSITE_URL
+from utils.subscription import is_subscribed
 from utils.staff_badges import ATTRIBUTE_ROLES, ROLE_BADGE_NAMES, role_badge
 from utils.emojis import (
-    EMOJIS, DISCORD_BADGES, MODDY_BADGES,
+    EMOJIS, DISCORD_BADGES, MODDY_BADGES, AUTOMATIC_BADGES,
     MINI_VERIFIED, VERIFIED_BADGE, USER as USER_ICON, BANNER as BANNER_ICON, TEXT,
     VERIFIED_ORG, DOCS_VERIFIED_URL, WEB,
     get_user_verification_badge, format_verification_badge,
@@ -77,10 +78,13 @@ class UserInfoView(BaseView):
 
     def __init__(self, user_data: dict, bot_data: Optional[dict], moddy_attributes: dict, locale: str, author_id: int, bot, user_verification_data: dict = None,
                  show_flex: bool = False, staff_role_names: Sequence[str] = (),
+                 automatic_badges: Collection[str] = (),
                  team_page_url: Optional[str] = None):
         super().__init__(timeout=180)
         # Every role of staff_permissions, badge-only ones included.
         self.staff_role_names = staff_role_names
+        #: Keys of MODDY_BADGES nobody gives by hand (AUTOMATIC_BADGES).
+        self.automatic_badges = automatic_badges
         self.team_page_url = team_page_url
         # A staffer looking themselves up in a DM: offer the public flex card.
         self.show_flex = show_flex
@@ -314,7 +318,8 @@ class UserInfoView(BaseView):
             badges.append(VERIFIED_BADGE)
 
         badges += [badge_emoji for attr_name, badge_emoji in MODDY_BADGES.items()
-                   if self.moddy_attributes.get(attr_name)]
+                   if (attr_name in self.automatic_badges if attr_name in AUTOMATIC_BADGES
+                       else self.moddy_attributes.get(attr_name))]
         return [badge for badge in badges if badge]
 
     async def _get_server_info(self, guild_id: str) -> dict:
@@ -682,15 +687,25 @@ class User(commands.Cog):
         moddy_attributes = {}
         user_verification_data = {}
         staff_role_names = []
+        automatic = set()
         if self.bot.db:
             try:
-                user_db_data = await self.bot.db.get_user(int(user_id))
+                # find_user: a lookup must not add the person to the database.
+                user_db_data = await self.bot.db.find_user(int(user_id))
                 if user_db_data:
+                    if not user_data.get("bot"):
+                        automatic.add("USER")
                     moddy_attributes = user_db_data.get("attributes", {})
                     user_verification_data = (user_db_data.get("data") or {}).get("verification") or {}
             except Exception:
-                # If user not in DB, that's okay
-                pass
+                logger.warning("User record lookup failed", exc_info=True,
+                               extra={"user_id": user_id})
+            try:
+                if await is_subscribed(self.bot, int(user_id)):
+                    automatic.add("PREMIUM")
+            except Exception:
+                logger.warning("Subscription lookup failed", exc_info=True,
+                               extra={"user_id": user_id})
             try:
                 permissions = await self.bot.db.get_staff_permissions(int(user_id))
                 staff_role_names = permissions.get("roles") or []
@@ -729,6 +744,7 @@ class User(commands.Cog):
             user_verification_data=user_verification_data,
             show_flex=show_flex,
             staff_role_names=staff_role_names,
+            automatic_badges=automatic,
             team_page_url=team_page_url,
         )
 

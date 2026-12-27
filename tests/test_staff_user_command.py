@@ -66,6 +66,9 @@ class FakeDB:
         if name in self.fail:
             raise RuntimeError(f"{name} is down")
 
+    async def find_user(self, user_id):
+        return await self.get_user(user_id)
+
     async def get_user(self, user_id):
         self._guard("get_user")
         return {

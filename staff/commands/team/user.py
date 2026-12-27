@@ -119,7 +119,7 @@ class UserCommand(StaffCommand):
 
         (record, staff_perms, subscription, sub_servers, cases_total, cases_open,
          scopes, global_actions, notifications, may_see_personal) = await asyncio.gather(
-            _safe(bot.db.get_user(user_id), {}),
+            _safe(bot.db.find_user(user_id), {}),
             _safe(bot.db.get_staff_permissions(user_id), {}),
             _safe(get_subscription(bot, user_id), None),
             _safe(bot.db.get_subscription_servers(user_id), []),

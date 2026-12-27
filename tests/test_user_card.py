@@ -8,6 +8,7 @@ import discord
 import pytest
 
 from cogs.user import UserInfoView
+from utils import emojis
 from utils import staff_badges
 from utils.emojis import DISCORD_BADGES
 
@@ -124,3 +125,12 @@ def test_app_with_commands_has_its_badge():
     view = _view(bot_data={"name": "x", "flags": 1 << 23})
     assert view._get_discord_badges() == [DISCORD_BADGES["supports_commands"]]
     assert "> **Discord:** [" in _text(view)
+
+
+def test_user_and_max_badges_are_automatic():
+    """A hand-set attribute counts for nothing; being in the database / having Max does."""
+    by_hand = _view(moddy_attributes={"USER": True, "PREMIUM": True})
+    assert by_hand._get_moddy_badges() == []
+    view = _view()
+    view.automatic_badges = {"USER", "PREMIUM"}
+    assert view._get_moddy_badges() == [emojis.USER_BADGE, emojis.MAX_BADGE]

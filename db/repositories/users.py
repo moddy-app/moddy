@@ -2,7 +2,7 @@ import json
 import copy
 import logging
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from db.repositories._utils import set_nested_value
 
@@ -32,15 +32,24 @@ class UserRepository:
                     user_id
                 )
 
-            return {
-                'user_id': row['user_id'],
-                'attributes': self._parse_jsonb(row['attributes']),
-                'data': self._parse_jsonb(row['data']),
-                'stripe_customer_id': row['stripe_customer_id'],
-                'email': row['email'],
-                'created_at': row.get('created_at', datetime.now(timezone.utc)),
-                'updated_at': row.get('updated_at', datetime.now(timezone.utc))
-            }
+            return self._user_dict(row)
+
+    async def find_user(self, user_id: int) -> Optional[Dict[str, Any]]:
+        """The user's row, or ``None``. Unlike :meth:`get_user`, never creates it."""
+        async with self.pool.acquire() as conn:
+            row = await conn.fetchrow("SELECT * FROM users WHERE user_id = $1", user_id)
+        return self._user_dict(row) if row else None
+
+    def _user_dict(self, row) -> Dict[str, Any]:
+        return {
+            'user_id': row['user_id'],
+            'attributes': self._parse_jsonb(row['attributes']),
+            'data': self._parse_jsonb(row['data']),
+            'stripe_customer_id': row['stripe_customer_id'],
+            'email': row['email'],
+            'created_at': row.get('created_at', datetime.now(timezone.utc)),
+            'updated_at': row.get('updated_at', datetime.now(timezone.utc))
+        }
 
     async def update_user_data(self, user_id: int, path: str, value: Any):
         """Met à jour une partie spécifique de la data utilisateur"""

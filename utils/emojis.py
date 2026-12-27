@@ -486,6 +486,9 @@ DISCORD_BADGES = {
 # Moddy attribute -> badge emoji mapping (for /user command), in display order.
 # The verification badge comes first and has its own rule (cogs/user.py); the
 # staff badges are automatic (utils/staff_badges.py).
+# USER: in Moddy's database. PREMIUM: has Moddy Max. Read, never given by hand.
+AUTOMATIC_BADGES = ("USER", "PREMIUM")
+
 MODDY_BADGES = {
     "USER": USER_BADGE,
     "PARTNER": PARTNER_BADGE,

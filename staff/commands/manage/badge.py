@@ -1,7 +1,8 @@
 """The Moddy badges and verification of a user (from their card, Badges).
 
 A panel whose menu holds every badge: what is selected is what the user has.
-Staff badges are automatic and are not managed here. A whole list at once:
+Staff badges, User (in the database) and Max (Moddy Max) are automatic and are
+not managed here. A whole list at once:
 ``badge_import.py``. Verification dates and org lists live in
 ``users.data.verification`` (not in attributes).
 """
@@ -29,10 +30,8 @@ BADGES = {
     "verified": ("VERIFIED", emojis.VERIFIED_BADGE),
     "verified_org": ("VERIFIED_ORG", emojis.VERIFIED_ORG),
     "org_member": ("VERIFIED_ORG_MEMBER", emojis.VERIFIED_ORG_MEMBER),
-    "user": ("USER", emojis.USER_BADGE),
     "partner": ("PARTNER", emojis.PARTNER_BADGE),
     "contributor": ("CONTRIBUTOR", emojis.CONTRIBUTOR_BADGE),
-    "max": ("PREMIUM", emojis.MAX_BADGE),
     "bughunter": ("BUGHUNTER", emojis.BUGHUNTER_BADGE),
     "manage_legacy": ("MANAGE_LEGACY", emojis.MANAGE_LEGACY_BADGE),
 }
@@ -43,7 +42,7 @@ DATED = {"VERIFIED", "VERIFIED_ORG", "VERIFIED_ORG_MEMBER"}
 BADGE_ALIASES = {
     "v": "VERIFIED", "org": "VERIFIED_ORG", "vo": "VERIFIED_ORG",
     "member": "VERIFIED_ORG_MEMBER", "m": "VERIFIED_ORG_MEMBER",
-    "premium": "PREMIUM", "legacy": "MANAGE_LEGACY",
+    "legacy": "MANAGE_LEGACY",
     **{value: attribute for value, (attribute, _) in BADGES.items()},
     **{attribute.lower(): attribute for attribute, _ in BADGES.values()},
 }

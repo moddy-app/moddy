@@ -12,10 +12,10 @@ class DB:
     async def get_subscription(self, user_id):
         return self.paid
 
-    async def has_attribute(self, entity_type, entity_id, attribute):
+    async def find_user(self, user_id):
         if self.broken:
             raise RuntimeError("down")
-        return attribute == "TEAM" and entity_id in self.staff
+        return {"attributes": {"TEAM": True}} if user_id in self.staff else None
 
 
 def _bot(**kw):

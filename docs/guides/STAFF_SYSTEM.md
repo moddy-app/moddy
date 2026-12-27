@@ -78,6 +78,13 @@ declare nothing: `DEVELOPER_COMMAND_PERMISSIONS` maps each one to a permission.
 Manager-only permissions (nobody to pick them for): `badge_manage`,
 `bot_customization_manage`, `privacy_manage`.
 
+### Automatic user badges
+
+On `/user`, **User** is shown to anyone in Moddy's database and **Max** to anyone
+with Moddy Max (staff included). Both are read at display time, never stored, and
+absent from the badges panel. Looking somebody up uses `find_user`, which does
+not add them to the database.
+
 ### Role badges
 
 `assets/emojis/staff/`, uploaded by Moddy to its own application at startup

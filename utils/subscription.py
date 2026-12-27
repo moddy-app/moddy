@@ -56,7 +56,9 @@ async def is_moddy_staff(bot, user_id: int) -> bool:
     if not bot.db:
         return False
     try:
-        return bool(await bot.db.has_attribute('user', user_id, 'TEAM'))
+        # find_user: asking must not add the person to the database.
+        record = await bot.db.find_user(user_id)
+        return bool(record and record['attributes'].get('TEAM'))
     except Exception as e:
         logger.warning(f"[Subscription] Staff lookup failed for {user_id}: {e}")
         return False
