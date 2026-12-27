@@ -29,6 +29,7 @@ from staff.framework import cards, registry  # noqa: E402
 from staff.framework.cog import StaffCommandsRouter  # noqa: E402
 from staff.framework.layout import ACTIONS, CARDS  # noqa: E402
 from utils import staff_permissions as sp  # noqa: E402
+from utils.i18n import t  # noqa: E402
 from utils.errors import InvalidInput, NotYours  # noqa: E402
 from utils.staff_permissions import CommandType, StaffAccess, StaffRole, normalize_roles  # noqa: E402
 from utils.staff_role_permissions import (  # noqa: E402
@@ -537,3 +538,20 @@ class TestFind:
             raise RuntimeError("down")
         bot.db.get_error = down
         assert await identify(bot, "A1B2C3D4") == ("interserver", "A1B2C3D4")
+
+
+async def test_help_lists_every_button_by_role_and_fits(router):
+    """An Admin sees every button of every card, under Discord's 4000 characters."""
+    router.reply_with_tracking = AsyncMock()
+    router.begin_command = lambda message: None
+    router.load_access = AsyncMock(return_value=ADMIN)
+    message = SimpleNamespace(content="<@42> t.help", guild=None, channel=None, id=5,
+                              author=SimpleNamespace(id=STAFFER, bot=False, name="x"))
+    await router.on_message(message)
+    view = router.reply_with_tracking.await_args.kwargs["view"]
+    text = _texts(view)
+    assert "t.user" in text and "d.eval" in text and "/team user" not in text.split("= /team")[0]
+    for action in ACTIONS.values():
+        label = t(f"staff.hub.actions.{action.key}.label", locale="en-US")
+        assert label in text, action.key
+    assert view.content_length() <= 4000

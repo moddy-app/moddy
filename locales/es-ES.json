@@ -7221,8 +7221,7 @@
         "title": "Tus herramientas",
         "roles": "Tus roles",
         "commands": "Comandos",
-        "dev": "Desarrollo",
-        "mention": "También funciona por mensaje: {bot} user @alguien",
+        "mention": "Los botones están en la ficha abierta. Cada comando existe también como slash: {bot} t.user = /team user.",
         "lines": {
           "user": "todo sobre una persona: suscripción, moderación, insignias",
           "server": "todo sobre un servidor: acceso, moderación, invitación",
@@ -7233,6 +7232,17 @@
           "flex": "mostrar que eres del equipo",
           "help": "esta ficha",
           "members": "quién hace qué en el equipo"
+        },
+        "everyone": "Todo el equipo",
+        "count": "{count} acción(es)",
+        "dev_hint": "Escríbelos después de {bot}.",
+        "cards": {
+          "case": "Ficha de un expediente",
+          "global": "Ficha de una sanción Moddy",
+          "banner": "Ficha de un banner",
+          "redirect": "Ficha de una redirección",
+          "member": "Gestión de un miembro",
+          "interserver": "Mensaje interservidor"
         }
       },
       "role": {

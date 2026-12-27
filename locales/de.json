@@ -7221,8 +7221,7 @@
         "title": "Deine Werkzeuge",
         "roles": "Deine Rollen",
         "commands": "Befehle",
-        "dev": "Entwicklung",
-        "mention": "Geht auch per Nachricht: {bot} user @jemand",
+        "mention": "Die Buttons sind auf der geöffneten Karte. Jeder Befehl geht auch als Slash: {bot} t.user = /team user.",
         "lines": {
           "user": "alles über eine Person: Abo, Moderation, Abzeichen",
           "server": "alles über einen Server: Zugriff, Moderation, Einladung",
@@ -7233,6 +7232,17 @@
           "flex": "zeigen, dass du zum Team gehörst",
           "help": "diese Karte",
           "members": "wer im Team was macht"
+        },
+        "everyone": "Das ganze Team",
+        "count": "{count} Aktion(en)",
+        "dev_hint": "Nach {bot} eingeben.",
+        "cards": {
+          "case": "Karte eines Falls",
+          "global": "Karte einer Moddy-Sanktion",
+          "banner": "Karte eines Banners",
+          "redirect": "Karte einer Weiterleitung",
+          "member": "Verwaltung eines Mitglieds",
+          "interserver": "Serverübergreifende Nachricht"
         }
       },
       "role": {

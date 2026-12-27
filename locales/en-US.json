@@ -7221,8 +7221,7 @@
         "title": "Your tools",
         "roles": "Your roles",
         "commands": "Commands",
-        "dev": "Development",
-        "mention": "Also works in a message: {bot} user @someone",
+        "mention": "Buttons sit on the card you open. Each command also exists as a slash: {bot} t.user = /team user.",
         "lines": {
           "user": "everything about a person: subscription, moderation, badges",
           "server": "everything about a server: access, moderation, invite",
@@ -7233,6 +7232,17 @@
           "flex": "show that you are in the team",
           "help": "this card",
           "members": "who does what in the team"
+        },
+        "everyone": "The whole team",
+        "count": "{count} action(s)",
+        "dev_hint": "Type them after {bot}.",
+        "cards": {
+          "case": "A case card",
+          "global": "A Moddy sanction card",
+          "banner": "A banner card",
+          "redirect": "A redirect card",
+          "member": "A member's panel",
+          "interserver": "Inter-server message"
         }
       },
       "role": {
