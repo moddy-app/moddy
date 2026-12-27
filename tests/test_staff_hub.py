@@ -389,17 +389,13 @@ class TestCards:
         await view.on_confirm(_interaction(router))
         assert ran and ran[0]["immediate"] is True and ran[0]["user"].id == TARGET
 
-    async def test_a_section_opens_in_place_and_keeps_the_card(self, router, monkeypatch):
-        shown = ui.LayoutView()
-        shown.add_item(ui.Container(ui.TextDisplay("the card")))
-        monkeypatch.setattr(ui.LayoutView, "from_message", classmethod(lambda cls, m, **k: shown))
+    async def test_a_section_opens_privately_and_leaves_the_card(self, router):
         interaction = _interaction(router, message=object())
         await cards.CardNavButton("user", "moderation", str(TARGET), STAFFER).callback(interaction)
         (name, _, kwargs), = interaction.calls
-        assert name == "edit_message"
-        text = _texts(kwargs["view"])
-        assert "the card" in text and "Moderation" in text
-        assert any(":home:" in i for i in _ids(kwargs["view"].children))
+        assert name == "send_message" and kwargs["ephemeral"] is True
+        assert "Moderation" in _texts(kwargs["view"])
+        assert not any(":home:" in i for i in _ids(kwargs["view"].children))
 
 
 # --------------------------------------------------------------------------- #

@@ -3,7 +3,7 @@
 ``layout.py`` says what is on a card; this module draws it and runs it:
 
 - :func:`attach` adds the rows under a card a command just built;
-- :class:`CardNavButton` opens / closes a section, without rebuilding the card;
+- :class:`CardNavButton` opens a section in a private message, the card untouched;
 - :class:`CardActionButton` runs the staff command behind an action;
 - :class:`CardRefreshButton` reads the card again;
 - :class:`CardPickSelect` opens one entry of a list as its own card.
@@ -112,7 +112,7 @@ def home_items(router, access, card_key: str, target: str, owner_id: int, locale
 
 def section_items(router, access, card_key: str, section: Section, target: str, owner_id: int,
                   locale: str, guild_id: Optional[int]) -> List[ui.Item]:
-    """An opened section: what each button does, the buttons, and Back."""
+    """An opened section: what each button does, then the buttons."""
     allowed = _allowed(router, access, section.actions)
     here = [a for a in allowed if _is_here(a, target, guild_id)]
 
@@ -126,7 +126,7 @@ def section_items(router, access, card_key: str, section: Section, target: str, 
     container.add_item(ui.TextDisplay("\n".join(lines)))
     for row in _rows([CardActionButton(a.key, target, owner_id, locale=locale) for a in here]):
         container.add_item(row)
-    return [container, ui.ActionRow(CardNavButton(card_key, _HOME, target, owner_id, locale=locale))]
+    return [container]
 
 
 def card_rows(router, access, card_key: str, target: str, owner_id: int, locale: str,
@@ -370,7 +370,11 @@ def _guarded(callback):
 class CardNavButton(ui.DynamicItem[ui.Button],
                     template=rf"moddy:sc:nav:(?P<card>[a-z]+):(?P<section>[a-z]+):"
                              rf"(?P<target>{_TARGET}):(?P<owner>\d+)"):
-    """Open a section of a card, or go back to its buttons."""
+    """Open a section of a card, privately.
+
+    ``home`` is the Back button of messages sent before sections got their own
+    message: it still puts the card's buttons back.
+    """
 
     def __init__(self, card: str, section: str, target: str, owner_id: int, *,
                  locale: str = "en-US"):
@@ -396,24 +400,24 @@ class CardNavButton(ui.DynamicItem[ui.Button],
     async def callback(self, interaction: discord.Interaction):
         router, access = await _access(interaction, self.owner_id)
         locale = i18n.get_user_locale(interaction)
-        # The card itself is the first component of the message: kept as it is,
-        # so opening a section reads nothing again and answers at once.
-        shown = ui.LayoutView.from_message(interaction.message, timeout=None)
-        card = shown.children[0]
-        view = BaseView()
-        view.add_item(card)
         section = next((s for s in CARDS[self.card].sections if s.key == self.section), None)
-        if section is None:
-            extra = card_rows(router, access, self.card, self.target, self.owner_id,
-                              locale, interaction.guild_id)
-        else:
-            extra = section_items(router, access, self.card, section, self.target,
+        view = BaseView()
+        if section is not None:
+            items = section_items(router, access, self.card, section, self.target,
                                   self.owner_id, locale, interaction.guild_id)
-        for item in extra:
+        else:
+            # The card itself is the first component of the message.
+            shown = ui.LayoutView.from_message(interaction.message, timeout=None)
+            items = [shown.children[0], *card_rows(router, access, self.card, self.target,
+                                                   self.owner_id, locale, interaction.guild_id)]
+        for item in items:
             view.add_item(item)
         # Every button here is a dynamic item: nothing to keep in memory.
         view.stop()
-        await interaction.response.edit_message(view=view)
+        if section is not None:
+            await interaction.response.send_message(view=view, ephemeral=True)
+        else:
+            await interaction.response.edit_message(view=view)
 
 
 class CardActionButton(ui.DynamicItem[ui.Button],

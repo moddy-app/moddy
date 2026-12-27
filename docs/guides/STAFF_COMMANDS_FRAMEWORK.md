@@ -38,7 +38,9 @@ with `cards.attach(ctx, view, "<card>", target)`.
 4. `pytest tests/test_staff_hub.py`, then draw the card (CLAUDE.md rule 15).
 
 Lines are filled automatically (`_rows`: 5 buttons at most, fewer when labels are long). A card with many actions folds them in sections; a
-section with a single action runs it directly.
+section with a single action runs it directly. A click never rewrites the
+card: sections and actions answer in a private message (only the refresh button
+reads the card again in place).
 
 Slash names and descriptions are localized in `locales/commands/` (names stay in
 English, so they match the docs). `/dev` descriptions are translated in French,
