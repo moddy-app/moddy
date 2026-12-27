@@ -1041,6 +1041,10 @@
       "name": "sikkerhetskopi",
       "description": "Lagre serveren, eller bruk en kopi på den"
     },
+    "message": {
+      "name": "message",
+      "description": "Send og rediger meldinger som Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Opphev utestengelsen av noen"

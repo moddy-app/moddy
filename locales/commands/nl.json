@@ -1041,6 +1041,10 @@
       "name": "backup",
       "description": "Deze server opslaan of er een back-up op toepassen"
     },
+    "message": {
+      "name": "message",
+      "description": "Berichten sturen en bewerken als Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Hef iemands ban op"

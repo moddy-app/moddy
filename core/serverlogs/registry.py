@@ -58,6 +58,7 @@ _KIND_OVERRIDES: Dict[str, str] = {
     "users.user_timeout_removed": KIND_MODERATION,
     "voice.voice_user_kick": KIND_MODERATION,
     "messages.message_delete": KIND_DELETE,
+    "messages.custom_message_send": KIND_CREATE,
     "messages.message_bulk_delete": KIND_DELETE,
     "threads.thread_archive": KIND_UPDATE,
     "threads.thread_unarchive": KIND_UPDATE,
@@ -163,6 +164,7 @@ _CATALOGUE: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         (
             "message_delete", "message_bulk_delete", "message_edit",
             "message_publish", "message_command_used",
+            "custom_message_send", "custom_message_edit",
         ),
     ),
     (
@@ -384,6 +386,7 @@ _EVENT_ICONS: Dict[str, str] = {
     "message_delete": "messageremove", "message_bulk_delete": "messageremove",
     "message_edit": "Edit", "message_publish": "Channelsfollowed",
     "message_command_used": "slash",
+    "custom_message_send": "messages_icon", "custom_message_edit": "Edit",
     # -- Channels -------------------------------------------------------- #
     "channel_create": "createchannel", "channel_delete": "deletechannel",
     "channel_permissions_update": "permissions",

@@ -61,6 +61,7 @@ moddy/
 │   ├── announcement_translation.py #  Support-server announcements translated once → flag buttons
 │   ├── announcement_verification.py # Manager/Dev authenticate announcements → check_circle reaction + Translate button under relayed copies
 │   ├── text_tools.py          #   /fix, /rephrase, /summarize (OpenAI, Modal V2 + context menus)
+│   ├── custom_messages.py     #   /message (link to the dashboard) + dashboard tasks (docs/features/CUSTOM_MESSAGES.md)
 │   ├── voice_transcription.py #   "Transcribe" context menu (Groq Whisper; images → OCR)
 │   ├── ocr.py                 #   /ocr (Google Vision document OCR)
 │   ├── ai_detector.py         #   /ai-check (C2PA + generation metadata + OpenAI SynthID check, image or message link)
@@ -130,7 +131,7 @@ moddy/
 │   ├── bot_customization.py   #   Bot identity per guild (nick/avatar/banner/bio + name style)
 │   ├── voice_transcription.py #   Voice message transcription (button or automatic)
 │   ├── ai_detector.py         #   AI Detector: replies under C2PA-attested images (DEFAULT_ENABLED)
-│   ├── logs.py                #   Advanced server logs (config + routing, 166 events)
+│   ├── logs.py                #   Advanced server logs (config + routing, 168 events)
 │   ├── music_links.py         #   Music links: alternatives under Spotify links (DEFAULT_ENABLED)
 │   ├── translate_button.py    #   Translate button under foreign-language messages (opt-in)
 │   └── configs/               #   Components V2 config UIs per module
@@ -203,6 +204,7 @@ moddy/
 │   │   └── prospects.py           #   Bump prospects: directory present, no reminder bot
 │   ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
 │   │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
+│   ├── custommessages/            # Custom message core (pure): block format, limits, validation — docs/features/CUSTOM_MESSAGES.md
 │   ├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
 │   ├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
 │   │   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
@@ -350,6 +352,7 @@ moddy/
 │       ├── mass_actions.py      #   Mass action running on a server: exact targets, progress, lease (mass_actions)
 │       ├── channel_locks.py   #   Channels locked by /lock: permission snapshot + unlock_at (channel_locks)
 │       ├── backups.py         #   Server backups, their pictures and restorations (guild_backups, guild_backup_assets, guild_backup_jobs)
+│       ├── custom_messages.py    #   Messages posted for a server (custom_messages)
 │       ├── staff_profiles.py  #   Pages of the team on moddy.app/team (staff_profiles), read by the backend
 │       ├── slowmode_holds.py  #   Manual /slowmode on a channel Adaptive Slowmode watches: the module pauses (channel_slowmode_holds)
 │       ├── log_forum_posts.py #   Server logs: the forum post of each category (log_forum_posts)
@@ -400,6 +403,7 @@ moddy/
 │   ├── automod_label_views.py #   Automod team labeling card, labels/category/terms (persistent) + Modal V2
 │   ├── ocr_views.py           #   /ocr cards (loading, result, error)
 │   ├── ai_detector_views.py   #   AI detector verdict card, details panel, persistent button
+│   ├── custom_message_views.py #  Custom message rendering, buttons that answer or act (persistent), /message card
 │   ├── sanction_reversal.py   #   Undo the Discord side of a sanction (appeals + labeling queue)
 │   ├── automod_render.py      #   Shared automod card helpers (barème breakdown, sanction name/accent)
 │   ├── notification_views.py  #   Notification abuse-report review panels (staff side)
@@ -487,6 +491,9 @@ moddy/
 │   ├── channel_actions.py     #   Actions moderation.clean/lock/unlock/slowmode
 │   ├── sanction_service.py    #   One way to apply a sanction (case, audit reason, Discord, DM): slash modal + "!"
 │   ├── reminder_actions.py    #   Actions reminders.create/list/delete (/reminder-add, /reminders)
+│   ├── custom_message_service.py # bot.custom_messages: post / edit a custom message, webhook for another name, allowed mentions, log
+│   ├── custom_message_actions.py # Actions custom_messages.send / edit (dashboard) / press (a click)
+│   ├── custom_message_effects.py # What a click does: roles, a message in a channel, a ticket + safety checks
 │   ├── transcription_actions.py # Action transcription.transcribe (Transcribe menu, module button)
 │   ├── translate_actions.py   #   Actions translate.text/message (/translate, Translate menu)
 │   ├── privacy_actions.py     #   Actions privacy.export / erase (/privacy): every service, receipt DM, retries
@@ -608,6 +615,7 @@ moddy/
     ├── test_text_moderation.py #  Text-only moderation commands and moderation.* actions: permission matrix, Forbidden, cases, i18n
     ├── test_mass_actions.py   #   Mass actions: lists, plans, rights, retries, stop, restart, lease, logs, messages, i18n
     ├── test_channel_clean.py  #   /clear: rules, history walk + chunked deletion with fakes, card, permission gates, i18n (5 locales + 32 command locales)
+    ├── test_custom_messages.py # Custom messages: format, rendering, send/edit permissions, dashboard tasks, texts
     ├── test_server_backups.py #   /backup: codes, plan, restoration on a fake Discord, gates, template, dashboard, cards, i18n
     ├── test_channel_slowmode.py # /slowmode: duration + 6 h limit, adaptive hand-over (pause, resume, stale hold, restart), card, gates, i18n
     ├── test_channel_lock.py   #   /lock + /unlock: duration, staff roles, snapshot/restore, rollback, auto-unlock + restart, sweeper, cards, i18n
@@ -1045,10 +1053,11 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
+| [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — messages written on the dashboard: block format and limits, buttons that give roles / write / open tickets and their safety rules, another name and picture (webhook), pings, tables, task contract with the backend |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |
-| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 166 events, registry, rendering, webhook delivery, **forum destinations (one post per category)**, stored config & dashboard contract |
+| [docs/features/LOGS.md](docs/features/LOGS.md) | **Advanced server logs** — 168 events, registry, rendering, webhook delivery, **forum destinations (one post per category)**, stored config & dashboard contract |
 | [docs/features/MESSAGE_VAULT.md](docs/features/MESSAGE_VAULT.md) | **Message vault** — encrypted, erasable message history for the logs (deleted/edited messages no longer in cache): key hierarchy (day / server / user / pair + scrypt of the message id), packets posted by webhook in a private server, lookup by snowflake time, erasure by scope + blocks, retention, backups caveat, `moddy:vault` |
 | [docs/features/MEMBER_APPLICATIONS.md](docs/features/MEMBER_APPLICATIONS.md) | **Member Applications** — Discord "Apply to Join" reviewed from a channel: what the API allows bots, gateway hook + poll, the card, Approve/Reject, the `member_applications` table |
 | [docs/features/MINIBOTS.md](docs/features/MINIBOTS.md) | **Mini-bots** (Bump Reminder, AltGuard) — single-feature apps sharing Moddy's code + DB: `app` ownership key, one-process runtime (RAM budget), `app_guilds`, Redis contract, manual transfer to Moddy (panel re-posted), staff commands, logs, no dashboard |

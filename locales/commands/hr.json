@@ -1041,6 +1041,10 @@
       "name": "kopija",
       "description": "Spremi ovaj server ili primijeni kopiju na njega"
     },
+    "message": {
+      "name": "message",
+      "description": "Šalji i uređuj poruke kao Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Ukloni nečiju zabranu"

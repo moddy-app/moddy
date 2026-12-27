@@ -109,6 +109,9 @@ async def test_no_duplicate_custom_ids_across_registered_views():
 # --------------------------------------------------------------------------- #
 
 def _dynamic_item_cases():
+    from utils.custom_message_views import (
+        ReplyAction, ReplyButton, ReplySelect,
+    )
     from utils.automod_shadow_views import ShadowAnnotateButton
     from utils.automod_label_views import (
         LabelCategorySelect, LabelTermsButton, LabelVerdictButton,
@@ -286,6 +289,9 @@ def _dynamic_item_cases():
         (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
         (BackupPick, ()),
         (TemplateButton, ("sync",)),
+        (ReplyButton, (1, 2)),
+    (ReplyAction, (1, 2, 3)),
+        (ReplySelect, ("1.0.1.0.0",)),
     ]
 
 

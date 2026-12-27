@@ -1498,6 +1498,31 @@
         "bad_amount_title": "Invalid number",
         "bad_amount": "Choose between `1` and `{max}` messages."
       }
+    },
+    "message": {
+      "open": {
+        "title": "Messages",
+        "body": "Write the message, its buttons and what they do on the dashboard, then post it in any channel. You can also edit the ones already posted there.",
+        "button": "Open messages"
+      },
+      "effects": {
+        "done_title": "Done",
+        "partial_title": "Partly done",
+        "stopped": "The rest was not done: {reason}",
+        "did_role_added": "You now have {target}.",
+        "did_role_removed": "You no longer have {target}.",
+        "did_role_kept": "You already had {target}.",
+        "did_role_absent": "You did not have {target}.",
+        "did_message": "Message sent in {target}.",
+        "did_message_hidden": "Message passed on.",
+        "did_ticket": "Your ticket is open: {target}.",
+        "attribution": "{user}, with “{label}”",
+        "no_label": "Button"
+      },
+      "errors": {
+        "gone_title": "Message unavailable",
+        "gone": "This message no longer has a reply here."
+      }
     }
   },
   "errors": {
@@ -3598,7 +3623,8 @@
         "backup": "Backup",
         "backup_elements": "Elements",
         "backup_applied": "Applied",
-        "backup_refused": "Not applied"
+        "backup_refused": "Not applied",
+        "message_link": "Link"
       },
       "values": {
         "yes": "Yes",
@@ -3880,7 +3906,9 @@
           "message_bulk_delete": "Bulk delete",
           "message_edit": "Message edit",
           "message_publish": "Message publish",
-          "message_command_used": "Command used"
+          "message_command_used": "Command used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "Name update",
@@ -4084,7 +4112,9 @@
           "message_bulk_delete": "Messages bulk deleted",
           "message_edit": "Message edited",
           "message_publish": "Message published",
-          "message_command_used": "A command was used"
+          "message_command_used": "A command was used",
+          "custom_message_send": "Custom message sent",
+          "custom_message_edit": "Custom message edited"
         },
         "users": {
           "user_name_update": "A user's name was changed",
@@ -8950,7 +8980,28 @@
       "case_unknown": "This case does not exist on this server, or is about someone else.",
       "no_warning": "There is no active warning to remove.",
       "no_proof": "There is no proof to handle.",
-      "lock_duration": "A lock lasts between `1m` and `30d`."
+      "lock_duration": "A lock lasts between `1m` and `30d`.",
+      "custom_message_unavailable": "Custom messages are not available right now.",
+      "custom_message_channel_type": "I cannot post a message in this kind of channel.",
+      "custom_message_invalid_message": "The message is not valid ({field}).",
+      "custom_message_not_custom": "This message was not posted with `/message` or the dashboard: I cannot edit it.",
+      "custom_message_message_gone": "This message was deleted.",
+      "custom_message_rejected": "Discord refused the message. Check the picture links and the emojis.",
+      "custom_message_press_gone": "This button no longer does anything: the message changed.",
+      "custom_message_press_busy": "Your previous click is still being handled.",
+      "custom_message_press_cooldown": "You just did that. Try again in {seconds} s.",
+      "custom_message_press_role": "Moddy cannot manage this role right now: tell the server's staff.",
+      "custom_message_press_channel": "Moddy cannot write in the planned channel: tell the server's staff.",
+      "custom_message_role_unknown": "A button gives a role that is gone or that nobody can give.",
+      "custom_message_role_sensitive": "The role {role} grants management or moderation permissions: a button cannot give it.",
+      "custom_message_role_author": "You cannot give the role {role} yourself: you need Manage Roles and a higher role.",
+      "custom_message_role_bot": "Moddy cannot give the role {role}: it needs Manage Roles and a role placed above.",
+      "custom_message_effect_channel": "A button writes in a channel where you or Moddy cannot write.",
+      "custom_message_effect_ticket": "A button opens a ticket category that is gone.",
+      "custom_message_webhook_author": "To post under another name, you need Manage Webhooks in this channel.",
+      "custom_message_webhook_bot": "For this message posted under another name, Moddy needs Manage Webhooks in this channel.",
+      "custom_message_webhook_gone": "The webhook of this message was deleted: Discord no longer lets anyone edit it.",
+      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again."
     },
     "slash": {
       "done": "Done",
@@ -9315,6 +9366,20 @@
       "decide": {
         "description": "Accepts (the sanction is lifted) or refuses a pending appeal.",
         "human": "Decide an appeal"
+      }
+    },
+    "custom_messages": {
+      "send": {
+        "description": "Post a message in a channel",
+        "human": "Post a message in a channel"
+      },
+      "edit": {
+        "description": "Edit a message already posted",
+        "human": "Edit a message already posted"
+      },
+      "press": {
+        "description": "Do what a clicked button of a custom message says",
+        "human": "Do what a button promises"
       }
     }
   },

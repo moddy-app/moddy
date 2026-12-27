@@ -1041,6 +1041,10 @@
       "name": "sicherung",
       "description": "Diesen Server sichern oder eine Sicherung anwenden"
     },
+    "message": {
+      "name": "message",
+      "description": "Nachrichten als Moddy senden und bearbeiten"
+    },
     "unban": {
       "name": "unban",
       "description": "Hebt den Bann von jemandem auf"

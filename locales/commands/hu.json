@@ -1041,6 +1041,10 @@
       "name": "mentés",
       "description": "A szerver mentése vagy egy mentés alkalmazása"
     },
+    "message": {
+      "name": "message",
+      "description": "Üzenetek küldése és szerkesztése Moddyként"
+    },
     "unban": {
       "name": "unban",
       "description": "Valaki kitiltásának feloldása"

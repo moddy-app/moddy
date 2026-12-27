@@ -1041,6 +1041,10 @@
       "name": "バックアップ",
       "description": "サーバーを保存、またはバックアップを適用する"
     },
+    "message": {
+      "name": "message",
+      "description": "Moddyとしてメッセージを送信・編集"
+    },
     "unban": {
       "name": "unban",
       "description": "ユーザーのBANを解除します"

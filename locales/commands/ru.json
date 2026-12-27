@@ -1041,6 +1041,10 @@
       "name": "копия",
       "description": "Сохранить сервер или применить к нему копию"
     },
+    "message": {
+      "name": "message",
+      "description": "Отправляйте и изменяйте сообщения от имени Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Снять бан с пользователя"

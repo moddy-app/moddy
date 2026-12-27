@@ -1041,6 +1041,10 @@
       "name": "varmuuskopio",
       "description": "Tallenna palvelin tai käytä varmuuskopiota siihen"
     },
+    "message": {
+      "name": "message",
+      "description": "Lähetä ja muokkaa viestejä Moddyna"
+    },
     "unban": {
       "name": "unban",
       "description": "Poista jonkun porttikielto"

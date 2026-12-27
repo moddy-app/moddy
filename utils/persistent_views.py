@@ -129,6 +129,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.backup_views import BackupCardView
     from utils.leaderboard_views import LeaderboardView
     from utils.mass_action_views import MassActionView
+    from utils.custom_message_views import CustomMessagePersistence
 
     return [
         # Group 1 — /moddy (public informational, no user auth)
@@ -188,6 +189,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         OrderView,
         LeaderboardView,
         MassActionView,
+        CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —
         # see utils/guild_language.py)

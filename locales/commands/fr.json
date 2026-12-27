@@ -1041,6 +1041,10 @@
       "name": "sauvegarde",
       "description": "Sauvegarder ce serveur, ou lui appliquer une sauvegarde"
     },
+    "message": {
+      "name": "message",
+      "description": "Envoyer et modifier des messages au nom de Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Lève le bannissement de quelqu'un"

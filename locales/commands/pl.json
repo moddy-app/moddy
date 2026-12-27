@@ -1041,6 +1041,10 @@
       "name": "kopia",
       "description": "Zapisz ten serwer lub zastosuj na nim kopię"
     },
+    "message": {
+      "name": "message",
+      "description": "Wysyłaj i edytuj wiadomości jako Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Zdejmuje komuś bana"

@@ -1041,6 +1041,10 @@
       "name": "backup",
       "description": "Gem serveren, eller anvend en backup på den"
     },
+    "message": {
+      "name": "message",
+      "description": "Send og rediger beskeder som Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Ophæv en persons udelukkelse"

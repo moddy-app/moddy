@@ -1041,6 +1041,10 @@
       "name": "copia",
       "description": "Guardar este servidor o aplicarle una copia"
     },
+    "message": {
+      "name": "message",
+      "description": "Envía y edita mensajes como Moddy"
+    },
     "unban": {
       "name": "unban",
       "description": "Levanta el baneo de alguien"
