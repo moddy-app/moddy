@@ -9,10 +9,10 @@ Anyone with a staff role, badge-only roles included. The page exists as soon as
 the role is given (avatar, name, badges) and disappears with the last role. What
 the member wrote is kept and comes back if they return.
 
-## Editing: `t.page`
+## Editing: **My page** on `/team members`
 
 The card shows the page's address and content; **Edit** opens a modal with four
-fields. `@Moddy t.page` works too.
+fields.
 
 | Field | Rules (`core/teampage/profile.py`) | Empty |
 |---|---|---|
