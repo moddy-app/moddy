@@ -309,10 +309,11 @@ def setting_line(title: str, value: str) -> ui.TextDisplay:
     return ui.TextDisplay(f"**{title}**\n{value}")
 
 
-def add_entries(container: ui.Container, entries: List[str]) -> None:
+def add_entries(container: ui.Container, entries: List[str],
+                max_blocks: int = _MAX_BLOCKS) -> None:
     """A list, one text block per entry so that Discord spaces them. A message
-    holds 40 components: past ``_MAX_BLOCKS``, the last ones share a block."""
-    head, tail = entries[:_MAX_BLOCKS - 1], entries[_MAX_BLOCKS - 1:]
+    holds 40 components: past ``max_blocks``, the last ones share a block."""
+    head, tail = entries[:max_blocks - 1], entries[max_blocks - 1:]
     for text in head:
         container.add_item(ui.TextDisplay(quote(text)))
     if tail:

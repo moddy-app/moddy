@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import logging
 import secrets
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Annotated, Any, Dict, List, Optional, Tuple
 
 import discord
 
@@ -443,6 +443,7 @@ def normalize_panel(raw: Any) -> Optional[Dict[str, Any]]:
         'placeholder': _as_text(raw.get('placeholder'), 150),
         'enabled': bool(raw.get('enabled', True)),
         'categories': categories,
+        'schedule': normalize_schedule(raw.get('schedule')),
     }
 
 
@@ -460,6 +461,8 @@ def normalize_modmail(raw: Any) -> Dict[str, Any]:
                              'placeholder': None})
     entry['enabled'] = bool(raw.get('enabled', False))
     entry['staff_guild_id'] = _as_int(raw.get('staff_guild_id'))
+    # Opening hours are a panel's: a DM is accepted at any time.
+    entry.pop('schedule', None)
     return entry
 
 
@@ -914,6 +917,7 @@ from typing import Literal  # noqa: E402
 
 from pydantic import BaseModel, Field  # noqa: E402
 
+from modules.ticket_schedule import ALL_DAYS, DEFAULT_TIMEZONE, normalize_schedule  # noqa: E402
 from modules.config_schema import FREE_TEXT, READ_ONLY, Snowflake, SnowflakeKey  # noqa: E402
 
 TicketPermission = Literal[TICKET_PERMISSIONS]  # type: ignore[valid-type]
@@ -970,6 +974,19 @@ class TicketCategoryEntry(BaseModel):
     enabled: bool = Field(True, description="false hides this category only.")
 
 
+class TicketSchedule(BaseModel):
+    """When a panel accepts new tickets."""
+
+    days: List[Annotated[int, Field(ge=0, le=6)]] = Field(
+        default_factory=lambda: list(ALL_DAYS), min_length=1, max_length=7,
+        description="Opening days, 0 = Monday … 6 = Sunday.")
+    start: int = Field(0, ge=0, le=23, description="Opening hour. Same as end = all day.")
+    end: int = Field(0, ge=0, le=23,
+                     description="Closing hour, excluded. Lower than start = overnight.")
+    timezone: str = Field(DEFAULT_TIMEZONE, max_length=64,
+                          description="IANA timezone of the hours, e.g. Europe/Paris.")
+
+
 class TicketPanelEntry(BaseModel):
     """One panel message posted in a channel."""
 
@@ -996,6 +1013,8 @@ class TicketPanelEntry(BaseModel):
     categories: List[TicketCategoryEntry] = Field(
         default_factory=list, max_length=MAX_SELECT_OPTIONS,
         description="What members can open from this panel.")
+    schedule: Optional[TicketSchedule] = Field(
+        None, description="Opening hours. null = always open (every day, all day).")
 
 
 class TicketModmailEntry(BaseModel):

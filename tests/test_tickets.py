@@ -906,7 +906,8 @@ class TestConfigScreens:
         full = {**self.panel, 'categories': [self.category] * 15}
         view = TicketPanelConfigView(self.bot, 1, "en-US", full, {
             'premium': True, 'max_panels': 10, 'max_categories': 15})
-        assert len(blocks(view)) == 15 and view.total_children_count <= 40
+        # The last categories share a block: the opening hours need the room.
+        assert len(blocks(view)) == 13 and view.total_children_count <= 40
 
     def test_the_choices_of_a_category_show_their_icons(self, monkeypatch):
         from modules.configs.tickets_category_config import (
@@ -949,15 +950,17 @@ class TestConfigScreens:
 
     def test_settings_are_shown_inside_and_changed_from_named_buttons(self):
         """The container says what is set; the buttons are under it and named
-        after what they change. No column of identical Edit buttons."""
+        after what they change. No column of identical Edit buttons. The one
+        section is the panel's opening hours, with its Configure button."""
         from modules.configs.tickets_category_config import TicketCategoryConfigView
         from modules.configs.tickets_panel_config import TicketPanelConfigView
 
-        for view in (TicketCategoryConfigView(self.bot, 1, "fr", self.panel, self.category),
-                     TicketPanelConfigView(self.bot, 1, "fr", self.panel, self.limits)):
+        for view, sections in (
+                (TicketCategoryConfigView(self.bot, 1, "fr", self.panel, self.category), 0),
+                (TicketPanelConfigView(self.bot, 1, "fr", self.panel, self.limits), 1)):
             container = view.children[0]
-            assert not [i for i in container.walk_children()
-                        if isinstance(i, discord.ui.Section)]
+            assert len([i for i in container.walk_children()
+                        if isinstance(i, discord.ui.Section)]) == sections
             labels = [i.item.label for i in view.walk_children()
                       if isinstance(i, discord.ui.DynamicItem)
                       and isinstance(i.item, discord.ui.Button)]

@@ -4678,7 +4678,8 @@
         "claimed_by_someone_else": "{user} s'occupe de ce ticket, et vous ne pouvez pas le lui retirer.",
         "not_closed": "Ce ticket n'est pas fermé.",
         "missing_bot_permissions_category": "Moddy ne peut pas créer de tickets dans la catégorie **{category}** : il lui manque {permissions} dans cette catégorie. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons. Les permissions du serveur ne suffisent pas, car celles de la catégorie sont prioritaires.",
-        "cannot_create_channel_category": "Discord a refusé de créer le salon du ticket dans la catégorie **{category}**. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons."
+        "cannot_create_channel_category": "Discord a refusé de créer le salon du ticket dans la catégorie **{category}**. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons.",
+        "closed_hours": "Les tickets sont fermés pour le moment. Réouverture : {opens}."
       },
       "buttons": {
         "label": "Boutons sous le message",
@@ -4943,6 +4944,29 @@
           "not_there": "Moddy n'est pas sur ce serveur. Ajoutez-le d'abord.",
           "no_rights": "Il faut la permission **Gérer le serveur** sur le serveur du staff aussi.",
           "open_conversations": "Des tickets par MP sont encore ouverts. Fermez-les avant de changer le serveur du staff."
+        }
+      },
+      "hours": {
+        "title": "Horaires d'ouvertures",
+        "description": "Quand les membres peuvent ouvrir un ticket avec ce panneau.",
+        "configure": "Configurer",
+        "always": "Toujours ouvert (24h/24, 7j/7)",
+        "every_day": "Tous les jours",
+        "all_day": "24h/24",
+        "dates_label": "Dates",
+        "hours_title": "Heures",
+        "hours_hint": "Même début et même fin = 24h/24. Une fin avant le début passe par la nuit.",
+        "start_label": "Début",
+        "end_label": "Fin",
+        "timezone_label": "Fuseau horaire",
+        "days": {
+          "0": "Lundi",
+          "1": "Mardi",
+          "2": "Mercredi",
+          "3": "Jeudi",
+          "4": "Vendredi",
+          "5": "Samedi",
+          "6": "Dimanche"
         }
       }
     },

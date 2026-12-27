@@ -4678,7 +4678,8 @@
         "claimed_by_someone_else": "{user} se está ocupando de este ticket y no puedes quitárselo.",
         "not_closed": "Este ticket no está cerrado.",
         "missing_bot_permissions_category": "Moddy no puede crear tickets en la categoría **{category}**: le falta {permissions} en ella. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales. Los permisos del servidor no bastan, porque los de la categoría tienen prioridad.",
-        "cannot_create_channel_category": "Discord se ha negado a crear el canal del ticket en la categoría **{category}**. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales."
+        "cannot_create_channel_category": "Discord se ha negado a crear el canal del ticket en la categoría **{category}**. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales.",
+        "closed_hours": "Los tickets están cerrados ahora. Vuelven a abrir: {opens}."
       },
       "buttons": {
         "label": "Botones bajo el mensaje",
@@ -4943,6 +4944,29 @@
           "not_there": "Moddy no está en ese servidor. Añádelo primero.",
           "no_rights": "También necesitas el permiso **Gestionar servidor** en el servidor del staff.",
           "open_conversations": "Todavía hay tickets por MD abiertos. Ciérralos antes de cambiar el servidor del staff."
+        }
+      },
+      "hours": {
+        "title": "Horario de apertura",
+        "description": "Cuándo los miembros pueden abrir un ticket desde este panel.",
+        "configure": "Configurar",
+        "always": "Siempre abierto (24/7)",
+        "every_day": "Todos los días",
+        "all_day": "24 horas",
+        "dates_label": "Días",
+        "hours_title": "Horas",
+        "hours_hint": "Misma hora de inicio y fin = 24 horas. Un fin anterior al inicio pasa la noche.",
+        "start_label": "Inicio",
+        "end_label": "Fin",
+        "timezone_label": "Zona horaria",
+        "days": {
+          "0": "Lunes",
+          "1": "Martes",
+          "2": "Miércoles",
+          "3": "Jueves",
+          "4": "Viernes",
+          "5": "Sábado",
+          "6": "Domingo"
         }
       }
     },

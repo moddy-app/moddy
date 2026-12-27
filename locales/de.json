@@ -4678,7 +4678,8 @@
         "claimed_by_someone_else": "{user} kümmert sich um dieses Ticket, und du kannst es nicht abnehmen.",
         "not_closed": "Dieses Ticket ist nicht geschlossen.",
         "missing_bot_permissions_category": "Moddy kann in der Kategorie **{category}** keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten. Serverweite Rechte reichen nicht, weil die Rechte der Kategorie Vorrang haben.",
-        "cannot_create_channel_category": "Discord hat das Erstellen des Ticket-Kanals in der Kategorie **{category}** abgelehnt. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten."
+        "cannot_create_channel_category": "Discord hat das Erstellen des Ticket-Kanals in der Kategorie **{category}** abgelehnt. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten.",
+        "closed_hours": "Tickets sind gerade geschlossen. Wieder offen: {opens}."
       },
       "buttons": {
         "label": "Buttons unter der Nachricht",
@@ -4943,6 +4944,29 @@
           "not_there": "Moddy ist nicht auf diesem Server. Füge ihn zuerst hinzu.",
           "no_rights": "Du brauchst die Berechtigung **Server verwalten** auch auf dem Server des Teams.",
           "open_conversations": "Es sind noch DM-Tickets offen. Schließe sie, bevor du den Server des Teams wechselst."
+        }
+      },
+      "hours": {
+        "title": "Öffnungszeiten",
+        "description": "Wann Mitglieder über dieses Panel ein Ticket öffnen können.",
+        "configure": "Einrichten",
+        "always": "Immer geöffnet (24/7)",
+        "every_day": "Jeden Tag",
+        "all_day": "Rund um die Uhr",
+        "dates_label": "Tage",
+        "hours_title": "Uhrzeiten",
+        "hours_hint": "Gleicher Beginn und Ende = rund um die Uhr. Liegt das Ende vor dem Beginn, geht es über Nacht.",
+        "start_label": "Beginn",
+        "end_label": "Ende",
+        "timezone_label": "Zeitzone",
+        "days": {
+          "0": "Montag",
+          "1": "Dienstag",
+          "2": "Mittwoch",
+          "3": "Donnerstag",
+          "4": "Freitag",
+          "5": "Samstag",
+          "6": "Sonntag"
         }
       }
     },
