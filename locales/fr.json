@@ -6713,6 +6713,32 @@
         "reaction_add": "Une réaction a été ajoutée",
         "reaction_remove": "Une réaction a été retirée"
       }
+    },
+    "command_only": {
+      "name": "Salons de commandes",
+      "description": "Les messages y sont supprimés : seules les commandes restent.",
+      "warning": "{user}, ce salon est réservé aux commandes.",
+      "config": {
+        "title": "Salons de commandes",
+        "description": "Les messages y sont supprimés : seules les commandes restent.",
+        "channels": {
+          "title": "Salons",
+          "description": "Les salons concernés. Leurs fils suivent la même règle.",
+          "placeholder": "Ajouter un salon"
+        },
+        "roles": {
+          "title": "Exceptions",
+          "description": "Ces rôles peuvent écrire, en plus des membres avec « Gérer les messages ».",
+          "placeholder": "Ajouter un rôle"
+        },
+        "options": {
+          "title": "Options",
+          "description": "Les réponses de Moddy et des commandes slash sont toujours conservées.",
+          "placeholder": "Choisir les options",
+          "warning": "Avertir pendant 5 secondes",
+          "delete_bots": "Supprimer aussi les messages des autres bots"
+        }
+      }
     }
   },
   "languages": {
@@ -10764,6 +10790,17 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Faire ce que promet un bouton"
+      }
+    },
+    "command_only": {
+      "get_config": {
+        "description": "Lire la configuration du module Salons de commandes (salons où les messages sont supprimés) : son état, ses réglages et ce qui peut être modifié. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Salons de commandes (salons, rôles autorisés à écrire, avertissement, autres bots), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Salons de commandes (salons où les messages sont supprimés). Pour les membres qui gèrent le serveur."
       }
     }
   },

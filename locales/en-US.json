@@ -6713,6 +6713,32 @@
         "reaction_add": "A reaction was added",
         "reaction_remove": "A reaction was removed"
       }
+    },
+    "command_only": {
+      "name": "Command channels",
+      "description": "Messages are deleted there: only commands remain.",
+      "warning": "{user}, this channel is for commands only.",
+      "config": {
+        "title": "Command channels",
+        "description": "Messages are deleted there: only commands remain.",
+        "channels": {
+          "title": "Channels",
+          "description": "The channels concerned. Their threads follow the same rule.",
+          "placeholder": "Add a channel"
+        },
+        "roles": {
+          "title": "Exceptions",
+          "description": "These roles can write, as well as members with Manage Messages.",
+          "placeholder": "Add a role"
+        },
+        "options": {
+          "title": "Options",
+          "description": "Answers from Moddy and slash commands are always kept.",
+          "placeholder": "Choose the options",
+          "warning": "Show a notice for 5 seconds",
+          "delete_bots": "Also delete other bots' messages"
+        }
+      }
     }
   },
   "languages": {
@@ -10764,6 +10790,17 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Do what a button promises"
+      }
+    },
+    "command_only": {
+      "get_config": {
+        "description": "Read the Command channels module's settings on this server (channels where typed messages are deleted): its state, its current config and the fields you may change. For members with Manage Server."
+      },
+      "configure": {
+        "description": "Change the Command channels module's settings (channels, roles allowed to write, notice, other bots). Send only the fields to change. The module checks the new config exactly like /config. For members with Manage Server."
+      },
+      "set_state": {
+        "description": "Pause the Command channels module (channels where typed messages are deleted) or resume it. For members with Manage Server."
       }
     }
   },

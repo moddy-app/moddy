@@ -6713,6 +6713,32 @@
         "reaction_add": "Se añadió una reacción",
         "reaction_remove": "Se quitó una reacción"
       }
+    },
+    "command_only": {
+      "name": "Canales de comandos",
+      "description": "Los mensajes se eliminan: solo quedan los comandos.",
+      "warning": "{user}, este canal es solo para comandos.",
+      "config": {
+        "title": "Canales de comandos",
+        "description": "Los mensajes se eliminan: solo quedan los comandos.",
+        "channels": {
+          "title": "Canales",
+          "description": "Los canales afectados. Sus hilos siguen la misma regla.",
+          "placeholder": "Añadir un canal"
+        },
+        "roles": {
+          "title": "Excepciones",
+          "description": "Estos roles pueden escribir, además de quienes pueden gestionar mensajes.",
+          "placeholder": "Añadir un rol"
+        },
+        "options": {
+          "title": "Opciones",
+          "description": "Las respuestas de Moddy y de los comandos slash siempre se conservan.",
+          "placeholder": "Elegir las opciones",
+          "warning": "Mostrar un aviso durante 5 segundos",
+          "delete_bots": "Eliminar también los mensajes de otros bots"
+        }
+      }
     }
   },
   "languages": {
@@ -10678,6 +10704,17 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Hacer lo que promete un botón"
+      }
+    },
+    "command_only": {
+      "get_config": {
+        "description": "Leer la configuración del módulo Canales de comandos (canales donde se eliminan los mensajes). Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Canales de comandos (canales, roles autorizados, aviso, otros bots). Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Canales de comandos. Para quienes gestionan el servidor."
       }
     }
   },

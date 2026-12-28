@@ -6713,6 +6713,32 @@
         "reaction_add": "Eine Reaktion wurde hinzugefügt",
         "reaction_remove": "Eine Reaktion wurde entfernt"
       }
+    },
+    "command_only": {
+      "name": "Befehlskanäle",
+      "description": "Nachrichten werden dort gelöscht: nur Befehle bleiben.",
+      "warning": "{user}, dieser Kanal ist nur für Befehle.",
+      "config": {
+        "title": "Befehlskanäle",
+        "description": "Nachrichten werden dort gelöscht: nur Befehle bleiben.",
+        "channels": {
+          "title": "Kanäle",
+          "description": "Die betroffenen Kanäle. Ihre Threads folgen derselben Regel.",
+          "placeholder": "Kanal hinzufügen"
+        },
+        "roles": {
+          "title": "Ausnahmen",
+          "description": "Diese Rollen dürfen schreiben, ebenso wie Mitglieder mit „Nachrichten verwalten“.",
+          "placeholder": "Rolle hinzufügen"
+        },
+        "options": {
+          "title": "Optionen",
+          "description": "Antworten von Moddy und Slash-Befehlen bleiben immer erhalten.",
+          "placeholder": "Optionen wählen",
+          "warning": "5 Sekunden lang hinweisen",
+          "delete_bots": "Auch Nachrichten anderer Bots löschen"
+        }
+      }
     }
   },
   "languages": {
@@ -10678,6 +10704,17 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Tun, was eine Schaltfläche verspricht"
+      }
+    },
+    "command_only": {
+      "get_config": {
+        "description": "Die Einstellungen des Moduls Befehlskanäle lesen (Kanäle, in denen Nachrichten gelöscht werden). Für Mitglieder mit „Server verwalten“."
+      },
+      "configure": {
+        "description": "Die Einstellungen des Moduls Befehlskanäle ändern (Kanäle, erlaubte Rollen, Hinweis, andere Bots). Für Mitglieder mit „Server verwalten“."
+      },
+      "set_state": {
+        "description": "Das Modul Befehlskanäle pausieren oder fortsetzen. Für Mitglieder mit „Server verwalten“."
       }
     }
   },

@@ -201,6 +201,18 @@ class ModuleEvents(commands.Cog):
         Événement déclenché pour chaque message
         Peut être utilisé pour les modules de modération, inter-serveur, etc.
         """
+        # Command-only channels, first: it also covers other bots, and a
+        # deleted message gets none of the replies below.
+        removed = False
+        if message.guild and self.bot.module_manager:
+            try:
+                command_only = await self.bot.module_manager.get_module_instance(
+                    message.guild.id, 'command_only')
+                if command_only and command_only.enabled:
+                    removed = await command_only.on_message(message)
+            except Exception as e:
+                logger.error(f"Error in on_message (command_only) for guild {message.guild.id}: {e}", exc_info=True)
+
         # Ignore les messages du bot
         if message.author.bot:
             return
@@ -220,7 +232,7 @@ class ModuleEvents(commands.Cog):
             )
 
             # Si le module est actif, appelle sa méthode
-            if interserver_module and interserver_module.enabled:
+            if interserver_module and interserver_module.enabled and not removed:
                 await interserver_module.on_message(message)
 
         except Exception as e:
@@ -251,6 +263,9 @@ class ModuleEvents(commands.Cog):
 
         except Exception as e:
             logger.error(f"Error in on_message (automod) for guild {message.guild.id}: {e}", exc_info=True)
+
+        if removed:
+            return
 
         try:
             # Voice Transcription: offer (or post) a transcription under a

@@ -102,6 +102,9 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
                  # this module is the one that adjusts it automatically.
                  ("adaptive", "adaptatif", "adaptative", "adaptativo", "adaptiv",
                   "slowmode auto", "auto slowmode", "automatic slowmode")),
+    Configurable("command_only", "modules.command_only", "CommandOnlyModule",
+                 ("command only", "commands only", "salon de commandes", "commandes uniquement",
+                  "solo comandos", "apenas comandos", "nur befehle")),
     Configurable("music_links", "modules.music_links", "MusicLinksModule",
                  ("music", "musique", "spotify", "deezer", "apple music", "youtube music",
                   "música", "musik")),

@@ -125,9 +125,17 @@ class TextCommands:
                 await self._fail(interaction, Cooldown(wait))
         return True
 
+    async def is_command(self, message: discord.Message) -> bool:
+        """Whether :meth:`handle` would take this line."""
+        if message.author.bot or message.webhook_id or not message.content \
+                or message.type not in _TYPES:
+            return False
+        return await self._match(message) is not None
+
     async def resume(self, interaction: discord.Interaction, message_id: int) -> None:
         """The click on the "Open" button: the same line, for real this time."""
-        message = discord.utils.get(self.bot.cached_messages, id=message_id)
+        message = self.replies.kept.get(message_id) \
+            or discord.utils.get(self.bot.cached_messages, id=message_id)
         if message is None:
             try:
                 message = await interaction.channel.fetch_message(message_id)

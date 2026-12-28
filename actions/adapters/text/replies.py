@@ -29,6 +29,14 @@ class ReplyTracker:
         self._replies: "OrderedDict[int, list]" = OrderedDict()  # source -> [[channel, reply]]
         self._running: dict = {}  # source -> commands running for it
         self._gone: set = set()   # sources deleted while still running
+        # Lines Moddy itself removes (command-only channels): answers stay, and
+        # the message stays readable for its "Open" button.
+        self.kept: "OrderedDict[int, discord.Message]" = OrderedDict()
+
+    def keep(self, source: discord.Message) -> None:
+        self.kept[source.id] = source
+        while len(self.kept) > _MAX_IN_MEMORY:
+            self.kept.popitem(last=False)
 
     @contextmanager
     def running(self, source_id: int):
@@ -59,7 +67,7 @@ class ReplyTracker:
 
     async def deleted(self, source_ids: Iterable[int]) -> None:
         """Messages were deleted: delete what answered them (never raises)."""
-        source_ids = list(source_ids)
+        source_ids = [i for i in source_ids if i not in self.kept]
         self._gone.update(i for i in source_ids if i in self._running)
         found = {i: self._replies.pop(i) for i in source_ids if i in self._replies}
         found.update(await self._stored(source_ids, found))
