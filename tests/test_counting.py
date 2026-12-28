@@ -536,6 +536,21 @@ def test_the_period_shown_is_greyed_out():
     assert CountingBoardView.__persistent__
 
 
+def test_the_calendar_shows_once_uploaded_with_its_dark_twin(monkeypatch):
+    from utils import counting_icons
+    from utils.emojis import LIGHT_TO_DARK
+
+    monkeypatch.setattr(counting_icons, "_found", "")
+    assert counting_icons.week_icon() == ""
+    made = {name: discord.PartialEmoji(name=name, id=number) for number, name in
+            enumerate(("calendar_month", "calendar_month_dark"), start=901)}
+    monkeypatch.setitem(LIGHT_TO_DARK, 901, None)
+    counting_icons.use(made.get)
+    assert LIGHT_TO_DARK[901] == ("calendar_month_dark", 902)
+    assert "<:calendar_month:901>" in card_text(board_view("en-US", board("week"), 1, server="M"))
+    assert "<:calendar_month:901>" not in card_text(board_view("en-US", board(), 1, server="M"))
+
+
 @pytest.mark.parametrize("current, shown", [(999, "99 %"), (1000, None)])
 def test_the_goal_never_reads_full_before_it_is_reached(current, shown):
     text = card_text(board_view("en-US", board(goal=1000, current=current), 1, server="M"))

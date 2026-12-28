@@ -23,7 +23,8 @@
 
 ## Follow-ups
 
-- No calendar icon for the week: Material `calendar_month` proposed.
+- Calendar icon added (`assets/emojis/counting`), drawn with Pillow from the
+  Material `calendar_month` shape; accepted by the owner.
 - Not tried live on Discord.
 
 See `docs/features/COUNTING.md`.

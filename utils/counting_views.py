@@ -15,6 +15,7 @@ from discord import ui
 
 from cogs.error_handler import BaseView
 from config import COLORS
+from utils.counting_icons import week_icon
 from utils.emojis import FLAG, NUMBERS, TROPHY, USER
 from utils.i18n import i18n, t
 from utils.tool_card import progress_bar
@@ -87,7 +88,7 @@ def member_view(locale: str, *, member_id: int, member: Dict[str, Optional[int]]
                              if avatar_url else head)
     blocks.append(ui.Separator(spacing=discord.SeparatorSpacing.small))
     blocks.append(ui.TextDisplay(f"**{_tb(locale, 'total')}**\n{_score(locale, member)}"))
-    blocks.append(ui.TextDisplay(f"**{_tb(locale, 'week')}**\n{_score(locale, week)}"))
+    blocks.append(ui.TextDisplay(f"{week_icon()}**{_tb(locale, 'week')}**\n{_score(locale, week)}"))
     if milestone:
         count = member["count"] or 0
         blocks.append(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -175,7 +176,7 @@ class CountingBoardView(BaseView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
         ranking = f"**{_tb(locale, period)}**"
         if period == "week":
-            ranking += " · " + _tb(locale, "week_reset",
+            ranking = week_icon() + ranking + " · " + _tb(locale, "week_reset",
                                    time=f"<t:{next_monday(board['week'])}:R>")
         lines = "\n".join(line(rank, row["user_id"], row["count"])
                           for rank, row in enumerate(board["top"], start=1))

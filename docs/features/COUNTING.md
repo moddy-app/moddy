@@ -39,7 +39,8 @@ leaderboard shows a progress bar towards it, never `100 %` before it is reached.
 ## Weekly leaderboard and role of the week
 
 A week starts on **Monday 00:00 UTC**. Scores of the week are kept apart
-(`counting_weekly`, the last 4 weeks).
+(`counting_weekly`, the last 4 weeks). What goes by week carries the calendar icon
+(`utils/counting_icons.py`, uploaded to the app by itself).
 
 With `weekly_role_id` set, a task running every 10 minutes gives the role to
 whoever counted the most the week before, takes it back from the previous winner

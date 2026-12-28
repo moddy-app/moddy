@@ -425,6 +425,7 @@ moddy/
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
 │   ├── privacy_staff_views.py #   /manage privacy: the same screens for someone who asked the team (persistent)
 │   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
+│   ├── counting_icons.py      #   Calendar of the week, uploaded from assets/emojis/counting
 │   ├── counting_views.py      #   Counting cards: a posted number, /counting leaderboard (persistent buttons) and member card
 │   ├── giveaway_views.py      #   Giveaway card + Enter button (persistent), winners, list
 │   ├── levels_views.py        #   Level card message + what every member card needs

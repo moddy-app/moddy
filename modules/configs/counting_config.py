@@ -26,6 +26,7 @@ from modules.configs._common import (
     state_accent,
 )
 from modules.counting import MODULE_ID
+from utils.counting_icons import week_icon
 from utils.emojis import ADD, BACK, EDIT, ERROR, NUMBERS, REQUIRED_FIELDS, SAVE, UNDONE
 from utils.i18n import i18n, t
 
@@ -145,7 +146,7 @@ class CountingConfigView(BaseView):
         if role_id:
             role.default_values = [discord.Object(id=role_id)]
         role.callback = self.on_weekly_role
-        container.add_item(ui.TextDisplay(self._heading("weekly")))
+        container.add_item(ui.TextDisplay(week_icon() + self._heading("weekly")))
         container.add_item(ui.ActionRow(role))
 
     def _add_milestones(self, container: ui.Container, milestones, is_shell: bool) -> None:

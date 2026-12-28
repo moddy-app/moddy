@@ -17,6 +17,8 @@ from actions.adapters.slash import result_view, run_interaction
 from core.counting import rules as core
 from modules.counting import MODULE_ID
 from moddy.app_commands import surfaces
+from utils import counting_icons
+from utils.background import spawn
 from utils.counting_views import load_board, member_view
 from utils.i18n import i18n
 
@@ -55,6 +57,7 @@ class Counting(commands.Cog):
         self.bot = bot
 
     async def cog_load(self):
+        spawn(counting_icons.load(self.bot), name="counting-icons")
         self.weekly.start()
 
     async def cog_unload(self):

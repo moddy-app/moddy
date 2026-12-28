@@ -535,6 +535,13 @@ set at the owner's request; `sanction_warn` was drawn for Moddy (`.svg` next to 
 Always call these functions when the message is built: a constant read at import time
 keeps the stand-in icon.
 
+## Counting: the week
+
+`assets/emojis/counting/calendar_month.png` (+ `_dark`), Material `calendar_month`,
+uploaded to the app by `utils/counting_icons.py`. `week_icon()` sits in front of
+the weekly ranking of `/counting`, *This week* of the member card and *Role of
+the week* in `/config`.
+
 ## Connection quality
 
 `connection_good` (3 green bars), `connection_fair` (2 amber), `connection_poor` (1 red)
