@@ -123,6 +123,7 @@ def _dynamic_item_cases():
         AppealDecisionButton, AppealAcceptChoiceButton,
     )
     from utils.cases_views import CaseOpenButton
+    from utils.giveaway_views import GiveawayJoinButton
     from cogs.preferences import PreferencesManageButton, TimezoneSelect
     from utils.privacy_views import EraseButton
     from utils.privacy_staff_views import StaffPrivacyButton, StaffPrivacySelect
@@ -287,6 +288,7 @@ def _dynamic_item_cases():
         (RetryButton, (f"b.{_U}", 127, True)),
         (StopButton, (_U,)),
         (ApplyButton, (f"b.{_U}", 127, True, "0123456789abcdef")),
+        (GiveawayJoinButton, (12,)),
         (BackupPick, ()),
         (TemplateButton, ("sync",)),
         (ReplyButton, (1, 2)),

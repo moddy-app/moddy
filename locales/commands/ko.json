@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "목록",
       "description": "현재 감시 중인 멤버"
+    },
+    "giveaway": {
+      "name": "추첨",
+      "description": "참가자 중에서 추첨하는 상품"
+    },
+    "giveaway create": {
+      "name": "만들기",
+      "description": "추첨을 시작합니다"
+    },
+    "giveaway end": {
+      "name": "종료",
+      "description": "지금 추첨합니다"
+    },
+    "giveaway reroll": {
+      "name": "재추첨",
+      "description": "끝난 추첨의 당첨자를 다시 뽑습니다"
+    },
+    "giveaway pause": {
+      "name": "일시정지",
+      "description": "참가를 잠시 마감합니다"
+    },
+    "giveaway resume": {
+      "name": "재개",
+      "description": "일시정지한 추첨을 다시 엽니다"
+    },
+    "giveaway delete": {
+      "name": "삭제",
+      "description": "추첨과 메시지를 삭제합니다"
+    },
+    "giveaway list": {
+      "name": "목록",
+      "description": "이 서버에서 진행 중인 추첨"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "역할이 없는 멤버"
     }
+  },
+  "counting": {
+    "name": "숫자세기",
+    "description": "숫자 세기 순위표를 보여줍니다"
   }
 }

@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "列表",
       "description": "当前被监控的成员"
+    },
+    "giveaway": {
+      "name": "抽奖",
+      "description": "在参与者中抽取奖品"
+    },
+    "giveaway create": {
+      "name": "创建",
+      "description": "发起抽奖"
+    },
+    "giveaway end": {
+      "name": "结束",
+      "description": "立即开奖"
+    },
+    "giveaway reroll": {
+      "name": "重抽",
+      "description": "为已结束的抽奖重新抽取中奖者"
+    },
+    "giveaway pause": {
+      "name": "暂停",
+      "description": "暂时停止参与"
+    },
+    "giveaway resume": {
+      "name": "继续",
+      "description": "重新开放已暂停的抽奖"
+    },
+    "giveaway delete": {
+      "name": "删除",
+      "description": "删除抽奖及其消息"
+    },
+    "giveaway list": {
+      "name": "列表",
+      "description": "本服务器正在进行的抽奖"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "没有某身份组的成员"
     }
+  },
+  "counting": {
+    "name": "数数",
+    "description": "显示数数排行榜"
   }
 }

@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "सूची",
       "description": "अभी निगरानी में रखे गए सदस्य"
+    },
+    "giveaway": {
+      "name": "गिवअवे",
+      "description": "भाग लेने वालों में से निकाले जाने वाले इनाम"
+    },
+    "giveaway create": {
+      "name": "बनाएँ",
+      "description": "गिवअवे शुरू करें"
+    },
+    "giveaway end": {
+      "name": "समाप्त",
+      "description": "अभी विजेता निकालें"
+    },
+    "giveaway reroll": {
+      "name": "दोबारा-निकालें",
+      "description": "समाप्त गिवअवे के नए विजेता निकालें"
+    },
+    "giveaway pause": {
+      "name": "रोकें",
+      "description": "फ़िलहाल भागीदारी बंद करें"
+    },
+    "giveaway resume": {
+      "name": "जारी-रखें",
+      "description": "रुका हुआ गिवअवे फिर खोलें"
+    },
+    "giveaway delete": {
+      "name": "हटाएँ",
+      "description": "गिवअवे और उसका संदेश हटाएँ"
+    },
+    "giveaway list": {
+      "name": "सूची",
+      "description": "इस सर्वर पर चल रहे गिवअवे"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "भूमिका के बिना सदस्य"
     }
+  },
+  "counting": {
+    "name": "गिनती",
+    "description": "गिनती की रैंकिंग दिखाता है"
   }
 }

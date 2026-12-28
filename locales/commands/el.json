@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "λίστα",
       "description": "Τα μέλη που παρακολουθούνται τώρα"
+    },
+    "giveaway": {
+      "name": "κλήρωση",
+      "description": "Δώρα που κληρώνονται στους συμμετέχοντες"
+    },
+    "giveaway create": {
+      "name": "δημιουργία",
+      "description": "Ξεκινήστε μια κλήρωση"
+    },
+    "giveaway end": {
+      "name": "λήξη",
+      "description": "Κληρώστε τώρα"
+    },
+    "giveaway reroll": {
+      "name": "νέακλήρωση",
+      "description": "Νέοι νικητές για μια κλήρωση που έληξε"
+    },
+    "giveaway pause": {
+      "name": "παύση",
+      "description": "Κλείστε προς το παρόν τις συμμετοχές"
+    },
+    "giveaway resume": {
+      "name": "συνέχιση",
+      "description": "Ανοίξτε ξανά μια κλήρωση σε παύση"
+    },
+    "giveaway delete": {
+      "name": "διαγραφή",
+      "description": "Διαγράψτε μια κλήρωση και το μήνυμά της"
+    },
+    "giveaway list": {
+      "name": "λίστα",
+      "description": "Οι κληρώσεις που τρέχουν στον διακομιστή"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Μέλη χωρίς έναν ρόλο"
     }
+  },
+  "counting": {
+    "name": "μέτρημα",
+    "description": "Εμφανίζει την κατάταξη της καταμέτρησης"
   }
 }

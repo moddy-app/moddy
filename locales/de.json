@@ -1523,6 +1523,18 @@
         "gone_title": "Nachricht nicht verfügbar",
         "gone": "Diese Nachricht hat hier keine Antwort mehr."
       }
+    },
+    "counting": {
+      "title": "Zähl-Rangliste — `{server}`",
+      "participants": "**Teilnehmer:** `{count}`",
+      "reached": "**Zuletzt erreichte Zahl:** `{number}`",
+      "top": "Top `{count}` Zähler",
+      "line": "`#{rank}` {member} — `{count}` Zahlen",
+      "line_one": "`#{rank}` {member} — `{count}` Zahl",
+      "empty": "Noch hat niemand gezählt.",
+      "you": "Dein Platz",
+      "you_none": "Du stehst noch nicht in der Rangliste.",
+      "requested": "Angefragt von {user}"
     }
   },
   "errors": {
@@ -6064,6 +6076,148 @@
         "reaction_add": "Eine Reaktion wurde hinzugefügt",
         "reaction_remove": "Eine Reaktion wurde entfernt"
       }
+    },
+    "counting": {
+      "name": "Zählspiel",
+      "description": "Mitglieder zählen gemeinsam in einem Kanal, immer abwechselnd",
+      "config": {
+        "title": "Zählspiel",
+        "description": "Die Mitglieder zählen abwechselnd: eine Zahl pro Nachricht, nie zweimal hintereinander. Moddy postet jede richtige Zahl neu und löscht alles andere.",
+        "channel": {
+          "title": "Zählkanal",
+          "description": "Der Kanal, in dem gezählt wird. Ein Kanal schaltet das Spiel ein.",
+          "placeholder": "Kanal wählen"
+        },
+        "milestones": {
+          "title": "Meilenstein-Rollen",
+          "description": "Eine Rolle für Mitglieder, die genug richtige Zahlen gezählt haben.",
+          "line": "> `{count}` → {role}",
+          "add": "Meilenstein hinzufügen",
+          "remove": "Meilenstein entfernen",
+          "option": "{count} gezählte Zahlen"
+        },
+        "count": {
+          "title": "Aktueller Stand",
+          "value": "Letzte Zahl `{current}` · nächste `{next}`",
+          "button": "Festlegen"
+        },
+        "modal": {
+          "milestone_title": "Meilenstein-Rolle",
+          "count": "Gezählte Zahlen",
+          "count_hint": "Richtige Zahlen, die ein Mitglied gezählt haben muss",
+          "role": "Zu vergebende Rolle",
+          "invalid": "Gib eine ganze Zahl zwischen `{min}` und `{max}` ein.",
+          "count_title": "Stand festlegen",
+          "current": "Zuletzt gezählte Zahl",
+          "current_hint": "Die nächste Zahl ist diese plus eins"
+        }
+      },
+      "errors": {
+        "channel_required": "Wähle den Kanal, in dem gezählt wird.",
+        "channel_type": "Der Zählkanal muss ein Textkanal sein.",
+        "invalid": "Diese Konfiguration kann nicht gelesen werden.",
+        "too_many_milestones": "Höchstens `{max}` Meilenstein-Rollen.",
+        "milestone_duplicate": "Zwei Meilensteine verwenden dieselbe Zahl.",
+        "guild_not_found": "Server nicht gefunden.",
+        "manage_roles": "Moddy benötigt die Berechtigung **Rollen verwalten**, um die Meilenstein-Rollen zu vergeben."
+      },
+      "messages": {
+        "number": "**{user}**: `{number}`"
+      }
+    },
+    "giveaways": {
+      "name": "Gewinnspiele",
+      "description": "Preise, die unter den Teilnehmern verlost werden",
+      "config": {
+        "title": "Gewinnspiele",
+        "description": "Ein Preis, verlost unter den Mitgliedern, die auf den Knopf klicken. Starte eines mit `/gewinnspiel erstellen`, samt Bedingungen.",
+        "managers": {
+          "title": "Wer Gewinnspiele verwaltet",
+          "description": "Rollen, die sie verwalten dürfen, zusätzlich zu allen, die den Server verwalten.",
+          "placeholder": "Bis zu 3 Rollen wählen"
+        },
+        "dm": {
+          "title": "Private Nachricht an Gewinner",
+          "description": "Zusätzlich zur Ankündigung im Kanal.",
+          "yes": "Senden",
+          "no": "Nicht senden"
+        }
+      },
+      "errors": {
+        "staff_only": "Das dürfen nur Mitglieder, die den Server verwalten oder eine Gewinnspiel-Rolle haben.",
+        "duration": "Gib eine Dauer zwischen 1 Minute und 60 Tagen an, etwa `30m`, `2h` oder `3d`.",
+        "channel": "Du und Moddy müsst in diesem Kanal schreiben dürfen.",
+        "unknown": "Dieses Gewinnspiel gibt es auf diesem Server nicht.",
+        "paused": "Dieses Gewinnspiel ist pausiert: versuche es später.",
+        "over": "Dieses Gewinnspiel ist vorbei.",
+        "full": "Dieses Gewinnspiel ist voll.",
+        "too_many": "Höchstens {max} Gewinnspiele gleichzeitig. Beende zuerst eines.",
+        "not_over": "Dieses Gewinnspiel läuft noch.",
+        "not_running": "Dieses Gewinnspiel läuft nicht.",
+        "not_paused": "Dieses Gewinnspiel ist nicht pausiert.",
+        "nobody_left": "Niemand mehr zu ziehen: alle gültigen Teilnehmer haben schon gewonnen.",
+        "unavailable": "Discord antwortet für diesen Server nicht. Die Ziehung wird wiederholt.",
+        "invalid": "Diese Konfiguration ist nicht lesbar.",
+        "conditions": "Du erfüllst die Bedingungen dieses Gewinnspiels nicht."
+      },
+      "card": {
+        "button": "Teilnehmen",
+        "paused_button": "Pausiert",
+        "paused": "**Pausiert:** Teilnahmen sind vorerst geschlossen.",
+        "ends": "**Endet:** {time} ({date})",
+        "ended": "**Beendet:** {time}",
+        "winners_count": "**Gewinner:** `{count}`",
+        "entries": "**Teilnehmer:** {count}",
+        "host": "**Veranstaltet von:** {user}",
+        "won_by": "**Gewonnen von:** {users}",
+        "no_winner": "Kein Gewinner: keine gültige Teilnahme.",
+        "conditions": "Teilnahmebedingungen",
+        "number": "Gewinnspiel `#{id}`",
+        "leave_hint": "erneut klicken, um auszusteigen"
+      },
+      "conditions": {
+        "role": "Die Rolle {roles} haben",
+        "roles": "Alle diese Rollen haben: {roles}",
+        "any_role": "Eine dieser Rollen haben: {roles}",
+        "forbidden_role": "Die Rolle {roles} nicht haben",
+        "messages": "Nach dem Start `{count}` Nachrichten senden",
+        "account_days": "Discord-Konto mindestens `{count}` Tage alt",
+        "member_days": "Seit mindestens `{count}` Tagen auf dem Server",
+        "bonus": "{roles} hat `{chances}` Lose"
+      },
+      "unmet": {
+        "roles": "Du brauchst diese Rollen: {roles}",
+        "any_role": "Du brauchst eine dieser Rollen: {roles}",
+        "forbidden_role": "Die Rolle {roles} darf nicht teilnehmen",
+        "messages": "Nötig sind `{wanted}` Nachrichten seit dem Start, du hast `{sent}`",
+        "account_days": "Dein Discord-Konto muss mindestens `{days}` Tage alt sein",
+        "member_days": "Du musst seit mindestens `{days}` Tagen auf dem Server sein"
+      },
+      "entry": {
+        "entered_title": "Du bist dabei",
+        "entered": "Deine Teilnahme ist gespeichert. Viel Glück!",
+        "bonus": "Deine Rolle gibt dir `{chances}` Lose.",
+        "left_title": "Teilnahme entfernt",
+        "left": "Du nimmst an diesem Gewinnspiel nicht mehr teil.",
+        "refused_title": "Du kannst noch nicht teilnehmen"
+      },
+      "list": {
+        "title": "Laufende Gewinnspiele",
+        "empty": "Gerade läuft kein Gewinnspiel.",
+        "paused": "pausiert",
+        "ends": "endet {time}",
+        "entries": "Teilnehmer: `{count}`"
+      },
+      "winners": {
+        "title": "Glückwunsch!",
+        "reroll_title": "Neue Ziehung",
+        "body": "{users} hat **{prize}** gewonnen!",
+        "none": "Das Gewinnspiel um **{prize}** ist vorbei, aber keine Teilnahme war gültig."
+      },
+      "dm": {
+        "title": "Du hast ein Gewinnspiel gewonnen",
+        "body": "Du hast **{prize}** auf **{server}** gewonnen!\n[Zum Gewinnspiel]({link})"
+      }
     }
   },
   "languages": {
@@ -7328,7 +7482,8 @@
       "levels": "Level",
       "economy": "Wirtschaft",
       "backups": "Sicherungen",
-      "privacy": "Persönliche Daten"
+      "privacy": "Persönliche Daten",
+      "giveaways": "Gewinnspiele"
     },
     "attribution": {
       "unknown_guild": "Unbekannter Server",
@@ -9472,6 +9627,66 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Tun, was eine Schaltfläche verspricht"
+      }
+    },
+    "counting": {
+      "show": {
+        "description": "Die Zähl-Rangliste anzeigen: letzte Zahl, Teilnehmer und beste Zähler.",
+        "human": "Zählspiel angezeigt."
+      },
+      "set_count": {
+        "description": "Die zuletzt gezählte Zahl des Zählspiels festlegen. Für Mitglieder, die den Server verwalten.",
+        "human": "Zählstand auf `{current}` gesetzt: die nächste Zahl ist `{next}`."
+      },
+      "get_config": {
+        "description": "Die Konfiguration des Zählmoduls lesen (Kanal, Meilensteinrollen): Status, Einstellungen und was sich ändern lässt. Für Mitglieder, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Zählmoduls ändern (Kanal, Meilensteinrollen), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Modul Zählspiel pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
+      }
+    },
+    "giveaways": {
+      "create": {
+        "description": "Ein Gewinnspiel mit seinen Bedingungen in einem Kanal starten. Für alle, die Gewinnspiele verwalten.",
+        "human": "Gewinnspiel {id} veröffentlicht."
+      },
+      "end": {
+        "description": "Ein Gewinnspiel jetzt ziehen. Für alle, die Gewinnspiele verwalten.",
+        "human": "Gewinnspiel {id} gezogen."
+      },
+      "reroll": {
+        "description": "Neue Gewinner eines beendeten Gewinnspiels ziehen. Für alle, die Gewinnspiele verwalten.",
+        "human": "Neue Gewinner für Gewinnspiel {id} gezogen."
+      },
+      "pause": {
+        "description": "Die Teilnahme an einem Gewinnspiel vorerst schließen.",
+        "human": "Gewinnspiel {id} pausiert."
+      },
+      "resume": {
+        "description": "Ein pausiertes Gewinnspiel wieder öffnen; die Pause wird gutgeschrieben.",
+        "human": "Gewinnspiel {id} fortgesetzt."
+      },
+      "delete": {
+        "description": "Ein Gewinnspiel und seine Nachricht ohne Ziehung löschen.",
+        "human": "Gewinnspiel {id} gelöscht."
+      },
+      "list": {
+        "description": "Die laufenden Gewinnspiele des Servers auflisten."
+      },
+      "enter": {
+        "description": "An einem Gewinnspiel teilnehmen oder wieder aussteigen."
+      },
+      "get_config": {
+        "description": "Die Konfiguration des Gewinnspiel-Moduls lesen (Verwalterrollen, Gewinnernachrichten): Zustand, Einstellungen und was geändert werden kann. Für alle, die den Server verwalten."
+      },
+      "configure": {
+        "description": "Die Konfiguration des Gewinnspiel-Moduls ändern (Verwalterrollen, Gewinnernachrichten), mit denselben Prüfungen wie /config. Für alle, die den Server verwalten."
+      },
+      "set_state": {
+        "description": "Das Gewinnspiel-Modul pausieren oder wieder aktivieren. Für alle, die den Server verwalten."
       }
     }
   },

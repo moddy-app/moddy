@@ -30,6 +30,8 @@ ACTION_MODULES: tuple = (
     "services.translate_actions",
     "services.ticket_actions",
     "services.levels_actions",
+    "services.counting_actions",
+    "services.giveaway_actions",
     "services.economy_actions",
     "services.backup_actions",
     "services.custom_message_actions",

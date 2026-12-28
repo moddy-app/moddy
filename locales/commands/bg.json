@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "списък",
       "description": "Наблюдаваните в момента членове"
+    },
+    "giveaway": {
+      "name": "томбола",
+      "description": "Награди, теглени сред участниците"
+    },
+    "giveaway create": {
+      "name": "създай",
+      "description": "Започни томбола"
+    },
+    "giveaway end": {
+      "name": "приключи",
+      "description": "Изтегли победителите сега"
+    },
+    "giveaway reroll": {
+      "name": "претегли",
+      "description": "Нови победители за приключила томбола"
+    },
+    "giveaway pause": {
+      "name": "пауза",
+      "description": "Затвори участието засега"
+    },
+    "giveaway resume": {
+      "name": "поднови",
+      "description": "Отвори отново спряна томбола"
+    },
+    "giveaway delete": {
+      "name": "изтрий",
+      "description": "Изтрий томбола и съобщението ѝ"
+    },
+    "giveaway list": {
+      "name": "списък",
+      "description": "Текущите томболи в този сървър"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Членове без роля"
     }
+  },
+  "counting": {
+    "name": "броене",
+    "description": "Показва класацията на броенето"
   }
 }

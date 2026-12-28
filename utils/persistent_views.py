@@ -130,6 +130,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.leaderboard_views import LeaderboardView
     from utils.surveillance_views import SetupView
     from modules.configs.surveillance_config import SurveillanceConfigView
+    from modules.configs.counting_config import CountingConfigView
+    from modules.configs.giveaways_config import GiveawaysConfigView
+    from utils.giveaway_views import GiveawayCardView
     from utils.mass_action_views import MassActionView
     from utils.custom_message_views import CustomMessagePersistence
 
@@ -194,6 +197,12 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # /surveillance: setup card (dynamic items) and /config panel
         SetupView,
         SurveillanceConfigView,
+        # Counting /config panel
+        CountingConfigView,
+
+        # Giveaways: /config panel and the Enter button
+        GiveawaysConfigView,
+        GiveawayCardView,
         CustomMessagePersistence,
         # Group 11 — /config router (guild permission auth) and the
         # server-wide settings screen it opens (language of the server —

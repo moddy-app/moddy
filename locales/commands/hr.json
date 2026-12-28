@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "popis",
       "description": "Članovi koji su trenutno pod nadzorom"
+    },
+    "giveaway": {
+      "name": "nagradna-igra",
+      "description": "Nagrade koje se izvlače među sudionicima"
+    },
+    "giveaway create": {
+      "name": "stvori",
+      "description": "Pokreni nagradnu igru"
+    },
+    "giveaway end": {
+      "name": "završi",
+      "description": "Izvuci pobjednike sada"
+    },
+    "giveaway reroll": {
+      "name": "ponovi",
+      "description": "Izvuci nove pobjednike završene igre"
+    },
+    "giveaway pause": {
+      "name": "pauziraj",
+      "description": "Zasad zatvori prijave"
+    },
+    "giveaway resume": {
+      "name": "nastavi",
+      "description": "Ponovno otvori pauziranu igru"
+    },
+    "giveaway delete": {
+      "name": "izbriši",
+      "description": "Izbriši nagradnu igru i njezinu poruku"
+    },
+    "giveaway list": {
+      "name": "popis",
+      "description": "Nagradne igre koje traju na poslužitelju"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Članovi bez uloge"
     }
+  },
+  "counting": {
+    "name": "brojanje",
+    "description": "Prikazuje ljestvicu brojanja"
   }
 }

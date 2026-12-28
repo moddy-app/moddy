@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "list",
       "description": "Members currently watched"
+    },
+    "giveaway": {
+      "name": "giveaway",
+      "description": "Prizes drawn among the members who enter"
+    },
+    "giveaway create": {
+      "name": "create",
+      "description": "Start a giveaway"
+    },
+    "giveaway end": {
+      "name": "end",
+      "description": "Draw a giveaway now"
+    },
+    "giveaway reroll": {
+      "name": "reroll",
+      "description": "Draw new winners of an ended giveaway"
+    },
+    "giveaway pause": {
+      "name": "pause",
+      "description": "Close the entries for now"
+    },
+    "giveaway resume": {
+      "name": "resume",
+      "description": "Open a paused giveaway again"
+    },
+    "giveaway delete": {
+      "name": "delete",
+      "description": "Delete a giveaway and its message"
+    },
+    "giveaway list": {
+      "name": "list",
+      "description": "Giveaways running on this server"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Members without a role"
     }
+  },
+  "counting": {
+    "name": "counting",
+    "description": "Show the counting leaderboard"
   }
 }

@@ -1128,6 +1128,130 @@
     "surveillance list": {
       "name": "lista",
       "description": "Os membros vigiados no momento"
+    },
+    "giveaway": {
+      "name": "sorteio",
+      "description": "Prêmios sorteados entre quem participa"
+    },
+    "giveaway create": {
+      "name": "criar",
+      "description": "Começar um sorteio",
+      "parameters": {
+        "prize": {
+          "name": "prêmio",
+          "description": "O que se pode ganhar"
+        },
+        "duration": {
+          "name": "duração",
+          "description": "Quanto dura, ex.: 30m, 2h ou 3d"
+        },
+        "winners": {
+          "name": "vencedores",
+          "description": "Quantos vencedores"
+        },
+        "channel": {
+          "name": "canal",
+          "description": "Onde publicar (este canal por padrão)"
+        },
+        "required_role": {
+          "name": "cargo-exigido",
+          "description": "Cargo necessário para participar"
+        },
+        "required_role_2": {
+          "name": "cargo-exigido-2",
+          "description": "Segundo cargo necessário"
+        },
+        "any_role": {
+          "name": "basta-um-cargo",
+          "description": "Um dos dois cargos basta"
+        },
+        "forbidden_role": {
+          "name": "cargo-proibido",
+          "description": "Cargo que não pode participar"
+        },
+        "bonus_role": {
+          "name": "cargo-bônus",
+          "description": "Cargo com mais chances"
+        },
+        "bonus_chances": {
+          "name": "chances-bônus",
+          "description": "Chances do cargo bônus"
+        },
+        "messages": {
+          "name": "mensagens",
+          "description": "Mensagens a enviar após o início antes de participar"
+        },
+        "account_days": {
+          "name": "idade-da-conta",
+          "description": "Idade mínima da conta do Discord, em dias"
+        },
+        "member_days": {
+          "name": "dias-de-membro",
+          "description": "Dias mínimos no servidor"
+        },
+        "max_entries": {
+          "name": "vagas",
+          "description": "Máximo de participantes"
+        }
+      }
+    },
+    "giveaway end": {
+      "name": "encerrar",
+      "description": "Sortear agora",
+      "parameters": {
+        "giveaway": {
+          "name": "sorteio",
+          "description": "O sorteio ou o número dele"
+        }
+      }
+    },
+    "giveaway reroll": {
+      "name": "resortear",
+      "description": "Sortear novos vencedores de um sorteio encerrado",
+      "parameters": {
+        "giveaway": {
+          "name": "sorteio",
+          "description": "O sorteio ou o número dele"
+        },
+        "winners": {
+          "name": "vencedores",
+          "description": "Quantos vencedores"
+        }
+      }
+    },
+    "giveaway pause": {
+      "name": "pausar",
+      "description": "Fechar as participações por enquanto",
+      "parameters": {
+        "giveaway": {
+          "name": "sorteio",
+          "description": "O sorteio ou o número dele"
+        }
+      }
+    },
+    "giveaway resume": {
+      "name": "retomar",
+      "description": "Reabrir um sorteio pausado",
+      "parameters": {
+        "giveaway": {
+          "name": "sorteio",
+          "description": "O sorteio ou o número dele"
+        }
+      }
+    },
+    "giveaway delete": {
+      "name": "excluir",
+      "description": "Excluir um sorteio e sua mensagem",
+      "parameters": {
+        "giveaway": {
+          "name": "sorteio",
+          "description": "O sorteio ou o número dele"
+        }
+      }
+    },
+    "giveaway list": {
+      "name": "lista",
+      "description": "Os sorteios em andamento neste servidor"
     }
   },
   "choices": {
@@ -1182,5 +1306,9 @@
     "mass_without_role": {
       "name": "Membros sem um cargo"
     }
+  },
+  "counting": {
+    "name": "contagem",
+    "description": "Mostra o ranking da contagem"
   }
 }

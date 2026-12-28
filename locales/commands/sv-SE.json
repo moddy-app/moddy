@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "lista",
       "description": "Medlemmar som övervakas just nu"
+    },
+    "giveaway": {
+      "name": "utlottning",
+      "description": "Priser som lottas ut bland deltagarna"
+    },
+    "giveaway create": {
+      "name": "skapa",
+      "description": "Starta en utlottning"
+    },
+    "giveaway end": {
+      "name": "avsluta",
+      "description": "Dra en utlottning nu"
+    },
+    "giveaway reroll": {
+      "name": "dra-om",
+      "description": "Dra nya vinnare av en avslutad utlottning"
+    },
+    "giveaway pause": {
+      "name": "pausa",
+      "description": "Stäng anmälan tills vidare"
+    },
+    "giveaway resume": {
+      "name": "återuppta",
+      "description": "Öppna en pausad utlottning igen"
+    },
+    "giveaway delete": {
+      "name": "ta-bort",
+      "description": "Ta bort en utlottning och dess meddelande"
+    },
+    "giveaway list": {
+      "name": "lista",
+      "description": "Pågående utlottningar på servern"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Medlemmar utan en roll"
     }
+  },
+  "counting": {
+    "name": "räkning",
+    "description": "Visar topplistan för räkningen"
   }
 }

@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "lijst",
       "description": "Leden die nu gevolgd worden"
+    },
+    "giveaway": {
+      "name": "giveaway",
+      "description": "Prijzen verloot onder de deelnemers"
+    },
+    "giveaway create": {
+      "name": "maken",
+      "description": "Start een giveaway"
+    },
+    "giveaway end": {
+      "name": "beëindigen",
+      "description": "Trek een giveaway nu"
+    },
+    "giveaway reroll": {
+      "name": "opnieuw",
+      "description": "Trek nieuwe winnaars van een afgelopen giveaway"
+    },
+    "giveaway pause": {
+      "name": "pauzeren",
+      "description": "Sluit de inschrijving voorlopig"
+    },
+    "giveaway resume": {
+      "name": "hervatten",
+      "description": "Open een gepauzeerde giveaway weer"
+    },
+    "giveaway delete": {
+      "name": "verwijderen",
+      "description": "Verwijder een giveaway en het bericht"
+    },
+    "giveaway list": {
+      "name": "lijst",
+      "description": "Lopende giveaways op deze server"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Leden zonder een rol"
     }
+  },
+  "counting": {
+    "name": "tellen",
+    "description": "Toont het scorebord van het tellen"
   }
 }

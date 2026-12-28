@@ -75,6 +75,8 @@ moddy/
 │   ├── levels.py              #   /level, /levels add|remove|set + inactivity loop
 │   ├── economy.py             #   /balance, /daily, /shop (also under /economy), /economy-staff add|remove|set + purchases loop
 │   ├── leaderboard.py         #   /leaderboard (levels or money), published by either module
+│   ├── counting.py            #   /counting + message listeners of the counting game
+│   ├── giveaways.py           #   /giveaway, draw sweeper, messages counted for a giveaway
 │   ├── music_links.py         #   /music (Spotify → Deezer / Apple Music / YouTube Music)
 │   ├── webhook.py             #   Webhook management
 │   ├── logs.py                #   Advanced server logs — Discord wiring only
@@ -115,6 +117,8 @@ moddy/
 │   ├── welcome_dm.py          #   Welcome DM to new members (one per server, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
+│   ├── counting.py            #   Counting game: one channel, one number each, milestone roles
+│   ├── giveaways.py           #   Giveaways: manager roles, winners DM (docs/features/GIVEAWAYS.md)
 │   ├── starboard.py           #   Reaction-based starboard
 │   ├── levels.py              #   Levels: XP gains, reward roles, announcements, inactivity loss
 │   ├── economy.py             #   Economy: Oddies or the server's currency, daily gift, shop articles
@@ -207,6 +211,8 @@ moddy/
 │   ├── channelmod/                # Channel moderation core (pure; no Discord, no DB) — docs/features/CHANNEL_MODERATION.md
 │   │   └── clean.py               #   /clear: request, filters, 14-day bulk limit, result; lock.py: /lock duration, staff roles, permission snapshot; slowmode.py: /slowmode duration (6 h max)
 │   ├── custommessages/            # Custom message core (pure): block format, limits, validation — docs/features/CUSTOM_MESSAGES.md
+│   ├── counting/                  # Counting game rules (pure) — docs/features/COUNTING.md
+│   ├── giveaways/                 # Giveaway rules: duration, conditions, chances, draw (pure) — docs/features/GIVEAWAYS.md
 │   ├── economy/                   # Economy core: Oddies rules, Currency (no DB) — docs/features/ECONOMY.md
 │   ├── levels/                    # Levels core (no DB) — docs/features/LEVELS.md
 │   │   ├── scale.py               #   XP ↔ level, from the levels the admins create (only the XP is stored)
@@ -332,6 +338,8 @@ moddy/
 │       ├── modmail.py           #   Copies of relayed modmail messages (modmail_messages)
 │       ├── economy.py           #   Balances, purchases, hidden contents (economy_*)
 │       ├── levels.py            #   Member XP, card backgrounds (member_levels, level_card_images)
+│       ├── counting.py        #   Count and scores (counting_state, counting_scores) — bot.db.counting
+│       ├── giveaways.py       #   Giveaways, entries, messages counted (giveaways, giveaway_*) — bot.db.giveaways
 │       ├── activity.py          #   One-time gains + invitations (activity_claims, activity_invites)
 │       ├── tickets.py           #   Live ticket state incl. claim (tickets table)
 │       ├── temp_voice.py        #   Temporary voice channels, access lists, log (temp_voice_* tables)
@@ -417,6 +425,8 @@ moddy/
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
 │   ├── privacy_staff_views.py #   /manage privacy: the same screens for someone who asked the team (persistent)
 │   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
+│   ├── counting_views.py      #   Counting cards: a posted number, /counting leaderboard
+│   ├── giveaway_views.py      #   Giveaway card + Enter button (persistent), winners, list
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
 │   ├── leaderboard_views.py   #   /leaderboard pages, levels or money (persistent)
@@ -507,6 +517,9 @@ moddy/
 │   ├── altguard_reset.py      #   Back behind every AltGuard gate after an erasure (Moddy + mini-bot)
 │   ├── economy_service.py     #   Delivering purchases, orders, refunds, temporary roles
 │   ├── economy_actions.py     #   Actions economy.show/leaderboard/shop/buy/daily/purchases/handle_order/edit_balance
+│   ├── counting_actions.py    #   Actions counting.show / set_count
+│   ├── giveaway_service.py    #   bot.giveaways: post, enter, draw, announce, reroll; survives a restart
+│   ├── giveaway_actions.py    #   Actions giveaways.create/end/reroll/pause/resume/delete/list/enter
 │   ├── levels_actions.py      #   Actions levels.show/leaderboard/edit_xp
 │   ├── mass_action_service.py #   Mass actions (bot.mass_actions): plan (reads only), runner (pace, retries, stop, resume, one log)
 │   ├── mass_actions.py        #   Actions mass.preview / add_role / remove_role / unban_all / ban / kick / stop
@@ -654,6 +667,8 @@ moddy/
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
+    ├── test_counting.py       #   Counting: rules, game, milestones, actions, config, cards, panel, i18n
+    ├── test_giveaways.py      #   Giveaways: conditions, draw, restart, rights, cards, panel, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
@@ -1063,6 +1078,8 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — messages written on the dashboard: block format and limits, buttons that give roles / write / open tickets and their safety rules, another name and picture (webhook), pings, tables, task contract with the backend |
+| [docs/features/COUNTING.md](docs/features/COUNTING.md) | **Counting** — the counting channel (Manage's game: posted again or deleted), `/counting`, milestone roles, taking over another game |
+| [docs/features/GIVEAWAYS.md](docs/features/GIVEAWAYS.md) | **Giveaways** — `/giveaway`, entry conditions, the draw after a restart, reroll, winners messages, tables |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |
 | [docs/features/LINKED_ROLES.md](docs/features/LINKED_ROLES.md) | **Linked roles** — the `moddy:staff` publication the backend needs, the two Moddy Team roles (`team` / `manager`), and `/team role` / `/team access` / `/team ticket` |

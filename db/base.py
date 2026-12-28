@@ -61,6 +61,8 @@ from db.repositories.stats import StatsRepository
 from db.repositories.app_guilds import AppGuildsRepository
 from db.repositories.actions import ActionsRepository
 from db.repositories.levels import LevelsRepository
+from db.repositories.counting import CountingRepository
+from db.repositories.giveaways import GiveawayRepository
 from db.repositories.activity import ActivityRepository
 from db.repositories.economy import EconomyRepository
 from db.repositories.backups import BackupsRepository
@@ -235,6 +237,8 @@ class ModdyDatabase(
         self.actions = ActionsRepository(self)
         # XP per member, and what the activity rewards must remember.
         self.levels = LevelsRepository(self)
+        self.counting = CountingRepository(self)
+        self.giveaways = GiveawayRepository(self)
         self.activity = ActivityRepository(self)
         self.economy = EconomyRepository(self)
         # Message vault key tables (services/message_vault_service.py): a
@@ -1278,6 +1282,74 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_surveillances_guild "
                 "ON surveillances (guild_id, status)")
+
+            # counting — the counting game (docs/features/COUNTING.md).
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS counting_state (
+                    guild_id        BIGINT      PRIMARY KEY,
+                    current         BIGINT      NOT NULL DEFAULT 0,
+                    last_user_id    BIGINT,
+                    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS counting_scores (
+                    guild_id   BIGINT      NOT NULL,
+                    user_id    BIGINT      NOT NULL,
+                    count      INTEGER     NOT NULL DEFAULT 0,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (guild_id, user_id)
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_counting_scores_top "
+                "ON counting_scores (guild_id, count DESC)")
+
+            # giveaways (docs/features/GIVEAWAYS.md). Ended ones are purged
+            # with their entries and message counts.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS giveaways (
+                    id              BIGSERIAL   PRIMARY KEY,
+                    guild_id        BIGINT      NOT NULL,
+                    channel_id      BIGINT      NOT NULL,
+                    message_id      BIGINT,
+                    host_id         BIGINT      NOT NULL,
+                    prize           TEXT        NOT NULL,
+                    winners_count   INTEGER     NOT NULL,
+                    conditions      JSONB       NOT NULL DEFAULT '{}'::jsonb,
+                    status          TEXT        NOT NULL DEFAULT 'running',
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    ends_at         TIMESTAMPTZ NOT NULL,
+                    paused_at       TIMESTAMPTZ,
+                    claimed_at      TIMESTAMPTZ,
+                    ended_at        TIMESTAMPTZ,
+                    winner_ids      BIGINT[]    NOT NULL DEFAULT '{}',
+                    rerolled_ids    BIGINT[]    NOT NULL DEFAULT '{}',
+                    announced       BOOLEAN     NOT NULL DEFAULT false
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS giveaway_entries (
+                    giveaway_id BIGINT      NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
+                    user_id     BIGINT      NOT NULL,
+                    joined_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    PRIMARY KEY (giveaway_id, user_id)
+                )
+            """)
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS giveaway_messages (
+                    giveaway_id BIGINT  NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
+                    user_id     BIGINT  NOT NULL,
+                    count       INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (giveaway_id, user_id)
+                )
+            """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_giveaways_guild "
+                "ON giveaways (guild_id, status)")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_giveaways_due "
+                "ON giveaways (ends_at) WHERE status = 'running'")
 
             # mass_actions — the mass action running on a server (roles, unban,
             # ban, kick): exact targets, progress, and the lease that lets a

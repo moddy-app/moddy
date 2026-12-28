@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "liste",
       "description": "Şu anda izlenen üyeler"
+    },
+    "giveaway": {
+      "name": "çekiliş",
+      "description": "Katılanlar arasında çekilen ödüller"
+    },
+    "giveaway create": {
+      "name": "oluştur",
+      "description": "Bir çekiliş başlat"
+    },
+    "giveaway end": {
+      "name": "bitir",
+      "description": "Çekilişi şimdi yap"
+    },
+    "giveaway reroll": {
+      "name": "yenile",
+      "description": "Biten çekiliş için yeni kazananlar seç"
+    },
+    "giveaway pause": {
+      "name": "duraklat",
+      "description": "Katılımı şimdilik kapat"
+    },
+    "giveaway resume": {
+      "name": "sürdür",
+      "description": "Duraklatılmış çekilişi yeniden aç"
+    },
+    "giveaway delete": {
+      "name": "sil",
+      "description": "Çekilişi ve mesajını sil"
+    },
+    "giveaway list": {
+      "name": "liste",
+      "description": "Bu sunucudaki devam eden çekilişler"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Bir role sahip olmayan üyeler"
     }
+  },
+  "counting": {
+    "name": "sayma",
+    "description": "Sayma sıralamasını gösterir"
   }
 }

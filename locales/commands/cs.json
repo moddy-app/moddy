@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "seznam",
       "description": "Právě sledovaní členové"
+    },
+    "giveaway": {
+      "name": "soutěž",
+      "description": "Ceny losované mezi účastníky"
+    },
+    "giveaway create": {
+      "name": "vytvořit",
+      "description": "Spustit soutěž"
+    },
+    "giveaway end": {
+      "name": "ukončit",
+      "description": "Vylosovat soutěž nyní"
+    },
+    "giveaway reroll": {
+      "name": "přelosovat",
+      "description": "Vylosovat nové výherce ukončené soutěže"
+    },
+    "giveaway pause": {
+      "name": "pozastavit",
+      "description": "Zatím uzavřít přihlášky"
+    },
+    "giveaway resume": {
+      "name": "obnovit",
+      "description": "Znovu otevřít pozastavenou soutěž"
+    },
+    "giveaway delete": {
+      "name": "smazat",
+      "description": "Smazat soutěž i její zprávu"
+    },
+    "giveaway list": {
+      "name": "seznam",
+      "description": "Probíhající soutěže na tomto serveru"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Členové bez role"
     }
+  },
+  "counting": {
+    "name": "počítání",
+    "description": "Zobrazí žebříček počítání"
   }
 }

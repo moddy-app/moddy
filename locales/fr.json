@@ -1523,6 +1523,18 @@
         "gone_title": "Message indisponible",
         "gone": "Ce message n'a plus de réponse à cet endroit."
       }
+    },
+    "counting": {
+      "title": "Classement du comptage — `{server}`",
+      "participants": "**Participants :** `{count}`",
+      "reached": "**Dernier nombre atteint :** `{number}`",
+      "top": "Top `{count}` compteurs",
+      "line": "`#{rank}` {member} — `{count}` comptages",
+      "line_one": "`#{rank}` {member} — `{count}` comptage",
+      "empty": "Personne n'a encore compté.",
+      "you": "Ta position",
+      "you_none": "Tu n'apparais pas encore dans le classement.",
+      "requested": "Demandé par {user}"
     }
   },
   "errors": {
@@ -6064,6 +6076,148 @@
         "reaction_add": "Une réaction a été ajoutée",
         "reaction_remove": "Une réaction a été retirée"
       }
+    },
+    "counting": {
+      "name": "Comptage",
+      "description": "Les membres comptent ensemble dans un salon, chacun son tour",
+      "config": {
+        "title": "Comptage",
+        "description": "Les membres comptent à tour de rôle : un nombre par message, jamais deux fois de suite. Moddy réaffiche chaque bon nombre et supprime tout le reste.",
+        "channel": {
+          "title": "Salon de comptage",
+          "description": "Le salon où l'on compte. Choisir un salon active le jeu.",
+          "placeholder": "Choisir un salon"
+        },
+        "milestones": {
+          "title": "Rôles de palier",
+          "description": "Un rôle pour les membres qui ont compté assez de nombres justes.",
+          "line": "> `{count}` → {role}",
+          "add": "Ajouter un palier",
+          "remove": "Retirer un palier",
+          "option": "{count} nombres comptés"
+        },
+        "count": {
+          "title": "Compte actuel",
+          "value": "Dernier nombre `{current}` · prochain `{next}`",
+          "button": "Définir"
+        },
+        "modal": {
+          "milestone_title": "Rôle de palier",
+          "count": "Nombres comptés",
+          "count_hint": "Nombres justes qu'un membre doit avoir comptés",
+          "role": "Rôle à donner",
+          "invalid": "Saisis un nombre entier entre `{min}` et `{max}`.",
+          "count_title": "Définir le compte",
+          "current": "Dernier nombre compté",
+          "current_hint": "Le prochain nombre sera celui-ci plus un"
+        }
+      },
+      "errors": {
+        "channel_required": "Choisis le salon où les membres comptent.",
+        "channel_type": "Le salon de comptage doit être un salon textuel.",
+        "invalid": "Cette configuration est illisible.",
+        "too_many_milestones": "`{max}` rôles de palier au maximum.",
+        "milestone_duplicate": "Deux paliers utilisent le même nombre.",
+        "guild_not_found": "Serveur introuvable.",
+        "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour donner les rôles de palier."
+      },
+      "messages": {
+        "number": "**{user}** : `{number}`"
+      }
+    },
+    "giveaways": {
+      "name": "Giveaways",
+      "description": "Des lots tirés au sort parmi les membres qui participent",
+      "config": {
+        "title": "Giveaways",
+        "description": "Un lot tiré au sort parmi les membres qui cliquent sur le bouton. Lance-en un avec `/concours créer`, conditions comprises.",
+        "managers": {
+          "title": "Qui gère les giveaways",
+          "description": "Les rôles qui peuvent les gérer, en plus des membres qui gèrent le serveur.",
+          "placeholder": "Choisir jusqu'à 3 rôles"
+        },
+        "dm": {
+          "title": "Message privé aux gagnants",
+          "description": "En plus de l'annonce dans le salon.",
+          "yes": "L'envoyer",
+          "no": "Ne pas l'envoyer"
+        }
+      },
+      "errors": {
+        "staff_only": "Seuls les membres qui gèrent le serveur, ou qui ont un rôle de giveaway, peuvent le faire.",
+        "duration": "Écris une durée entre 1 minute et 60 jours, comme `30m`, `2h` ou `3j`.",
+        "channel": "Toi et Moddy devez pouvoir écrire dans ce salon.",
+        "unknown": "Ce giveaway n'existe pas sur ce serveur.",
+        "paused": "Ce giveaway est en pause : réessaie plus tard.",
+        "over": "Ce giveaway est terminé.",
+        "full": "Ce giveaway a déjà tous ses participants.",
+        "too_many": "{max} giveaways à la fois au maximum. Termines-en un d'abord.",
+        "not_over": "Ce giveaway n'est pas encore terminé.",
+        "not_running": "Ce giveaway n'est pas en cours.",
+        "not_paused": "Ce giveaway n'est pas en pause.",
+        "nobody_left": "Plus personne à tirer au sort : tous les participants valides ont déjà gagné.",
+        "unavailable": "Discord ne répond pas pour ce serveur. Le tirage sera retenté.",
+        "invalid": "Cette configuration est illisible.",
+        "conditions": "Tu ne remplis pas les conditions de ce giveaway."
+      },
+      "card": {
+        "button": "Participer",
+        "paused_button": "En pause",
+        "paused": "**En pause :** les participations sont fermées pour le moment.",
+        "ends": "**Fin :** {time} ({date})",
+        "ended": "**Terminé :** {time}",
+        "winners_count": "**Gagnants :** `{count}`",
+        "entries": "**Participants :** {count}",
+        "host": "**Organisé par :** {user}",
+        "won_by": "**Gagné par :** {users}",
+        "no_winner": "Aucun gagnant : aucun participant valide.",
+        "conditions": "Conditions pour participer",
+        "number": "Giveaway `#{id}`",
+        "leave_hint": "clique à nouveau pour te retirer"
+      },
+      "conditions": {
+        "role": "Avoir le rôle {roles}",
+        "roles": "Avoir tous ces rôles : {roles}",
+        "any_role": "Avoir un de ces rôles : {roles}",
+        "forbidden_role": "Ne pas avoir le rôle {roles}",
+        "messages": "Envoyer `{count}` messages après le début",
+        "account_days": "Compte Discord vieux d'au moins `{count}` jours",
+        "member_days": "Être sur le serveur depuis au moins `{count}` jours",
+        "bonus": "{roles} a `{chances}` chances"
+      },
+      "unmet": {
+        "roles": "Il te faut ces rôles : {roles}",
+        "any_role": "Il te faut un de ces rôles : {roles}",
+        "forbidden_role": "Le rôle {roles} ne peut pas participer",
+        "messages": "Il faut `{wanted}` messages depuis le début, tu en as `{sent}`",
+        "account_days": "Ton compte Discord doit avoir au moins `{days}` jours",
+        "member_days": "Tu dois être sur le serveur depuis au moins `{days}` jours"
+      },
+      "entry": {
+        "entered_title": "Tu participes",
+        "entered": "Ta participation est enregistrée. Bonne chance !",
+        "bonus": "Ton rôle te donne `{chances}` chances.",
+        "left_title": "Participation retirée",
+        "left": "Tu ne participes plus à ce giveaway.",
+        "refused_title": "Tu ne peux pas encore participer"
+      },
+      "list": {
+        "title": "Giveaways en cours",
+        "empty": "Aucun giveaway en cours.",
+        "paused": "en pause",
+        "ends": "fin {time}",
+        "entries": "participants : `{count}`"
+      },
+      "winners": {
+        "title": "Félicitations !",
+        "reroll_title": "Nouveau tirage",
+        "body": "{users} remporte **{prize}** !",
+        "none": "Le giveaway pour **{prize}** est terminé, mais aucun participant n'était valide."
+      },
+      "dm": {
+        "title": "Tu as gagné un giveaway",
+        "body": "Tu as gagné **{prize}** sur **{server}** !\n[Voir le giveaway]({link})"
+      }
     }
   },
   "languages": {
@@ -7328,7 +7482,8 @@
       "levels": "Niveaux",
       "economy": "Économie",
       "backups": "Sauvegardes",
-      "privacy": "Données personnelles"
+      "privacy": "Données personnelles",
+      "giveaways": "Giveaways"
     },
     "attribution": {
       "unknown_guild": "Serveur inconnu",
@@ -9558,6 +9713,66 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Faire ce que promet un bouton"
+      }
+    },
+    "counting": {
+      "show": {
+        "description": "Afficher le classement du comptage : dernier nombre, participants et meilleurs compteurs.",
+        "human": "Jeu de comptage affiché."
+      },
+      "set_count": {
+        "description": "Définir le dernier nombre compté du jeu de comptage. Pour les membres qui gèrent le serveur.",
+        "human": "Compte défini à `{current}` : le prochain nombre est `{next}`."
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Comptage (salon, rôles de palier) : son état, ses réglages et ce qui peut être changé. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Comptage (salon, rôles de palier), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Comptage. Pour les membres qui gèrent le serveur."
+      }
+    },
+    "giveaways": {
+      "create": {
+        "description": "Lancer un giveaway dans un salon, avec ses conditions. Pour les membres qui gèrent les giveaways.",
+        "human": "Giveaway {id} publié."
+      },
+      "end": {
+        "description": "Tirer un giveaway maintenant. Pour les membres qui gèrent les giveaways.",
+        "human": "Giveaway {id} tiré au sort."
+      },
+      "reroll": {
+        "description": "Tirer de nouveaux gagnants d'un giveaway terminé. Pour les membres qui gèrent les giveaways.",
+        "human": "Nouveaux gagnants tirés pour le giveaway {id}."
+      },
+      "pause": {
+        "description": "Fermer pour le moment les participations d'un giveaway.",
+        "human": "Giveaway {id} mis en pause."
+      },
+      "resume": {
+        "description": "Rouvrir un giveaway en pause ; le temps de pause est rendu.",
+        "human": "Giveaway {id} repris."
+      },
+      "delete": {
+        "description": "Supprimer un giveaway et son message, sans tirage.",
+        "human": "Giveaway {id} supprimé."
+      },
+      "list": {
+        "description": "Lister les giveaways en cours sur le serveur."
+      },
+      "enter": {
+        "description": "Participer à un giveaway, ou se retirer si on participe déjà."
+      },
+      "get_config": {
+        "description": "Lire la configuration du module Giveaways (rôles gestionnaires, messages aux gagnants) : son état, ses réglages et ce qui peut être changé. Pour les membres qui gèrent le serveur."
+      },
+      "configure": {
+        "description": "Modifier la configuration du module Giveaways (rôles gestionnaires, messages aux gagnants), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+      },
+      "set_state": {
+        "description": "Mettre en pause ou réactiver le module Giveaways. Pour les membres qui gèrent le serveur."
       }
     }
   },

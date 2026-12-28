@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "liste",
       "description": "Medlemmer som overvåkes nå"
+    },
+    "giveaway": {
+      "name": "trekning",
+      "description": "Premier som trekkes blant deltakerne"
+    },
+    "giveaway create": {
+      "name": "opprett",
+      "description": "Start en trekning"
+    },
+    "giveaway end": {
+      "name": "avslutt",
+      "description": "Trekk vinnere nå"
+    },
+    "giveaway reroll": {
+      "name": "trekk-på-nytt",
+      "description": "Trekk nye vinnere av en avsluttet trekning"
+    },
+    "giveaway pause": {
+      "name": "pause",
+      "description": "Steng påmeldingen inntil videre"
+    },
+    "giveaway resume": {
+      "name": "gjenoppta",
+      "description": "Åpne en trekning på pause igjen"
+    },
+    "giveaway delete": {
+      "name": "slett",
+      "description": "Slett en trekning og meldingen"
+    },
+    "giveaway list": {
+      "name": "liste",
+      "description": "Pågående trekninger på serveren"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Medlemmer uten en rolle"
     }
+  },
+  "counting": {
+    "name": "telling",
+    "description": "Viser topplisten for telling"
   }
 }

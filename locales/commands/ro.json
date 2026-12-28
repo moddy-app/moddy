@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "listă",
       "description": "Membrii supravegheați acum"
+    },
+    "giveaway": {
+      "name": "concurs",
+      "description": "Premii trase la sorți între participanți"
+    },
+    "giveaway create": {
+      "name": "creează",
+      "description": "Pornește un concurs"
+    },
+    "giveaway end": {
+      "name": "încheie",
+      "description": "Trage la sorți acum"
+    },
+    "giveaway reroll": {
+      "name": "retrage",
+      "description": "Alege noi câștigători pentru un concurs încheiat"
+    },
+    "giveaway pause": {
+      "name": "pauză",
+      "description": "Închide deocamdată înscrierile"
+    },
+    "giveaway resume": {
+      "name": "reia",
+      "description": "Redeschide un concurs în pauză"
+    },
+    "giveaway delete": {
+      "name": "șterge",
+      "description": "Șterge un concurs și mesajul lui"
+    },
+    "giveaway list": {
+      "name": "listă",
+      "description": "Concursurile în desfășurare de pe server"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Membri fără un rol"
     }
+  },
+  "counting": {
+    "name": "numărătoare",
+    "description": "Arată clasamentul numărătorii"
   }
 }

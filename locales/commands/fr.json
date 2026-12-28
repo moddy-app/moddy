@@ -1128,6 +1128,130 @@
     "surveillance list": {
       "name": "liste",
       "description": "Les membres actuellement surveillés"
+    },
+    "giveaway": {
+      "name": "concours",
+      "description": "Des lots tirés au sort parmi les participants"
+    },
+    "giveaway create": {
+      "name": "créer",
+      "description": "Lancer un giveaway",
+      "parameters": {
+        "prize": {
+          "name": "lot",
+          "description": "Ce qu'on peut gagner"
+        },
+        "duration": {
+          "name": "durée",
+          "description": "Combien de temps, ex. 30m, 2h ou 3j"
+        },
+        "winners": {
+          "name": "gagnants",
+          "description": "Nombre de gagnants"
+        },
+        "channel": {
+          "name": "salon",
+          "description": "Où le publier (ce salon par défaut)"
+        },
+        "required_role": {
+          "name": "rôle-requis",
+          "description": "Rôle nécessaire pour participer"
+        },
+        "required_role_2": {
+          "name": "rôle-requis-2",
+          "description": "Deuxième rôle nécessaire"
+        },
+        "any_role": {
+          "name": "un-seul-rôle",
+          "description": "Un des deux rôles suffit"
+        },
+        "forbidden_role": {
+          "name": "rôle-interdit",
+          "description": "Rôle qui ne peut pas participer"
+        },
+        "bonus_role": {
+          "name": "rôle-bonus",
+          "description": "Rôle qui a plus de chances"
+        },
+        "bonus_chances": {
+          "name": "chances-bonus",
+          "description": "Chances du rôle bonus"
+        },
+        "messages": {
+          "name": "messages",
+          "description": "Messages à envoyer après le début avant de participer"
+        },
+        "account_days": {
+          "name": "âge-compte",
+          "description": "Âge minimum du compte Discord, en jours"
+        },
+        "member_days": {
+          "name": "ancienneté",
+          "description": "Jours minimum sur le serveur"
+        },
+        "max_entries": {
+          "name": "places",
+          "description": "Participants acceptés au maximum"
+        }
+      }
+    },
+    "giveaway end": {
+      "name": "terminer",
+      "description": "Tirer un giveaway maintenant",
+      "parameters": {
+        "giveaway": {
+          "name": "concours",
+          "description": "Le giveaway, ou son numéro"
+        }
+      }
+    },
+    "giveaway reroll": {
+      "name": "relancer",
+      "description": "Tirer de nouveaux gagnants d'un giveaway terminé",
+      "parameters": {
+        "giveaway": {
+          "name": "concours",
+          "description": "Le giveaway, ou son numéro"
+        },
+        "winners": {
+          "name": "gagnants",
+          "description": "Nombre de gagnants"
+        }
+      }
+    },
+    "giveaway pause": {
+      "name": "pause",
+      "description": "Fermer les participations pour le moment",
+      "parameters": {
+        "giveaway": {
+          "name": "concours",
+          "description": "Le giveaway, ou son numéro"
+        }
+      }
+    },
+    "giveaway resume": {
+      "name": "reprendre",
+      "description": "Rouvrir un giveaway en pause",
+      "parameters": {
+        "giveaway": {
+          "name": "concours",
+          "description": "Le giveaway, ou son numéro"
+        }
+      }
+    },
+    "giveaway delete": {
+      "name": "supprimer",
+      "description": "Supprimer un giveaway et son message",
+      "parameters": {
+        "giveaway": {
+          "name": "concours",
+          "description": "Le giveaway, ou son numéro"
+        }
+      }
+    },
+    "giveaway list": {
+      "name": "liste",
+      "description": "Les giveaways en cours sur ce serveur"
     }
   },
   "choices": {
@@ -1182,5 +1306,9 @@
     "mass_without_role": {
       "name": "Les membres sans un rôle"
     }
+  },
+  "counting": {
+    "name": "comptage",
+    "description": "Affiche le classement du comptage"
   }
 }

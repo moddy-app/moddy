@@ -1523,6 +1523,18 @@
         "gone_title": "Message unavailable",
         "gone": "This message no longer has a reply here."
       }
+    },
+    "counting": {
+      "title": "Counting leaderboard — `{server}`",
+      "participants": "**Participants:** `{count}`",
+      "reached": "**Last number reached:** `{number}`",
+      "top": "Top `{count}` counters",
+      "line": "`#{rank}` {member} — `{count}` counts",
+      "line_one": "`#{rank}` {member} — `{count}` count",
+      "empty": "Nobody has counted yet.",
+      "you": "Your position",
+      "you_none": "You are not on the leaderboard yet.",
+      "requested": "Requested by {user}"
     }
   },
   "errors": {
@@ -6064,6 +6076,148 @@
         "reaction_add": "A reaction was added",
         "reaction_remove": "A reaction was removed"
       }
+    },
+    "counting": {
+      "name": "Counting",
+      "description": "Members count together in one channel, one number each",
+      "config": {
+        "title": "Counting",
+        "description": "Members count in turn: one number per message, never twice in a row. Moddy posts each right number again and deletes everything else.",
+        "channel": {
+          "title": "Counting channel",
+          "description": "Where members count. Picking a channel turns the game on.",
+          "placeholder": "Choose a channel"
+        },
+        "milestones": {
+          "title": "Milestone roles",
+          "description": "A role for the members who counted enough right numbers.",
+          "line": "> `{count}` → {role}",
+          "add": "Add a milestone",
+          "remove": "Remove a milestone",
+          "option": "{count} numbers counted"
+        },
+        "count": {
+          "title": "Current count",
+          "value": "Last number `{current}` · next `{next}`",
+          "button": "Set"
+        },
+        "modal": {
+          "milestone_title": "Milestone role",
+          "count": "Numbers counted",
+          "count_hint": "Right numbers a member must have counted",
+          "role": "Role to give",
+          "invalid": "Type a whole number between `{min}` and `{max}`.",
+          "count_title": "Set the count",
+          "current": "Last number counted",
+          "current_hint": "The next number will be this plus one"
+        }
+      },
+      "errors": {
+        "channel_required": "Choose the channel members count in.",
+        "channel_type": "The counting channel must be a text channel.",
+        "invalid": "This configuration cannot be read.",
+        "too_many_milestones": "`{max}` milestone roles at most.",
+        "milestone_duplicate": "Two milestones use the same number.",
+        "guild_not_found": "Server not found.",
+        "manage_roles": "Moddy needs the **Manage Roles** permission to give the milestone roles."
+      },
+      "messages": {
+        "number": "**{user}**: `{number}`"
+      }
+    },
+    "giveaways": {
+      "name": "Giveaways",
+      "description": "Prizes drawn among the members who enter",
+      "config": {
+        "title": "Giveaways",
+        "description": "Draw a prize among the members who click the button. Start one with `/giveaway create`, conditions included.",
+        "managers": {
+          "title": "Who runs giveaways",
+          "description": "Roles that may run them, on top of the members who manage the server.",
+          "placeholder": "Choose up to 3 roles"
+        },
+        "dm": {
+          "title": "Private message to winners",
+          "description": "Besides the announcement in the channel.",
+          "yes": "Send it",
+          "no": "Do not send it"
+        }
+      },
+      "errors": {
+        "staff_only": "Only members who manage the server, or have a giveaway role, can do this.",
+        "duration": "Write a duration between 1 minute and 60 days, like `30m`, `2h` or `3d`.",
+        "channel": "You and Moddy must both be able to write in that channel.",
+        "unknown": "There is no such giveaway on this server.",
+        "paused": "This giveaway is paused: try again later.",
+        "over": "This giveaway is over.",
+        "full": "This giveaway has all the entries it can take.",
+        "too_many": "{max} giveaways at once at most. End one first.",
+        "not_over": "This giveaway is not over yet.",
+        "not_running": "This giveaway is not running.",
+        "not_paused": "This giveaway is not paused.",
+        "nobody_left": "Nobody else can be drawn: every valid entrant has already won.",
+        "unavailable": "Discord is not answering for this server. The draw will be tried again.",
+        "invalid": "This configuration cannot be read.",
+        "conditions": "You do not meet the conditions of this giveaway."
+      },
+      "card": {
+        "button": "Enter",
+        "paused_button": "Paused",
+        "paused": "**Paused:** entries are closed for now.",
+        "ends": "**Ends:** {time} ({date})",
+        "ended": "**Ended:** {time}",
+        "winners_count": "**Winners:** `{count}`",
+        "entries": "**Entries:** {count}",
+        "host": "**Hosted by:** {user}",
+        "won_by": "**Won by:** {users}",
+        "no_winner": "No winner: nobody valid had entered.",
+        "conditions": "Conditions to enter",
+        "number": "Giveaway `#{id}`",
+        "leave_hint": "click again to leave"
+      },
+      "conditions": {
+        "role": "Have the role {roles}",
+        "roles": "Have all these roles: {roles}",
+        "any_role": "Have one of these roles: {roles}",
+        "forbidden_role": "Not have the role {roles}",
+        "messages": "Send `{count}` messages after the start",
+        "account_days": "Discord account at least `{count}` days old",
+        "member_days": "On the server for at least `{count}` days",
+        "bonus": "{roles} has `{chances}` chances"
+      },
+      "unmet": {
+        "roles": "You need these roles: {roles}",
+        "any_role": "You need one of these roles: {roles}",
+        "forbidden_role": "The role {roles} cannot enter",
+        "messages": "`{wanted}` messages since the start are needed, you have `{sent}`",
+        "account_days": "Your Discord account must be at least `{days}` days old",
+        "member_days": "You must have been on the server for at least `{days}` days"
+      },
+      "entry": {
+        "entered_title": "You are in",
+        "entered": "Your entry is recorded. Good luck!",
+        "bonus": "Your role gives you `{chances}` chances.",
+        "left_title": "Entry removed",
+        "left": "You are no longer in this giveaway.",
+        "refused_title": "You cannot enter yet"
+      },
+      "list": {
+        "title": "Running giveaways",
+        "empty": "No giveaway is running.",
+        "paused": "paused",
+        "ends": "ends {time}",
+        "entries": "entries: `{count}`"
+      },
+      "winners": {
+        "title": "Congratulations!",
+        "reroll_title": "New draw",
+        "body": "{users} won **{prize}**!",
+        "none": "The giveaway for **{prize}** is over, but nobody valid had entered."
+      },
+      "dm": {
+        "title": "You won a giveaway",
+        "body": "You won **{prize}** on **{server}**!\n[See the giveaway]({link})"
+      }
     }
   },
   "languages": {
@@ -7328,7 +7482,8 @@
       "levels": "Levels",
       "economy": "Economy",
       "backups": "Backups",
-      "privacy": "Personal data"
+      "privacy": "Personal data",
+      "giveaways": "Giveaways"
     },
     "attribution": {
       "unknown_guild": "Unknown server",
@@ -9558,6 +9713,66 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Do what a button promises"
+      }
+    },
+    "counting": {
+      "show": {
+        "description": "Show the counting leaderboard: last number, participants and best counters.",
+        "human": "Counting game shown."
+      },
+      "set_count": {
+        "description": "Set the last number counted in the counting game. For members who manage the server.",
+        "human": "Count set to `{current}`: the next number is `{next}`."
+      },
+      "get_config": {
+        "description": "Read the Counting module configuration (channel, milestone roles): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Counting module configuration (channel, milestone roles), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or resume the Counting module. For members who manage the server."
+      }
+    },
+    "giveaways": {
+      "create": {
+        "description": "Start a giveaway in a channel, with its conditions. For members who run giveaways.",
+        "human": "Giveaway {id} posted."
+      },
+      "end": {
+        "description": "Draw a giveaway now. For members who run giveaways.",
+        "human": "Giveaway {id} drawn."
+      },
+      "reroll": {
+        "description": "Draw new winners of an ended giveaway. For members who run giveaways.",
+        "human": "New winners drawn for giveaway {id}."
+      },
+      "pause": {
+        "description": "Close the entries of a giveaway for now.",
+        "human": "Giveaway {id} paused."
+      },
+      "resume": {
+        "description": "Open a paused giveaway again; the time paused is given back.",
+        "human": "Giveaway {id} resumed."
+      },
+      "delete": {
+        "description": "Delete a giveaway and its message, without drawing.",
+        "human": "Giveaway {id} deleted."
+      },
+      "list": {
+        "description": "List the giveaways running on the server."
+      },
+      "enter": {
+        "description": "Enter a giveaway, or leave it when already in."
+      },
+      "get_config": {
+        "description": "Read the Giveaways module configuration (manager roles, winner messages): its state, settings and what can be changed. For members who manage the server."
+      },
+      "configure": {
+        "description": "Change the Giveaways module configuration (manager roles, winner messages), with the same checks as /config. For members who manage the server."
+      },
+      "set_state": {
+        "description": "Pause or reactivate the Giveaways module. For members who manage the server."
       }
     }
   },

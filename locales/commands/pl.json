@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "lista",
       "description": "Obecnie obserwowani członkowie"
+    },
+    "giveaway": {
+      "name": "konkurs",
+      "description": "Nagrody losowane wśród uczestników"
+    },
+    "giveaway create": {
+      "name": "utwórz",
+      "description": "Rozpocznij konkurs"
+    },
+    "giveaway end": {
+      "name": "zakończ",
+      "description": "Rozlosuj konkurs teraz"
+    },
+    "giveaway reroll": {
+      "name": "ponów",
+      "description": "Wylosuj nowych zwycięzców zakończonego konkursu"
+    },
+    "giveaway pause": {
+      "name": "wstrzymaj",
+      "description": "Zamknij na razie zgłoszenia"
+    },
+    "giveaway resume": {
+      "name": "wznów",
+      "description": "Otwórz ponownie wstrzymany konkurs"
+    },
+    "giveaway delete": {
+      "name": "usuń",
+      "description": "Usuń konkurs i jego wiadomość"
+    },
+    "giveaway list": {
+      "name": "lista",
+      "description": "Trwające konkursy na tym serwerze"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Członkowie bez roli"
     }
+  },
+  "counting": {
+    "name": "liczenie",
+    "description": "Pokazuje ranking liczenia"
   }
 }

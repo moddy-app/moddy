@@ -174,6 +174,24 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'giveaways':
+        from modules.configs.giveaways_config import GiveawaysConfigView
+        config_view = GiveawaysConfigView(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
+    elif module_id == 'counting':
+        from modules.configs.counting_config import CountingConfigView
+        config_view = await CountingConfigView.open(
+            bot,
+            guild_id,
+            user_id,
+            locale,
+            module_config
+        )
     elif module_id == 'temp_voice':
         from modules.configs.temp_voice_config import TempVoiceConfigView
         config_view = TempVoiceConfigView(

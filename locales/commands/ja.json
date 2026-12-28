@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "一覧",
       "description": "現在監視中のメンバー"
+    },
+    "giveaway": {
+      "name": "抽選",
+      "description": "参加者の中から抽選する賞品"
+    },
+    "giveaway create": {
+      "name": "作成",
+      "description": "抽選を開始します"
+    },
+    "giveaway end": {
+      "name": "終了",
+      "description": "今すぐ抽選します"
+    },
+    "giveaway reroll": {
+      "name": "再抽選",
+      "description": "終了した抽選の当選者を選び直します"
+    },
+    "giveaway pause": {
+      "name": "一時停止",
+      "description": "参加受付をいったん締め切ります"
+    },
+    "giveaway resume": {
+      "name": "再開",
+      "description": "一時停止中の抽選を再開します"
+    },
+    "giveaway delete": {
+      "name": "削除",
+      "description": "抽選とそのメッセージを削除します"
+    },
+    "giveaway list": {
+      "name": "一覧",
+      "description": "このサーバーで実施中の抽選"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "ロールを持たないメンバー"
     }
+  },
+  "counting": {
+    "name": "カウント",
+    "description": "カウントのランキングを表示します"
   }
 }

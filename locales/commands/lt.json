@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "sąrašas",
       "description": "Šiuo metu stebimi nariai"
+    },
+    "giveaway": {
+      "name": "loterija",
+      "description": "Prizai, traukiami tarp dalyvių"
+    },
+    "giveaway create": {
+      "name": "sukurti",
+      "description": "Pradėti loteriją"
+    },
+    "giveaway end": {
+      "name": "baigti",
+      "description": "Ištraukti laimėtojus dabar"
+    },
+    "giveaway reroll": {
+      "name": "pertraukti",
+      "description": "Ištraukti naujus pasibaigusios loterijos laimėtojus"
+    },
+    "giveaway pause": {
+      "name": "pristabdyti",
+      "description": "Kol kas uždaryti registraciją"
+    },
+    "giveaway resume": {
+      "name": "tęsti",
+      "description": "Vėl atidaryti pristabdytą loteriją"
+    },
+    "giveaway delete": {
+      "name": "ištrinti",
+      "description": "Ištrinti loteriją ir jos žinutę"
+    },
+    "giveaway list": {
+      "name": "sąrašas",
+      "description": "Šiame serveryje vykstančios loterijos"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Nariai be rolės"
     }
+  },
+  "counting": {
+    "name": "skaičiavimas",
+    "description": "Rodo skaičiavimo lyderių lentelę"
   }
 }

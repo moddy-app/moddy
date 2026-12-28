@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "список",
       "description": "Участники под наблюдением"
+    },
+    "giveaway": {
+      "name": "розыгрыш",
+      "description": "Призы, разыгрываемые среди участников"
+    },
+    "giveaway create": {
+      "name": "создать",
+      "description": "Начать розыгрыш"
+    },
+    "giveaway end": {
+      "name": "завершить",
+      "description": "Провести розыгрыш сейчас"
+    },
+    "giveaway reroll": {
+      "name": "перерозыгрыш",
+      "description": "Выбрать новых победителей завершённого розыгрыша"
+    },
+    "giveaway pause": {
+      "name": "пауза",
+      "description": "Временно закрыть участие"
+    },
+    "giveaway resume": {
+      "name": "возобновить",
+      "description": "Снова открыть розыгрыш на паузе"
+    },
+    "giveaway delete": {
+      "name": "удалить",
+      "description": "Удалить розыгрыш и его сообщение"
+    },
+    "giveaway list": {
+      "name": "список",
+      "description": "Идущие розыгрыши на этом сервере"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Участники без роли"
     }
+  },
+  "counting": {
+    "name": "счёт",
+    "description": "Показывает рейтинг счёта"
   }
 }

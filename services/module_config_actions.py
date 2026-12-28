@@ -118,6 +118,14 @@ CONFIGURABLE: Tuple[Configurable, ...] = (
     Configurable("sanction_appeals", "modules.sanction_appeals", "SanctionAppealsModule",
                  ("appeal", "appel de sanction", "recours", "débannissement", "unban request",
                   "apelación", "apelação", "einspruch"), risk=Risk.HIGH),
+    # Hands roles to the best counters: a permission change.
+    Configurable("counting", "modules.counting", "CountingModule",
+                 ("counting", "comptage", "compter", "infini", "conteo", "contagem",
+                  "zähl"), risk=Risk.HIGH),
+    # Says which roles may run giveaways: a permission change.
+    Configurable("giveaways", "modules.giveaways", "GiveawaysModule",
+                 ("giveaway", "concours", "tirage", "sorteo", "sorteio",
+                  "gewinnspiel"), risk=Risk.HIGH),
     # Watches members: a staff power.
     Configurable("surveillance", "modules.surveillance", "SurveillanceModule",
                  ("surveillance", "surveiller", "watch member", "vigilancia", "vigilância",

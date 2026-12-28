@@ -151,6 +151,7 @@ SERVICES: Dict[str, ServiceInfo] = {
         _svc("moddy", "MODDY_SQUARE_MIN"),           # Moddy itself / staff broadcasts
         _svc("moddy_team", "MODDY_SQUARE_MIN"),      # the team writing to a human
         _svc("welcome_dm", "WAVING_HAND"),           # modules/welcome_dm.py
+        _svc("giveaways", "GIFT"),                   # services/giveaway_service.py (winners)
         _svc("levels", "MODDY_SQUARE_MIN"),          # modules/levels.py (no icon of its own yet)
         _svc("economy", "MODDY_SQUARE_MIN"),         # services/economy_service.py (same)
         _svc("backups", "SAVE"),                     # services/server_backup_service.py

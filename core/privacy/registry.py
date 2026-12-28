@@ -76,6 +76,20 @@ SOURCES: Tuple[Source, ...] = (
     # Activity on the servers
     Source("levels", "member_levels", f"member_id = {ME}",
            ("guild_id", "xp", "present", "last_activity_at", "updated_at"), ERASE),
+    Source("counting", "counting_scores", f"user_id = {ME}",
+           ("guild_id", "count", "updated_at"), ERASE),
+    Source("counting_last_number", "counting_state", f"last_user_id = {ME}",
+           ("guild_id", "current", "updated_at"), ERASE),
+    Source("giveaway_entries", "giveaway_entries", f"user_id = {ME}",
+           ("giveaway_id", "joined_at"), ERASE),
+    Source("giveaway_messages", "giveaway_messages", f"user_id = {ME}",
+           ("giveaway_id", "count"), ERASE),
+    # A server's giveaway stays; it is purged by itself after it ends.
+    Source("giveaways_hosted", "giveaways", f"host_id = {ME}",
+           ("id", "guild_id", "prize", "status", "created_at", "ends_at", "ended_at"), AUTO),
+    Source("giveaways_won", "giveaways",
+           f"{ME} = ANY(winner_ids) OR {ME} = ANY(rerolled_ids)",
+           ("id", "guild_id", "prize", "ended_at"), AUTO),
     Source("balances", "economy_wallets", f"member_id = {ME}",
            ("scope_id", "balance", "earned_day", "earned_today", "daily_day", "daily_streak",
             "updated_at"), ERASE),
@@ -300,6 +314,11 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
     ),
     "activity": (
         f"DELETE FROM member_levels WHERE member_id = {ME}",
+        f"DELETE FROM giveaway_entries WHERE user_id = {ME}",
+        f"DELETE FROM giveaway_messages WHERE user_id = {ME}",
+        f"DELETE FROM counting_scores WHERE user_id = {ME}",
+        # The row is the server's count: only the name of who counted last goes.
+        f"UPDATE counting_state SET last_user_id = NULL WHERE last_user_id = {ME}",
         f"DELETE FROM economy_wallets WHERE member_id = {ME}",
         f"DELETE FROM economy_members WHERE member_id = {ME}",
         # Anonymous rather than deleted: the shop counts its sales to manage its

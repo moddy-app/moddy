@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "danh-sách",
       "description": "Các thành viên đang bị giám sát"
+    },
+    "giveaway": {
+      "name": "quà-tặng",
+      "description": "Giải thưởng bốc thăm giữa người tham gia"
+    },
+    "giveaway create": {
+      "name": "tạo",
+      "description": "Bắt đầu một đợt quà tặng"
+    },
+    "giveaway end": {
+      "name": "kết-thúc",
+      "description": "Bốc thăm ngay"
+    },
+    "giveaway reroll": {
+      "name": "bốc-lại",
+      "description": "Chọn người thắng mới cho đợt đã kết thúc"
+    },
+    "giveaway pause": {
+      "name": "tạm-dừng",
+      "description": "Tạm đóng việc tham gia"
+    },
+    "giveaway resume": {
+      "name": "tiếp-tục",
+      "description": "Mở lại đợt đang tạm dừng"
+    },
+    "giveaway delete": {
+      "name": "xóa",
+      "description": "Xóa đợt quà tặng và tin nhắn của nó"
+    },
+    "giveaway list": {
+      "name": "danh-sách",
+      "description": "Các đợt quà tặng đang diễn ra"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Thành viên không có một vai trò"
     }
+  },
+  "counting": {
+    "name": "đếm-số",
+    "description": "Hiển thị bảng xếp hạng đếm số"
   }
 }

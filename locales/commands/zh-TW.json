@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "列表",
       "description": "目前被監控的成員"
+    },
+    "giveaway": {
+      "name": "抽獎",
+      "description": "在參加者中抽出獎品"
+    },
+    "giveaway create": {
+      "name": "建立",
+      "description": "發起抽獎"
+    },
+    "giveaway end": {
+      "name": "結束",
+      "description": "立即開獎"
+    },
+    "giveaway reroll": {
+      "name": "重抽",
+      "description": "為已結束的抽獎重新抽出得獎者"
+    },
+    "giveaway pause": {
+      "name": "暫停",
+      "description": "暫時停止參加"
+    },
+    "giveaway resume": {
+      "name": "繼續",
+      "description": "重新開放已暫停的抽獎"
+    },
+    "giveaway delete": {
+      "name": "刪除",
+      "description": "刪除抽獎及其訊息"
+    },
+    "giveaway list": {
+      "name": "清單",
+      "description": "本伺服器正在進行的抽獎"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "沒有某身分組的成員"
     }
+  },
+  "counting": {
+    "name": "數數",
+    "description": "顯示數數排行榜"
   }
 }

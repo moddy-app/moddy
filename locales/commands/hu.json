@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "lista",
       "description": "A jelenleg megfigyelt tagok"
+    },
+    "giveaway": {
+      "name": "sorsolás",
+      "description": "A résztvevők között kisorsolt nyeremények"
+    },
+    "giveaway create": {
+      "name": "létrehozás",
+      "description": "Sorsolás indítása"
+    },
+    "giveaway end": {
+      "name": "lezárás",
+      "description": "Sorsolás most"
+    },
+    "giveaway reroll": {
+      "name": "újrasorsolás",
+      "description": "Új nyertesek egy lezárt sorsolásban"
+    },
+    "giveaway pause": {
+      "name": "szünet",
+      "description": "A jelentkezés ideiglenes lezárása"
+    },
+    "giveaway resume": {
+      "name": "folytatás",
+      "description": "Szüneteltetett sorsolás újranyitása"
+    },
+    "giveaway delete": {
+      "name": "törlés",
+      "description": "Sorsolás és üzenete törlése"
+    },
+    "giveaway list": {
+      "name": "lista",
+      "description": "A szerveren futó sorsolások"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Tagok egy rang nélkül"
     }
+  },
+  "counting": {
+    "name": "számolás",
+    "description": "Megjeleníti a számolás ranglistáját"
   }
 }

@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "список",
       "description": "Учасники під наглядом"
+    },
+    "giveaway": {
+      "name": "розіграш",
+      "description": "Призи, що розігруються серед учасників"
+    },
+    "giveaway create": {
+      "name": "створити",
+      "description": "Почати розіграш"
+    },
+    "giveaway end": {
+      "name": "завершити",
+      "description": "Провести розіграш зараз"
+    },
+    "giveaway reroll": {
+      "name": "перерозіграш",
+      "description": "Обрати нових переможців завершеного розіграшу"
+    },
+    "giveaway pause": {
+      "name": "пауза",
+      "description": "Тимчасово закрити участь"
+    },
+    "giveaway resume": {
+      "name": "відновити",
+      "description": "Знову відкрити призупинений розіграш"
+    },
+    "giveaway delete": {
+      "name": "видалити",
+      "description": "Видалити розіграш і його повідомлення"
+    },
+    "giveaway list": {
+      "name": "список",
+      "description": "Поточні розіграші на цьому сервері"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Учасники без ролі"
     }
+  },
+  "counting": {
+    "name": "лічба",
+    "description": "Показує рейтинг лічби"
   }
 }

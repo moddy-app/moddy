@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "lista",
       "description": "Tällä hetkellä valvotut jäsenet"
+    },
+    "giveaway": {
+      "name": "arvonta",
+      "description": "Osallistujien kesken arvottavat palkinnot"
+    },
+    "giveaway create": {
+      "name": "luo",
+      "description": "Aloita arvonta"
+    },
+    "giveaway end": {
+      "name": "päätä",
+      "description": "Arvo voittajat nyt"
+    },
+    "giveaway reroll": {
+      "name": "arvo-uudelleen",
+      "description": "Arvo uudet voittajat päättyneeseen arvontaan"
+    },
+    "giveaway pause": {
+      "name": "tauko",
+      "description": "Sulje osallistuminen toistaiseksi"
+    },
+    "giveaway resume": {
+      "name": "jatka",
+      "description": "Avaa tauolla oleva arvonta uudelleen"
+    },
+    "giveaway delete": {
+      "name": "poista",
+      "description": "Poista arvonta ja sen viesti"
+    },
+    "giveaway list": {
+      "name": "lista",
+      "description": "Tämän palvelimen käynnissä olevat arvonnat"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Jäsenet, joilla ei ole roolia"
     }
+  },
+  "counting": {
+    "name": "laskenta",
+    "description": "Näyttää laskennan tulostaulun"
   }
 }

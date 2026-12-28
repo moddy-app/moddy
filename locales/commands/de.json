@@ -1128,6 +1128,130 @@
     "surveillance list": {
       "name": "liste",
       "description": "Derzeit überwachte Mitglieder"
+    },
+    "giveaway": {
+      "name": "gewinnspiel",
+      "description": "Preise, die unter den Teilnehmern verlost werden"
+    },
+    "giveaway create": {
+      "name": "erstellen",
+      "description": "Ein Gewinnspiel starten",
+      "parameters": {
+        "prize": {
+          "name": "preis",
+          "description": "Was es zu gewinnen gibt"
+        },
+        "duration": {
+          "name": "dauer",
+          "description": "Wie lange, z. B. 30m, 2h oder 3d"
+        },
+        "winners": {
+          "name": "gewinner",
+          "description": "Wie viele Gewinner"
+        },
+        "channel": {
+          "name": "kanal",
+          "description": "Wo es erscheint (standardmäßig hier)"
+        },
+        "required_role": {
+          "name": "benötigte-rolle",
+          "description": "Rolle, die zur Teilnahme nötig ist"
+        },
+        "required_role_2": {
+          "name": "benötigte-rolle-2",
+          "description": "Zweite nötige Rolle"
+        },
+        "any_role": {
+          "name": "eine-rolle-genügt",
+          "description": "Eine der beiden Rollen genügt"
+        },
+        "forbidden_role": {
+          "name": "verbotene-rolle",
+          "description": "Rolle, die nicht teilnehmen darf"
+        },
+        "bonus_role": {
+          "name": "bonusrolle",
+          "description": "Rolle mit mehr Losen"
+        },
+        "bonus_chances": {
+          "name": "bonuslose",
+          "description": "Lose der Bonusrolle"
+        },
+        "messages": {
+          "name": "nachrichten",
+          "description": "Nachrichten nach dem Start vor der Teilnahme"
+        },
+        "account_days": {
+          "name": "kontoalter",
+          "description": "Mindestalter des Discord-Kontos in Tagen"
+        },
+        "member_days": {
+          "name": "mitgliedstage",
+          "description": "Mindestens so viele Tage auf dem Server"
+        },
+        "max_entries": {
+          "name": "plätze",
+          "description": "Höchstzahl der Teilnehmer"
+        }
+      }
+    },
+    "giveaway end": {
+      "name": "beenden",
+      "description": "Ein Gewinnspiel jetzt ziehen",
+      "parameters": {
+        "giveaway": {
+          "name": "gewinnspiel",
+          "description": "Das Gewinnspiel oder seine Nummer"
+        }
+      }
+    },
+    "giveaway reroll": {
+      "name": "neuziehen",
+      "description": "Neue Gewinner eines beendeten Gewinnspiels ziehen",
+      "parameters": {
+        "giveaway": {
+          "name": "gewinnspiel",
+          "description": "Das Gewinnspiel oder seine Nummer"
+        },
+        "winners": {
+          "name": "gewinner",
+          "description": "Wie viele Gewinner"
+        }
+      }
+    },
+    "giveaway pause": {
+      "name": "pausieren",
+      "description": "Die Teilnahme vorerst schließen",
+      "parameters": {
+        "giveaway": {
+          "name": "gewinnspiel",
+          "description": "Das Gewinnspiel oder seine Nummer"
+        }
+      }
+    },
+    "giveaway resume": {
+      "name": "fortsetzen",
+      "description": "Ein pausiertes Gewinnspiel wieder öffnen",
+      "parameters": {
+        "giveaway": {
+          "name": "gewinnspiel",
+          "description": "Das Gewinnspiel oder seine Nummer"
+        }
+      }
+    },
+    "giveaway delete": {
+      "name": "löschen",
+      "description": "Ein Gewinnspiel samt Nachricht löschen",
+      "parameters": {
+        "giveaway": {
+          "name": "gewinnspiel",
+          "description": "Das Gewinnspiel oder seine Nummer"
+        }
+      }
+    },
+    "giveaway list": {
+      "name": "liste",
+      "description": "Die laufenden Gewinnspiele dieses Servers"
     }
   },
   "choices": {
@@ -1182,5 +1306,9 @@
     "mass_without_role": {
       "name": "Mitglieder ohne eine Rolle"
     }
+  },
+  "counting": {
+    "name": "zählen",
+    "description": "Zeigt die Zähl-Rangliste"
   }
 }

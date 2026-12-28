@@ -1523,6 +1523,18 @@
         "gone_title": "Mensaje no disponible",
         "gone": "Este mensaje ya no tiene respuesta aquí."
       }
+    },
+    "counting": {
+      "title": "Clasificación del conteo — `{server}`",
+      "participants": "**Participantes:** `{count}`",
+      "reached": "**Último número alcanzado:** `{number}`",
+      "top": "Top `{count}` contadores",
+      "line": "`#{rank}` {member} — `{count}` conteos",
+      "line_one": "`#{rank}` {member} — `{count}` conteo",
+      "empty": "Nadie ha contado todavía.",
+      "you": "Tu posición",
+      "you_none": "Aún no apareces en la clasificación.",
+      "requested": "Pedido por {user}"
     }
   },
   "errors": {
@@ -6064,6 +6076,148 @@
         "reaction_add": "Se añadió una reacción",
         "reaction_remove": "Se quitó una reacción"
       }
+    },
+    "counting": {
+      "name": "Conteo",
+      "description": "Los miembros cuentan juntos en un canal, por turnos",
+      "config": {
+        "title": "Conteo",
+        "description": "Los miembros cuentan por turnos: un número por mensaje, nunca dos veces seguidas. Moddy vuelve a publicar cada número correcto y borra todo lo demás.",
+        "channel": {
+          "title": "Canal de conteo",
+          "description": "El canal donde se cuenta. Elegir un canal activa el juego.",
+          "placeholder": "Elige un canal"
+        },
+        "milestones": {
+          "title": "Roles de meta",
+          "description": "Un rol para los miembros que han contado suficientes números correctos.",
+          "line": "> `{count}` → {role}",
+          "add": "Añadir una meta",
+          "remove": "Quitar una meta",
+          "option": "{count} números contados"
+        },
+        "count": {
+          "title": "Cuenta actual",
+          "value": "Último número `{current}` · siguiente `{next}`",
+          "button": "Definir"
+        },
+        "modal": {
+          "milestone_title": "Rol de meta",
+          "count": "Números contados",
+          "count_hint": "Números correctos que debe haber contado un miembro",
+          "role": "Rol que se da",
+          "invalid": "Escribe un número entero entre `{min}` y `{max}`.",
+          "count_title": "Definir la cuenta",
+          "current": "Último número contado",
+          "current_hint": "El siguiente número será este más uno"
+        }
+      },
+      "errors": {
+        "channel_required": "Elige el canal donde cuentan los miembros.",
+        "channel_type": "El canal de conteo debe ser un canal de texto.",
+        "invalid": "Esta configuración no se puede leer.",
+        "too_many_milestones": "`{max}` roles de meta como máximo.",
+        "milestone_duplicate": "Dos metas usan el mismo número.",
+        "guild_not_found": "Servidor no encontrado.",
+        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para dar los roles de meta."
+      },
+      "messages": {
+        "number": "**{user}**: `{number}`"
+      }
+    },
+    "giveaways": {
+      "name": "Sorteos",
+      "description": "Premios sorteados entre los miembros que participan",
+      "config": {
+        "title": "Sorteos",
+        "description": "Un premio sorteado entre los miembros que pulsan el botón. Empieza uno con `/sorteo crear`, con sus condiciones.",
+        "managers": {
+          "title": "Quién gestiona los sorteos",
+          "description": "Roles que pueden gestionarlos, además de quienes gestionan el servidor.",
+          "placeholder": "Elige hasta 3 roles"
+        },
+        "dm": {
+          "title": "Mensaje privado a los ganadores",
+          "description": "Además del anuncio en el canal.",
+          "yes": "Enviarlo",
+          "no": "No enviarlo"
+        }
+      },
+      "errors": {
+        "staff_only": "Solo quienes gestionan el servidor o tienen un rol de sorteos pueden hacerlo.",
+        "duration": "Escribe una duración entre 1 minuto y 60 días, como `30m`, `2h` o `3d`.",
+        "channel": "Tú y Moddy debéis poder escribir en ese canal.",
+        "unknown": "Ese sorteo no existe en este servidor.",
+        "paused": "Este sorteo está en pausa: inténtalo más tarde.",
+        "over": "Este sorteo ha terminado.",
+        "full": "Este sorteo ya tiene todos sus participantes.",
+        "too_many": "{max} sorteos a la vez como máximo. Termina uno primero.",
+        "not_over": "Este sorteo aún no ha terminado.",
+        "not_running": "Este sorteo no está en curso.",
+        "not_paused": "Este sorteo no está en pausa.",
+        "nobody_left": "No queda nadie por sortear: todos los participantes válidos ya han ganado.",
+        "unavailable": "Discord no responde para este servidor. El sorteo se reintentará.",
+        "invalid": "Esta configuración no se puede leer.",
+        "conditions": "No cumples las condiciones de este sorteo."
+      },
+      "card": {
+        "button": "Participar",
+        "paused_button": "En pausa",
+        "paused": "**En pausa:** las participaciones están cerradas por ahora.",
+        "ends": "**Termina:** {time} ({date})",
+        "ended": "**Terminado:** {time}",
+        "winners_count": "**Ganadores:** `{count}`",
+        "entries": "**Participantes:** {count}",
+        "host": "**Organizado por:** {user}",
+        "won_by": "**Ganado por:** {users}",
+        "no_winner": "Sin ganador: ningún participante válido.",
+        "conditions": "Condiciones para participar",
+        "number": "Sorteo `#{id}`",
+        "leave_hint": "pulsa otra vez para salir"
+      },
+      "conditions": {
+        "role": "Tener el rol {roles}",
+        "roles": "Tener todos estos roles: {roles}",
+        "any_role": "Tener uno de estos roles: {roles}",
+        "forbidden_role": "No tener el rol {roles}",
+        "messages": "Enviar `{count}` mensajes después del inicio",
+        "account_days": "Cuenta de Discord de al menos `{count}` días",
+        "member_days": "Estar en el servidor desde hace al menos `{count}` días",
+        "bonus": "{roles} tiene `{chances}` oportunidades"
+      },
+      "unmet": {
+        "roles": "Necesitas estos roles: {roles}",
+        "any_role": "Necesitas uno de estos roles: {roles}",
+        "forbidden_role": "El rol {roles} no puede participar",
+        "messages": "Hacen falta `{wanted}` mensajes desde el inicio, tienes `{sent}`",
+        "account_days": "Tu cuenta de Discord debe tener al menos `{days}` días",
+        "member_days": "Debes llevar en el servidor al menos `{days}` días"
+      },
+      "entry": {
+        "entered_title": "Estás dentro",
+        "entered": "Tu participación está registrada. ¡Suerte!",
+        "bonus": "Tu rol te da `{chances}` oportunidades.",
+        "left_title": "Participación retirada",
+        "left": "Ya no participas en este sorteo.",
+        "refused_title": "Aún no puedes participar"
+      },
+      "list": {
+        "title": "Sorteos en curso",
+        "empty": "No hay ningún sorteo en curso.",
+        "paused": "en pausa",
+        "ends": "termina {time}",
+        "entries": "participantes: `{count}`"
+      },
+      "winners": {
+        "title": "¡Enhorabuena!",
+        "reroll_title": "Nuevo sorteo",
+        "body": "¡{users} ha ganado **{prize}**!",
+        "none": "El sorteo de **{prize}** ha terminado, pero ningún participante era válido."
+      },
+      "dm": {
+        "title": "Has ganado un sorteo",
+        "body": "¡Has ganado **{prize}** en **{server}**!\n[Ver el sorteo]({link})"
+      }
     }
   },
   "languages": {
@@ -7328,7 +7482,8 @@
       "levels": "Niveles",
       "economy": "Economía",
       "backups": "Copias de seguridad",
-      "privacy": "Datos personales"
+      "privacy": "Datos personales",
+      "giveaways": "Sorteos"
     },
     "attribution": {
       "unknown_guild": "Servidor desconocido",
@@ -9472,6 +9627,66 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Hacer lo que promete un botón"
+      }
+    },
+    "counting": {
+      "show": {
+        "description": "Mostrar la clasificación del conteo: último número, participantes y mejores contadores.",
+        "human": "Juego de conteo mostrado."
+      },
+      "set_count": {
+        "description": "Definir el último número contado del juego. Para miembros que gestionan el servidor.",
+        "human": "Conteo fijado en `{current}`: el siguiente número es `{next}`."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Conteo (canal, roles por nivel): su estado, sus ajustes y lo que se puede cambiar. Para miembros que gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Conteo (canal, roles por nivel), con las mismas comprobaciones que /config. Para miembros que gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reanudar el módulo Conteo. Para quienes gestionan el servidor."
+      }
+    },
+    "giveaways": {
+      "create": {
+        "description": "Empezar un sorteo en un canal, con sus condiciones. Para quienes gestionan los sorteos.",
+        "human": "Sorteo {id} publicado."
+      },
+      "end": {
+        "description": "Sortear ahora. Para quienes gestionan los sorteos.",
+        "human": "Sorteo {id} realizado."
+      },
+      "reroll": {
+        "description": "Sortear nuevos ganadores de un sorteo terminado. Para quienes gestionan los sorteos.",
+        "human": "Nuevos ganadores para el sorteo {id}."
+      },
+      "pause": {
+        "description": "Cerrar por ahora las participaciones de un sorteo.",
+        "human": "Sorteo {id} en pausa."
+      },
+      "resume": {
+        "description": "Reabrir un sorteo en pausa; se devuelve el tiempo pausado.",
+        "human": "Sorteo {id} reanudado."
+      },
+      "delete": {
+        "description": "Borrar un sorteo y su mensaje, sin sortear.",
+        "human": "Sorteo {id} borrado."
+      },
+      "list": {
+        "description": "Ver los sorteos en curso del servidor."
+      },
+      "enter": {
+        "description": "Participar en un sorteo, o salir si ya participas."
+      },
+      "get_config": {
+        "description": "Leer la configuración del módulo Sorteos (roles gestores, mensajes a ganadores): su estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
+      },
+      "configure": {
+        "description": "Cambiar la configuración del módulo Sorteos (roles gestores, mensajes a ganadores), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
+      },
+      "set_state": {
+        "description": "Pausar o reactivar el módulo Sorteos. Para quienes gestionan el servidor."
       }
     }
   },

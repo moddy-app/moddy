@@ -1128,6 +1128,38 @@
     "surveillance list": {
       "name": "daftar",
       "description": "Anggota yang sedang diawasi"
+    },
+    "giveaway": {
+      "name": "giveaway",
+      "description": "Hadiah yang diundi di antara peserta"
+    },
+    "giveaway create": {
+      "name": "buat",
+      "description": "Mulai giveaway"
+    },
+    "giveaway end": {
+      "name": "akhiri",
+      "description": "Undi giveaway sekarang"
+    },
+    "giveaway reroll": {
+      "name": "undi-ulang",
+      "description": "Undi pemenang baru dari giveaway yang selesai"
+    },
+    "giveaway pause": {
+      "name": "jeda",
+      "description": "Tutup pendaftaran untuk sementara"
+    },
+    "giveaway resume": {
+      "name": "lanjutkan",
+      "description": "Buka lagi giveaway yang dijeda"
+    },
+    "giveaway delete": {
+      "name": "hapus",
+      "description": "Hapus giveaway dan pesannya"
+    },
+    "giveaway list": {
+      "name": "daftar",
+      "description": "Giveaway yang berjalan di server ini"
     }
   },
   "choices": {
@@ -1182,5 +1214,9 @@
     "mass_without_role": {
       "name": "Anggota tanpa role"
     }
+  },
+  "counting": {
+    "name": "hitungan",
+    "description": "Menampilkan papan peringkat hitungan"
   }
 }
