@@ -5,10 +5,13 @@ See docs/features/COUNTING.md and docs/guides/ACTIONS.md.
 
 from __future__ import annotations
 
+from typing import Literal, Optional
+
 from pydantic import BaseModel, Field
 
 from actions.registry import action
-from actions.spec import ActionContext, ActionResult, NoParams, Risk
+from actions.spec import ActionContext, ActionResult, Risk
+from core.counting import rules as core
 from core.counting.rules import MAX_COUNT
 from modules.counting import MODULE_ID
 
@@ -18,21 +21,47 @@ KEYWORDS = ("counting", "comptage", "compter", "count game", "infini", "conteo",
             "contagem", "zählen", "leaderboard", "classement")
 
 
-@action("counting.show", module=MODULE_ID, params=NoParams, risk=Risk.READ,
+class ShowParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    member_id: Optional[int] = Field(None, ge=1, description=(
+        "Discord id of the member to look at; leave out for the requester."))
+    period: Literal["total", "week"] = Field("total", description=(
+        "Leaderboard: since the start, or this week (from Monday, UTC)."))
+
+
+@action("counting.show", module=MODULE_ID, params=ShowParams, risk=Risk.READ,
         keywords=KEYWORDS)
-async def show_counting(ctx: ActionContext, p: NoParams) -> ActionResult:
+async def show_counting(ctx: ActionContext, p: ShowParams) -> ActionResult:
     db, guild_id = ctx.bot.db.counting, ctx.guild.id
+    module = await ctx.bot.module_manager.get_module_instance(guild_id, MODULE_ID)
+    settings = module.settings
+    week = core.week_start()
+    member_id = p.member_id or ctx.actor.id
+    nothing = {"count": 0, "rank": None}
+
     state = await db.state(guild_id)
-    top = await db.top(guild_id, limit=TOP_SIZE)
-    participants = await db.participants(guild_id)
-    own = (await db.member(guild_id, ctx.actor.id) if ctx.actor.id
-           else {"count": 0, "rank": None})
+    if p.period == "week":
+        top = await db.week_top(guild_id, week, limit=TOP_SIZE)
+        participants = await db.week_participants(guild_id, week)
+    else:
+        top = await db.top(guild_id, limit=TOP_SIZE)
+        participants = await db.participants(guild_id)
+    total = await db.member(guild_id, member_id) if member_id else nothing
+    weekly = await db.week_member(guild_id, member_id, week) if member_id else nothing
     result = ActionResult("ok", data={
-        "current": state["current"], "next": state["current"] + 1,
-        "participants": participants,
-        "your_count": own["count"], "your_rank": own["rank"],
+        "current": state["current"], "next": state["current"] + 1, "goal": settings["goal"],
+        "period": p.period, "participants": participants,
+        "member_id": str(member_id) if member_id else None,
+        "member_count": total["count"], "member_rank": total["rank"],
+        "member_week_count": weekly["count"], "member_week_rank": weekly["rank"],
         "top": [{"member_id": str(r["user_id"]), "count": r["count"]} for r in top]})
-    result.native = {"state": state, "top": top, "member": own, "participants": participants}
+    result.native = {
+        "state": state, "top": top, "participants": participants, "period": p.period,
+        "week": week, "goal": settings["goal"],
+        # "Your position" reads the period shown.
+        "member": weekly if p.period == "week" else total, "week_member": weekly,
+        "milestone": core.next_milestone(settings["milestones"], total["count"])}
     return result
 
 

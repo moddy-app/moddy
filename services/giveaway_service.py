@@ -140,15 +140,18 @@ class GiveawayService:
         return True, core.chances(conditions, [r.id for r in member.roles])
 
     async def unmet(self, row: Dict[str, Any], member: discord.Member,
-                    messages: Optional[int] = None) -> List[Tuple[str, Dict[str, Any]]]:
+                    messages: Optional[int] = None,
+                    counted: Optional[int] = None) -> List[Tuple[str, Dict[str, Any]]]:
         conditions = row["conditions"]
         if "messages" in conditions and messages is None:
             await self.flush()
             messages = await self.repo.message_count(row["id"], member.id)
+        if "counted" in conditions and counted is None:
+            counted = (await self.bot.db.counting.member(row["guild_id"], member.id))["count"]
         return core.unmet(
             conditions, role_ids=[r.id for r in member.roles],
             account_created=member.created_at, joined_at=member.joined_at,
-            messages=messages or 0, now=_now())
+            messages=messages or 0, counted=counted or 0, now=_now())
 
     # -- the card ------------------------------------------------------------ #
 
@@ -194,12 +197,14 @@ class GiveawayService:
         await self.flush()
         messages = (await self.repo.message_counts(row["id"])
                     if "messages" in conditions else {})
+        counted = (await self.bot.db.counting.scores(guild.id)
+                   if "counted" in conditions else {})
         entrants = [u for u in await self.repo.entries(row["id"]) if u not in exclude]
         winners: List[int] = []
 
         async def eligible(user_id: int, member: Any) -> bool:
             return member is not None and not member.bot and not await self.unmet(
-                row, member, messages.get(user_id, 0))
+                row, member, messages.get(user_id, 0), counted.get(user_id, 0))
 
         if conditions.get("bonus_role_id"):
             # Chances depend on roles: every entrant has to be looked at.

@@ -131,6 +131,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.surveillance_views import SetupView
     from modules.configs.surveillance_config import SurveillanceConfigView
     from modules.configs.counting_config import CountingConfigView
+    from utils.counting_views import CountingBoardView
     from modules.configs.giveaways_config import GiveawaysConfigView
     from utils.giveaway_views import GiveawayCardView
     from utils.mass_action_views import MassActionView
@@ -199,6 +200,8 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         SurveillanceConfigView,
         # Counting /config panel
         CountingConfigView,
+        # /counting: the two leaderboards
+        CountingBoardView,
 
         # Giveaways: /config panel and the Enter button
         GiveawaysConfigView,

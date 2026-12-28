@@ -5,6 +5,7 @@ Pure: no Discord, no database. See docs/features/COUNTING.md.
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 MAX_MILESTONES = 10
@@ -14,10 +15,12 @@ MAX_MILESTONE = 1_000_000
 MAX_COUNT = 10 ** 12
 #: Longer than this is not a count, whatever it is made of.
 _MAX_DIGITS = 15
+#: Weeks of weekly scores kept: the one running, the one just ended, a margin.
+KEEP_WEEKS = 4
 
 
 def default_config() -> Dict[str, Any]:
-    return {"channel_id": None, "milestones": []}
+    return {"channel_id": None, "milestones": [], "goal": None, "weekly_role_id": None}
 
 
 def _as_id(value: Any) -> Optional[int]:
@@ -42,12 +45,19 @@ def _milestones(raw: Any) -> List[Dict[str, int]]:
     return [{"count": c, "role_id": r} for c, r in sorted(found.items())][:MAX_MILESTONES]
 
 
+def _goal(value: Any) -> Optional[int]:
+    number = _as_id(value)
+    return number if number and number <= MAX_COUNT else None
+
+
 def normalize(config: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """A stored config of any age or shape -> every setting, with a safe value."""
     config = config or {}
     return {
         "channel_id": _as_id(config.get("channel_id")),
         "milestones": _milestones(config.get("milestones")),
+        "goal": _goal(config.get("goal")),
+        "weekly_role_id": _as_id(config.get("weekly_role_id")),
     }
 
 
@@ -65,3 +75,14 @@ def parse_number(content: Optional[str]) -> Optional[int]:
 def is_next(current: int, last_user_id: Optional[int], user_id: int, number: int) -> bool:
     """Whether this message counts: the next number, written by someone else."""
     return number == current + 1 and last_user_id != user_id
+
+
+def week_start(moment: Optional[datetime] = None) -> date:
+    """The Monday (UTC) of the week a number is counted in."""
+    day = (moment or datetime.now(timezone.utc)).astimezone(timezone.utc).date()
+    return day - timedelta(days=day.weekday())
+
+
+def next_milestone(milestones: List[Dict[str, int]], count: int) -> Optional[Dict[str, int]]:
+    """The first role a member with ``count`` numbers has still to earn."""
+    return next((m for m in milestones if m["count"] > count), None)

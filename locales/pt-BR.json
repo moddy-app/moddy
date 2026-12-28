@@ -1527,14 +1527,24 @@
     "counting": {
       "title": "Ranking da contagem — `{server}`",
       "participants": "**Participantes:** `{count}`",
-      "reached": "**Último número alcançado:** `{number}`",
-      "top": "Top `{count}` contadores",
-      "line": "`#{rank}` {member} — `{count}` contagens",
-      "line_one": "`#{rank}` {member} — `{count}` contagem",
+      "reached": "**Último número:** `{number}`",
+      "line": "`#{rank}` {member} · `{count}` números",
+      "line_one": "`#{rank}` {member} · `{count}` número",
       "empty": "Ninguém contou ainda.",
-      "you": "Sua posição",
-      "you_none": "Você ainda não aparece no ranking.",
-      "requested": "Pedido por {user}"
+      "you": "Sua posição: {line}",
+      "you_none": "ainda sem posição",
+      "total": "Desde o início",
+      "week": "Esta semana",
+      "week_reset": "reinicia {time}",
+      "week_empty": "Ninguém contou esta semana ainda.",
+      "goal_title": "Meta do servidor",
+      "goal_progress": "`{current}` de `{goal}`",
+      "goal_done": "Meta `{goal}` alcançada!",
+      "member_title": "Contagem",
+      "member_score": "`{count}` números · `#{rank}`",
+      "member_score_one": "`{count}` número · `#{rank}`",
+      "member_none": "Nenhum número contado.",
+      "next_milestone": "Próximo marco:"
     }
   },
   "errors": {
@@ -5501,7 +5511,8 @@
             "invite": "por novo membro que fica {stay_days} d",
             "boost": "por impulso, depois {renew_days} d de espera",
             "bump": "por bump bem-sucedido",
-            "starboard": "por mensagem destacada"
+            "starboard": "por mensagem destacada",
+            "counting": "por número certo (espera de `{cooldown}` s)"
           }
         },
         "levels": {
@@ -6091,7 +6102,7 @@
         "milestones": {
           "title": "Cargos de marco",
           "description": "Um cargo para os membros que contaram números certos o suficiente.",
-          "line": "> `{count}` → {role}",
+          "line": "`{count}` → {role}",
           "add": "Adicionar um marco",
           "remove": "Remover um marco",
           "option": "{count} números contados"
@@ -6109,7 +6120,22 @@
           "invalid": "Digite um número inteiro entre `{min}` e `{max}`.",
           "count_title": "Definir a contagem",
           "current": "Último número contado",
-          "current_hint": "O próximo número será este mais um"
+          "current_hint": "O próximo número será este mais um",
+          "goal_title": "Meta do servidor",
+          "goal": "Número a alcançar",
+          "goal_hint": "Deixe vazio para remover a meta"
+        },
+        "goal": {
+          "title": "Meta do servidor",
+          "description": "Um número para alcançar juntos. `/counting` mostra o progresso.",
+          "value": "`{goal}`",
+          "none": "Sem meta",
+          "button": "Definir"
+        },
+        "weekly": {
+          "title": "Cargo da semana",
+          "description": "Dado toda segunda-feira ao membro que mais contou na semana anterior.",
+          "placeholder": "Escolher um cargo"
         }
       },
       "errors": {
@@ -6119,10 +6145,15 @@
         "too_many_milestones": "No máximo `{max}` cargos de marco.",
         "milestone_duplicate": "Dois marcos usam o mesmo número.",
         "guild_not_found": "Servidor não encontrado.",
-        "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para dar os cargos de marco."
+        "manage_roles": "O Moddy precisa da permissão **Gerenciar cargos** para dar os cargos da contagem.",
+        "weekly_role_milestone": "O cargo da semana não pode ser também um cargo de marco."
       },
       "messages": {
-        "number": "**{user}**: `{number}`"
+        "goal_reached": "**Meta alcançada!** O servidor contou até `{goal}`.",
+        "week_title": "Contador da semana",
+        "week_body": "{user} contou `{count}` números na semana passada.",
+        "week_body_one": "{user} contou `{count}` número na semana passada.",
+        "week_role": "Cargo {role} concedido até a próxima segunda-feira."
       }
     },
     "giveaways": {
@@ -6158,7 +6189,8 @@
         "nobody_left": "Não há mais quem sortear: todos os participantes válidos já ganharam.",
         "unavailable": "O Discord não responde para este servidor. O sorteio será tentado de novo.",
         "invalid": "Não é possível ler esta configuração.",
-        "conditions": "Você não cumpre as condições deste sorteio."
+        "conditions": "Você não cumpre as condições deste sorteio.",
+        "counting_off": "Ative primeiro o módulo Contagem para exigir números contados."
       },
       "card": {
         "button": "Participar",
@@ -6183,7 +6215,8 @@
         "messages": "Enviar `{count}` mensagens depois do início",
         "account_days": "Conta do Discord com pelo menos `{count}` dias",
         "member_days": "Estar no servidor há pelo menos `{count}` dias",
-        "bonus": "{roles} tem `{chances}` chances"
+        "bonus": "{roles} tem `{chances}` chances",
+        "counted": "Ter contado pelo menos `{count}` números"
       },
       "unmet": {
         "roles": "Você precisa destes cargos: {roles}",
@@ -6191,7 +6224,8 @@
         "forbidden_role": "O cargo {roles} não pode participar",
         "messages": "São necessárias `{wanted}` mensagens desde o início, você tem `{sent}`",
         "account_days": "Sua conta do Discord precisa ter pelo menos `{days}` dias",
-        "member_days": "Você precisa estar no servidor há pelo menos `{days}` dias"
+        "member_days": "Você precisa estar no servidor há pelo menos `{days}` dias",
+        "counted": "É preciso ter contado `{wanted}` números, você está em `{counted}`"
       },
       "entry": {
         "entered_title": "Você está participando",
@@ -9631,7 +9665,7 @@
     },
     "counting": {
       "show": {
-        "description": "Mostrar o ranking da contagem: último número, participantes e melhores contadores.",
+        "description": "Mostrar a contagem: último número, meta, ranking (total ou da semana) ou a pontuação de um membro.",
         "human": "Jogo de contagem exibido."
       },
       "set_count": {
@@ -9639,10 +9673,10 @@
         "human": "Contagem definida em `{current}`: o próximo número é `{next}`."
       },
       "get_config": {
-        "description": "Ler a configuração do módulo Contagem (canal, cargos de meta): estado, ajustes e o que pode ser alterado. Para membros que gerenciam o servidor."
+        "description": "Ler a configuração do módulo Contagem (canal, meta, cargo da semana, cargos de marco): estado, ajustes e o que pode ser alterado. Para quem gerencia o servidor."
       },
       "configure": {
-        "description": "Alterar a configuração do módulo Contagem (canal, cargos de meta), com as mesmas verificações do /config. Para membros que gerenciam o servidor."
+        "description": "Alterar a configuração do módulo Contagem (canal, meta, cargo da semana, cargos de marco), com as mesmas verificações do /config. Para quem gerencia o servidor."
       },
       "set_state": {
         "description": "Pausar ou retomar o módulo Contagem. Para quem gerencia o servidor."
@@ -9719,6 +9753,10 @@
       "starboard": {
         "name": "Starboard",
         "description": "Um ganho para o autor de uma mensagem destacada pelo módulo Starboard, uma única vez por mensagem."
+      },
+      "counting": {
+        "name": "Contagem",
+        "description": "Por cada número certo escrito no canal de contagem."
       }
     },
     "fields": {

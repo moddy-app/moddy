@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "list",
       "description": "Giveaways running on this server"
+    },
+    "counting": {
+      "name": "counting",
+      "description": "Show the counting leaderboard",
+      "parameters": {
+        "member": {
+          "name": "member",
+          "description": "Show one member's scores instead"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Members without a role"
     }
-  },
-  "counting": {
-    "name": "counting",
-    "description": "Show the counting leaderboard"
   }
 }

@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "popis",
       "description": "Nagradne igre koje traju na poslužitelju"
+    },
+    "counting": {
+      "name": "brojanje",
+      "description": "Prikazuje ljestvicu brojanja",
+      "parameters": {
+        "member": {
+          "name": "član",
+          "description": "Prikaži rezultate jednog člana"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Članovi bez uloge"
     }
-  },
-  "counting": {
-    "name": "brojanje",
-    "description": "Prikazuje ljestvicu brojanja"
   }
 }

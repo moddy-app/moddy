@@ -66,6 +66,8 @@ _ALL = (
     Source("boost", claimed=True, guards=(Setting("renew_days", 30, 1, 365),)),
     Source("bump", module="bump_reminder"),
     Source("starboard", module="starboard", claimed=True),
+    # One right number in the counting channel.
+    Source("counting", module="counting", guards=(Setting("cooldown", 0, 0, 3600),)),
 )
 
 SOURCES: Dict[str, Source] = {source.key: source for source in _ALL}

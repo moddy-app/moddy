@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "список",
       "description": "Идущие розыгрыши на этом сервере"
+    },
+    "counting": {
+      "name": "счёт",
+      "description": "Показывает рейтинг счёта",
+      "parameters": {
+        "member": {
+          "name": "участник",
+          "description": "Показать результаты одного участника"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Участники без роли"
     }
-  },
-  "counting": {
-    "name": "счёт",
-    "description": "Показывает рейтинг счёта"
   }
 }

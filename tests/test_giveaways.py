@@ -74,6 +74,7 @@ def member_data(**changes):
     ({"account_days": 500}, "account_days"),
     ({"member_days": 31}, "member_days"),
     ({"messages": 6}, "messages"),
+    ({"counted": 6}, "counted"),
 ])
 def test_each_condition_refuses(conditions, reason):
     assert [r for r, _ in core.unmet(conditions, **member_data())] == [reason]
@@ -314,6 +315,36 @@ def test_messages_count_from_the_start_only():
     assert service.tracked[GUILD] == set()              # nothing left to count
 
 
+class Scores:
+    """The part of ``bot.db.counting`` a giveaway reads."""
+
+    def __init__(self, **scores):
+        self.by_member = {int(k[1:]): v for k, v in scores.items()}
+
+    async def member(self, guild_id, user_id):
+        return {"count": self.by_member.get(user_id, 0), "rank": None}
+
+    async def scores(self, guild_id):
+        return dict(self.by_member)
+
+
+def test_counted_numbers_open_the_giveaway_and_the_draw():
+    bot, service, guild = setup([person(31), person(32)])
+    bot.db.counting = Scores(m31=10, m32=3)
+    row = start(service, guild, winners=2, counted=10)
+    assert refusal(lambda: enter(service, row, guild.members[32])) == "conditions"
+    assert enter(service, row, guild.members[31]) == (True, 1)
+    bot.db.counting.by_member[31] = 0                  # erased before the draw
+    assert run(service.end(row["id"]))["winner_ids"] == []
+
+
+def test_asking_for_counted_numbers_needs_the_counting_module():
+    bot = action_bot()
+    result = run(runner.run("giveaways.create", ctx_for(bot, ADMIN), {
+        "channel_id": GENERAL, "prize": "Nitro", "duration": "1h", "counted": 5}))
+    assert result.status == "refused" and result.reason.endswith("counting_off")
+
+
 def test_the_draw_skips_who_left_or_no_longer_qualifies():
     members = [person(31, [ROLE_LOW]), person(32, [ROLE_LOW]), person(33, [ROLE_LOW])]
     bot, service, guild = setup(members)
@@ -497,15 +528,16 @@ def row_of(**values):
 
 
 EVERY_CONDITION = {"required_role_ids": [1, 2], "forbidden_role_id": 3, "messages": 10,
+                   "counted": 100,
                    "account_days": 30, "member_days": 7, "bonus_role_id": 4,
                    "bonus_chances": 3, "max_entries": 50}
 
 
 @pytest.mark.parametrize("locale", LOCALES)
 def test_cards_are_translated_and_complete(locale):
-    missing = [(r, {"roles": [1], "days": 3, "wanted": 5, "sent": 1}) for r in
+    missing = [(r, {"roles": [1], "days": 3, "wanted": 5, "sent": 1, "counted": 2}) for r in
                ("roles", "any_role", "forbidden_role", "account_days", "member_days",
-                "messages")]
+                "messages", "counted")]
     views = [
         GiveawayCardView(locale, row_of(conditions=EVERY_CONDITION), 3),
         GiveawayCardView(locale, row_of(status=core.PAUSED), 0),
@@ -525,7 +557,7 @@ def test_cards_are_translated_and_complete(locale):
         assert "{" not in "".join(
             item.content for item in view.walk_children()
             if isinstance(item, discord.ui.TextDisplay))
-    assert len(condition_lines(locale, EVERY_CONDITION)) == 6
+    assert len(condition_lines(locale, EVERY_CONDITION)) == 7
 
 
 def test_a_prize_never_pings_or_formats():

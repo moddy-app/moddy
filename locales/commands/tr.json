@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "liste",
       "description": "Bu sunucudaki devam eden çekilişler"
+    },
+    "counting": {
+      "name": "sayma",
+      "description": "Sayma sıralamasını gösterir",
+      "parameters": {
+        "member": {
+          "name": "üye",
+          "description": "Bir üyenin puanlarını göster"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Bir role sahip olmayan üyeler"
     }
-  },
-  "counting": {
-    "name": "sayma",
-    "description": "Sayma sıralamasını gösterir"
   }
 }

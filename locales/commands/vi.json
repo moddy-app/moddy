@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "danh-sách",
       "description": "Các đợt quà tặng đang diễn ra"
+    },
+    "counting": {
+      "name": "đếm-số",
+      "description": "Hiển thị bảng xếp hạng đếm số",
+      "parameters": {
+        "member": {
+          "name": "thành-viên",
+          "description": "Xem điểm của một thành viên"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Thành viên không có một vai trò"
     }
-  },
-  "counting": {
-    "name": "đếm-số",
-    "description": "Hiển thị bảng xếp hạng đếm số"
   }
 }

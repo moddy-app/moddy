@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "lista",
       "description": "Tämän palvelimen käynnissä olevat arvonnat"
+    },
+    "counting": {
+      "name": "laskenta",
+      "description": "Näyttää laskennan tulostaulun",
+      "parameters": {
+        "member": {
+          "name": "jäsen",
+          "description": "Näytä yhden jäsenen tulokset"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Jäsenet, joilla ei ole roolia"
     }
-  },
-  "counting": {
-    "name": "laskenta",
-    "description": "Näyttää laskennan tulostaulun"
   }
 }

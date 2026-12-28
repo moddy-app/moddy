@@ -19,6 +19,8 @@ MAX_RUNNING = 25
 MAX_REQUIRED_ROLES = 2
 MAX_BONUS_CHANCES = 10
 MAX_MESSAGES = 100_000
+#: Right numbers of the counting game a giveaway may ask for.
+MAX_COUNTED = 1_000_000
 MAX_AGE_DAYS = 3650
 MAX_ENTRIES = 100_000
 
@@ -65,6 +67,7 @@ def clean_conditions(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         number("bonus_chances", MAX_BONUS_CHANCES, low=2)
         found.setdefault("bonus_chances", 2)
     number("messages", MAX_MESSAGES)
+    number("counted", MAX_COUNTED)
     number("account_days", MAX_AGE_DAYS)
     number("member_days", MAX_AGE_DAYS)
     number("max_entries", MAX_ENTRIES)
@@ -73,7 +76,8 @@ def clean_conditions(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 def unmet(conditions: Dict[str, Any], *, role_ids: Iterable[int],
           account_created: Optional[datetime], joined_at: Optional[datetime],
-          messages: int, now: datetime) -> List[Tuple[str, Dict[str, Any]]]:
+          messages: int, now: datetime,
+          counted: int = 0) -> List[Tuple[str, Dict[str, Any]]]:
     """Every condition a member does not meet, as ``(reason, values)``.
 
     All of them at once, so nobody has to fix them one refusal at a time.
@@ -97,6 +101,9 @@ def unmet(conditions: Dict[str, Any], *, role_ids: Iterable[int],
     wanted = conditions.get("messages")
     if wanted and messages < wanted:
         missing.append(("messages", {"wanted": wanted, "sent": messages}))
+    numbers = conditions.get("counted")
+    if numbers and counted < numbers:
+        missing.append(("counted", {"wanted": numbers, "counted": counted}))
     return missing
 
 

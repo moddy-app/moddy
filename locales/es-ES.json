@@ -1527,14 +1527,24 @@
     "counting": {
       "title": "Clasificación del conteo — `{server}`",
       "participants": "**Participantes:** `{count}`",
-      "reached": "**Último número alcanzado:** `{number}`",
-      "top": "Top `{count}` contadores",
-      "line": "`#{rank}` {member} — `{count}` conteos",
-      "line_one": "`#{rank}` {member} — `{count}` conteo",
+      "reached": "**Último número:** `{number}`",
+      "line": "`#{rank}` {member} · `{count}` números",
+      "line_one": "`#{rank}` {member} · `{count}` número",
       "empty": "Nadie ha contado todavía.",
-      "you": "Tu posición",
-      "you_none": "Aún no apareces en la clasificación.",
-      "requested": "Pedido por {user}"
+      "you": "Tu posición: {line}",
+      "you_none": "aún sin clasificar",
+      "total": "Desde el principio",
+      "week": "Esta semana",
+      "week_reset": "se reinicia {time}",
+      "week_empty": "Nadie ha contado esta semana todavía.",
+      "goal_title": "Objetivo del servidor",
+      "goal_progress": "`{current}` de `{goal}`",
+      "goal_done": "¡Objetivo `{goal}` cumplido!",
+      "member_title": "Conteo",
+      "member_score": "`{count}` números · `#{rank}`",
+      "member_score_one": "`{count}` número · `#{rank}`",
+      "member_none": "Ningún número contado.",
+      "next_milestone": "Siguiente nivel:"
     }
   },
   "errors": {
@@ -5501,7 +5511,8 @@
             "invite": "por nuevo miembro que se queda {stay_days} d",
             "boost": "por mejora, luego {renew_days} d de espera",
             "bump": "por bump logrado",
-            "starboard": "por mensaje destacado"
+            "starboard": "por mensaje destacado",
+            "counting": "por número correcto (espera de `{cooldown}` s)"
           }
         },
         "levels": {
@@ -6091,7 +6102,7 @@
         "milestones": {
           "title": "Roles de meta",
           "description": "Un rol para los miembros que han contado suficientes números correctos.",
-          "line": "> `{count}` → {role}",
+          "line": "`{count}` → {role}",
           "add": "Añadir una meta",
           "remove": "Quitar una meta",
           "option": "{count} números contados"
@@ -6109,7 +6120,22 @@
           "invalid": "Escribe un número entero entre `{min}` y `{max}`.",
           "count_title": "Definir la cuenta",
           "current": "Último número contado",
-          "current_hint": "El siguiente número será este más uno"
+          "current_hint": "El siguiente número será este más uno",
+          "goal_title": "Objetivo del servidor",
+          "goal": "Número que alcanzar",
+          "goal_hint": "Déjalo vacío para quitar el objetivo"
+        },
+        "goal": {
+          "title": "Objetivo del servidor",
+          "description": "Un número que alcanzar juntos. `/counting` muestra el avance.",
+          "value": "`{goal}`",
+          "none": "Sin objetivo",
+          "button": "Definir"
+        },
+        "weekly": {
+          "title": "Rol de la semana",
+          "description": "Se da cada lunes al miembro que más contó la semana anterior.",
+          "placeholder": "Elegir un rol"
         }
       },
       "errors": {
@@ -6119,10 +6145,15 @@
         "too_many_milestones": "`{max}` roles de meta como máximo.",
         "milestone_duplicate": "Dos metas usan el mismo número.",
         "guild_not_found": "Servidor no encontrado.",
-        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para dar los roles de meta."
+        "manage_roles": "Moddy necesita el permiso **Gestionar roles** para dar los roles del conteo.",
+        "weekly_role_milestone": "El rol de la semana no puede ser también un rol de nivel."
       },
       "messages": {
-        "number": "**{user}**: `{number}`"
+        "goal_reached": "**¡Objetivo cumplido!** El servidor ha contado hasta `{goal}`.",
+        "week_title": "Contador de la semana",
+        "week_body": "{user} contó `{count}` números la semana pasada.",
+        "week_body_one": "{user} contó `{count}` número la semana pasada.",
+        "week_role": "Rol {role} asignado hasta el próximo lunes."
       }
     },
     "giveaways": {
@@ -6158,7 +6189,8 @@
         "nobody_left": "No queda nadie por sortear: todos los participantes válidos ya han ganado.",
         "unavailable": "Discord no responde para este servidor. El sorteo se reintentará.",
         "invalid": "Esta configuración no se puede leer.",
-        "conditions": "No cumples las condiciones de este sorteo."
+        "conditions": "No cumples las condiciones de este sorteo.",
+        "counting_off": "Activa primero el módulo Conteo para pedir números contados."
       },
       "card": {
         "button": "Participar",
@@ -6183,7 +6215,8 @@
         "messages": "Enviar `{count}` mensajes después del inicio",
         "account_days": "Cuenta de Discord de al menos `{count}` días",
         "member_days": "Estar en el servidor desde hace al menos `{count}` días",
-        "bonus": "{roles} tiene `{chances}` oportunidades"
+        "bonus": "{roles} tiene `{chances}` oportunidades",
+        "counted": "Haber contado al menos `{count}` números"
       },
       "unmet": {
         "roles": "Necesitas estos roles: {roles}",
@@ -6191,7 +6224,8 @@
         "forbidden_role": "El rol {roles} no puede participar",
         "messages": "Hacen falta `{wanted}` mensajes desde el inicio, tienes `{sent}`",
         "account_days": "Tu cuenta de Discord debe tener al menos `{days}` días",
-        "member_days": "Debes llevar en el servidor al menos `{days}` días"
+        "member_days": "Debes llevar en el servidor al menos `{days}` días",
+        "counted": "Necesitas haber contado `{wanted}` números, llevas `{counted}`"
       },
       "entry": {
         "entered_title": "Estás dentro",
@@ -9631,7 +9665,7 @@
     },
     "counting": {
       "show": {
-        "description": "Mostrar la clasificación del conteo: último número, participantes y mejores contadores.",
+        "description": "Mostrar el conteo: último número, objetivo, clasificación (total o semanal) o las puntuaciones de un miembro.",
         "human": "Juego de conteo mostrado."
       },
       "set_count": {
@@ -9639,10 +9673,10 @@
         "human": "Conteo fijado en `{current}`: el siguiente número es `{next}`."
       },
       "get_config": {
-        "description": "Leer la configuración del módulo Conteo (canal, roles por nivel): su estado, sus ajustes y lo que se puede cambiar. Para miembros que gestionan el servidor."
+        "description": "Leer la configuración del módulo Conteo (canal, objetivo, rol de la semana, roles de nivel): su estado, ajustes y lo que se puede cambiar. Para quienes gestionan el servidor."
       },
       "configure": {
-        "description": "Cambiar la configuración del módulo Conteo (canal, roles por nivel), con las mismas comprobaciones que /config. Para miembros que gestionan el servidor."
+        "description": "Cambiar la configuración del módulo Conteo (canal, objetivo, rol de la semana, roles de nivel), con las mismas comprobaciones que /config. Para quienes gestionan el servidor."
       },
       "set_state": {
         "description": "Pausar o reanudar el módulo Conteo. Para quienes gestionan el servidor."
@@ -9719,6 +9753,10 @@
       "starboard": {
         "name": "Starboard",
         "description": "Una ganancia para el autor de un mensaje destacado por el módulo Starboard, una sola vez por mensaje."
+      },
+      "counting": {
+        "name": "Conteo",
+        "description": "Por cada número correcto escrito en el canal de conteo."
       }
     },
     "fields": {

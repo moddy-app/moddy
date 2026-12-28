@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "listă",
       "description": "Concursurile în desfășurare de pe server"
+    },
+    "counting": {
+      "name": "numărătoare",
+      "description": "Arată clasamentul numărătorii",
+      "parameters": {
+        "member": {
+          "name": "membru",
+          "description": "Arată scorurile unui membru"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Membri fără un rol"
     }
-  },
-  "counting": {
-    "name": "numărătoare",
-    "description": "Arată clasamentul numărătorii"
   }
 }

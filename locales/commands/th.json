@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "รายการ",
       "description": "กิจกรรมแจกรางวัลที่กำลังดำเนินอยู่"
+    },
+    "counting": {
+      "name": "นับเลข",
+      "description": "แสดงอันดับการนับเลข",
+      "parameters": {
+        "member": {
+          "name": "สมาชิก",
+          "description": "ดูคะแนนของสมาชิกหนึ่งคน"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "สมาชิกที่ไม่มีบทบาท"
     }
-  },
-  "counting": {
-    "name": "นับเลข",
-    "description": "แสดงอันดับการนับเลข"
   }
 }

@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "lijst",
       "description": "Lopende giveaways op deze server"
+    },
+    "counting": {
+      "name": "tellen",
+      "description": "Toont het scorebord van het tellen",
+      "parameters": {
+        "member": {
+          "name": "lid",
+          "description": "Bekijk de scores van één lid"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Leden zonder een rol"
     }
-  },
-  "counting": {
-    "name": "tellen",
-    "description": "Toont het scorebord van het tellen"
   }
 }

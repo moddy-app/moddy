@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "सूची",
       "description": "इस सर्वर पर चल रहे गिवअवे"
+    },
+    "counting": {
+      "name": "गिनती",
+      "description": "गिनती की रैंकिंग दिखाता है",
+      "parameters": {
+        "member": {
+          "name": "सदस्य",
+          "description": "किसी एक सदस्य के स्कोर देखें"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "भूमिका के बिना सदस्य"
     }
-  },
-  "counting": {
-    "name": "गिनती",
-    "description": "गिनती की रैंकिंग दिखाता है"
   }
 }

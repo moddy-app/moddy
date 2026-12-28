@@ -1527,14 +1527,24 @@
     "counting": {
       "title": "Counting leaderboard — `{server}`",
       "participants": "**Participants:** `{count}`",
-      "reached": "**Last number reached:** `{number}`",
-      "top": "Top `{count}` counters",
-      "line": "`#{rank}` {member} — `{count}` counts",
-      "line_one": "`#{rank}` {member} — `{count}` count",
+      "reached": "**Last number:** `{number}`",
+      "line": "`#{rank}` {member} · `{count}` numbers",
+      "line_one": "`#{rank}` {member} · `{count}` number",
       "empty": "Nobody has counted yet.",
-      "you": "Your position",
-      "you_none": "You are not on the leaderboard yet.",
-      "requested": "Requested by {user}"
+      "you": "Your position: {line}",
+      "you_none": "not ranked yet",
+      "total": "All time",
+      "week": "This week",
+      "week_reset": "resets {time}",
+      "week_empty": "Nobody has counted this week yet.",
+      "goal_title": "Server goal",
+      "goal_progress": "`{current}` of `{goal}`",
+      "goal_done": "Goal `{goal}` reached!",
+      "member_title": "Counting",
+      "member_score": "`{count}` numbers · `#{rank}`",
+      "member_score_one": "`{count}` number · `#{rank}`",
+      "member_none": "No number counted.",
+      "next_milestone": "Next milestone:"
     }
   },
   "errors": {
@@ -5501,7 +5511,8 @@
             "invite": "per new member who stays {stay_days} d",
             "boost": "per boost, then a {renew_days} d wait",
             "bump": "per successful bump",
-            "starboard": "per featured message"
+            "starboard": "per featured message",
+            "counting": "per right number (`{cooldown}` s wait)"
           }
         },
         "levels": {
@@ -6091,7 +6102,7 @@
         "milestones": {
           "title": "Milestone roles",
           "description": "A role for the members who counted enough right numbers.",
-          "line": "> `{count}` → {role}",
+          "line": "`{count}` → {role}",
           "add": "Add a milestone",
           "remove": "Remove a milestone",
           "option": "{count} numbers counted"
@@ -6109,7 +6120,22 @@
           "invalid": "Type a whole number between `{min}` and `{max}`.",
           "count_title": "Set the count",
           "current": "Last number counted",
-          "current_hint": "The next number will be this plus one"
+          "current_hint": "The next number will be this plus one",
+          "goal_title": "Server goal",
+          "goal": "Number to reach",
+          "goal_hint": "Leave empty to remove the goal"
+        },
+        "goal": {
+          "title": "Server goal",
+          "description": "A number to reach together. `/counting` shows the progress.",
+          "value": "`{goal}`",
+          "none": "No goal",
+          "button": "Set"
+        },
+        "weekly": {
+          "title": "Role of the week",
+          "description": "Given every Monday to the member who counted the most the week before.",
+          "placeholder": "Choose a role"
         }
       },
       "errors": {
@@ -6119,10 +6145,15 @@
         "too_many_milestones": "`{max}` milestone roles at most.",
         "milestone_duplicate": "Two milestones use the same number.",
         "guild_not_found": "Server not found.",
-        "manage_roles": "Moddy needs the **Manage Roles** permission to give the milestone roles."
+        "manage_roles": "Moddy needs the **Manage Roles** permission to give the counting roles.",
+        "weekly_role_milestone": "The role of the week cannot also be a milestone role."
       },
       "messages": {
-        "number": "**{user}**: `{number}`"
+        "goal_reached": "**Goal reached!** The server has counted up to `{goal}`.",
+        "week_title": "Counter of the week",
+        "week_body": "{user} counted `{count}` numbers last week.",
+        "week_body_one": "{user} counted `{count}` number last week.",
+        "week_role": "Role {role} given until next Monday."
       }
     },
     "giveaways": {
@@ -6158,7 +6189,8 @@
         "nobody_left": "Nobody else can be drawn: every valid entrant has already won.",
         "unavailable": "Discord is not answering for this server. The draw will be tried again.",
         "invalid": "This configuration cannot be read.",
-        "conditions": "You do not meet the conditions of this giveaway."
+        "conditions": "You do not meet the conditions of this giveaway.",
+        "counting_off": "Turn the Counting module on first to ask for counted numbers."
       },
       "card": {
         "button": "Enter",
@@ -6183,7 +6215,8 @@
         "messages": "Send `{count}` messages after the start",
         "account_days": "Discord account at least `{count}` days old",
         "member_days": "On the server for at least `{count}` days",
-        "bonus": "{roles} has `{chances}` chances"
+        "bonus": "{roles} has `{chances}` chances",
+        "counted": "Have counted at least `{count}` numbers"
       },
       "unmet": {
         "roles": "You need these roles: {roles}",
@@ -6191,7 +6224,8 @@
         "forbidden_role": "The role {roles} cannot enter",
         "messages": "`{wanted}` messages since the start are needed, you have `{sent}`",
         "account_days": "Your Discord account must be at least `{days}` days old",
-        "member_days": "You must have been on the server for at least `{days}` days"
+        "member_days": "You must have been on the server for at least `{days}` days",
+        "counted": "You need to have counted `{wanted}` numbers, you are at `{counted}`"
       },
       "entry": {
         "entered_title": "You are in",
@@ -9717,7 +9751,7 @@
     },
     "counting": {
       "show": {
-        "description": "Show the counting leaderboard: last number, participants and best counters.",
+        "description": "Show the counting game: last number, goal, leaderboard (all time or this week) or one member's scores.",
         "human": "Counting game shown."
       },
       "set_count": {
@@ -9725,10 +9759,10 @@
         "human": "Count set to `{current}`: the next number is `{next}`."
       },
       "get_config": {
-        "description": "Read the Counting module configuration (channel, milestone roles): its state, settings and what can be changed. For members who manage the server."
+        "description": "Read the Counting module configuration (channel, goal, role of the week, milestone roles): its state, settings and what can be changed. For members who manage the server."
       },
       "configure": {
-        "description": "Change the Counting module configuration (channel, milestone roles), with the same checks as /config. For members who manage the server."
+        "description": "Change the Counting module configuration (channel, goal, role of the week, milestone roles), with the same checks as /config. For members who manage the server."
       },
       "set_state": {
         "description": "Pause or resume the Counting module. For members who manage the server."
@@ -9805,6 +9839,10 @@
       "starboard": {
         "name": "Starboard",
         "description": "A gain for the author of a message featured by the Starboard module, once per message."
+      },
+      "counting": {
+        "name": "Counting",
+        "description": "For each right number written in the counting channel."
       }
     },
     "fields": {

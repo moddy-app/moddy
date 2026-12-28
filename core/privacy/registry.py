@@ -80,6 +80,10 @@ SOURCES: Tuple[Source, ...] = (
            ("guild_id", "count", "updated_at"), ERASE),
     Source("counting_last_number", "counting_state", f"last_user_id = {ME}",
            ("guild_id", "current", "updated_at"), ERASE),
+    Source("counting_week_winner", "counting_state", f"week_winner_id = {ME}",
+           ("guild_id", "week_awarded"), ERASE),
+    Source("counting_weekly", "counting_weekly", f"user_id = {ME}",
+           ("guild_id", "week", "count"), ERASE),
     Source("giveaway_entries", "giveaway_entries", f"user_id = {ME}",
            ("giveaway_id", "joined_at"), ERASE),
     Source("giveaway_messages", "giveaway_messages", f"user_id = {ME}",
@@ -319,6 +323,8 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         f"DELETE FROM counting_scores WHERE user_id = {ME}",
         # The row is the server's count: only the name of who counted last goes.
         f"UPDATE counting_state SET last_user_id = NULL WHERE last_user_id = {ME}",
+        f"UPDATE counting_state SET week_winner_id = NULL WHERE week_winner_id = {ME}",
+        f"DELETE FROM counting_weekly WHERE user_id = {ME}",
         f"DELETE FROM economy_wallets WHERE member_id = {ME}",
         f"DELETE FROM economy_members WHERE member_id = {ME}",
         # Anonymous rather than deleted: the shop counts its sales to manage its

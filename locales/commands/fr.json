@@ -1192,6 +1192,10 @@
         "max_entries": {
           "name": "places",
           "description": "Participants acceptés au maximum"
+        },
+        "counted": {
+          "name": "comptés",
+          "description": "Nombres à avoir comptés dans le salon de comptage"
         }
       }
     },
@@ -1252,6 +1256,16 @@
     "giveaway list": {
       "name": "liste",
       "description": "Les giveaways en cours sur ce serveur"
+    },
+    "counting": {
+      "name": "comptage",
+      "description": "Affiche le classement du comptage",
+      "parameters": {
+        "member": {
+          "name": "membre",
+          "description": "Voir les scores d'un membre"
+        }
+      }
     }
   },
   "choices": {
@@ -1306,9 +1320,5 @@
     "mass_without_role": {
       "name": "Les membres sans un rôle"
     }
-  },
-  "counting": {
-    "name": "comptage",
-    "description": "Affiche le classement du comptage"
   }
 }

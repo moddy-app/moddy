@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "lista",
       "description": "A szerveren futó sorsolások"
+    },
+    "counting": {
+      "name": "számolás",
+      "description": "Megjeleníti a számolás ranglistáját",
+      "parameters": {
+        "member": {
+          "name": "tag",
+          "description": "Egy tag eredményei"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Tagok egy rang nélkül"
     }
-  },
-  "counting": {
-    "name": "számolás",
-    "description": "Megjeleníti a számolás ranglistáját"
   }
 }

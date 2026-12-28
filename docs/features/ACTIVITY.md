@@ -22,6 +22,7 @@ The service is `bot.activity_rewards`: `bot.activity` is taken by discord.py.
 | `boost` | `amount`, `renew_days` (30) | 500 | Once until the delay is over |
 | `bump` | `amount` | 100 | With Bump Reminder only |
 | `starboard` | `amount` | 100 | With Starboard only, once per message, to its author |
+| `counting` | `amount`, `cooldown` (0 s) | off | With Counting only, one gain per right number |
 
 A source with a `module` is offered in `/config` only while that module is active.
 

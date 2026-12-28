@@ -140,7 +140,7 @@ def test_every_source_has_a_default_amount_and_only_farmable_ones_are_off():
     config = normalize_config(None)
     assert set(config["sources"]) == set(src.SOURCES)
     off = {key for key, settings in config["sources"].items() if not src.is_on(key, settings)}
-    assert off == {"reaction", "invite"}
+    assert off == {"reaction", "invite", "counting"}
 
 
 @pytest.mark.parametrize("raw", [

@@ -1192,6 +1192,10 @@
         "max_entries": {
           "name": "plätze",
           "description": "Höchstzahl der Teilnehmer"
+        },
+        "counted": {
+          "name": "gezählt",
+          "description": "Zahlen, die im Zählkanal gezählt sein müssen"
         }
       }
     },
@@ -1252,6 +1256,16 @@
     "giveaway list": {
       "name": "liste",
       "description": "Die laufenden Gewinnspiele dieses Servers"
+    },
+    "counting": {
+      "name": "zählen",
+      "description": "Zeigt die Zähl-Rangliste",
+      "parameters": {
+        "member": {
+          "name": "mitglied",
+          "description": "Die Werte eines Mitglieds anzeigen"
+        }
+      }
     }
   },
   "choices": {
@@ -1306,9 +1320,5 @@
     "mass_without_role": {
       "name": "Mitglieder ohne eine Rolle"
     }
-  },
-  "counting": {
-    "name": "zählen",
-    "description": "Zeigt die Zähl-Rangliste"
   }
 }

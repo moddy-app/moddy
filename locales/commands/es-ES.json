@@ -1192,6 +1192,10 @@
         "max_entries": {
           "name": "plazas",
           "description": "Participantes aceptados como máximo"
+        },
+        "counted": {
+          "name": "contados",
+          "description": "Números contados en el canal de conteo"
         }
       }
     },
@@ -1252,6 +1256,16 @@
     "giveaway list": {
       "name": "lista",
       "description": "Los sorteos en curso de este servidor"
+    },
+    "counting": {
+      "name": "conteo",
+      "description": "Muestra la clasificación del conteo",
+      "parameters": {
+        "member": {
+          "name": "miembro",
+          "description": "Ver las puntuaciones de un miembro"
+        }
+      }
     }
   },
   "choices": {
@@ -1306,9 +1320,5 @@
     "mass_without_role": {
       "name": "Miembros sin un rol"
     }
-  },
-  "counting": {
-    "name": "conteo",
-    "description": "Muestra la clasificación del conteo"
   }
 }

@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "seznam",
       "description": "Probíhající soutěže na tomto serveru"
+    },
+    "counting": {
+      "name": "počítání",
+      "description": "Zobrazí žebříček počítání",
+      "parameters": {
+        "member": {
+          "name": "člen",
+          "description": "Zobrazit skóre jednoho člena"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Členové bez role"
     }
-  },
-  "counting": {
-    "name": "počítání",
-    "description": "Zobrazí žebříček počítání"
   }
 }

@@ -45,7 +45,7 @@ def condition_lines(locale: str, conditions: Dict[str, Any]) -> List[str]:
     if conditions.get("forbidden_role_id"):
         lines.append(_text(locale, "conditions.forbidden_role",
                            roles=_roles([conditions["forbidden_role_id"]])))
-    for key in ("messages", "account_days", "member_days"):
+    for key in ("messages", "counted", "account_days", "member_days"):
         if conditions.get(key):
             lines.append(_text(locale, f"conditions.{key}", count=conditions[key]))
     if conditions.get("bonus_role_id"):

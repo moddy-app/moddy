@@ -1526,15 +1526,25 @@
     },
     "counting": {
       "title": "Zähl-Rangliste — `{server}`",
-      "participants": "**Teilnehmer:** `{count}`",
-      "reached": "**Zuletzt erreichte Zahl:** `{number}`",
-      "top": "Top `{count}` Zähler",
-      "line": "`#{rank}` {member} — `{count}` Zahlen",
-      "line_one": "`#{rank}` {member} — `{count}` Zahl",
+      "participants": "**Teilnehmende:** `{count}`",
+      "reached": "**Letzte Zahl:** `{number}`",
+      "line": "`#{rank}` {member} · `{count}` Zahlen",
+      "line_one": "`#{rank}` {member} · `{count}` Zahl",
       "empty": "Noch hat niemand gezählt.",
-      "you": "Dein Platz",
-      "you_none": "Du stehst noch nicht in der Rangliste.",
-      "requested": "Angefragt von {user}"
+      "you": "Deine Position: {line}",
+      "you_none": "noch nicht platziert",
+      "total": "Insgesamt",
+      "week": "Diese Woche",
+      "week_reset": "startet neu {time}",
+      "week_empty": "Diese Woche hat noch niemand gezählt.",
+      "goal_title": "Serverziel",
+      "goal_progress": "`{current}` von `{goal}`",
+      "goal_done": "Ziel `{goal}` erreicht!",
+      "member_title": "Zählen",
+      "member_score": "`{count}` Zahlen · `#{rank}`",
+      "member_score_one": "`{count}` Zahl · `#{rank}`",
+      "member_none": "Keine Zahl gezählt.",
+      "next_milestone": "Nächste Stufe:"
     }
   },
   "errors": {
@@ -5501,7 +5511,8 @@
             "invite": "pro neuem Mitglied, das {stay_days} T. bleibt",
             "boost": "pro Boost, dann {renew_days} T. Wartezeit",
             "bump": "pro erfolgreichem Bump",
-            "starboard": "pro hervorgehobener Nachricht"
+            "starboard": "pro hervorgehobener Nachricht",
+            "counting": "pro richtiger Zahl (`{cooldown}` s Wartezeit)"
           }
         },
         "levels": {
@@ -6091,7 +6102,7 @@
         "milestones": {
           "title": "Meilenstein-Rollen",
           "description": "Eine Rolle für Mitglieder, die genug richtige Zahlen gezählt haben.",
-          "line": "> `{count}` → {role}",
+          "line": "`{count}` → {role}",
           "add": "Meilenstein hinzufügen",
           "remove": "Meilenstein entfernen",
           "option": "{count} gezählte Zahlen"
@@ -6109,7 +6120,22 @@
           "invalid": "Gib eine ganze Zahl zwischen `{min}` und `{max}` ein.",
           "count_title": "Stand festlegen",
           "current": "Zuletzt gezählte Zahl",
-          "current_hint": "Die nächste Zahl ist diese plus eins"
+          "current_hint": "Die nächste Zahl ist diese plus eins",
+          "goal_title": "Serverziel",
+          "goal": "Zu erreichende Zahl",
+          "goal_hint": "Leer lassen, um das Ziel zu entfernen"
+        },
+        "goal": {
+          "title": "Serverziel",
+          "description": "Eine Zahl, die ihr gemeinsam erreichen wollt. `/counting` zeigt den Fortschritt.",
+          "value": "`{goal}`",
+          "none": "Kein Ziel",
+          "button": "Festlegen"
+        },
+        "weekly": {
+          "title": "Rolle der Woche",
+          "description": "Jeden Montag an die Person, die in der Vorwoche am meisten gezählt hat.",
+          "placeholder": "Rolle wählen"
         }
       },
       "errors": {
@@ -6119,10 +6145,15 @@
         "too_many_milestones": "Höchstens `{max}` Meilenstein-Rollen.",
         "milestone_duplicate": "Zwei Meilensteine verwenden dieselbe Zahl.",
         "guild_not_found": "Server nicht gefunden.",
-        "manage_roles": "Moddy benötigt die Berechtigung **Rollen verwalten**, um die Meilenstein-Rollen zu vergeben."
+        "manage_roles": "Moddy braucht die Berechtigung **Rollen verwalten**, um die Zählrollen zu vergeben.",
+        "weekly_role_milestone": "Die Rolle der Woche kann nicht auch eine Stufenrolle sein."
       },
       "messages": {
-        "number": "**{user}**: `{number}`"
+        "goal_reached": "**Ziel erreicht!** Der Server hat bis `{goal}` gezählt.",
+        "week_title": "Zähler der Woche",
+        "week_body": "{user} hat letzte Woche `{count}` Zahlen gezählt.",
+        "week_body_one": "{user} hat letzte Woche `{count}` Zahl gezählt.",
+        "week_role": "Rolle {role} bis nächsten Montag vergeben."
       }
     },
     "giveaways": {
@@ -6158,7 +6189,8 @@
         "nobody_left": "Niemand mehr zu ziehen: alle gültigen Teilnehmer haben schon gewonnen.",
         "unavailable": "Discord antwortet für diesen Server nicht. Die Ziehung wird wiederholt.",
         "invalid": "Diese Konfiguration ist nicht lesbar.",
-        "conditions": "Du erfüllst die Bedingungen dieses Gewinnspiels nicht."
+        "conditions": "Du erfüllst die Bedingungen dieses Gewinnspiels nicht.",
+        "counting_off": "Aktiviere zuerst das Zählmodul, um gezählte Zahlen zu verlangen."
       },
       "card": {
         "button": "Teilnehmen",
@@ -6183,7 +6215,8 @@
         "messages": "Nach dem Start `{count}` Nachrichten senden",
         "account_days": "Discord-Konto mindestens `{count}` Tage alt",
         "member_days": "Seit mindestens `{count}` Tagen auf dem Server",
-        "bonus": "{roles} hat `{chances}` Lose"
+        "bonus": "{roles} hat `{chances}` Lose",
+        "counted": "Mindestens `{count}` Zahlen gezählt haben"
       },
       "unmet": {
         "roles": "Du brauchst diese Rollen: {roles}",
@@ -6191,7 +6224,8 @@
         "forbidden_role": "Die Rolle {roles} darf nicht teilnehmen",
         "messages": "Nötig sind `{wanted}` Nachrichten seit dem Start, du hast `{sent}`",
         "account_days": "Dein Discord-Konto muss mindestens `{days}` Tage alt sein",
-        "member_days": "Du musst seit mindestens `{days}` Tagen auf dem Server sein"
+        "member_days": "Du musst seit mindestens `{days}` Tagen auf dem Server sein",
+        "counted": "Du musst `{wanted}` Zahlen gezählt haben, du bist bei `{counted}`"
       },
       "entry": {
         "entered_title": "Du bist dabei",
@@ -9631,7 +9665,7 @@
     },
     "counting": {
       "show": {
-        "description": "Die Zähl-Rangliste anzeigen: letzte Zahl, Teilnehmer und beste Zähler.",
+        "description": "Das Zählspiel anzeigen: letzte Zahl, Ziel, Rangliste (insgesamt oder diese Woche) oder die Werte eines Mitglieds.",
         "human": "Zählspiel angezeigt."
       },
       "set_count": {
@@ -9639,10 +9673,10 @@
         "human": "Zählstand auf `{current}` gesetzt: die nächste Zahl ist `{next}`."
       },
       "get_config": {
-        "description": "Die Konfiguration des Zählmoduls lesen (Kanal, Meilensteinrollen): Status, Einstellungen und was sich ändern lässt. Für Mitglieder, die den Server verwalten."
+        "description": "Die Konfiguration des Zählmoduls lesen (Kanal, Ziel, Rolle der Woche, Stufenrollen): Status, Einstellungen und was geändert werden kann. Für alle, die den Server verwalten."
       },
       "configure": {
-        "description": "Die Konfiguration des Zählmoduls ändern (Kanal, Meilensteinrollen), mit denselben Prüfungen wie /config. Für Mitglieder, die den Server verwalten."
+        "description": "Die Konfiguration des Zählmoduls ändern (Kanal, Ziel, Rolle der Woche, Stufenrollen), mit denselben Prüfungen wie /config. Für alle, die den Server verwalten."
       },
       "set_state": {
         "description": "Das Modul Zählspiel pausieren oder fortsetzen. Für Mitglieder, die den Server verwalten."
@@ -9719,6 +9753,10 @@
       "starboard": {
         "name": "Starboard",
         "description": "Ein Gewinn für die Person, deren Nachricht das Modul Starboard hervorhebt, einmal pro Nachricht."
+      },
+      "counting": {
+        "name": "Zählen",
+        "description": "Für jede richtige Zahl im Zählkanal."
       }
     },
     "fields": {

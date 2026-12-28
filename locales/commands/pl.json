@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "lista",
       "description": "Trwające konkursy na tym serwerze"
+    },
+    "counting": {
+      "name": "liczenie",
+      "description": "Pokazuje ranking liczenia",
+      "parameters": {
+        "member": {
+          "name": "członek",
+          "description": "Pokaż wyniki jednego członka"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Członkowie bez roli"
     }
-  },
-  "counting": {
-    "name": "liczenie",
-    "description": "Pokazuje ranking liczenia"
   }
 }

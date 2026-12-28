@@ -117,7 +117,7 @@ moddy/
 │   ├── welcome_dm.py          #   Welcome DM to new members (one per server, Components V2)
 │   ├── auto_role.py           #   Auto role assignment (join roles + server tag roles)
 │   ├── auto_restore_roles.py  #   Role restoration on rejoin
-│   ├── counting.py            #   Counting game: one channel, one number each, milestone roles
+│   ├── counting.py            #   Counting game: one channel, one number each, milestone roles, goal, role of the week
 │   ├── giveaways.py           #   Giveaways: manager roles, winners DM (docs/features/GIVEAWAYS.md)
 │   ├── starboard.py           #   Reaction-based starboard
 │   ├── levels.py              #   Levels: XP gains, reward roles, announcements, inactivity loss
@@ -425,7 +425,7 @@ moddy/
 │   ├── beta_announcement.py   #   Beta-launch campaign card (temporary — see docs)
 │   ├── privacy_staff_views.py #   /manage privacy: the same screens for someone who asked the team (persistent)
 │   ├── privacy_views.py       #   /privacy screens (persistent): download, what to delete, confirmation, receipt DM
-│   ├── counting_views.py      #   Counting cards: a posted number, /counting leaderboard
+│   ├── counting_views.py      #   Counting cards: a posted number, /counting leaderboard (persistent buttons) and member card
 │   ├── giveaway_views.py      #   Giveaway card + Enter button (persistent), winners, list
 │   ├── levels_views.py        #   Level card message + what every member card needs
 │   ├── economy_views.py       #   Balance card, shop, purchases, order cards (persistent)
@@ -667,7 +667,7 @@ moddy/
     ├── test_announcement_verification.py # Relay detection, Manager/Dev gate, copies answered once, edits
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
-    ├── test_counting.py       #   Counting: rules, game, milestones, actions, config, cards, panel, i18n
+    ├── test_counting.py       #   Counting: rules, game, milestones, goal, weekly role, gains, actions, config, cards, panel, i18n
     ├── test_giveaways.py      #   Giveaways: conditions, draw, restart, rights, cards, panel, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
@@ -1078,7 +1078,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |
 | [docs/features/ACTIVITY.md](docs/features/ACTIVITY.md) | **Activity events** — messages, voice, reactions, invitations, boosts, bumps, starboard delivered to the reward modules; adding a source, anti-farming guards |
 | [docs/features/CUSTOM_MESSAGES.md](docs/features/CUSTOM_MESSAGES.md) | **Custom messages** — messages written on the dashboard: block format and limits, buttons that give roles / write / open tickets and their safety rules, another name and picture (webhook), pings, tables, task contract with the backend |
-| [docs/features/COUNTING.md](docs/features/COUNTING.md) | **Counting** — the counting channel (Manage's game: posted again or deleted), `/counting`, milestone roles, taking over another game |
+| [docs/features/COUNTING.md](docs/features/COUNTING.md) | **Counting** — the counting channel (Manage's game: posted again or deleted), `/counting`, milestone roles, server goal, weekly leaderboard and role, XP / money gains, taking over another game |
 | [docs/features/GIVEAWAYS.md](docs/features/GIVEAWAYS.md) | **Giveaways** — `/giveaway`, entry conditions, the draw after a restart, reroll, winners messages, tables |
 | [docs/features/ECONOMY.md](docs/features/ECONOMY.md) | **Economy** — Oddies and server currencies, daily gift, shop (roles, delivered articles, hidden contents), purchases and refunds, stored config |
 | [docs/features/LEVELS.md](docs/features/LEVELS.md) | **Levels** — XP, levels created by the admins (XP + roles), announcements (message / DM / reaction), customizable card, inactivity loss, stored config |

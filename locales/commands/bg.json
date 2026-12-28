@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "списък",
       "description": "Текущите томболи в този сървър"
+    },
+    "counting": {
+      "name": "броене",
+      "description": "Показва класацията на броенето",
+      "parameters": {
+        "member": {
+          "name": "член",
+          "description": "Покажи резултатите на един член"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Членове без роля"
     }
-  },
-  "counting": {
-    "name": "броене",
-    "description": "Показва класацията на броенето"
   }
 }

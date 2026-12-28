@@ -25,7 +25,8 @@ again.
 
 All optional, checked when the member enters **and again at the draw**: one or
 two required roles (all, or `any_role`), a forbidden role, a bonus role with
-2–10 chances, messages sent since the start, account age, time on the server,
+2–10 chances, messages sent since the start, numbers counted in the counting
+channel (all time, `counted`; needs the Counting module), account age, time on the server,
 a maximum number of entries. A refused click lists every condition not met.
 
 A second click on **Enter** leaves the giveaway.

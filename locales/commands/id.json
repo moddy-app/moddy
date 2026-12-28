@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "daftar",
       "description": "Giveaway yang berjalan di server ini"
+    },
+    "counting": {
+      "name": "hitungan",
+      "description": "Menampilkan papan peringkat hitungan",
+      "parameters": {
+        "member": {
+          "name": "anggota",
+          "description": "Lihat skor satu anggota"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Anggota tanpa role"
     }
-  },
-  "counting": {
-    "name": "hitungan",
-    "description": "Menampilkan papan peringkat hitungan"
   }
 }

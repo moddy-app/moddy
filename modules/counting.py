@@ -2,12 +2,14 @@
 Counting module — members count in one channel, one number each, in turn.
 
 The game of Manage ("Infini"): a right number is deleted and posted again by
-Moddy under the member's name, everything else is deleted.
+Moddy under the member's name, everything else is deleted. On top of it: a gain
+in Levels / Economy per right number, a goal for the server and a role for the
+member who counted the most last week.
 
 The pieces:
 
 - ``core/counting/rules.py``        — stored config and what a number is worth
-- ``db/repositories/counting.py``   — the count, the record, the scores
+- ``db/repositories/counting.py``   — the count, the scores, the weeks
 - ``services/counting_actions.py``  — read the board, set the count
 - ``cogs/counting.py``              — ``/counting`` and the message listeners
 - ``utils/counting_views.py``       — the cards
@@ -20,11 +22,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import discord
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.activity.service import ActivityEvent
 from core.counting import rules as core
 from modules.config_schema import Snowflake
 from modules.module_manager import ModuleBase
@@ -34,7 +38,7 @@ from utils.bot_permissions import (
     role_assignment_error,
     role_assignment_problem,
 )
-from utils.counting_views import count_view
+from utils.counting_views import count_view, week_winner_view
 from utils.emojis import NUMBERS
 from utils.i18n import t
 
@@ -67,6 +71,12 @@ class CountingSchema(BaseModel):
     milestones: List[Milestone] = Field(
         default_factory=list, max_length=core.MAX_MILESTONES,
         description="Roles given to the members who counted enough numbers.")
+    goal: Optional[int] = Field(
+        None, ge=1, le=core.MAX_COUNT,
+        description="Number the server aims for, shown with its progress and announced.")
+    weekly_role_id: Optional[Snowflake] = Field(
+        None, description=("Role held by the member who counted the most last week "
+                           "(Monday to Sunday, UTC)."))
 
 
 class CountingModule(ModuleBase):
@@ -136,9 +146,14 @@ class CountingModule(ModuleBase):
         if error:
             return False, error
 
+        weekly = settings["weekly_role_id"]
+        # Taken back every Monday: it cannot also be a role earned for good.
+        if weekly and weekly in {m["role_id"] for m in settings["milestones"]}:
+            return refuse("weekly_role_milestone")
+
         # A deleted role gives nothing and blocks nothing: the panel shows it.
-        roles = list(dict.fromkeys(m["role_id"] for m in settings["milestones"]
-                                   if guild.get_role(m["role_id"])))
+        wanted = [m["role_id"] for m in settings["milestones"]] + ([weekly] if weekly else [])
+        roles = [r for r in dict.fromkeys(wanted) if guild.get_role(r)]
         if roles:
             if guild.me is not None and not guild.me.guild_permissions.manage_roles:
                 return refuse("manage_roles")
@@ -179,11 +194,11 @@ class CountingModule(ModuleBase):
             state = await db.state(self.guild_id)
             if core.is_next(state["current"], state["last_user_id"],
                             message.author.id, number):
-                mine = await db.count(self.guild_id, message.author.id, number)
+                mine = await db.count(self.guild_id, message.author.id, number,
+                                      core.week_start())
                 posted = await self._post(message.channel, count_view(
                     await guild_locale(self.bot, self.guild_id),
-                    user_id=message.author.id, number=number,
-                    colour=getattr(getattr(message.author, "colour", None), "value", 0)))
+                    user_id=message.author.id, number=number, goal=self.settings["goal"]))
 
         if mine is None:
             await self._delete(message)
@@ -191,6 +206,7 @@ class CountingModule(ModuleBase):
         if posted:   # not posted: the member's message stays, it is the number
             await self._delete(message)
         await self._reward(message.author, mine)
+        await self._gain(message)
 
     def _log_service(self) -> Any:
         get_cog = getattr(self.bot, "get_cog", None)
@@ -233,3 +249,71 @@ class CountingModule(ModuleBase):
             await member.add_roles(guild.get_role(role_id), reason="Moddy Counting")
         except discord.HTTPException as exc:
             logger.info("Counting role not given to %s in %s: %s", member.id, guild.id, exc)
+
+    async def _gain(self, message: discord.Message) -> None:
+        """What Levels and Economy give for a right number. The message is not
+        passed on: it is deleted, nothing can react to it."""
+        activity = getattr(self.bot, "activity_rewards", None)
+        guild = getattr(message.author, "guild", None)
+        if activity is not None and guild is not None:
+            await activity.emit(ActivityEvent("counting", guild, message.author,
+                                              channel=message.channel))
+
+    # ----------------------------------------------------------------- #
+    # The week
+    # ----------------------------------------------------------------- #
+
+    async def award_week(self, moment: Optional[datetime] = None) -> None:
+        """Give last week's best counter the weekly role, once per week.
+
+        Nothing is claimed while the role cannot be given: the next pass of the
+        sweeper tries again, for instance after the hierarchy is fixed.
+        """
+        from utils.members import get_or_fetch_member
+
+        role_id = self.settings["weekly_role_id"]
+        guild = self.bot.get_guild(self.guild_id)
+        if not self.enabled or role_id is None or guild is None or guild.me is None:
+            return
+        db = self.bot.db.counting
+        week = core.week_start(moment)
+        state = await db.state(self.guild_id)
+        if state["week_awarded"] is not None and state["week_awarded"] >= week:
+            return
+        if not guild.me.guild_permissions.manage_roles \
+                or role_assignment_problem(guild, role_id) is not None:
+            return
+
+        winner, count = None, 0
+        for row in await db.week_top(self.guild_id, week - timedelta(days=7), limit=5):
+            member = await get_or_fetch_member(guild, row["user_id"])
+            if member is not None and not member.bot:
+                winner, count = member, row["count"]
+                break
+        if not await db.claim_week(self.guild_id, week, winner.id if winner else None):
+            return
+
+        role = guild.get_role(role_id)
+        previous_id = state["week_winner_id"]
+        if previous_id and (winner is None or winner.id != previous_id):
+            previous = await get_or_fetch_member(guild, previous_id)
+            if previous is not None:
+                try:
+                    await previous.remove_roles(role, reason="Moddy Counting: new week")
+                except discord.HTTPException as exc:
+                    logger.info("Weekly role not removed in %s: %s", guild.id, exc)
+        if winner is None:
+            return
+        given = True
+        try:
+            await winner.add_roles(role, reason="Moddy Counting: best of the week")
+        except discord.HTTPException as exc:
+            given = False   # announced without the role: never confirm a refusal
+            logger.info("Weekly role not given in %s: %s", guild.id, exc)
+        channel = guild.get_channel(self.settings["channel_id"])
+        if channel is not None:
+            from utils.guild_language import guild_locale
+
+            await self._post(channel, week_winner_view(
+                await guild_locale(self.bot, guild), user_id=winner.id, count=count,
+                role_id=role_id if given else None))

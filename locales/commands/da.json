@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "liste",
       "description": "Igangværende lodtrækninger på serveren"
+    },
+    "counting": {
+      "name": "tælling",
+      "description": "Viser ranglisten for tælling",
+      "parameters": {
+        "member": {
+          "name": "medlem",
+          "description": "Vis ét medlems resultater"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Medlemmer uden en rolle"
     }
-  },
-  "counting": {
-    "name": "tælling",
-    "description": "Viser ranglisten for tælling"
   }
 }

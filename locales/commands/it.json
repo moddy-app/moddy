@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "elenco",
       "description": "I giveaway in corso su questo server"
+    },
+    "counting": {
+      "name": "conteggio",
+      "description": "Mostra la classifica del conteggio",
+      "parameters": {
+        "member": {
+          "name": "membro",
+          "description": "Mostra i punteggi di un membro"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Membri senza un ruolo"
     }
-  },
-  "counting": {
-    "name": "conteggio",
-    "description": "Mostra la classifica del conteggio"
   }
 }

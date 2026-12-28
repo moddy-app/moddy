@@ -42,6 +42,7 @@ giveaway_group = app_commands.Group(
     any_role="One of the two roles is enough", forbidden_role="Role that cannot enter",
     bonus_role="Role with more chances", bonus_chances="Chances of the bonus role",
     messages="Messages to send after the start before entering",
+    counted="Numbers to have counted in the counting channel",
     account_days="Minimum age of the Discord account, in days",
     member_days="Minimum days on the server", max_entries="Entries accepted at most")
 async def giveaway_create(
@@ -57,6 +58,7 @@ async def giveaway_create(
         bonus_role: Optional[discord.Role] = None,
         bonus_chances: app_commands.Range[int, 2, core.MAX_BONUS_CHANCES] = 2,
         messages: Optional[app_commands.Range[int, 1, core.MAX_MESSAGES]] = None,
+        counted: Optional[app_commands.Range[int, 1, core.MAX_COUNTED]] = None,
         account_days: Optional[app_commands.Range[int, 1, core.MAX_AGE_DAYS]] = None,
         member_days: Optional[app_commands.Range[int, 1, core.MAX_AGE_DAYS]] = None,
         max_entries: Optional[app_commands.Range[int, 1, core.MAX_ENTRIES]] = None):
@@ -68,7 +70,7 @@ async def giveaway_create(
         required_role_2_id=getattr(required_role_2, "id", None), any_role=any_role,
         forbidden_role_id=getattr(forbidden_role, "id", None),
         bonus_role_id=getattr(bonus_role, "id", None), bonus_chances=bonus_chances,
-        messages=messages, account_days=account_days, member_days=member_days,
+        messages=messages, counted=counted, account_days=account_days, member_days=member_days,
         max_entries=max_entries)
 
 

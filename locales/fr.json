@@ -1527,14 +1527,24 @@
     "counting": {
       "title": "Classement du comptage — `{server}`",
       "participants": "**Participants :** `{count}`",
-      "reached": "**Dernier nombre atteint :** `{number}`",
-      "top": "Top `{count}` compteurs",
-      "line": "`#{rank}` {member} — `{count}` comptages",
-      "line_one": "`#{rank}` {member} — `{count}` comptage",
+      "reached": "**Dernier nombre :** `{number}`",
+      "line": "`#{rank}` {member} · `{count}` nombres",
+      "line_one": "`#{rank}` {member} · `{count}` nombre",
       "empty": "Personne n'a encore compté.",
-      "you": "Ta position",
-      "you_none": "Tu n'apparais pas encore dans le classement.",
-      "requested": "Demandé par {user}"
+      "you": "Ta position : {line}",
+      "you_none": "pas encore classé",
+      "total": "Depuis le début",
+      "week": "Cette semaine",
+      "week_reset": "remis à zéro {time}",
+      "week_empty": "Personne n'a encore compté cette semaine.",
+      "goal_title": "Objectif du serveur",
+      "goal_progress": "`{current}` sur `{goal}`",
+      "goal_done": "Objectif `{goal}` atteint !",
+      "member_title": "Comptage",
+      "member_score": "`{count}` nombres · `#{rank}`",
+      "member_score_one": "`{count}` nombre · `#{rank}`",
+      "member_none": "Aucun nombre compté.",
+      "next_milestone": "Prochain palier :"
     }
   },
   "errors": {
@@ -5501,7 +5511,8 @@
             "invite": "par nouveau membre resté {stay_days} j",
             "boost": "par boost, puis {renew_days} j d'attente",
             "bump": "par bump réussi",
-            "starboard": "par message mis en avant"
+            "starboard": "par message mis en avant",
+            "counting": "par bon nombre (attente `{cooldown}` s)"
           }
         },
         "levels": {
@@ -6091,7 +6102,7 @@
         "milestones": {
           "title": "Rôles de palier",
           "description": "Un rôle pour les membres qui ont compté assez de nombres justes.",
-          "line": "> `{count}` → {role}",
+          "line": "`{count}` → {role}",
           "add": "Ajouter un palier",
           "remove": "Retirer un palier",
           "option": "{count} nombres comptés"
@@ -6109,7 +6120,22 @@
           "invalid": "Saisis un nombre entier entre `{min}` et `{max}`.",
           "count_title": "Définir le compte",
           "current": "Dernier nombre compté",
-          "current_hint": "Le prochain nombre sera celui-ci plus un"
+          "current_hint": "Le prochain nombre sera celui-ci plus un",
+          "goal_title": "Objectif du serveur",
+          "goal": "Nombre à atteindre",
+          "goal_hint": "Laisse vide pour retirer l'objectif"
+        },
+        "goal": {
+          "title": "Objectif du serveur",
+          "description": "Un nombre à atteindre ensemble. `/counting` montre la progression.",
+          "value": "`{goal}`",
+          "none": "Aucun objectif",
+          "button": "Définir"
+        },
+        "weekly": {
+          "title": "Rôle de la semaine",
+          "description": "Donné chaque lundi au membre qui a le plus compté la semaine d'avant.",
+          "placeholder": "Choisir un rôle"
         }
       },
       "errors": {
@@ -6119,10 +6145,15 @@
         "too_many_milestones": "`{max}` rôles de palier au maximum.",
         "milestone_duplicate": "Deux paliers utilisent le même nombre.",
         "guild_not_found": "Serveur introuvable.",
-        "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour donner les rôles de palier."
+        "manage_roles": "Moddy a besoin de la permission **Gérer les rôles** pour donner les rôles du comptage.",
+        "weekly_role_milestone": "Le rôle de la semaine ne peut pas être aussi un rôle de palier."
       },
       "messages": {
-        "number": "**{user}** : `{number}`"
+        "goal_reached": "**Objectif atteint !** Le serveur a compté jusqu'à `{goal}`.",
+        "week_title": "Compteur de la semaine",
+        "week_body": "{user} a compté `{count}` nombres la semaine dernière.",
+        "week_body_one": "{user} a compté `{count}` nombre la semaine dernière.",
+        "week_role": "Rôle {role} attribué jusqu'à lundi prochain."
       }
     },
     "giveaways": {
@@ -6158,7 +6189,8 @@
         "nobody_left": "Plus personne à tirer au sort : tous les participants valides ont déjà gagné.",
         "unavailable": "Discord ne répond pas pour ce serveur. Le tirage sera retenté.",
         "invalid": "Cette configuration est illisible.",
-        "conditions": "Tu ne remplis pas les conditions de ce giveaway."
+        "conditions": "Tu ne remplis pas les conditions de ce giveaway.",
+        "counting_off": "Active d'abord le module Comptage pour demander des nombres comptés."
       },
       "card": {
         "button": "Participer",
@@ -6183,7 +6215,8 @@
         "messages": "Envoyer `{count}` messages après le début",
         "account_days": "Compte Discord vieux d'au moins `{count}` jours",
         "member_days": "Être sur le serveur depuis au moins `{count}` jours",
-        "bonus": "{roles} a `{chances}` chances"
+        "bonus": "{roles} a `{chances}` chances",
+        "counted": "Avoir compté au moins `{count}` nombres"
       },
       "unmet": {
         "roles": "Il te faut ces rôles : {roles}",
@@ -6191,7 +6224,8 @@
         "forbidden_role": "Le rôle {roles} ne peut pas participer",
         "messages": "Il faut `{wanted}` messages depuis le début, tu en as `{sent}`",
         "account_days": "Ton compte Discord doit avoir au moins `{days}` jours",
-        "member_days": "Tu dois être sur le serveur depuis au moins `{days}` jours"
+        "member_days": "Tu dois être sur le serveur depuis au moins `{days}` jours",
+        "counted": "Il faut avoir compté `{wanted}` nombres, tu en es à `{counted}`"
       },
       "entry": {
         "entered_title": "Tu participes",
@@ -9717,7 +9751,7 @@
     },
     "counting": {
       "show": {
-        "description": "Afficher le classement du comptage : dernier nombre, participants et meilleurs compteurs.",
+        "description": "Afficher le comptage : dernier nombre, objectif, classement (total ou de la semaine) ou les scores d'un membre.",
         "human": "Jeu de comptage affiché."
       },
       "set_count": {
@@ -9725,10 +9759,10 @@
         "human": "Compte défini à `{current}` : le prochain nombre est `{next}`."
       },
       "get_config": {
-        "description": "Lire la configuration du module Comptage (salon, rôles de palier) : son état, ses réglages et ce qui peut être changé. Pour les membres qui gèrent le serveur."
+        "description": "Lire la configuration du module Comptage (salon, objectif, rôle de la semaine, rôles de palier) : son état, ses réglages et ce qui peut être changé. Pour les membres qui gèrent le serveur."
       },
       "configure": {
-        "description": "Modifier la configuration du module Comptage (salon, rôles de palier), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
+        "description": "Modifier la configuration du module Comptage (salon, objectif, rôle de la semaine, rôles de palier), avec les mêmes vérifications que /config. Pour les membres qui gèrent le serveur."
       },
       "set_state": {
         "description": "Mettre en pause ou réactiver le module Comptage. Pour les membres qui gèrent le serveur."
@@ -9805,6 +9839,10 @@
       "starboard": {
         "name": "Starboard",
         "description": "Un gain pour l'auteur d'un message mis en avant par le module Starboard, une seule fois par message."
+      },
+      "counting": {
+        "name": "Comptage",
+        "description": "Pour chaque bon nombre écrit dans le salon de comptage."
       }
     },
     "fields": {

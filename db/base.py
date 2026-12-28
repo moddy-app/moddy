@@ -1304,6 +1304,19 @@ class ModdyDatabase(
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_counting_scores_top "
                 "ON counting_scores (guild_id, count DESC)")
+            await conn.execute(
+                "ALTER TABLE counting_state ADD COLUMN IF NOT EXISTS week_awarded DATE")
+            await conn.execute(
+                "ALTER TABLE counting_state ADD COLUMN IF NOT EXISTS week_winner_id BIGINT")
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS counting_weekly (
+                    guild_id BIGINT  NOT NULL,
+                    week     DATE    NOT NULL,
+                    user_id  BIGINT  NOT NULL,
+                    count    INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (guild_id, week, user_id)
+                )
+            """)
 
             # giveaways (docs/features/GIVEAWAYS.md). Ended ones are purged
             # with their entries and message counts.

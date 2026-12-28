@@ -65,6 +65,8 @@ class CreateParams(BaseModel):
                                description="Chances of the bonus role.")
     messages: Optional[int] = Field(None, ge=1, le=core.MAX_MESSAGES, description=(
         "Messages to send after the start to be able to enter."))
+    counted: Optional[int] = Field(None, ge=1, le=core.MAX_COUNTED, description=(
+        "Right numbers to have counted in the counting channel to be able to enter."))
     account_days: Optional[int] = Field(None, ge=1, le=core.MAX_AGE_DAYS,
                                         description="Minimum age of the Discord account.")
     member_days: Optional[int] = Field(None, ge=1, le=core.MAX_AGE_DAYS,
@@ -92,8 +94,12 @@ async def create_giveaway(ctx: ActionContext, p: CreateParams) -> ActionResult:
         return refused(GiveawayError("channel"))
     conditions = p.model_dump(include={
         "any_role", "forbidden_role_id", "bonus_role_id", "bonus_chances", "messages",
-        "account_days", "member_days", "max_entries"})
+        "counted", "account_days", "member_days", "max_entries"})
     conditions["required_role_ids"] = [p.required_role_id, p.required_role_2_id]
+    if p.counted:   # nobody could meet it on a server that does not count
+        counting = await ctx.bot.module_manager.get_module_instance(ctx.guild.id, "counting")
+        if counting is None or not counting.enabled:
+            return refused(GiveawayError("counting_off"))
     try:
         row = await ctx.bot.giveaways.create(
             ctx.guild, channel, ctx.actor.id, prize=p.prize.strip(), winners=p.winners,

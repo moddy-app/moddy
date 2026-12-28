@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "sąrašas",
       "description": "Šiame serveryje vykstančios loterijos"
+    },
+    "counting": {
+      "name": "skaičiavimas",
+      "description": "Rodo skaičiavimo lyderių lentelę",
+      "parameters": {
+        "member": {
+          "name": "narys",
+          "description": "Rodyti vieno nario rezultatus"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "Nariai be rolės"
     }
-  },
-  "counting": {
-    "name": "skaičiavimas",
-    "description": "Rodo skaičiavimo lyderių lentelę"
   }
 }

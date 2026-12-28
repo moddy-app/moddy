@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "一覧",
       "description": "このサーバーで実施中の抽選"
+    },
+    "counting": {
+      "name": "カウント",
+      "description": "カウントのランキングを表示します",
+      "parameters": {
+        "member": {
+          "name": "メンバー",
+          "description": "指定したメンバーの記録を表示"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "ロールを持たないメンバー"
     }
-  },
-  "counting": {
-    "name": "カウント",
-    "description": "カウントのランキングを表示します"
   }
 }

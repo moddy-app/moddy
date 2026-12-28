@@ -1,7 +1,7 @@
 """
-Configuration UI for the Counting module: the channel, the milestone roles, and
-the count itself (to take over a game
-started with another bot).
+Configuration UI for the Counting module: the channel, the goal, the weekly and
+milestone roles, and the count itself (to take over a game started with another
+bot).
 """
 
 from __future__ import annotations
@@ -20,12 +20,13 @@ from modules.configs._common import (
     crumb,
     module_manage_button,
     open_main_config,
+    quote,
     say,
     show,
     state_accent,
 )
 from modules.counting import MODULE_ID
-from utils.emojis import ADD, BACK, EDIT, ERROR, NUMBERS, SAVE, UNDONE
+from utils.emojis import ADD, BACK, EDIT, ERROR, NUMBERS, REQUIRED_FIELDS, SAVE, UNDONE
 from utils.i18n import i18n, t
 
 _CID = "moddy:counting:config"
@@ -76,9 +77,10 @@ class CountingConfigView(BaseView):
     def _text(self, key: str, **values) -> str:
         return t(f"{_P}.{key}", locale=self.locale, **values)
 
-    def _heading(self, key: str) -> ui.TextDisplay:
-        return ui.TextDisplay(
-            f"**{self._text(f'{key}.title')}**\n-# {self._text(f'{key}.description')}")
+    def _heading(self, key: str, *, required: bool = False) -> str:
+        mark = REQUIRED_FIELDS if required else ""
+        return (f"**{self._text(f'{key}.title')}**{mark}\n"
+                f"-# {self._text(f'{key}.description')}")
 
     def _build_view(self):
         self.clear_items()
@@ -100,9 +102,14 @@ class CountingConfigView(BaseView):
         if settings["channel_id"]:
             channel.default_values = [discord.Object(id=settings["channel_id"])]
         channel.callback = self.on_channel
-        container.add_item(self._heading("channel"))
+        container.add_item(ui.TextDisplay(self._heading("channel", required=True)))
         container.add_item(ui.ActionRow(channel))
 
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        self._add_goal(container, settings["goal"])
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+        self._add_weekly(container, settings["weekly_role_id"])
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
         self._add_milestones(container, settings["milestones"], is_shell)
 
         # The count itself is no setting: it moves by playing, or through this.
@@ -115,19 +122,38 @@ class CountingConfigView(BaseView):
             set_count.callback = self.on_set_count
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(ui.Section(ui.TextDisplay(
-                f"**{self._text('count.title')}**\n-# " + self._text(
+                f"**{self._text('count.title')}**\n" + quote(self._text(
                     "count.value", current=self.count_state["current"],
-                    next=self.count_state["current"] + 1)), accessory=set_count))
+                    next=self.count_state["current"] + 1))), accessory=set_count))
 
         self.add_item(container)
         self._add_action_buttons(is_shell)
 
+    def _add_goal(self, container: ui.Container, goal: Optional[int]) -> None:
+        button = ui.Button(
+            emoji=discord.PartialEmoji.from_str(EDIT), label=self._text("goal.button"),
+            style=discord.ButtonStyle.secondary, custom_id=f"{_CID}:set_goal")
+        button.callback = self.on_set_goal
+        value = self._text("goal.value", goal=goal) if goal else self._text("goal.none")
+        container.add_item(ui.Section(
+            ui.TextDisplay(f"{self._heading('goal')}\n{quote(value)}"), accessory=button))
+
+    def _add_weekly(self, container: ui.Container, role_id: Optional[int]) -> None:
+        role = ui.RoleSelect(
+            min_values=0, max_values=1, placeholder=self._text("weekly.placeholder"),
+            custom_id=f"{_CID}:weekly_role")
+        if role_id:
+            role.default_values = [discord.Object(id=role_id)]
+        role.callback = self.on_weekly_role
+        container.add_item(ui.TextDisplay(self._heading("weekly")))
+        container.add_item(ui.ActionRow(role))
+
     def _add_milestones(self, container: ui.Container, milestones, is_shell: bool) -> None:
-        container.add_item(self._heading("milestones"))
+        container.add_item(ui.TextDisplay(self._heading("milestones")))
         if milestones:
-            container.add_item(ui.TextDisplay("\n".join(
+            container.add_item(ui.TextDisplay(quote("\n".join(
                 self._text("milestones.line", count=m["count"], role=f"<@&{m['role_id']}>")
-                for m in milestones)))
+                for m in milestones))))
         add = ui.Button(
             emoji=discord.PartialEmoji.from_str(ADD), label=self._text("milestones.add"),
             style=discord.ButtonStyle.secondary, custom_id=f"{_CID}:add_milestone",
@@ -217,6 +243,19 @@ class CountingConfigView(BaseView):
         values = interaction.data.get("values") or []
         await self._set(interaction, "channel_id", int(values[0]) if values else None)
 
+    async def on_weekly_role(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        values = interaction.data.get("values") or []
+        await self._set(interaction, "weekly_role_id", int(values[0]) if values else None)
+
+    async def on_set_goal(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        draft = await self.draft(interaction)
+        await interaction.response.send_modal(GoalModal(
+            self, i18n.get_user_locale(interaction), core.normalize(draft)["goal"]))
+
     async def on_add_milestone(self, interaction: discord.Interaction):
         if not await check_guild_perms(interaction):
             return
@@ -305,6 +344,34 @@ class MilestoneModal(BaseModal):
         others = [m for m in core.normalize(draft)["milestones"] if m["count"] != count]
         others.append({"count": count, "role_id": self.role.values[0].id})
         draft["milestones"] = sorted(others, key=lambda m: m["count"])
+        await self.panel.redraw(interaction, draft)
+
+
+class GoalModal(BaseModal):
+    """The number the server aims for; empty: none."""
+
+    def __init__(self, panel: CountingConfigView, locale: str, goal: Optional[int]):
+        super().__init__(title=t(f"{_P}.modal.goal_title", locale=locale)[:45], timeout=None)
+        self.panel, self.locale = panel, locale
+        self.goal = ui.TextInput(default=str(goal) if goal else None, max_length=13,
+                                 required=False, placeholder="10000")
+        self.add_item(ui.Label(
+            text=t(f"{_P}.modal.goal", locale=locale)[:45],
+            description=t(f"{_P}.modal.goal_hint", locale=locale)[:100],
+            component=self.goal))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if not await check_guild_perms(interaction):
+            return
+        await ack(interaction)
+        typed = self.goal.value.strip()
+        goal = _digits(typed) if typed else None
+        if typed and (goal is None or not 1 <= goal <= core.MAX_COUNT):
+            await say(interaction, f"{ERROR} " + t(
+                f"{_P}.modal.invalid", locale=self.locale, min=1, max=core.MAX_COUNT))
+            return
+        draft = await self.panel.draft(interaction)
+        draft["goal"] = goal
         await self.panel.redraw(interaction, draft)
 
 

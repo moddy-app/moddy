@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "列表",
       "description": "本服务器正在进行的抽奖"
+    },
+    "counting": {
+      "name": "数数",
+      "description": "显示数数排行榜",
+      "parameters": {
+        "member": {
+          "name": "成员",
+          "description": "查看某位成员的成绩"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "没有某身份组的成员"
     }
-  },
-  "counting": {
-    "name": "数数",
-    "description": "显示数数排行榜"
   }
 }

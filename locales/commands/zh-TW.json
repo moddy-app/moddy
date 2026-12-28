@@ -1160,6 +1160,16 @@
     "giveaway list": {
       "name": "清單",
       "description": "本伺服器正在進行的抽獎"
+    },
+    "counting": {
+      "name": "數數",
+      "description": "顯示數數排行榜",
+      "parameters": {
+        "member": {
+          "name": "成員",
+          "description": "查看某位成員的成績"
+        }
+      }
     }
   },
   "choices": {
@@ -1214,9 +1224,5 @@
     "mass_without_role": {
       "name": "沒有某身分組的成員"
     }
-  },
-  "counting": {
-    "name": "數數",
-    "description": "顯示數數排行榜"
   }
 }

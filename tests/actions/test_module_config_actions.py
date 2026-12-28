@@ -94,7 +94,8 @@ STORED = {
         "reviewer_role_ids": [ROLE_LOW], "ping_role_ids": [], "sanction_types": ["ban"]},
     "giveaways": {"manager_role_ids": [ROLE_LOW], "dm_winners": False},
     "counting": {
-        "channel_id": GENERAL, "milestones": [{"count": 100, "role_id": ROLE_LOW}]},
+        "channel_id": GENERAL, "milestones": [{"count": 100, "role_id": ROLE_LOW}],
+        "goal": 10000, "weekly_role_id": None},
     "surveillance": {
         "forum_channel_id": GENERAL, "ping_role_ids": [ROLE_LOW], "staff_role_ids": [ROLE_LOW],
         "max_duration_days": 14, "retention_days": 30},
