@@ -9,6 +9,10 @@ A message typed in a listed channel (or one of its threads) is deleted.
 | `warning` | `true` | 5 s notice, once per member and channel per window |
 | `delete_bots` | `false` | Also delete other bots and webhooks, except slash answers |
 
+- Without a channel the config is stored but the module does not run
+  ("to complete" on the dashboard).
+- `/config` opens a three-step wizard until a channel is set: channels, notice
+  (default yes), other bots (default no). Each step is saved at once.
 - Slash commands create no message. Moddy's own messages are never deleted.
 - Typed Moddy commands run, and their answer stays (`ReplyTracker.keep`).
   Typed commands of **other** bots are deleted like any message.

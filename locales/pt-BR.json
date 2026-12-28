@@ -6737,6 +6737,26 @@
           "placeholder": "Escolher as opções",
           "warning": "Mostrar um aviso por 5 segundos",
           "delete_bots": "Apagar também as mensagens de outros bots"
+        },
+        "incomplete": "A completar: adicione pelo menos um canal para o módulo funcionar.",
+        "wizard": {
+          "step": "Etapa **{n}** de {total}",
+          "yes": "Sim",
+          "no": "Não",
+          "default": "{answer} (padrão)",
+          "skip": "Pular",
+          "channels": {
+            "question": "Quais canais são só para comandos?",
+            "hint": "É preciso pelo menos um. Você pode adicionar outros depois."
+          },
+          "warning": {
+            "question": "Mostrar um aviso?",
+            "hint": "Uma mensagem curta “Este canal é apenas para comandos” que some após 5 segundos."
+          },
+          "delete_bots": {
+            "question": "Apagar também as mensagens de outros bots?",
+            "hint": "As respostas deles a comandos slash são sempre mantidas."
+          }
         }
       }
     }

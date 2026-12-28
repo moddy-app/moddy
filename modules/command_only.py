@@ -107,8 +107,10 @@ class CommandOnlyModule(ModuleBase):
 
     async def validate_config(self, config_data: Dict[str, Any]) -> tuple[bool, Optional[str]]:
         channels = config_data.get("channel_ids")
-        if not isinstance(channels, list) or not channels:
-            return False, "Au moins un salon est requis"
+        # No channel is a valid, unfinished setup ("to complete" on the
+        # dashboard): the module simply does not run.
+        if not isinstance(channels, list):
+            return False, "La liste des salons est invalide"
         if len(channels) > rules.MAX_CHANNELS:
             return False, f"Maximum {rules.MAX_CHANNELS} salons"
         guild = self.bot.get_guild(self.guild_id)

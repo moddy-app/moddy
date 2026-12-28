@@ -6737,6 +6737,26 @@
           "placeholder": "Choisir les options",
           "warning": "Avertir pendant 5 secondes",
           "delete_bots": "Supprimer aussi les messages des autres bots"
+        },
+        "incomplete": "À compléter : ajoute au moins un salon pour que le module fonctionne.",
+        "wizard": {
+          "step": "Étape **{n}** sur {total}",
+          "yes": "Oui",
+          "no": "Non",
+          "default": "{answer} (par défaut)",
+          "skip": "Passer",
+          "channels": {
+            "question": "Quels salons sont réservés aux commandes ?",
+            "hint": "Il en faut au moins un. Tu pourras en ajouter d'autres ensuite."
+          },
+          "warning": {
+            "question": "Afficher un avertissement ?",
+            "hint": "Un petit message « Ce salon est réservé aux commandes » qui disparaît après 5 secondes."
+          },
+          "delete_bots": {
+            "question": "Supprimer aussi les messages des autres bots ?",
+            "hint": "Leurs réponses aux commandes slash sont toujours conservées."
+          }
         }
       }
     }

@@ -6737,6 +6737,26 @@
           "placeholder": "Choose the options",
           "warning": "Show a notice for 5 seconds",
           "delete_bots": "Also delete other bots' messages"
+        },
+        "incomplete": "To complete: add at least one channel for the module to run.",
+        "wizard": {
+          "step": "Step **{n}** of {total}",
+          "yes": "Yes",
+          "no": "No",
+          "default": "{answer} (default)",
+          "skip": "Skip",
+          "channels": {
+            "question": "Which channels are for commands only?",
+            "hint": "At least one is needed. You can add more later."
+          },
+          "warning": {
+            "question": "Show a notice?",
+            "hint": "A short “This channel is for commands only” message that disappears after 5 seconds."
+          },
+          "delete_bots": {
+            "question": "Also delete other bots' messages?",
+            "hint": "Their answers to slash commands are always kept."
+          }
         }
       }
     }

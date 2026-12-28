@@ -6737,6 +6737,26 @@
           "placeholder": "Optionen wählen",
           "warning": "5 Sekunden lang hinweisen",
           "delete_bots": "Auch Nachrichten anderer Bots löschen"
+        },
+        "incomplete": "Unvollständig: Füge mindestens einen Kanal hinzu, damit das Modul läuft.",
+        "wizard": {
+          "step": "Schritt **{n}** von {total}",
+          "yes": "Ja",
+          "no": "Nein",
+          "default": "{answer} (Standard)",
+          "skip": "Überspringen",
+          "channels": {
+            "question": "Welche Kanäle sind nur für Befehle?",
+            "hint": "Mindestens einer ist nötig. Weitere kannst du später hinzufügen."
+          },
+          "warning": {
+            "question": "Einen Hinweis anzeigen?",
+            "hint": "Eine kurze Nachricht „Dieser Kanal ist nur für Befehle“, die nach 5 Sekunden verschwindet."
+          },
+          "delete_bots": {
+            "question": "Auch Nachrichten anderer Bots löschen?",
+            "hint": "Ihre Antworten auf Slash-Befehle bleiben immer erhalten."
+          }
         }
       }
     }

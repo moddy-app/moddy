@@ -65,3 +65,20 @@ def test_a_kept_line_does_not_take_its_answer_with_it():
 
     asyncio.run(go())
     assert not deleted
+
+
+def test_config_opens_the_wizard_until_a_channel_is_set():
+    import asyncio
+
+    from modules.configs import command_only_config as ui_
+
+    async def go():
+        for stored in (None, {"warning": False}, {"channel_ids": []}):
+            view = ui_.build(None, 1, 2, "fr", stored)
+            assert isinstance(view, ui_.CommandOnlyWizardChannelView)
+        home = ui_.build(None, 1, 2, "fr", {"channel_ids": [5]})
+        assert isinstance(home, ui_.CommandOnlyConfigView)
+        for cls in (ui_.CommandOnlyWizardWarningView, ui_.CommandOnlyWizardBotsView):
+            cls(None, 1, "fr").to_components()
+
+    asyncio.run(go())
