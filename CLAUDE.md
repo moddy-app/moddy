@@ -565,7 +565,7 @@ moddy/
 │
 ├── internal_api/              # FastAPI internal API
 │   ├── server.py              #   FastAPI app + /health, /ping, /status + router wiring
-│   ├── listen.py              #   Listening socket: IPv4 + IPv6 (Railway private network)
+│   ├── listen.py              #   Listening sockets: PORT + the backend's 3000, IPv4 + IPv6
 │   ├── routes/                #   API route handlers
 │   │   ├── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
 │   │   └── welcome.py         #     PUT/GET/DELETE /welcome/{guild}/{entry}/background (welcome image upload)
@@ -586,7 +586,7 @@ moddy/
     │                          #   module classes in config_fakes.py: schema round trip, patch, perms,
     │                          #   snapshot, undo), shade surface refused without judge / moderation
     ├── internal_api/          #   pytest suite for the internal API routes (rules_check, welcome upload)
-    │                          #   and its listening socket (IPv4 + IPv6)
+    │                          #   and its listening sockets (two ports, IPv4 + IPv6)
     │                          #   (FastAPI TestClient, bot + gateway stubbed)
     ├── gateway/               #   Provider rate limits + executor reservation lifecycle
     ├── test_config_groups.py  #   /config groups (Utilities): menu, group screen, Back, breadcrumb, i18n

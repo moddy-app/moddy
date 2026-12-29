@@ -274,11 +274,12 @@ async def start_services():
 async def start_api_server():
     """Starts the FastAPI server for health checks and internal API."""
     import uvicorn
-    from internal_api.listen import listening_socket
+    from internal_api.listen import listening_sockets
     from internal_api.server import app, set_bot
 
-    # Railway uses PORT environment variable
-    port = int(os.getenv("PORT", os.getenv("INTERNAL_PORT", 3000)))
+    # Railway uses PORT environment variable; the backend calls INTERNAL_PORT
+    private_port = int(os.getenv("INTERNAL_PORT", 3000))
+    port = int(os.getenv("PORT", private_port))
 
     logger = logging.getLogger('moddy')
     logger.info(f"Starting API server on port {port}...")
@@ -294,11 +295,12 @@ async def start_api_server():
     server = uvicorn.Server(config)
     # A socket rather than ``host=``: the backend reaches the bot over IPv6,
     # Railway's public proxy over IPv4.
-    sock = listening_socket(port)
+    sockets = listening_sockets(port, private_port)
     try:
-        await server.serve(sockets=[sock])
+        await server.serve(sockets=sockets)
     finally:
-        sock.close()
+        for sock in sockets:
+            sock.close()
 
 
 async def supervised_api_server():

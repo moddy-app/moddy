@@ -97,8 +97,11 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 ## Serveur HTTP interne
 
 ### PORT
-**Valeur :** `3000` (par défaut)
-**Description :** Port sur lequel le bot expose `/health` et `/status`
+**Valeur :** fournie par Railway (`8080` en production), `3000` en local
+**Description :** Port public sur lequel le bot expose `/health` et `/status`
+**Port du backend :** l'API écoute aussi sur `INTERNAL_PORT` (`3000` par défaut), celui que le
+backend appelle (`BOT_INTERNAL_URL`). Sans ce second port, un `PORT` différent de `3000` coupe
+le backend du bot (`ConnectError`).
 **Note :** Le backend appelle `GET <BOT_URL>/status` pour les métriques du bot
 **IPv4 et IPv6 :** l'API écoute sur les deux (`internal_api/listen.py`). Le réseau privé
 (`*.railway.internal`) des environnements créés avant le 16 octobre 2025 est en IPv6 seul ;
