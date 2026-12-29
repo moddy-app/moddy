@@ -6,6 +6,9 @@ patched payload builders with a real Components V2 view.
 """
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+
 import discord
 import pytest
 from discord import ui
@@ -310,3 +313,13 @@ def test_install_is_idempotent():
     icon_theme.install()
     icon_theme.install()
     assert http.handle_message_parameters is before
+
+
+def test_no_icon_name_is_declared_twice():
+    """A dict silently keeps the last of two equal keys: two uploads under one
+    name means one of them belongs to another application and shows as text."""
+    tree = ast.parse(Path(emojis.__file__).read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            keys = [k.value for k in node.keys if isinstance(k, ast.Constant)]
+            assert len(keys) == len(set(keys)), sorted({k for k in keys if keys.count(k) > 1})
