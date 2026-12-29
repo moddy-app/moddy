@@ -422,6 +422,8 @@ async def test_accepting_gives_the_role_and_tells_the_candidate():
     world.post.edit.assert_awaited_once()
     dm = world.send_dm.await_args.kwargs
     assert dm["variables"]["reason"] == "Bienvenue"
+    body = dm["content"].body
+    assert "[modules." not in body and "{position}" in body and "{server}" in body
     assert [p.value for p in dm["platforms"]] == ["discord", "email"]
     assert dm["content"].links[0]["url"].endswith(f"/job/{GUILD}/moderateur/{MEMBER}")
     assert "Bienvenue" in texts(dm["view"]) and "Modérateur" in texts(dm["view"])
@@ -684,6 +686,9 @@ def test_texts_exist_in_every_locale():
         "not_pending", "staff_role_above_you", "role_too_high",
         "role_refused", "not_admin", "open_forum_missing", "open_form_missing")]
     keys += [f"modules.recruitment.config.types.{k}" for k in rules.QUESTION_TYPES]
+    # The decision's words: the DM card draws its own, the e-mail reads these.
+    keys += [f"modules.recruitment.dm.{status}_{part}"
+             for status in ("accepted", "refused") for part in ("title", "body")]
     keys += ["modules.recruitment.name", "notifications.services.recruitment",
              "actions.recruitment.decide.human"]
     for locale in LOCALES:

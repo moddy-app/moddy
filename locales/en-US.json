@@ -6036,6 +6036,8 @@
         "refused_title": "Application refused",
         "open_page": "View my application",
         "expired_title": "Application closed",
+        "accepted_body": "Your application for **{position}** on **{server}** was accepted.",
+        "refused_body": "Your application for **{position}** on **{server}** was not selected.",
         "expired_body": "It went unanswered for too long."
       },
       "answers": {

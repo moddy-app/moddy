@@ -6036,6 +6036,8 @@
         "refused_title": "Candidatura rechazada",
         "open_page": "Ver mi solicitud",
         "expired_title": "Candidatura cerrada",
+        "accepted_body": "Tu candidatura para **{position}** en **{server}** fue aceptada.",
+        "refused_body": "Tu candidatura para **{position}** en **{server}** no fue seleccionada.",
         "expired_body": "Ha quedado sin respuesta demasiado tiempo."
       },
       "answers": {

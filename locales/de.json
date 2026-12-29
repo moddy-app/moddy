@@ -6036,6 +6036,8 @@
         "refused_title": "Bewerbung abgelehnt",
         "open_page": "Meine Bewerbung ansehen",
         "expired_title": "Bewerbung geschlossen",
+        "accepted_body": "Deine Bewerbung als **{position}** auf **{server}** wurde angenommen.",
+        "refused_body": "Deine Bewerbung als **{position}** auf **{server}** wurde nicht angenommen.",
         "expired_body": "Sie blieb zu lange unbeantwortet."
       },
       "answers": {
