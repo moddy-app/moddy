@@ -100,6 +100,10 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 **Valeur :** `3000` (par défaut)
 **Description :** Port sur lequel le bot expose `/health` et `/status`
 **Note :** Le backend appelle `GET <BOT_URL>/status` pour les métriques du bot
+**IPv4 et IPv6 :** l'API écoute sur les deux (`internal_api/listen.py`). Le réseau privé
+(`*.railway.internal`) des environnements créés avant le 16 octobre 2025 est en IPv6 seul ;
+en IPv4 seul, le backend ne joint pas le bot (`ConnectError` : « Le bot est injoignable »,
+envoi d'image de bienvenue refusé).
 
 ## Empreinte mémoire et coût Railway
 
