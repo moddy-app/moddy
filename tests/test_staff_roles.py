@@ -9,7 +9,9 @@ from db.repositories.staff import StaffRepository
 from staff.commands.manage.staff import ASSIGNABLE_ROLES
 from utils import staff_badges
 from utils.app_emojis import ASSETS
-from utils.staff_permissions import CommandType, StaffPermissionManager, StaffRole
+from utils.staff_permissions import (
+    CommandType, StaffPermissionManager, StaffRole, normalize_roles,
+)
 from utils.staff_role_permissions import BADGE_ONLY_ROLES, get_role_display_name
 
 ADMIN, MANAGER, BADGE_ONLY, NOBODY, DEVELOPER = 1, 2, 3, 4, 5
@@ -24,8 +26,11 @@ def _manager(roles_by_user):
         return {"roles": roles_by_user.get(user_id, []), "denied_commands": [],
                 "role_permissions": {}}
 
+    async def get_user(user_id):
+        return {"attributes": {"TEAM": True}}
+
     bot = SimpleNamespace(
-        db=SimpleNamespace(get_staff_permissions=get_staff_permissions),
+        db=SimpleNamespace(get_staff_permissions=get_staff_permissions, get_user=get_user),
         is_developer=lambda user_id: user_id == DEVELOPER,
     )
     return StaffPermissionManager(bot)
@@ -50,7 +55,7 @@ def test_every_role_has_a_name_and_a_badge_picture():
         assert get_role_display_name(role.value)
         name = staff_badges.ROLE_BADGE_NAMES[role.value]
         assert (ASSETS / "staff" / f"{name}.png").is_file(), name
-    assert set(StaffRole) - {StaffRole.ADMIN} == set(ASSIGNABLE_ROLES)
+    assert set(StaffRole) == set(ASSIGNABLE_ROLES)
     assert len(ASSIGNABLE_ROLES) <= 25  # one select
 
 
@@ -74,15 +79,52 @@ def test_a_developer_role_given_by_hand_opens_dev_only():
     assert not run(perms.can_assign_role(NOBODY, StaffRole.DEV))
 
 
-def test_an_admin_is_only_the_developer_team(perms):
-    # A stored "Admin" was given by hand: it is a Manager now, never more.
-    assert run(perms.get_user_roles(ADMIN)) == [StaffRole.MANAGER]
-    assert run(perms.get_user_roles(DEVELOPER)) == [StaffRole.ADMIN]
-    assert not run(perms.can_modify_user(MANAGER, DEVELOPER))
-    for modifier in (ADMIN, MANAGER, NOBODY, DEVELOPER):
+def test_admin_is_a_manager_who_manages_managers(perms):
+    assert run(perms.get_user_roles(ADMIN)) == [StaffRole.ADMIN, StaffRole.MANAGER]
+    assert run(perms.can_modify_user(ADMIN, MANAGER))
+    assert not run(perms.can_modify_user(MANAGER, ADMIN))
+    assert run(perms.can_assign_role(ADMIN, StaffRole.TEAM_MANAGER))
+    access = run(perms.load_access(ADMIN))
+    assert access.has_node("rank") and not access.has_node("dev_sql")
+    assert not access.admin
+
+
+def test_only_the_developer_team_gives_admin(perms):
+    for modifier in (ADMIN, MANAGER, NOBODY):
         assert not run(perms.can_assign_role(modifier, StaffRole.ADMIN))
+    assert run(perms.can_assign_role(DEVELOPER, StaffRole.ADMIN))
     assert run(perms.can_assign_role(MANAGER, StaffRole.TESTER))
     assert not run(perms.can_assign_role(NOBODY, StaffRole.TESTER))
+
+
+def test_the_developer_team_is_developer_not_admin(perms):
+    assert run(perms.get_user_roles(DEVELOPER)) == [StaffRole.DEV, StaffRole.MANAGER]
+    access = run(perms.load_access(DEVELOPER))
+    assert access.admin and "Admin" not in access.roles
+    assert access.has_node("dev_sql")
+    assert not run(perms.can_modify_user(ADMIN, DEVELOPER))
+    # They may give themselves a role, Admin included.
+    assert run(perms.can_modify_user(DEVELOPER, DEVELOPER))
+
+
+def test_the_developer_team_keeps_its_rights_without_the_database():
+    async def broken(user_id):
+        raise ConnectionError("database down")
+
+    perms = StaffPermissionManager(SimpleNamespace(
+        db=SimpleNamespace(get_staff_permissions=broken),
+        is_developer=lambda user_id: user_id == DEVELOPER))
+    assert run(perms.load_access(DEVELOPER)).admin
+    with pytest.raises(ConnectionError):
+        run(perms.get_user_roles(MANAGER))
+
+
+def test_a_stored_admin_survives_the_startup_rename():
+    from db.repositories.staff import rename_roles
+
+    roles, picks = ["Admin", "Dev"], {"Admin": ["rank"], "Dev": []}
+    assert rename_roles(roles, picks) == (roles, picks)
+    assert normalize_roles(roles) == roles
 
 
 @pytest.mark.parametrize("roles, team", [

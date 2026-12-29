@@ -7544,7 +7544,7 @@
         "bot_title": "Invalid Target",
         "bot": "Bots can't be added to the staff team.",
         "no_role": "No role in the team.",
-        "admin_hint": "Member of the Discord app's developer team: every right, always. It is changed in the Discord developer portal.",
+        "developer_hint": "Discord app's developer team: this role automatically, with every right.",
         "dev_warning": "Permissions with this symbol give full control of the bot or its data.",
         "perms_placeholder": "Permissions: {role}",
         "no_permission": "No permission.",
@@ -8186,6 +8186,7 @@
         "member": "Member of an organization",
         "monthly": "Monthly",
         "yearly": "Yearly",
+        "Admin": "Admin",
         "Manager": "Manager",
         "Moderator": "Moderator",
         "Support": "Support",
@@ -8204,7 +8205,7 @@
     "roles": {
       "admin": {
         "name": "Admin",
-        "summary": "Developer team of the Discord app: everything."
+        "summary": "Everything a Manager does, and manages the Managers. Given by hand."
       },
       "manager": {
         "name": "Manager",

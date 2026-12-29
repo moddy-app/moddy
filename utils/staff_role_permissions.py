@@ -7,10 +7,11 @@ declares the permission it needs (``StaffCommand.permission``) and so does every
 persistent staff button (``has_staff_node``). Picks are stored in
 ``staff_permissions.role_permissions[role]``.
 
-- **Admin** (the bot's Discord developer team): everything, nothing to pick.
-- **Manager**: everything except the developer permissions.
+- **Admin**, **Manager**: everything except the developer permissions.
 - **Developer**, **Team Manager**, **Community Manager**, **Moderator**,
   **Support**, **Communication**: what was picked, out of the lists below.
+
+The bot's Discord developer team holds everything, whatever its roles.
 
 See docs/guides/STAFF_SYSTEM.md.
 """

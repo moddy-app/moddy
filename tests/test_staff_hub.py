@@ -222,7 +222,7 @@ class TestRoles:
     def test_former_roles_are_translated(self):
         assert normalize_roles(["Supervisor_Mod", "Supervisor_Sup"]) == ["Team_Manager"]
         assert normalize_roles(["Supervisor_Com", "Developer", "Admin"]) == \
-            ["Community_Manager", "Dev", "Manager"]
+            ["Community_Manager", "Dev", "Admin"]
         assert normalize_roles(["nonsense"]) == []
 
     async def test_who_may_edit_whom(self, monkeypatch):
@@ -233,13 +233,14 @@ class TestRoles:
         assert not await perms.can_modify_user(1, 2)      # another manager
         assert not await perms.can_modify_user(1, 1)      # oneself
         assert await perms.can_modify_user(1, 3)          # a developer, a member like any other
-        assert not await perms.can_modify_user(1, 9)      # an admin
+        assert not await perms.can_modify_user(1, 9)      # the developer team
         assert not await perms.can_modify_user(3, 4)      # a developer runs nobody
         assert await perms.can_modify_user(9, 3)
         assert await perms.can_assign_role(1, StaffRole.SUPPORT)
         assert not await perms.can_assign_role(1, StaffRole.DEV)
         assert await perms.can_assign_role(9, StaffRole.DEV)
-        assert not await perms.can_assign_role(9, StaffRole.ADMIN)
+        assert await perms.can_assign_role(9, StaffRole.ADMIN)
+        assert not await perms.can_assign_role(1, StaffRole.ADMIN)
 
 
 # --------------------------------------------------------------------------- #

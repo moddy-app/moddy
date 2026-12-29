@@ -57,8 +57,8 @@ class RankCommand(StaffCommand):
         user_data = await bot.db.get_user(uid)
         is_staff = bool(user_data["attributes"].get("TEAM"))
 
-        # Same gate as the member's panel: an existing staff member (or an
-        # Admin) may only be edited by someone above them.
+        # Same gate as the member's panel: an existing staff member (or a
+        # developer of the app) may only be edited by someone above them.
         if (is_staff or bot.is_developer(uid)) and not await staff_permissions.can_modify_user(ctx.author.id, uid):
             await ctx.send(view=design.permission_denied(locale, t("staff.manage.hierarchy", locale=locale)))
             return

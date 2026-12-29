@@ -7544,7 +7544,7 @@
         "bot_title": "Cible invalide",
         "bot": "Les bots ne peuvent pas être ajoutés à l'équipe staff.",
         "no_role": "Aucun rôle dans l'équipe.",
-        "admin_hint": "Membre de l'équipe de développement de l'application Discord : tous les droits, toujours. Ça se change sur le portail développeur de Discord.",
+        "developer_hint": "Équipe de développement de l'application Discord : ce rôle d'office, avec tous les droits.",
         "dev_warning": "Les permissions marquées de ce symbole donnent un contrôle total sur le bot ou ses données.",
         "perms_placeholder": "Permissions : {role}",
         "no_permission": "Aucune permission.",
@@ -8186,6 +8186,7 @@
         "member": "Membre d'une organisation",
         "monthly": "Mensuel",
         "yearly": "Annuel",
+        "Admin": "Admin",
         "Manager": "Manager",
         "Moderator": "Modérateur",
         "Support": "Support",
@@ -8204,7 +8205,7 @@
     "roles": {
       "admin": {
         "name": "Admin",
-        "summary": "Équipe de développement de l'application Discord : tout."
+        "summary": "Tout ce que fait un Manager, et gère les Managers. Donné à la main."
       },
       "manager": {
         "name": "Manager",

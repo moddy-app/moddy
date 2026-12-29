@@ -46,11 +46,11 @@ button opening their page on moddy.app/team.
 
 | Role | Who has it | What it opens |
 |---|---|---|
-| **Admin** | The bot's Discord developer team (and the super admin). Never stored, never given | Everything |
+| **Admin** | Given (and taken back) by the developer team only | A Manager who also manages the Managers |
 | **Manager** | Given from `/team` | Everything except the developer permissions |
 | **Team Manager** | Given by a Manager | Moderation and support permissions picked for them; may give `Moderator` and `Support` |
 | **Community Manager** | Given by a Manager | Communication permissions picked for them; may give `Communication` |
-| **Developer** (`Dev`) | Given (and taken back) by an Admin only | The `dev_*` permissions picked for that person. None by default |
+| **Developer** (`Dev`) | The bot's Discord developer team, automatically; otherwise given (and taken back) by that team only | The `dev_*` permissions picked for that person. None by default |
 | **Moderator**, **Support**, **Communication** | Given by a Manager or their department lead | The permissions of their department picked for them |
 | **Product Manager, Tester, Docs, Compliance, Recruit, Team** | Given by a Manager | A badge only: nothing |
 
@@ -60,8 +60,13 @@ command they may type. A department role starts with all of its permissions
 ticked, so it works at once; a Developer starts with none.
 
 A Developer ranks like any department member: a Manager or a department lead may
-remove them from the team, but only an Admin gives the role or picks its
+remove them from the team, but only the developer team gives the role or picks its
 permissions.
+
+**The developer team** (and the super admin) holds every right whatever its
+stored roles, and nobody outside it can edit its members. At each start the bot
+stores `Dev` and `Manager` for them, for the website and the linked roles. It
+never stores `Admin`: that one is a choice, and it stays where it was put.
 
 To add somebody: `/team members` → *Add somebody*. To change them: pick them in
 the list; the panel saves each choice at once, and removing the last role takes
@@ -69,8 +74,7 @@ the person out of the team. Roles that grant something set the `TEAM` attribute.
 
 Stored names of former versions are translated when read
 (`utils/staff_permissions.py::LEGACY_ROLES`): `Supervisor_Mod` / `Supervisor_Sup`
-→ `Team_Manager`, `Supervisor_Com` → `Community_Manager`, a hand-given `Admin` →
-`Manager`, `Developer` → `Dev`.
+→ `Team_Manager`, `Supervisor_Com` → `Community_Manager`, `Developer` → `Dev`.
 
 ### What each role opens
 
@@ -153,8 +157,7 @@ Sensitive commands (`sql`, `eval`) have arguments redacted in the log.
 
 ## Database
 
-`staff_permissions`: `user_id`, `roles` (JSONB array of the role names above, Admin
-excluded), `denied_commands` (identities refused to that person), `role_permissions`
+`staff_permissions`: `user_id`, `roles` (JSONB array of the role names above), `denied_commands` (identities refused to that person), `role_permissions`
 (JSONB; only `{"Developer": ["dev_stats", …]}` is read), `created_at/by`,
 `updated_at/by`. Full schema: [DATABASE.md](../infra/DATABASE.md).
 

@@ -7544,7 +7544,7 @@
         "bot_title": "Ungültiges Ziel",
         "bot": "Bots können nicht zum Staff-Team hinzugefügt werden.",
         "no_role": "Keine Rolle im Team.",
-        "admin_hint": "Mitglied des Entwicklerteams der Discord-App: immer alle Rechte. Das wird im Entwicklerportal von Discord geändert.",
+        "developer_hint": "Entwicklerteam der Discord-App: diese Rolle automatisch, mit allen Rechten.",
         "dev_warning": "Rechte mit diesem Symbol geben volle Kontrolle über den Bot oder seine Daten.",
         "perms_placeholder": "Rechte: {role}",
         "no_permission": "Keine Rechte.",
@@ -8186,6 +8186,7 @@
         "member": "Mitglied einer Organisation",
         "monthly": "Monatlich",
         "yearly": "Jährlich",
+        "Admin": "Admin",
         "Manager": "Manager",
         "Moderator": "Moderator",
         "Support": "Support",
@@ -8204,7 +8205,7 @@
     "roles": {
       "admin": {
         "name": "Admin",
-        "summary": "Entwicklerteam der Discord-App: alles."
+        "summary": "Alles, was ein Manager tut, und führt die Manager. Wird von Hand vergeben."
       },
       "manager": {
         "name": "Manager",

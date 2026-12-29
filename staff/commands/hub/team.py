@@ -18,7 +18,7 @@ from utils.staff_role_permissions import (
 )
 
 
-def _admins(bot) -> list:
+def _developers(bot) -> list:
     """The Discord developer team, read live."""
     return sorted(set(getattr(bot, "_dev_team_ids", None) or ()))
 
@@ -32,13 +32,16 @@ class MembersCommand(StaffCommand):
     async def execute(self, ctx):
         bot, locale = ctx.bot, ctx.locale
         await ctx.defer()
-        admins = _admins(bot)
-        members = [m for m in await bot.db.get_all_staff_members()
-                   if m["roles"] and m["user_id"] not in admins]
-        by_role = {StaffRole.ADMIN.value: admins}
+        developers = _developers(bot)
+        members = [m for m in await bot.db.get_all_staff_members() if m["roles"]]
+        by_role: dict = {}
         for member in members:
             for role in member["roles"]:
                 by_role.setdefault(role, []).append(member["user_id"])
+        # The developer team is Developer, stored or not.
+        listed = by_role.setdefault(StaffRole.DEV.value, [])
+        listed += [uid for uid in developers if uid not in listed]
+        total = len(set(developers) | {m["user_id"] for m in members})
 
         fields = []
         for role in StaffRole:
@@ -52,7 +55,7 @@ class MembersCommand(StaffCommand):
             })
         view = design.panel(
             "info", t("staff.manage.list.title", locale=locale),
-            t("staff.manage.list.total", locale=locale, count=len(admins) + len(members)),
+            t("staff.manage.list.total", locale=locale, count=total),
             fields=fields, emoji=team_badge(), accent="primary")
 
         panel = ctx.cog.actions.get("m.staff") if ctx.access else None

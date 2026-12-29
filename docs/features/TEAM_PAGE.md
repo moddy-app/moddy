@@ -83,7 +83,8 @@ backend routes `/staff/team`): add someone by Discord ID, give or remove roles,
 set the permissions of each role, remove them from the team. It follows the
 rules of `m.rank`, `m.staff` and `m.unrank`: nobody edits
 themself, a peer, someone higher or the developer team, and only the developer
-team gives or removes `Admin` and `Dev`. The backend keeps a copy of those rules
+team gives or removes `Admin` and `Dev`. The tab opens for a stored `Admin`,
+which the developer team does not get by itself. The backend keeps a copy of those rules
 (`app/staff_team.py`): **change both sides together**. Page contents are still
 edited with `t.page`, and changes made from the panel do not reach the bot's
 technical logs.

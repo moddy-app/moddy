@@ -7544,7 +7544,7 @@
         "bot_title": "Alvo Inválido",
         "bot": "Bots não podem ser adicionados à equipe.",
         "no_role": "Nenhum cargo na equipe.",
-        "admin_hint": "Membro da equipe de desenvolvimento do aplicativo Discord: todas as permissões, sempre. Isso é alterado no portal de desenvolvedores do Discord.",
+        "developer_hint": "Equipe de desenvolvimento do aplicativo Discord: este cargo automaticamente, com todas as permissões.",
         "dev_warning": "As permissões com este símbolo dão controle total do bot ou dos dados.",
         "perms_placeholder": "Permissões: {role}",
         "no_permission": "Nenhuma permissão.",
@@ -8186,6 +8186,7 @@
         "member": "Membro de uma organização",
         "monthly": "Mensal",
         "yearly": "Anual",
+        "Admin": "Admin",
         "Manager": "Manager",
         "Moderator": "Moderador",
         "Support": "Suporte",
@@ -8204,7 +8205,7 @@
     "roles": {
       "admin": {
         "name": "Admin",
-        "summary": "Equipe de desenvolvimento do aplicativo Discord: tudo."
+        "summary": "Tudo o que um Manager faz, e gerencia os Managers. Atribuído manualmente."
       },
       "manager": {
         "name": "Manager",

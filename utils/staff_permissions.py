@@ -21,10 +21,11 @@ logger = logging.getLogger('moddy.staff_permissions')
 class StaffRole(Enum):
     """What somebody is in the Moddy team.
 
-    ``ADMIN`` is never stored nor assigned: it is whoever is in the bot's
-    Discord developer team (and the super admin), and it holds everything.
-    The others are given from ``/team members``, and what each may do is picked
-    person by person (``utils/staff_role_permissions.py``), except Manager.
+    Roles are given from ``/team members``, and what each may do is picked
+    person by person (``utils/staff_role_permissions.py``), except Admin and
+    Manager. ``ADMIN`` is a Manager who also manages the Managers, given by
+    hand. The bot's Discord developer team (and the super admin) is always
+    ``DEV`` and holds every right, whatever is stored.
     """
     ADMIN = "Admin"
     MANAGER = "Manager"
@@ -49,11 +50,8 @@ class StaffRole(Enum):
     TEAM = "Team"
 
 
-#: Role names stored by earlier versions -> what they mean today. A stored
-#: "Admin" was given by hand: Admin now comes from Discord only, so it becomes
-#: Manager, never more.
+#: Role names stored by earlier versions -> what they mean today.
 LEGACY_ROLES = {
-    "Admin": "Manager",
     "Developer": "Dev",
     "Supervisor_Mod": "Team_Manager",
     "Supervisor_Sup": "Team_Manager",
@@ -66,7 +64,7 @@ def normalize_roles(raw) -> List[str]:
 
     Applied when a row is read (``db/repositories/staff.py``).
     """
-    known = {role.value for role in StaffRole if role is not StaffRole.ADMIN}
+    known = {role.value for role in StaffRole}
     roles: List[str] = []
     for value in raw or []:
         value = LEGACY_ROLES.get(value, value)
@@ -95,7 +93,7 @@ class CommandType(Enum):
 # Manager and Developer are level on purpose: a Manager must not be able to
 # touch somebody holding developer commands.
 ROLE_HIERARCHY = {
-    StaffRole.ADMIN: 1000,
+    StaffRole.ADMIN: 200,
     StaffRole.MANAGER: 100,
     StaffRole.TEAM_MANAGER: 50,
     StaffRole.COMMUNITY_MANAGER: 50,
@@ -113,7 +111,7 @@ _EVERYONE = [role for role in StaffRole if role.value not in BADGE_ONLY_ROLES]
 COMMAND_TYPE_ROLES = {
     CommandType.STAFF: _EVERYONE,
     CommandType.TEAM: _EVERYONE,
-    CommandType.DEV: [StaffRole.ADMIN, StaffRole.DEV],
+    CommandType.DEV: [StaffRole.DEV],
     CommandType.MANAGEMENT: [StaffRole.ADMIN, StaffRole.MANAGER],
     CommandType.MODERATOR: [StaffRole.ADMIN, StaffRole.MANAGER, StaffRole.TEAM_MANAGER,
                             StaffRole.MODERATOR],
@@ -133,6 +131,10 @@ _FORMER_IDENTITY = {
 }
 
 
+#: Roles that hold every permission but the developer ones.
+_RUNS_THE_TEAM = frozenset({StaffRole.ADMIN.value, StaffRole.MANAGER.value})
+
+
 @dataclass(frozen=True)
 class StaffAccess:
     """Everything one person may do, read once.
@@ -141,6 +143,7 @@ class StaffAccess:
     query per button. Never kept: each click loads a fresh one, so a role
     taken away stops working on the next click.
     """
+    #: Every right: the Discord developer team, not the Admin role.
     admin: bool = False
     team: bool = False
     roles: FrozenSet[str] = frozenset()
@@ -149,11 +152,11 @@ class StaffAccess:
     denied: FrozenSet[str] = frozenset()
 
     def has_node(self, node: str) -> bool:
-        """Admins hold every permission, Managers every one but the developer
-        ones, everybody else what was picked for them."""
+        """The developer team holds every permission, Admins and Managers every
+        one but the developer ones, everybody else what was picked for them."""
         if self.admin:
             return True
-        if StaffRole.MANAGER.value in self.roles and not node.startswith("dev_"):
+        if self.roles & _RUNS_THE_TEAM and not node.startswith("dev_"):
             return True
         return node in self.granted
 
@@ -187,20 +190,31 @@ class StaffPermissionManager:
     def __init__(self, bot):
         self.bot = bot
 
-    def is_admin(self, user_id: int) -> bool:
+    def is_developer_team(self, user_id: int) -> bool:
         """In the bot's Discord developer team, or the super admin."""
         return user_id == self.SUPER_ADMIN_ID or bool(self.bot.is_developer(user_id))
 
     async def get_user_roles(self, user_id: int) -> List[StaffRole]:
         """The roles that grant something (badge-only ones are left out). An
-        Admin is only that: it already holds everything."""
-        if self.is_admin(user_id):
-            return [StaffRole.ADMIN]
-        if not self.bot.db:
-            return []
-        perms = await self.bot.db.get_staff_permissions(user_id)
-        return [StaffRole(role) for role in normalize_roles(perms['roles'])
-                if role not in BADGE_ONLY_ROLES]
+        Admin is also a Manager. The developer team is always a Developer, and
+        a Manager for its rights, even when the database does not answer."""
+        developer = self.is_developer_team(user_id)
+        stored: list = []
+        if self.bot.db:
+            try:
+                stored = (await self.bot.db.get_staff_permissions(user_id))['roles']
+            except Exception:
+                if not developer:
+                    raise
+                logger.warning("Stored roles of developer %s unreadable", user_id, exc_info=True)
+        roles = [StaffRole(role) for role in normalize_roles(stored)
+                 if role not in BADGE_ONLY_ROLES]
+        if developer:
+            roles += [role for role in (StaffRole.DEV, StaffRole.MANAGER) if role not in roles]
+        if StaffRole.ADMIN in roles:
+            rest = [r for r in roles if r not in (StaffRole.ADMIN, StaffRole.MANAGER)]
+            roles = [StaffRole.ADMIN, StaffRole.MANAGER, *rest]
+        return roles
 
     async def has_role(self, user_id: int, role: StaffRole) -> bool:
         """Check if user has a specific role"""
@@ -225,9 +239,9 @@ class StaffPermissionManager:
 
     async def can_modify_user(self, modifier_id: int, target_id: int) -> bool:
         """Whether ``modifier_id`` may change the staff roles of ``target_id``."""
-        if self.is_admin(modifier_id):
+        if self.is_developer_team(modifier_id):
             return True
-        if modifier_id == target_id or self.is_admin(target_id):
+        if modifier_id == target_id or self.is_developer_team(target_id):
             return False
         modifier_roles = await self.get_user_roles(modifier_id)
         # Level alone is not enough: only these roles run the team.
@@ -240,12 +254,10 @@ class StaffPermissionManager:
 
     async def can_assign_role(self, modifier_id: int, role: StaffRole) -> bool:
         """Whether ``modifier_id`` may give (or take) this role."""
-        if role is StaffRole.ADMIN:
-            return False  # read from Discord, never given
-        if self.is_admin(modifier_id):
+        if self.is_developer_team(modifier_id):
             return True
-        if role is StaffRole.DEV:
-            return False  # opens sensitive permissions: Admins only
+        if role in (StaffRole.ADMIN, StaffRole.DEV):
+            return False  # the developer team's to give
         roles = await self.get_user_roles(modifier_id)
         if StaffRole.MANAGER in roles:
             return True
@@ -310,8 +322,9 @@ class StaffPermissionManager:
 
     async def load_access(self, user_id: int) -> StaffAccess:
         """Read what a user may do. Raises when the database does not answer."""
-        if self.is_admin(user_id):
-            return StaffAccess(admin=True, team=True, roles=frozenset({StaffRole.ADMIN.value}))
+        if self.is_developer_team(user_id):
+            roles = frozenset(role.value for role in await self.get_user_roles(user_id))
+            return StaffAccess(admin=True, team=True, roles=roles)
         if not self.bot.db:
             return StaffAccess()
         user_data, perms = await asyncio.gather(
@@ -334,7 +347,7 @@ class StaffPermissionManager:
         ``node`` is the permission the command declares. Developer commands
         always have one, derived from their name (:func:`dev_node`).
         """
-        if not self.bot.db and not self.is_admin(user_id):
+        if not self.bot.db and not self.is_developer_team(user_id):
             logger.error("Staff permission check failed: database not available")
             return (False, "database")
         reason = (await self.load_access(user_id)).refusal(command_type, command_name, node)
@@ -343,7 +356,7 @@ class StaffPermissionManager:
 
 def dev_node(command_name: str) -> str:
     """The permission that opens a ``/dev`` command. A command nobody mapped
-    gets a name nobody can be given: only Admins run it."""
+    gets a name nobody can be given: only the developer team runs it."""
     return DEVELOPER_COMMAND_PERMISSIONS.get(command_name, f"dev_unmapped_{command_name}")
 
 

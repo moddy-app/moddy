@@ -40,8 +40,8 @@ from utils.staff_role_permissions import (
 
 logger = logging.getLogger("moddy.staff.manage.staff")
 
-#: Roles given from the panel. Admin is not one: it is read from Discord.
-ASSIGNABLE_ROLES = [role for role in StaffRole if role is not StaffRole.ADMIN]
+#: Roles given from the panel.
+ASSIGNABLE_ROLES = list(StaffRole)
 
 # Both ids are encoded: whose record is edited, and who opened the panel.
 # One template per class, never overlapping (docs/guides/PERSISTENT_VIEWS.md).
@@ -88,7 +88,7 @@ async def build_panel(bot, target: discord.abc.User, modifier_id: int, locale: s
         picks=record.get("role_permissions") or {},
         grantable=await grantable_roles(modifier_id),
         editable=await _permissions().can_modify_user(modifier_id, target.id),
-        is_admin=_permissions().is_admin(target.id),
+        is_developer=_permissions().is_developer_team(target.id),
         since=record.get("created_at") if record["roles"] else None,
     )
 
@@ -104,7 +104,7 @@ class StaffManagerPanel(BaseView):
                  picks: Optional[dict] = None,
                  grantable: Optional[List[StaffRole]] = None, editable: bool = True,
                  scope: Optional[StaffRole] = None,
-                 is_admin: bool = False, since=None):
+                 is_developer: bool = False, since=None):
         super().__init__()  # timeout=None
         roles, grantable, picks = roles or [], grantable or [], picks or {}
         container = design.make_container("primary")
@@ -122,12 +122,11 @@ class StaffManagerPanel(BaseView):
         container.add_item(ui.TextDisplay("\n".join(lines)))
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-        if is_admin:
-            admin = StaffRole.ADMIN.value
+        if is_developer:
+            developer = StaffRole.DEV.value
             container.add_item(ui.TextDisplay(
-                f"{badges.role_badge(admin)} **{get_role_display_name(admin, locale)}**\n"
-                f"-# {t('staff.manage.staff.admin_hint', locale=locale)}"))
-            return
+                f"{badges.role_badge(developer)} **{get_role_display_name(developer, locale)}**\n"
+                f"-# {t('staff.manage.staff.developer_hint', locale=locale)}"))
 
         if not roles:
             container.add_item(ui.TextDisplay(f"-# {t('staff.manage.staff.no_role', locale=locale)}"))
@@ -147,7 +146,7 @@ class StaffManagerPanel(BaseView):
         scopes = configurable(roles)
         if not scopes:
             for role in roles:
-                if role is StaffRole.MANAGER:
+                if role in (StaffRole.ADMIN, StaffRole.MANAGER):
                     container.add_item(ui.TextDisplay(_role_line(role, locale)))
             return
         scope = scope if scope in scopes else scopes[0]
@@ -224,7 +223,7 @@ async def _redraw(interaction: discord.Interaction, target_id: int, locale: str,
 async def removable(bot, modifier_id: int, target_id: int) -> tuple:
     """What to hide under the panel: "Remove", unless there is somebody to remove."""
     record = await bot.db.get_staff_permissions(target_id)
-    if record["roles"] and not _permissions().is_admin(target_id) \
+    if record["roles"] and not _permissions().is_developer_team(target_id) \
             and await _permissions().can_modify_user(modifier_id, target_id):
         return ()
     return ("member_remove",)
