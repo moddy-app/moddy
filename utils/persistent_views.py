@@ -86,6 +86,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.automod_label_views import LabelPersistence
     from utils.transcription_views import TranscriptionPersistence
     from utils.brocoli_views import BrocoliDecisionPersistence
+    from utils.manage_onboarding_views import ManageOnboardingPersistence
     from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
     from modules.configs.ai_detector_config import AiDetectorConfigView
     from utils.ai_detector_views import AiDetectorPersistence
@@ -135,8 +136,11 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from modules.configs.surveillance_config import SurveillanceConfigView
     from utils.mass_action_views import MassActionView
     from utils.custom_message_views import CustomMessagePersistence
+    from modules.configs.manage_migration_config import ManageMigrationView
 
     return [
+        # /config -> Transfer from Manage (Manage Server, dynamic items)
+        ManageMigrationView,
         # Group 1 — /moddy (public informational, no user auth)
         ModdyMainView,
         AttributionView,
@@ -218,6 +222,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # (dynamic item, public: anyone who sees the voice message may click)
         TranscriptionPersistence,
         BrocoliDecisionPersistence,
+        # Quick setup, recaps and proposals after a move from Manage (dynamic
+        # items carrying the server id; Manage Server re-checked on each click).
+        ManageOnboardingPersistence,
         # Group 12c bis — /config AI detector panel (guild permission auth)
         # and the "More information" button under each verdict card
         # (dynamic item keyed by channel/message/attachment; public, the

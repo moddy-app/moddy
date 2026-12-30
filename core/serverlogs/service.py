@@ -28,6 +28,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 import discord
 
+from core.managemigration.guard import is_importing
 from core.serverlogs import registry
 from core.serverlogs.audit import AuditCache, target_matcher
 from core.serverlogs.dispatcher import LogDispatcher
@@ -152,6 +153,9 @@ class LogService:
         ``channel`` and ``subject``/``actor`` are checked against the
         server-wide ignore lists here, so no listener has to remember to.
         """
+        # What an import from Manage changes is not the server's activity.
+        if guild is not None and is_importing(guild.id):
+            return None
         module = await self.module(guild)
         logged = module is not None and module.is_event_logged(event) and not (
             (channel is not None and module.is_ignored_channel(channel))

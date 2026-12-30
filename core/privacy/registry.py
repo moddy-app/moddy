@@ -129,6 +129,8 @@ SOURCES: Tuple[Source, ...] = (
     # Ids only. Deleted with the ticket; the channel is the staff's, so it is left out.
     Source("modmail_messages", "modmail_messages", f"user_id = {ME}",
            ("dm_message_id", "from_member")),
+    Source("manage_transcripts", "legacy_transcripts", f"user_id = {ME}",
+           ("guild_id", "kind", "number", "channel_name", "opened_at", "closed_at")),
     Source("ticket_ratings_given", "ticket_ratings", f"rated_by = {ME}",
            ("guild_id", "ticket_number", "score", "comment", "created_at"), ERASE),
     Source("ticket_ratings_received", "ticket_ratings", f"rated_staff_id = {ME}",
@@ -216,6 +218,11 @@ SOURCES: Tuple[Source, ...] = (
            ("code", "guild_id", "guild_name", "name", "kind", "created_at")),
     Source("custom_messages", "custom_messages", f"author_id = {ME}",
            ("guild_id", "channel_id", "message_id", "payload", "created_at")),
+    # What followed a move from Manage
+    Source("manage_arrival_message", "manage_onboarding_arrivals", f"user_id = {ME}",
+           ("guild_id", "variant", "status", "queued_at", "sent_at"), ERASE),
+    Source("manage_founder_badge", "manage_onboarding_founders", f"user_id = {ME}",
+           ("guild_id", "granted_at"), ERASE),
     # Technical
     Source("errors", "errors", f"user_id = {ME}",
            ("error_code", "error_type", "message", "guild_id", "command", "timestamp"),
@@ -248,6 +255,9 @@ NOT_ABOUT_A_USER: Dict[str, str] = {
     "channel_locks": _SERVER, "channel_slowmode_holds": _SERVER, "app_guilds": _SERVER,
     "guild_events": _SERVER, "custom_message_templates": _SERVER,
     "recruitment_panels": _SERVER,
+    "guild_events": _SERVER,
+    "manage_migrations": _SERVER,
+    "manage_onboarding_servers": _SERVER,
     "mass_actions": "deleted as soon as the action ends",
     "privacy_erasures": "deleted as soon as the erasure is complete",
     "automod_precedents": "message text without its author",
@@ -323,6 +333,7 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         "AND (status IN ('refunded', 'expired') OR (status = 'done' AND expires_at IS NULL))",
         f"DELETE FROM activity_invites WHERE member_id = {ME} OR inviter_id = {ME}",
         f"DELETE FROM recruitment_applications WHERE user_id = {ME}",
+        f"DELETE FROM manage_onboarding_founders WHERE user_id = {ME}",
     ),
     "messages": (
         "UPDATE interserver_messages SET content = NULL, author_username = NULL "
@@ -333,6 +344,7 @@ ERASURES: Dict[str, Tuple[str, ...]] = {
         f"AND recipient_id = {ME} "
         f"AND COALESCE(source_service, '') NOT IN ({_KEPT_SERVICES_SQL}) "
         "AND NOT EXISTS (SELECT 1 FROM notification_reports r WHERE r.notification_id = n.id)",
+        f"DELETE FROM manage_onboarding_arrivals WHERE user_id = {ME}",
     ),
     "support": (
         # Exchanges with the team. An open request stays until it is answered.

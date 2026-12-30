@@ -184,6 +184,9 @@ def _dynamic_item_cases():
     from utils.mass_action_views import (
         DropButton, StartButton, StopButton as MassStopButton,
     )
+    from modules.configs.manage_migration_config import (
+        ManageMigrationButton, ManageMigrationKeep, ManageMigrationPick,
+    )
     from utils.tool_views_registry import dynamic_item_cases as tool_dynamic_item_cases
     _U = "0f7d9c62-3b4e-4a1f-9c2d-5e6f70819a2b"
     _SNOWFLAKE = 123456789012345678
@@ -295,8 +298,11 @@ def _dynamic_item_cases():
         (BackupPick, ()),
         (TemplateButton, ("sync",)),
         (ReplyButton, (1, 2)),
-    (ReplyAction, (1, 2, 3)),
+        (ReplyAction, (1, 2, 3)),
         (ReplySelect, ("1.0.1.0.0",)),
+        (ManageMigrationButton, ("open",)),
+        (ManageMigrationPick, ()),
+        (ManageMigrationKeep, ("manage", "welcome")),
     ]
 
 

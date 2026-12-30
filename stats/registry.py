@@ -117,6 +117,16 @@ _ALL: Tuple[Metric, ...] = (
         dimensions=("module", "action"),
         doc="A module actually did something — which is not the same as being enabled.",
     ),
+    Metric(
+        "manage.transfer",
+        dimensions=("origin", "state"),
+        doc="A transfer from Manage ended (or was cancelled).",
+    ),
+    Metric(
+        "manage.module",
+        dimensions=("module", "status"),
+        doc="One Manage module processed by a transfer.",
+    ),
     # -- AI / API ---------------------------------------------------------- #
     Metric(
         "ai.calls",

@@ -347,6 +347,14 @@ async def open_module_config(interaction: discord.Interaction, module_id: str) -
         )
 
 
+async def _migration_data(bot, guild_id: int) -> Optional[dict]:
+    """Stored state only: /config never waits for Manage."""
+    service = getattr(bot, "manage_migration", None)
+    if service is None or not service.enabled:
+        return None
+    return await service.screen_data(guild_id)
+
+
 class ConfigMainView(BaseView):
     """
     Vue principale de la commande /config
@@ -361,7 +369,8 @@ class ConfigMainView(BaseView):
 
     def __init__(self, bot=None, guild_id: Optional[int] = None, user_id: Optional[int] = None,
                  locale: str = "en-US", limited: bool = False,
-                 statuses: Optional[dict] = None, foreign: Optional[dict] = None):
+                 statuses: Optional[dict] = None, foreign: Optional[dict] = None,
+                 migration: Optional[dict] = None):
         """
         Initialise la vue principale
 
@@ -388,6 +397,8 @@ class ConfigMainView(BaseView):
         # {module_id: app} run here by a mini-bot — a "Transfer to Moddy"
         # banner per mini-bot (utils/minibot_transfer.py).
         self.foreign = foreign or {}
+        # Transfer from Manage (manage_migration.screen_data): None = no entry.
+        self.migration = migration
 
         self._build_view()
 
@@ -400,7 +411,7 @@ class ConfigMainView(BaseView):
         statuses = await bot.module_manager.get_module_statuses(guild_id)
         foreign = await bot.module_manager.get_foreign_modules(guild_id)
         return cls(bot, guild_id, user_id, locale, limited=limited, statuses=statuses,
-                   foreign=foreign)
+                   foreign=foreign, migration=await _migration_data(bot, guild_id))
 
     # ----------------------------------------------------------------- #
     # Rendering
@@ -431,6 +442,13 @@ class ConfigMainView(BaseView):
             from utils.minibot_transfer import config_banner_items
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
             for item in config_banner_items(self.guild_id, self.foreign, self.bot, self.locale):
+                container.add_item(item)
+
+        # A server that used Manage: what moved, and what is left to do.
+        if self.migration:
+            from modules.configs.manage_migration_config import config_banner_items as transfer_items
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
+            for item in transfer_items(self.migration, self.locale):
                 container.add_item(item)
 
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -790,6 +808,7 @@ class Config(commands.Cog):
             limited=limited,
             statuses=statuses,
             foreign=foreign,
+            migration=await _migration_data(self.bot, interaction.guild.id),
         )
 
         await interaction.followup.send(view=main_view, ephemeral=ephemeral)
