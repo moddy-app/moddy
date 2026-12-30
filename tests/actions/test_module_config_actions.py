@@ -29,7 +29,7 @@ LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 TICKET_CAT = 555555555555555555
 TARGETED = ("welcome_channel", "welcome_dm", "auto_role", "starboard", "levels",
             "economy", "adaptive_slowmode",
-            "music_links", "translate_button", "ai_detector", "tickets", "sanction_appeals",
+            "command_only", "music_links", "translate_button", "ai_detector", "tickets", "sanction_appeals",
             "staff", "recruitment", "surveillance")
 VERBS = ("get_config", "configure", "set_state")
 
@@ -68,6 +68,8 @@ STORED = {
     "starboard": {"channel_id": GENERAL, "reaction_count": 3, "emoji": "⭐"},
     "adaptive_slowmode": {"channels": {str(GENERAL): {"min_delay": 0, "max_delay": 60,
                                                       "sensitivity": "high"}}},
+    "command_only": {"channel_ids": [GENERAL], "exempt_role_ids": [ROLE_LOW],
+                     "warning": True, "delete_bots": False},
     "music_links": {"platforms": ["deezer", "apple_music"], "ignored_channel_ids": [GENERAL]},
     "translate_button": {"ignored_channel_ids": [], "extra_languages": ["de", "fr"],
                          "delete_after": 300},

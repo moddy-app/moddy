@@ -6716,6 +6716,52 @@
         "reaction_add": "Uma reação foi adicionada",
         "reaction_remove": "Uma reação foi removida"
       }
+    },
+    "command_only": {
+      "name": "Canais de comandos",
+      "description": "As mensagens são apagadas: só os comandos ficam.",
+      "warning": "{user}, este canal é apenas para comandos.",
+      "config": {
+        "title": "Canais de comandos",
+        "description": "As mensagens são apagadas: só os comandos ficam.",
+        "channels": {
+          "title": "Canais",
+          "description": "Os canais afetados. Os tópicos seguem a mesma regra.",
+          "placeholder": "Adicionar um canal"
+        },
+        "roles": {
+          "title": "Exceções",
+          "description": "Esses cargos podem escrever, além de quem pode gerenciar mensagens.",
+          "placeholder": "Adicionar um cargo"
+        },
+        "options": {
+          "title": "Opções",
+          "description": "As respostas do Moddy e dos comandos slash são sempre mantidas.",
+          "placeholder": "Escolher as opções",
+          "warning": "Mostrar um aviso por 5 segundos",
+          "delete_bots": "Apagar também as mensagens de outros bots"
+        },
+        "incomplete": "A completar: adicione pelo menos um canal para o módulo funcionar.",
+        "wizard": {
+          "step": "Etapa **{n}** de {total}",
+          "yes": "Sim",
+          "no": "Não",
+          "default": "{answer} (padrão)",
+          "skip": "Pular",
+          "channels": {
+            "question": "Quais canais são só para comandos?",
+            "hint": "É preciso pelo menos um. Você pode adicionar outros depois."
+          },
+          "warning": {
+            "question": "Mostrar um aviso?",
+            "hint": "Uma mensagem curta “Este canal é apenas para comandos” que some após 5 segundos."
+          },
+          "delete_bots": {
+            "question": "Apagar também as mensagens de outros bots?",
+            "hint": "As respostas deles a comandos slash são sempre mantidas."
+          }
+        }
+      }
     }
   },
   "languages": {
@@ -10682,6 +10728,17 @@
       "press": {
         "description": "Do what a clicked button of a custom message says",
         "human": "Fazer o que um botão promete"
+      }
+    },
+    "command_only": {
+      "get_config": {
+        "description": "Ler a configuração do módulo Canais de comandos (canais onde as mensagens são apagadas). Para quem gerencia o servidor."
+      },
+      "configure": {
+        "description": "Alterar a configuração do módulo Canais de comandos (canais, cargos autorizados, aviso, outros bots). Para quem gerencia o servidor."
+      },
+      "set_state": {
+        "description": "Pausar ou reativar o módulo Canais de comandos. Para quem gerencia o servidor."
       }
     }
   },

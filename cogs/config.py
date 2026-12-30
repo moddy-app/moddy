@@ -130,6 +130,10 @@ async def build_module_config_view(bot, guild_id: int, user_id: int, locale: str
             locale,
             module_config
         )
+    elif module_id == 'command_only':
+        from modules.configs import command_only_config
+        config_view = command_only_config.build(
+            bot, guild_id, user_id, locale, module_config)
     elif module_id == 'voice_transcription':
         from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
         config_view = VoiceTranscriptionConfigView(

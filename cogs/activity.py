@@ -16,6 +16,7 @@ from typing import Dict, List, Mapping, Optional, Set, Tuple
 import discord
 from discord.ext import commands, tasks
 
+from modules import command_only
 from core.activity.service import REACTION_WINDOW_S, ActivityEvent, ActivityService
 from utils.members import get_or_fetch_member
 
@@ -77,6 +78,9 @@ class Activity(commands.Cog):
         if not isinstance(message.author, discord.Member):
             return
         if message.type in _TALK_TYPES:
+            # No XP nor money for a message a command-only channel deletes.
+            if await command_only.removes(self.bot, message):
+                return
             await self.activity.emit(ActivityEvent("message", message.guild, message.author,
                                                    channel=message.channel, message=message))
         elif message.type in _BOOST_TYPES:
