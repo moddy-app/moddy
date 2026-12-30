@@ -10776,7 +10776,8 @@
     "notice": {
       "quota": {
         "title": "KI-Limit erreicht",
-        "description": "Das KI-Kontingent ist aufgebraucht. Es kommt innerhalb von 24 Stunden nach der letzten Nutzung zurück."
+        "description": "Das KI-Kontingent ist aufgebraucht. Es kommt innerhalb von 24 Stunden nach der letzten Nutzung zurück.",
+        "reset": "Das Limit wird um {time} zurückgesetzt."
       },
       "unavailable": {
         "title": "Ich bin nicht verfügbar",

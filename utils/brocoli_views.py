@@ -22,6 +22,7 @@ real deadline.
 from __future__ import annotations
 
 import logging
+import time
 import re
 from typing import Optional
 
@@ -119,7 +120,8 @@ _NOTICES = {
 }
 
 
-def notice_card(kind: str, locale: str = "en-US", **params) -> ui.LayoutView:
+def notice_card(kind: str, locale: str = "en-US",
+                retry_after: Optional[int] = None, **params) -> ui.LayoutView:
     """A short state message: quota reached, assistant down, turn already running."""
     if kind not in _NOTICES:
         logger.warning("[Brocoli] no wording for notice '%s', falling back", kind)
@@ -128,6 +130,11 @@ def notice_card(kind: str, locale: str = "en-US", **params) -> ui.LayoutView:
 
     title = t(f'brocoli.notice.{kind}.title', locale=locale)
     description = t(f"brocoli.notice.{kind}.description", locale=locale, **params)
+    if kind == "quota" and retry_after:
+        # Rounded up to the minute: the clock shown must not be too early.
+        reset = -(-(int(time.time()) + retry_after) // 60) * 60
+        description = t("brocoli.notice.quota.reset", locale=locale,
+                        time=f"<t:{reset}:t>")
     if kind not in ("created", "exists"):
         # Problems go through the shared expected-error card (utils/errors.py).
         from utils.errors import build_error_card

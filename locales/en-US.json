@@ -8832,7 +8832,8 @@
     "notice": {
       "quota": {
         "title": "AI limit reached",
-        "description": "The AI quota is used up. It comes back within 24 hours of the last use."
+        "description": "The AI quota is used up. It comes back within 24 hours of the last use.",
+        "reset": "The limit will reset at {time}."
       },
       "unavailable": {
         "title": "I'm unavailable",

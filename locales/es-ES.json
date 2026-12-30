@@ -10776,7 +10776,8 @@
     "notice": {
       "quota": {
         "title": "Límite de IA alcanzado",
-        "description": "La cuota de IA está agotada. Vuelve en las 24 horas siguientes al último uso."
+        "description": "La cuota de IA está agotada. Vuelve en las 24 horas siguientes al último uso.",
+        "reset": "El límite se restablecerá a las {time}."
       },
       "unavailable": {
         "title": "No estoy disponible",

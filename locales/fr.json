@@ -8832,7 +8832,8 @@
     "notice": {
       "quota": {
         "title": "Limite IA atteinte",
-        "description": "Le quota IA est épuisé. Il revient dans les 24 h suivant la dernière utilisation."
+        "description": "Le quota IA est épuisé. Il revient dans les 24 h suivant la dernière utilisation.",
+        "reset": "La limite sera réinitialisée à {time}."
       },
       "unavailable": {
         "title": "Je suis indisponible",
