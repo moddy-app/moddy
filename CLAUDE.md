@@ -798,7 +798,7 @@ moddy/
   1. `VERIFIED_ORG` attribute → `<:verified_org:...>` badge
   2. Discord staff flag / `TEAM` attribute / `VERIFIED_ORG_MEMBER` attribute → `<:verified:...>` badge + `-# affiliation notice`
   3. `VERIFIED` attribute → `<:verified:...>` badge
-- The badge is wrapped as a **hyperlink** using `format_verification_badge(badge)` from `utils/emojis.py`, which produces `[<:verified:...>](https://docs.moddy.app/articles/verified-badges)`.
+- Always pass the badge through `format_verification_badge(badge)` from `utils/emojis.py`. It normally links the badge to `https://docs.moddy.app/articles/verified-badges`; the link is **temporarily off** (`LINK_VERIFICATION_BADGES = False`) because Discord shows an emoji inside a masked link as raw text.
 - The formatted badge is appended **after the bold name** — no space between name and badge: `**{name}**{badge}`.
 - Pass `name=` and `badge=` as **separate** i18n parameters (not combined into one).
 - Use `global_name` (display name) instead of `username` wherever possible.
