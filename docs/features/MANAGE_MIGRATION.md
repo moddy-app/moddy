@@ -83,7 +83,8 @@ tickets were taken over (configuration included).
 
 ## After the move (onboarding)
 
-Silent with the flag off.
+Silent with the flag off. With `MANAGE_MIGRATION_SILENT=true` transfers run but no
+message is sent (arrival, recaps, proposals); the usual install welcome is kept.
 
 - **Arrival message**: one per server, to whoever added Moddy, through
   `bot.notifications`. Variants `with` (modules moved), `without` (nothing was

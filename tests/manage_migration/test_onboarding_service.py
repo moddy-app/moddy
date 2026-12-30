@@ -282,6 +282,23 @@ async def test_off_without_the_flag(repo):
     assert bot.sent == [] and await repo.get_server(GUILD) is None
 
 
+async def test_silent_moves_servers_without_a_message(repo, monkeypatch):
+    monkeypatch.setenv("MANAGE_MIGRATION_SILENT", "true")
+    bot, service = build(repo)
+    await service.on_transfer_finished(bot.guild, transfer({"welcome": "done"}), LOOKUP)
+    await service.send_queued()
+    bot.db.counters = {"ticket.opened": [{"value": 3, "dims": {}}]}
+    monkeypatch.setattr(rules, "utcnow", lambda: datetime.now(timezone.utc) + timedelta(days=8))
+    await service.send_recaps()
+    assert not await service.propose(bot.guild, "altguard")
+    assert bot.sent == [] and await repo.get_arrival(GUILD) is None
+    assert await repo.get_server(GUILD) is not None
+    # At the launch, the recap that was due is still sent.
+    monkeypatch.delenv("MANAGE_MIGRATION_SILENT")
+    await service.send_recaps()
+    assert len(bot.sent) == 1
+
+
 # --------------------------------------------------------------------------- #
 # Founder badge
 # --------------------------------------------------------------------------- #

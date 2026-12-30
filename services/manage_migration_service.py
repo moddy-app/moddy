@@ -879,7 +879,8 @@ class ManageMigrationService:
         """Whether an arrival message can still be sent for this server: the
         arrival service is there and never welcomed it."""
         onboarding = getattr(self.bot, "manage_onboarding", None)
-        if onboarding is None or not onboarding.enabled or onboarding.db is None:
+        if onboarding is None or not onboarding.enabled or onboarding.silent \
+                or onboarding.db is None:
             return False
         try:
             return await onboarding.db.get_arrival(guild.id) is None

@@ -91,6 +91,12 @@ class ManageOnboardingService:
         return (os.getenv("MANAGE_MIGRATION_ENABLED") or "").strip().lower() == "true"
 
     @property
+    def silent(self) -> bool:
+        """Transfers run, but no message announces them (before the launch):
+        no arrival message, recap or proposal. The usual welcome is kept."""
+        return (os.getenv("MANAGE_MIGRATION_SILENT") or "").strip().lower() == "true"
+
+    @property
     def db(self):
         db = getattr(self.bot, "db", None)
         if db is None or getattr(db, "pool", True) is None:
@@ -133,6 +139,8 @@ class ManageOnboardingService:
         self._ours.pop(guild.id, None)
 
     async def _arrive(self, guild, transfer, lookup) -> None:
+        if self.silent:
+            return
         plan = rules.plan_arrival(transfer, lookup)
         if plan is None:
             return
@@ -207,7 +215,7 @@ class ManageOnboardingService:
 
     async def send_queued(self) -> None:
         """Messages a restart or a Discord failure left behind."""
-        if not self.enabled or self.db is None:
+        if not self.enabled or self.silent or self.db is None:
             return
         for guild_id in await self.db.queued_arrivals():
             try:
@@ -436,7 +444,7 @@ class ManageOnboardingService:
     # ------------------------------------------------------------------ #
 
     async def send_recaps(self) -> None:
-        if not self.enabled or self.db is None:
+        if not self.enabled or self.silent or self.db is None:
             return
         now = rules.utcnow()
         before = now - timedelta(days=rules.RECAP_DAYS[0])
@@ -506,7 +514,7 @@ class ManageOnboardingService:
         from utils import manage_onboarding_views as views
         from utils.guild_language import guild_locale
 
-        if module_id not in rules.PROPOSALS or not await self.is_ours(guild.id):
+        if self.silent or module_id not in rules.PROPOSALS or not await self.is_ours(guild.id):
             return False
         now = time.monotonic()
         if self._tried.get((guild.id, module_id), 0) > now:

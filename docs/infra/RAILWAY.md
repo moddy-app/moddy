@@ -101,11 +101,16 @@ Voir [docs/features/MANAGE_MIGRATION.md](../features/MANAGE_MIGRATION.md).
 ### MANAGE_MIGRATION_ENABLED
 `true` active le transfert. Absent ou autre : rien n'est visible.
 
+### MANAGE_MIGRATION_SILENT
+Facultatif. `true` : les transferts marchent, mais aucun MP n'en parle (arrivée, bilans,
+propositions). Le message d'installation habituel reste. À retirer au lancement.
+
 ### MANAGE_MIGRATION_SECRET
 Secret partagé avec Manage, dans les deux sens. Différent de `INTERNAL_API_SECRET`.
 
 ### MANAGE_INTERNAL_URL
-URL de l'API interne de Manage.
+URL de l'API interne de Manage : son port interne, ou son site suivi de `/passage-interne`
+quand les deux bots ne partagent pas de réseau privé.
 
 ### MANAGE_EXPORT_FALLBACK
 Facultatif. Dossier ou URL des exports `<guild_id>.json`, lus si Manage ne répond pas.
