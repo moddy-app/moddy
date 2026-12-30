@@ -596,13 +596,21 @@ def is_standard_discord_emoji(value: str) -> bool:
 DOCS_VERIFIED_URL = "https://docs.moddy.app/articles/verified-badges"
 
 
-def format_verification_badge(badge: str) -> str:
-    """Wrap a verification badge emoji in a hyperlink to the docs page.
+# Off for now: Discord shows a custom emoji inside a masked link as raw text.
+# Set back to True once Discord renders it again.
+LINK_VERIFICATION_BADGES = False
 
+
+def format_verification_badge(badge: str) -> str:
+    """Prepare a verification badge emoji to be put right after a name.
+
+    Links it to the docs page when LINK_VERIFICATION_BADGES is on.
     Returns an empty string if badge is empty.
     """
     if not badge:
         return ""
+    if not LINK_VERIFICATION_BADGES:
+        return badge
     return f"[{badge}]({DOCS_VERIFIED_URL})"
 
 
