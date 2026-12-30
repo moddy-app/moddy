@@ -284,7 +284,9 @@ async def _strip_roles(session: LinkSession) -> None:
     await member.add_roles(session.temp_role,
                            reason="Moddy Team linking window — permission lent")
 
-    removable = removable_roles(session.guild, member)
+    # A cached member may already carry the role just lent: never set it aside.
+    removable = [r for r in removable_roles(session.guild, member)
+                 if r.id != session.temp_role.id]
     session.saved_role_ids = [r.id for r in removable]
     # Persisted *before* the removal, never after: a process that dies in
     # between must still know what to give back.
