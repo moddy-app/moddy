@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>%TITLE%</title>
+<meta name="claude:search" content="Whiteboard of a Discord bot module: every message, form and settings screen drawn on one page, in columns, with arrows from each button to the screen it opens. Switch language, light or dark, and before or after.">
+<meta name="viewport" content="width=device-width">
+<style>%FONTS%</style>
+<style>
+:root { color-scheme: light; --bg: #f3f4f1; --dot: #c9ccc4; --ink: #17191c; --soft: #5b6067; --bar: #fff;
+  --line: #d8dad4; --accent: #0b6fc2; --bad: #b3261e; --idea: #7a4fd0; }
+:root[data-look=dark] { color-scheme: dark; --bg: #15171a; --dot: #33373d; --ink: #eef0f2; --soft: #a5abb3;
+  --bar: #1e2125; --line: #353a41; --accent: #6db8ff; --bad: #ff8a80; --idea: #c0a4ff; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 "gg sans", system-ui, sans-serif; overflow: hidden; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px;
+  background: var(--bar); border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; margin: 0 auto 0 0; }
+.set { display: flex; gap: 2px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 8px;
+  padding: 6px 12px; min-height: 36px; cursor: pointer; }
+button:hover { border-color: var(--line); }
+button[aria-pressed=true] { background: var(--ink); color: var(--bar); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sum { color: var(--soft); }
+#sum b { color: var(--bad); }
+#view { flex: 1; overflow: auto; cursor: grab; background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 24px 24px; }
+#view.drag { cursor: grabbing; user-select: none; }
+#sheet { position: relative; transform-origin: 0 0; display: flex; gap: 200px; padding: 56px; width: max-content; }
+.group { width: 720px; display: flex; flex-direction: column; gap: 56px; }
+h2 { font-size: 34px; line-height: 1.1; margin: 0; }
+article { position: relative; border-radius: 12px; }
+article.lit { outline: 4px solid var(--accent); outline-offset: 14px; }
+h3 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+article p { margin: 0 0 8px; font-size: 17px; color: var(--soft); }
+.tag { font-weight: 600; color: var(--idea); }
+.bad { color: var(--bad); }
+.box { margin-top: 10px; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px #0003, 0 0 0 1px var(--line); }
+.idea .box { box-shadow: none; outline: 3px dashed var(--idea); }
+article button { border-color: var(--line); margin-top: 6px; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#lines path { fill: none; stroke: var(--accent); stroke-width: 3; opacity: .38; }
+#lines path.lit { opacity: 1; stroke-width: 5; }
+@media (prefers-reduced-motion: no-preference) { #view.go { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>%TITLE%</h1>
+  <span id="sum"></span>
+  <div class="set" id="langs"></div>
+  <div class="set" id="looks"></div>
+  <div class="set" id="zoom"><button data-z="0.8" aria-label="Zoom out">−</button><button data-z="fit"></button><button data-z="1.25" aria-label="Zoom in">+</button></div>
+</header>
+<div id="view"><div id="sheet"></div></div>
+<script type="application/json" id="data">%DATA%</script>
+<script>
+{
+const layout = %LAYOUT%;
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id), view = $('view'), sheet = $('sheet');
+const TEXT = {
+  fr: { dark: 'Sombre', light: 'Clair', fit: 'Tout voir', idea: 'Proposition, pas encore codée', fresh: 'Nouvel écran',
+        before: 'Voir avant', after: 'Voir après', gone: 'Écrans disparus : ', screens: n => n + ' écrans',
+        bad: n => n + (n > 1 ? ' problèmes' : ' problème') },
+  'en-US': { dark: 'Dark', light: 'Light', fit: 'See everything', idea: 'An idea, not coded yet', fresh: 'New screen',
+        before: 'See before', after: 'See after', gone: 'Screens that disappeared: ', screens: n => n + ' screens',
+        bad: n => n + (n > 1 ? ' problems' : ' problem') },
+};
+const NAMES = { fr: 'Français', 'en-US': 'English' };
+const langs = Object.keys(NAMES).filter(l => DATA.screens.some(s => s.html[l]));
+let lang = langs[0], look = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', scale = 1;
+const css = new CSSStyleSheet(); css.replaceSync(DATA.css);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+const cards = [];
+const groups = new Map();
+for (const s of DATA.screens) {
+  if (!groups.has(s.group)) groups.set(s.group, sheet.appendChild(el('section', { className: 'group' }, el('h2', { textContent: s.group }))));
+  const card = { s, old: false, art: el('article'), head: el('div'), box: el('div', { className: 'box' }) };
+  if (s.kind === 'drawn') card.art.className = 'idea';
+  card.root = card.box.attachShadow({ mode: 'open' });
+  card.root.adoptedStyleSheets = [css];
+  card.art.append(card.head, card.box);
+  groups.get(s.group).append(card.art);
+  card.art.addEventListener('mouseenter', () => light(card, true));
+  card.art.addEventListener('mouseleave', () => light(card, false));
+  card.box.addEventListener('click', event => {
+    if (moved) return;
+    const target = event.composedPath().map(n => n.dataset?.cid && next(card, n.dataset.cid)).find(Boolean);
+    if (target) go(target);
+  });
+  cards.push(card);
+}
+const byTitle = title => cards.find(c => c.s.title === title);
+const follow = (card, ids) => { for (const id of ids.split(' ')) { const to = card.s.links[id]; if (to) return byTitle(to[0]); } };
+// A list opens several screens: each click shows the next one.
+const next = (card, ids) => { for (const id of ids.split(' ')) { const to = card.s.links[id]; if (to) { to.now = ((to.now ?? -1) + 1) % to.length; return byTitle(to[to.now]); } } };
+const lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lines.id = 'lines';
+
+async function draw() {
+  const words = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.look = look;
+  const keep = [scale, view.scrollLeft, view.scrollTop];
+  zoom(1);
+  for (const card of cards) {
+    const { s, head } = card;
+    head.replaceChildren(el('h3', { textContent: s.title + (s.variant ? ' · ' + s.variant : '') }));
+    if (s.note) head.append(el('p', { textContent: s.note }));
+    if (s.kind === 'drawn') head.append(el('p', { className: 'tag', textContent: words.idea }));
+    if (s.new) head.append(el('p', { className: 'tag', textContent: words.fresh }));
+    for (const problem of s.problems) head.append(el('p', { className: 'bad', textContent: problem }));
+    const old = s.before[lang];
+    if (old) {
+      const swap = el('button', { textContent: card.old ? words.after : words.before });
+      swap.onclick = () => { card.old = !card.old; draw(); };
+      head.append(swap);
+    }
+    const html = (old && card.old ? old : s.html[lang] || Object.values(s.html)[0])[look];
+    card.root.innerHTML = `<style>#stage{width:auto}[data-go]{cursor:pointer;box-shadow:0 0 0 2px #4da3ff}</style><div class="client theme-${look}"><div id="stage" style="position:relative">${html}</div></div>`;
+    for (const img of card.root.querySelectorAll('[data-img]')) img.src = DATA.images[img.dataset.img];
+    for (const control of card.root.querySelectorAll('[data-cid]')) if (follow(card, control.dataset.cid)) control.dataset.go = '';
+  }
+  await Promise.all(cards.map(card => layout(card.root)));
+  connect();
+  zoom(keep[0]); view.scrollTo(keep[1], keep[2]);
+  const bad = cards.reduce((n, c) => n + c.s.problems.length, 0);
+  $('sum').replaceChildren(words.screens(cards.length));
+  if (bad) $('sum').append(' · ', el('b', { textContent: words.bad(bad) }));
+  if (DATA.gone.length) $('sum').append(' · ' + words.gone + DATA.gone.join(', '));
+  const choice = (id, list, now, name, pick) => $(id).replaceChildren(...list.map(v => {
+    const b = el('button', { textContent: name(v), onclick: () => { pick(v); draw(); } }); b.setAttribute('aria-pressed', v === now); return b; }));
+  if (langs.length > 1) choice('langs', langs, lang, v => NAMES[v], v => lang = v);
+  choice('looks', ['light', 'dark'], look, v => words[v], v => look = v);
+  $('zoom').children[1].textContent = words.fit;
+}
+
+function connect() {
+  lines.replaceChildren(); sheet.append(lines);
+  const from = sheet.getBoundingClientRect();
+  for (const card of cards) {
+    for (const [id, title] of Object.entries(card.s.links).flatMap(([id, to]) => to.map(t => [id, t]))) {
+      const target = byTitle(title);
+      if (!target || target === card) continue;
+      const control = [...card.root.querySelectorAll('[data-cid]')].find(n => n.dataset.cid.split(' ').includes(id));
+      const a = (control || card.box).getBoundingClientRect(), b = target.head.getBoundingClientRect(), box = card.box.getBoundingClientRect();
+      const y1 = (control ? a.top + a.height / 2 : a.bottom - 24) - from.top, y2 = b.top + 14 - from.top;
+      const right = b.left > box.right, x1 = (right ? (control ? a.right : box.right) : control ? a.left : box.left) - from.left;
+      // Same column or backwards: around the left side.
+      const x2 = b.left - 12 - from.left, pull = right ? Math.max(90, (x2 - x1) / 2) : 70;
+      const edge = Math.min(x1, x2) - pull;
+      const path = document.createElementNS(lines.namespaceURI, 'path');
+      path.setAttribute('d', right ? `M${x1},${y1} C${x1 + pull},${y1} ${x2 - pull},${y2} ${x2},${y2}`
+        : `M${x1},${y1} C${edge},${y1} ${edge},${y2} ${x2},${y2}`);
+      const tip = document.createElementNS(lines.namespaceURI, 'path');
+      tip.setAttribute('d', `M${x2 - 12},${y2 - 9} L${x2},${y2} L${x2 - 12},${y2 + 9}`);
+      for (const p of [path, tip]) { p.ends = [card, target]; lines.append(p); }
+    }
+  }
+}
+const light = (card, on) => { for (const p of lines.children) p.classList.toggle('lit', on && p.ends.includes(card)); };
+function zoom(value) {
+  scale = Math.min(2, Math.max(.08, value));
+  sheet.style.transform = `scale(${scale})`;
+  sheet.style.marginRight = sheet.offsetWidth * (scale - 1) + 'px';
+  sheet.style.marginBottom = sheet.offsetHeight * (scale - 1) + 'px';
+}
+function zoomAt(factor, x = view.clientWidth / 2, y = view.clientHeight / 2) {
+  const left = (view.scrollLeft + x) / scale, top = (view.scrollTop + y) / scale;
+  zoom(scale * factor); view.scrollTo(left * scale - x, top * scale - y);
+}
+const fit = () => { zoom(Math.min(view.clientWidth / sheet.offsetWidth, view.clientHeight / sheet.offsetHeight)); view.scrollTo(0, 0); };
+function go(card) {
+  if (scale < .5) zoom(.7);
+  const a = card.art.getBoundingClientRect(), v = view.getBoundingClientRect();
+  view.classList.add('go');
+  view.scrollBy(a.left - v.left - Math.max(16, (v.width - a.width) / 2), a.top - v.top - 40);
+  view.classList.remove('go');
+  for (const c of cards) c.art.classList.toggle('lit', c === card);
+  setTimeout(() => card.art.classList.remove('lit'), 1800);
+}
+$('zoom').onclick = event => { const z = event.target.dataset.z; if (z) z === 'fit' ? fit() : zoomAt(+z); };
+view.addEventListener('wheel', event => {
+  if (!event.ctrlKey && !event.metaKey) return;
+  event.preventDefault();
+  const v = view.getBoundingClientRect(); zoomAt(Math.exp(-event.deltaY / 300), event.clientX - v.left, event.clientY - v.top);
+}, { passive: false });
+let grab = null, moved = false;
+view.addEventListener('pointerdown', event => { moved = false; if (event.pointerType === 'mouse' && event.button === 0) grab = [event.clientX, event.clientY, view.scrollLeft, view.scrollTop]; });
+addEventListener('pointermove', event => {
+  if (!grab) return;
+  const dx = event.clientX - grab[0], dy = event.clientY - grab[1];
+  if (Math.abs(dx) + Math.abs(dy) > 5) { moved = true; view.classList.add('drag'); view.scrollTo(grab[2] - dx, grab[3] - dy); }
+});
+addEventListener('pointerup', () => { grab = null; view.classList.remove('drag'); });
+draw().then(() => { zoom(Math.max(.45, Math.min(1, view.clientWidth / 1700))); if (view.clientWidth < 700) zoom(.55); });
+}
+</script>
+</body>
+</html>

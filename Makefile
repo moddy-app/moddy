@@ -4,7 +4,7 @@
 # replay targets are offline, free and deterministic (used by CI); the live
 # targets hit the real gateway and cost a few cents.
 
-.PHONY: test eval eval-replay eval-baseline eval-live eval-import preview
+.PHONY: test eval eval-replay eval-baseline eval-live eval-import preview wash board
 
 # Full pure-Python test suite (automod core + eval harness).
 test:
@@ -34,3 +34,13 @@ eval-import:
 #   make preview T="cogs.moddy:ModdyMainView(locale)" A="-l fr"
 preview:
 	python -m devtools.preview "$(T)" $(A)
+
+# Random people torture a module of the real bot (docs/guides/WASHING_MACHINE.md):
+#   make wash M=tickets
+wash:
+	python -m devtools.wash $(M) $(A)
+
+# Every screen of a module on one page (docs/guides/WHITEBOARD.md):
+#   make board M=tickets
+board:
+	python -m devtools.board $(M) $(A)

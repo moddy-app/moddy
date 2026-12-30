@@ -295,6 +295,11 @@ moddy/
 │   └── service.py             #   NotificationService (bot.notifications)
 │
 ├── devtools/                  # Developer tools, never imported by the bot
+│   ├── wash/                  #   `python -m devtools.wash MODULE`: random people torture a module of the real bot
+│   │                          #   and every fault is reported — docs/guides/WASHING_MACHINE.md
+│   ├── board/                 #   `python -m devtools.board MODULE`: every screen of a module on one page, linked by
+│   │                          #   its buttons; one path per module in boards/ — docs/guides/WHITEBOARD.md
+│   ├── fakediscord/           #   Fake Discord (REST, gateway, permissions, payload rules), jumping clock, throwaway PostgreSQL
 │   ├── preview/               #   `python -m devtools.preview TARGET`: a message (Components V2, embed, modal) → PNG
 │   │                          #   very close to the real Discord, dark + light, no token / DB — docs/guides/MESSAGE_PREVIEW.md
 │   └── scripts/               #   Manual one-off scripts (webhooks, badges, SVG → PNG…), run by hand
@@ -663,6 +668,8 @@ moddy/
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_staff_badge_command.py # m.badge: selection = what the user has, /user shows each one
+    ├── test_fake_discord.py   #   Fake Discord rules, washing machine counter-check, tickets board (needs PostgreSQL)
+    ├── test_washing_machine_finds.py # Bugs found by the washing machine, kept fixed
     ├── test_message_preview.py # devtools/preview: markdown, every component, modals, embeds, themes, CLI
     ├── test_text_commands.py  #   Text commands (fakes in text_fakes.py): surfaces, parsing, permissions, Open button, !ban = /ban, /help, prefix
     ├── test_minibots.py       #   Mini-bots: ownership, manager, transfer, runtime, Redis contract, light imports
@@ -1037,6 +1044,8 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/guides/ERROR_HANDLING.md](docs/guides/ERROR_HANDLING.md) | Any code with Views, Modals, or error handling |
 | [docs/guides/ICON_THEME.md](docs/guides/ICON_THEME.md) | **Icon theme** — light-theme users get the black `_dark` icons; how the send-time swap works, adding an icon, discord.py upgrade guard |
 | [docs/guides/MESSAGE_PREVIEW.md](docs/guides/MESSAGE_PREVIEW.md) | **Message preview** — drawing a view / embed / modal as a PNG very close to the real Discord, without launching the bot. Mandatory whenever a message is created or changed (rule 15) |
+| [docs/guides/WASHING_MACHINE.md](docs/guides/WASHING_MACHINE.md) | **Washing machine** — random people torture a module of the real bot on a fake Discord: what it reports, replaying a fault, its limits. Run it on a module that is new or substantially changed |
+| [docs/guides/WHITEBOARD.md](docs/guides/WHITEBOARD.md) | **Whiteboard** — every screen of a module on one page, linked by its buttons, from the real bot; before / after, proposals not coded yet |
 | [docs/guides/MODALS_V2.md](docs/guides/MODALS_V2.md) | Any code that builds a Modal (Label / TextDisplay / Select in modals) |
 | [docs/guides/NEXT_COMPONENTS.md](docs/guides/NEXT_COMPONENTS.md) | **New components** — Collapsible, "…" Overflow Menu (module Manage menu), Color Picker in modals: usage, limits, persistence, the discord.py patch layer and its removal with 2.8 |
 | [docs/guides/MODDY_FRAMEWORK.md](docs/guides/MODDY_FRAMEWORK.md) | Internal framework public API and migration |
@@ -1234,6 +1243,7 @@ from config import IS_DEV, IS_PROD, IS_MAINTENANCE, ENV_MODE
 5. Add i18n keys in `locales/` (incl. `actions.<module>.<verb>.*`)
 6. Register in module manager, `ACTION_MODULES` and `CONFIGURABLE`
 7. Draw every config screen and message with `python -m devtools.preview` and provide the PNGs (rule 15)
+8. Once the tests pass, `python -m devtools.wash <module>`: zero fault ([docs/guides/WASHING_MACHINE.md](docs/guides/WASHING_MACHINE.md))
 
 ### New Staff Command
 1. Read [docs/guides/STAFF_SYSTEM.md](docs/guides/STAFF_SYSTEM.md)

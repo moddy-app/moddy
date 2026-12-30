@@ -29,11 +29,12 @@ _CONTAINER_CHROMIUM = "/opt/pw-browsers/chromium"
 # - a section centres a control next to a short text, and otherwise lets the
 #   text wrap around the accessory;
 # - popouts live in their own layer, above everything.
-_LAYOUT_JS = """
-async () => {
+LAYOUT_JS = """
+async (root) => {
+  root ||= document;
   await document.fonts.ready;
   const LIMIT = 440;
-  for (const children of document.querySelectorAll('.section-children')) {
+  for (const children of root.querySelectorAll('.section-children')) {
     const accessory = children.querySelector(':scope > .accessory');
     const text = children.querySelector(':scope > .section-text');
     if (!accessory.children.length) { children.classList.remove('wrap'); continue; }
@@ -61,8 +62,8 @@ async () => {
     children.classList.toggle('below', text.getBoundingClientRect().height > box().height);
     children.style.minHeight = box().height + 'px';
   }
-  const stage = document.getElementById('stage');
-  for (const popout of document.querySelectorAll('.popout')) {
+  const stage = root.getElementById('stage');
+  for (const popout of root.querySelectorAll('.popout')) {
     const anchor = popout.parentElement.getBoundingClientRect();
     if (popout.classList.contains('options')) popout.style.width = anchor.width + 'px';
     popout.style.right = 'auto';
@@ -74,7 +75,7 @@ async () => {
     const bottom = popout.getBoundingClientRect().bottom - top;
     if (bottom + 16 > stage.offsetHeight) stage.style.height = (bottom + 16) + 'px';
   }
-  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  await Promise.all([...root.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
 }
 """
 
@@ -94,7 +95,7 @@ def build_html(messages: Sequence[Rendered], theme: str, ctx: RenderContext, *, 
         f'<div id="stage" style="position:relative">{body}</div></body></html>')
 
 
-def _themed(messages: Iterable[Rendered], theme: str, icons: str) -> List[Rendered]:
+def themed(messages: Iterable[Rendered], theme: str, icons: str) -> List[Rendered]:
     """Swap the white icons for their ``_dark`` twins, like the bot does for a
     user who chose the light theme (``utils/icon_theme.py``)."""
     if icons == "white" or (icons == "auto" and theme != "light"):
@@ -107,7 +108,7 @@ def _themed(messages: Iterable[Rendered], theme: str, icons: str) -> List[Render
     return out
 
 
-def _prefetch(assets: Assets, messages: Iterable[Rendered]) -> None:
+def prefetch(assets: Assets, messages: Iterable[Rendered]) -> None:
     urls: List[str] = [AVATAR_URL]
     for message in messages:
         for node in walk(message.data):
@@ -149,7 +150,7 @@ def _screenshot(pages: Dict[Path, str], width: int, scale: float) -> None:
         for path, html in pages.items():
             page = context.new_page()
             page.set_content(html, wait_until="load")
-            page.evaluate(_LAYOUT_JS)
+            page.evaluate(LAYOUT_JS)
             page.locator("#stage").screenshot(path=str(path))
             page.close()
         browser.close()
@@ -194,9 +195,9 @@ def render(
         open_index=open_index)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    versions = {theme: _themed(messages, theme, icons) for theme in themes}
+    versions = {theme: themed(messages, theme, icons) for theme in themes}
     try:
-        _prefetch(assets, [m for version in versions.values() for m in version])
+        prefetch(assets, [m for version in versions.values() for m in version])
         pages = {
             output.with_name(f"{output.name}.{theme}.png"): build_html(version, theme, ctx, width=width)
             for theme, version in versions.items()}

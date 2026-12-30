@@ -13,7 +13,7 @@ from devtools.preview.__main__ import _default_output, main
 from devtools.preview.assets import Assets, parse_font_faces
 from devtools.preview.context import NOW, Names, RenderContext
 from devtools.preview.markdown import Markdown, format_timestamp
-from devtools.preview.page import THEMES, _themed, build_html, render
+from devtools.preview.page import THEMES, themed, build_html, render
 from devtools.preview.payload import icons_used, to_messages
 from devtools.preview.targets import load
 from moddy.ui import (
@@ -40,7 +40,7 @@ def ctx(tmp_path):
 
 
 def html_of(value, ctx, theme="dark"):
-    return build_html(_themed(to_messages(value), theme, "auto"), theme, ctx, width=760).split('id="stage"')[1]
+    return build_html(themed(to_messages(value), theme, "auto"), theme, ctx, width=760).split('id="stage"')[1]
 
 
 def layout(*items):
@@ -177,7 +177,7 @@ def test_light_theme_swaps_the_icons_like_the_bot(ctx):
     view = layout(ui.TextDisplay(SETTINGS))
     assert "settings_dark" in html_of(view, ctx, "light")
     assert "settings_dark" not in html_of(view, ctx, "dark")
-    messages = _themed(to_messages(view), "light", "white")
+    messages = themed(to_messages(view), "light", "white")
     assert "settings_dark" not in json.dumps(messages[0].data)
 
 

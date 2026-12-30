@@ -21,6 +21,13 @@ def _css_colour(value: int) -> str:
     return f"#{value & 0xFFFFFF:06x}"
 
 
+def _cid(*nodes: Payload) -> str:
+    """The custom_ids behind a control, for a page that makes it clickable
+    (``devtools.board``). They change nothing in the picture."""
+    ids = " ".join(str(n["custom_id"]) for n in nodes if n.get("custom_id"))
+    return f' data-cid="{esc(ids)}"' if ids else ""
+
+
 class Renderer:
     """Draws messages and modals one after the other."""
 
@@ -137,7 +144,7 @@ class Renderer:
 
     def _section(self, c: Payload) -> str:
         accessory = c.get("accessory") or {}
-        # The browser finishes the layout (see _LAYOUT_JS): like the client, a
+        # The browser finishes the layout (see LAYOUT_JS): like the client, a
         # control is centred next to a short text, and text wraps around otherwise.
         kind = "control" if accessory.get("type") in (2, 25) else "media"
         text = self.components(c.get("components") or [])
@@ -229,7 +236,7 @@ class Renderer:
         launch = icon("launch", "launch", 16) if style == 5 else ""
         text = f'<span class="button-label">{esc(label)}</span>' if label else ""
         disabled = " disabled" if c.get("disabled") else ""
-        return (f'<span class="button {_BUTTON_STYLES.get(style, "secondary")}{disabled}">'
+        return (f'<span class="button {_BUTTON_STYLES.get(style, "secondary")}{disabled}"{_cid(c)}>'
                 f'<span class="button-content">{emoji}{text}{launch}</span></span>')
 
     def _overflow_menu(self, c: Payload) -> str:
@@ -241,7 +248,8 @@ class Renderer:
                 label = f'<div class="menu-group">{esc(group["label"])}</div>' if group.get("label") else ""
                 groups.append(label + "".join(self._menu_item(a) for a in group.get("components") or []))
             popout = f'<div class="popout menu">{"<hr>".join(groups)}</div>'
-        return f'<span class="openable"><span class="more">{icon("more", "", 18)}</span>{popout}</span>'
+        actions = [a for group in c.get("groups") or [] for a in group.get("components") or []]
+        return f'<span class="openable"{_cid(*actions)}><span class="more">{icon("more", "", 18)}</span>{popout}</span>'
 
     def _menu_item(self, c: Payload) -> str:
         cls = "".join((" danger" if c.get("style") == 2 else "", " disabled" if c.get("disabled") else ""))
@@ -258,7 +266,7 @@ class Renderer:
         if not value:
             value = (f'<span class="placeholder">'
                      f'{esc(c.get("placeholder") or self.ctx.text("select"))}</span>')
-        return (f'<div class="openable select-wrap{cls}"><div class="select">{value}'
+        return (f'<div class="openable select-wrap{cls}"{_cid(c)}><div class="select">{value}'
                 f'{icon("chevron-small", "chevron", 20)}</div>{popout}</div>')
 
     def _string_select(self, c: Payload) -> str:
