@@ -567,7 +567,7 @@ class Invite(commands.Cog):
 
                 async with session.get(url, headers=headers) as resp:
                     if resp.status == 404:
-                        error_msg = t("commands.invite.errors.not_found", locale=locale, code=code)
+                        error_msg = t("commands.invite.errors.not_found", locale=locale, code=code[:100])
                         await interaction.edit_original_response(content=error_msg)
                         return
                     elif resp.status == 429:

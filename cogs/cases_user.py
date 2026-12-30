@@ -67,7 +67,7 @@ def _not_found(locale: str, reference: str) -> ui.LayoutView:
     from utils.errors import build_error_card
     return build_error_card(
         t('commands.cases.browser.not_found_title', locale=locale),
-        t('commands.cases.browser.not_found', locale=locale, id=f"`{reference}`"),
+        t('commands.cases.browser.not_found', locale=locale, id=f"`{reference[:100]}`"),
         severity="warning",
     )
 

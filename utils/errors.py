@@ -102,6 +102,10 @@ def build_error_card(
     container = ui.Container(accent_colour=discord.Colour(default_accent if accent is None else accent))
     container.add_item(ui.TextDisplay(heading))
     if description:
+        # What the member typed is often quoted back: a pasted novel must not
+        # make Discord refuse the whole card (4000 characters).
+        if len(description) > 3000:
+            description = description[:2999] + "…"
         container.add_item(ui.TextDisplay(description))
     if fields:
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.small))

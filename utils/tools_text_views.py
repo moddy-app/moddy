@@ -279,7 +279,8 @@ def build_regex_card(pattern: str, text: str, flags: Sequence[str], result: rx.R
         card.text(f"**{summary}**")
         segments = rx.highlight_segments(text, result.spans)
         highlighted, clipped = esc.clip_segments(segments, REGEX_TEXT_LIMIT, {"match": ("**__", "__**")})
-        card.text(highlighted)
+        if highlighted.strip():  # Discord refuses a text made of spaces
+            card.text(highlighted)
         headers = (t("tools.regex.col_index", locale=locale), t("tools.regex.col_position", locale=locale),
                    t("tools.regex.col_match", locale=locale), t("tools.regex.col_groups", locale=locale))
         table = rx.match_table(result.matches, headers)

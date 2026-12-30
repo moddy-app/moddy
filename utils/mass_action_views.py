@@ -314,7 +314,10 @@ class DropButton(ui.DynamicItem[ui.Button],
     async def callback(self, interaction: discord.Interaction):
         await interaction.response.defer()
         interaction.client.mass_actions.plans.pop(self.plan)
-        await interaction.delete_original_response()
+        try:
+            await interaction.delete_original_response()
+        except discord.NotFound:
+            pass  # a double click: the message is already gone
 
 
 class StopButton(ui.DynamicItem[ui.Button], template=r"moddy:mass:stop:(?P<id>[0-9]+)"):

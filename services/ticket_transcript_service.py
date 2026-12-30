@@ -386,7 +386,11 @@ class TicketTranscriptService:
             logger.error(f"[Tickets] Transcript export timed out after "
                          f"{EXPORT_TIMEOUT}s on channel {getattr(channel, 'id', '?')}")
             return None
-        except (discord.Forbidden, discord.HTTPException) as e:
+        except discord.NotFound:
+            logger.info("[Tickets] Channel %s was deleted before its history could be archived",
+                        getattr(channel, 'id', '?'))
+            return None
+        except discord.HTTPException as e:
             logger.error(f"[Tickets] Could not read the history of "
                          f"{getattr(channel, 'id', '?')}: {e}")
             return None

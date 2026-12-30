@@ -2185,6 +2185,7 @@
         "description": "Supervisa canales y deja que Moddy ajuste automáticamente su modo lento según la actividad en tiempo real. Cada canal tiene sus propios ajustes.",
         "channel_list": {
           "section_title": "Canales supervisados",
+          "save_first": "Este canal no está guardado. Guarda primero tus cambios y vuelve a intentarlo.",
           "empty": "Todavía no hay canales configurados. Añade uno con el botón de abajo.",
           "add_button": "Añadir un canal",
           "edit_button": "Editar",

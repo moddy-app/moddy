@@ -85,7 +85,7 @@ class CasesServerCog(commands.Cog):
             if not opened:
                 await interaction.followup.send(view=design.error(
                     t("commands.cases.browser.not_found_title", locale=locale),
-                    t("commands.cases.browser.not_found", locale=locale, id=f"`{case.strip()}`"),
+                    t("commands.cases.browser.not_found", locale=locale, id=f"`{case.strip()[:100]}`"),
                 ), ephemeral=True)
                 return
             await interaction.followup.send(view=view, ephemeral=True)

@@ -195,11 +195,14 @@ async def _open(interaction: discord.Interaction, guild_id: int, category_id: st
             pass
         return
     categories = await relay.categories_in(guild, interaction.user.id)
-    if categories:
-        await interaction.edit_original_response(
-            view=build_category_picker(guild, categories, locale, back=True))
-    else:
-        await interaction.delete_original_response()
+    try:
+        if categories:
+            await interaction.edit_original_response(
+                view=build_category_picker(guild, categories, locale, back=True))
+        else:
+            await interaction.delete_original_response()
+    except discord.NotFound:
+        pass  # a double click: the first one opened the ticket and removed the picker
     await handle_ticket_error(interaction, as_ticket_error(result))
 
 

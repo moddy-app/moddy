@@ -148,8 +148,11 @@ def parse_time_string(time_str: str, user_tz: ZoneInfo) -> Optional[datetime]:
         if days == 0 and hours == 0 and minutes == 0:
             return None
 
-        result = now + timedelta(days=days, hours=hours, minutes=minutes)
-        return result.astimezone(ZoneInfo('UTC'))
+        try:
+            result = now + timedelta(days=days, hours=hours, minutes=minutes)
+            return result.astimezone(ZoneInfo('UTC'))
+        except OverflowError:  # beyond the year 9999
+            return None
 
     # Try "tomorrow" or "demain"
     tomorrow_match = re.match(r'^(tomorrow|demain)\s*(.*)$', time_str)

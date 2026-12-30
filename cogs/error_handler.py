@@ -133,6 +133,22 @@ def expired_interaction_kind(error: BaseException) -> Optional[str]:
     return None
 
 
+def answers_deleted_channel(error: BaseException) -> bool:
+    """True when the answer was refused because the channel of the interaction
+    was deleted meanwhile (a ticket closed by someone else, for instance).
+
+    Discord answers 10003 on the interaction's own webhook: there is nowhere
+    left to show anything, and nothing went wrong."""
+    seen = set()
+    current: Optional[BaseException] = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, discord.NotFound) and getattr(current, "code", None) == 10003:
+            return "/webhooks/" in str(getattr(getattr(current, "response", None), "url", ""))
+        current = getattr(current, "original", None) or current.__cause__
+    return False
+
+
 def is_too_slow(error: BaseException) -> bool:
     """True when ``error`` is (or wraps) the guard's ``InteractionTooSlow``."""
     try:
@@ -668,6 +684,9 @@ async def _report_interaction_error(
     from utils.errors import to_expected_error
     if to_expected_error(error) is not None:
         await report_expected_error(interaction, error, command=command)
+        return None
+    if answers_deleted_channel(error):
+        logger.info("%s: the channel was deleted before the answer", command)
         return None
 
     bot = bot or getattr(interaction, "client", None)

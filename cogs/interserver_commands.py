@@ -83,7 +83,7 @@ class InterServerCommands(commands.GroupCog, name="interserver", description="Ma
             if not msg_data:
                 view = create_error_message(
                     "Message Not Found",
-                    f"No inter-server message found with ID `{message_id}`.\n\nMake sure the ID is correct (Moddy ID like `F6ZEU3VS` or Discord message ID) and the message hasn't been deleted."
+                    f"No inter-server message found with ID `{message_id[:100]}`.\n\nMake sure the ID is correct (Moddy ID like `F6ZEU3VS` or Discord message ID) and the message hasn't been deleted."
                 )
                 await interaction.followup.send(view=view, ephemeral=True)
                 return
@@ -302,7 +302,7 @@ class InterServerCommands(commands.GroupCog, name="interserver", description="Ma
             if not msg_data:
                 view = create_error_message(
                     "Message Not Found",
-                    f"No inter-server message found with ID `{message_id}`.\n\nMake sure the ID is correct (Moddy ID like `F6ZEU3VS` or Discord message ID) and the message hasn't been deleted."
+                    f"No inter-server message found with ID `{message_id[:100]}`.\n\nMake sure the ID is correct (Moddy ID like `F6ZEU3VS` or Discord message ID) and the message hasn't been deleted."
                 )
                 await interaction.followup.send(view=view, ephemeral=True)
                 return

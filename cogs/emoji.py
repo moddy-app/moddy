@@ -369,7 +369,7 @@ class Emoji(commands.Cog):
         if not emoji_info:
             # Check if it's a default Unicode emoji (no custom format)
             # Unicode emojis don't have the <:name:id> format
-            error_msg = i18n.get("commands.emoji.errors.default_emoji", locale=locale, emoji=emoji)
+            error_msg = i18n.get("commands.emoji.errors.default_emoji", locale=locale, emoji=emoji[:100])
             await interaction.edit_original_response(content=error_msg)
             return
 

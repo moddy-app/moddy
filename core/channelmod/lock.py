@@ -70,10 +70,10 @@ def parse_duration(text: Optional[str]) -> Optional[timedelta]:
     if not matches or _DURATION_RE.sub("", raw).strip():
         raise ValueError(f"Invalid duration: {text!r}")
     seconds = sum(int(m.group(1)) * _UNIT_SECONDS[m.group(2)] for m in matches)
-    duration = timedelta(seconds=seconds)
-    if duration < MIN_DURATION or duration > MAX_DURATION:
+    # Compared as a number: a timedelta overflows long before a typed one does.
+    if not MIN_DURATION.total_seconds() <= seconds <= MAX_DURATION.total_seconds():
         raise ValueError(f"Duration out of range: {text!r}")
-    return duration
+    return timedelta(seconds=seconds)
 
 
 def lockable_keys(held: Iterable[str]) -> List[str]:

@@ -446,15 +446,7 @@ class SocialNotificationsConfigView(BaseView):
         if not await _check_perms(interaction):
             return
         await ack(interaction)
-        bot = interaction.client
-        locale = i18n.get_user_locale(interaction)
-        is_premium = False
-        try:
-            is_premium = await bot.db.is_guild_premium(interaction.guild_id)
-        except Exception:
-            pass
-        add_view = AddSubscriptionView(bot, interaction.guild_id, locale, is_premium)
-        await show(interaction, add_view)
+        await show(interaction, await AddSubscriptionView.create(interaction))
 
     async def on_manage_select(self, interaction: discord.Interaction):
         if not await _check_perms(interaction):
@@ -491,11 +483,11 @@ class SocialNotificationsConfigView(BaseView):
 class AddSubscriptionView(BaseView):
     """Guided flow to add a new subscription. Auth: Manage Server.
 
-    Persistent: yes. The in-progress wizard state (platform/channel/roles
-    picked so far) is not persisted anywhere — on a restart the shell
-    rebuilds an empty form, same as CaseCreationView (see docs/guides/PERSISTENT_VIEWS.md
-    Appendix B.1.c). Every callback already re-checks _check_perms(interaction)
-    on every click, so no auth state depends on self either.
+    Persistent: yes. The choices made so far live in the view only: after a
+    restart the click starts a new form (same as CaseCreationView, see
+    docs/guides/PERSISTENT_VIEWS.md Appendix B.1.c). The registered shell
+    answers for every server, so it never keeps a choice: it hands the click to
+    a form of its own (``interaction_check``).
     """
 
     __persistent__ = True
@@ -520,6 +512,17 @@ class AddSubscriptionView(BaseView):
         self.customized: bool = False
 
         self._build_view()
+
+    @classmethod
+    async def create(cls, interaction: discord.Interaction) -> "AddSubscriptionView":
+        """An empty form for the server and the person of ``interaction``."""
+        bot = interaction.client
+        is_premium = False
+        try:
+            is_premium = await bot.db.is_guild_premium(interaction.guild_id)
+        except Exception:
+            pass
+        return cls(bot, interaction.guild_id, i18n.get_user_locale(interaction), is_premium)
 
     @property
     def _can_confirm(self) -> bool:
@@ -798,7 +801,22 @@ class AddSubscriptionView(BaseView):
         await _render_main(interaction)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        return await _check_perms(interaction)
+        if not await _check_perms(interaction):
+            return False
+        if self.guild_id is not None:
+            return True
+        # The shell, shared by every server: this click gets its own form.
+        form = await self.create(interaction)
+        handler = {
+            _CID_ADD_PLATFORM: form.on_platform_select, _CID_ADD_CHANNEL: form.on_channel_select,
+            _CID_ADD_ROLES: form.on_role_select, _CID_ADD_ACCOUNT: form.on_set_account,
+            _CID_ADD_BACK: form.on_back,
+        }.get(interaction.data.get('custom_id'))
+        if handler:
+            await handler(interaction)
+        else:  # nothing chosen any more: show the form empty again
+            await show(interaction, form)
+        return False
 
     @classmethod
     def register_persistent(cls, bot) -> None:
@@ -817,9 +835,8 @@ class ManageSubscriptionView(BaseView):
     Persistent: yes. ``self.sub`` (the subscription row shown) is not
     reconstructible from a bare custom_id — same accepted-loss UX as
     AddSubscriptionView: the shell renders an empty card and every callback
-    re-checks _check_perms(interaction), so a click on a stale shell is safe,
-    it just has nothing to show until the user re-opens the manage panel from
-    the main config view.
+    re-checks _check_perms(interaction). The shell answers for every server and
+    never keeps a subscription: a click on it goes back to the list.
     """
 
     __persistent__ = True
@@ -1020,7 +1037,12 @@ class ManageSubscriptionView(BaseView):
         await _render_main(interaction)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        return await _check_perms(interaction)
+        if not await _check_perms(interaction):
+            return False
+        if self.guild_id is not None:
+            return True
+        await _render_main(interaction)  # the shell does not know which one it was
+        return False
 
     @classmethod
     def register_persistent(cls, bot) -> None:

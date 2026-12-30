@@ -2185,6 +2185,7 @@
         "description": "Überwache Kanäle und lass Moddy deren Langsam-Modus automatisch anhand der Echtzeitaktivität anpassen. Jeder Kanal hat seine eigenen Einstellungen.",
         "channel_list": {
           "section_title": "Überwachte Kanäle",
+          "save_first": "Dieser Kanal ist nicht gespeichert. Speichere zuerst deine Änderungen und versuche es erneut.",
           "empty": "Noch keine Kanäle konfiguriert. Füge über die untenstehende Schaltfläche einen hinzu.",
           "add_button": "Kanal hinzufügen",
           "edit_button": "Bearbeiten",

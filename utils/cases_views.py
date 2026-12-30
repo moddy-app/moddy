@@ -1473,7 +1473,10 @@ def _parse_duration_hours(raw: Optional[str]) -> Optional[datetime]:
     hours = float(raw.strip())
     if hours <= 0:
         return None
-    return datetime.now(timezone.utc) + timedelta(hours=hours)
+    try:
+        return datetime.now(timezone.utc) + timedelta(hours=hours)
+    except OverflowError:  # beyond the year 9999
+        raise ValueError(f"Duration too long: {raw!r}") from None
 
 
 class CaseAddSanctionModalV2(BaseModal):

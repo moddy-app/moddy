@@ -67,6 +67,17 @@ def _build_discord_reason(
 
 
 def _parse_duration(raw: str) -> Optional[timedelta]:
+    """:func:`_read_duration`, refusing a duration that ends after the year 9999."""
+    try:
+        duration = _read_duration(raw)
+        if duration is not None:
+            discord.utils.utcnow() + duration
+    except OverflowError:
+        raise ValueError(f"Duration too long: {raw[:40]!r}") from None
+    return duration
+
+
+def _read_duration(raw: str) -> Optional[timedelta]:
     """Parse strings like '7d', '7j', '24h', '30m', '1w' into a timedelta.
 
     Returns None for permanent ('', 'permanent', 'perm').

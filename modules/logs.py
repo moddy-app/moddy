@@ -345,7 +345,10 @@ class LogsModule(ModuleBase):
         if parent is not None:
             candidates.add(parent.id)
             candidates.add(getattr(getattr(parent, "category", None), "id", None))
-        candidates.add(getattr(getattr(channel, "category", None), "id", None))
+        elif isinstance(channel, discord.Thread):  # its channel was deleted with it
+            candidates.add(channel.parent_id)
+        else:
+            candidates.add(getattr(getattr(channel, "category", None), "id", None))
         return any(cid in self.ignored_channel_ids for cid in candidates if cid)
 
     def is_ignored_actor(self, user: Optional[discord.abc.User]) -> bool:

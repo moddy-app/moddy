@@ -2185,6 +2185,7 @@
         "description": "Surveillez des salons et laissez Moddy ajuster leur slowmode automatiquement selon l'activité en temps réel. Chaque salon a ses propres paramètres.",
         "channel_list": {
           "section_title": "Salons surveillés",
+          "save_first": "Ce salon n'est pas enregistré. Enregistrez d'abord vos changements, puis réessayez.",
           "empty": "Aucun salon configuré. Ajoutez-en un avec le bouton ci-dessous.",
           "add_button": "Ajouter un salon",
           "edit_button": "Modifier",

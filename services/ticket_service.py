@@ -1661,7 +1661,8 @@ class TicketService:
         except discord.NotFound:
             pass  # already gone: the row below is all that is left to remove
         except discord.HTTPException as e:
-            logger.error(f"[Tickets] Could not delete channel {channel.id}: {e}")
+            # Not a bug of ours: the member is told, the ticket stays as it was.
+            logger.warning("[Tickets] Could not delete channel %s: %s", channel.id, e)
             raise TicketError('modules.tickets.errors.cannot_edit_channel')
         await self.bot.db.delete_ticket(channel.id)
 

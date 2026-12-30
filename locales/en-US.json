@@ -2185,6 +2185,7 @@
         "description": "Monitor channels and let Moddy automatically adjust their slowmode based on real-time activity. Each channel has its own settings.",
         "channel_list": {
           "section_title": "Monitored channels",
+          "save_first": "This channel is not saved. Save your changes first, then try again.",
           "empty": "No channels configured yet. Add one with the button below.",
           "add_button": "Add a channel",
           "edit_button": "Edit",

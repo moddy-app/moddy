@@ -14,6 +14,7 @@ import logging
 
 from utils.i18n import i18n, t
 from cogs.error_handler import BaseView, BaseModal
+from utils.errors import Unavailable
 from utils.emojis import TIMER, REQUIRED_FIELDS, EDIT, BACK, SAVE, UNDONE, DELETE, ADD
 from config import COLORS
 from modules.configs._common import (
@@ -731,12 +732,14 @@ class SlowmodeListButton(ui.DynamicItem[ui.Button], template=_CID_LIST_ITEM_TEMP
         working_config = {"channels": copy.deepcopy(saved["channels"])} if saved and saved.get("channels") else {"channels": {}}
         has_existing_config = bool(working_config.get("channels"))
 
+        ch_cfg = working_config["channels"].get(str(self.channel_id))
+        if ch_cfg is None:
+            # Added but not saved yet, or removed from another session since
+            # this button was rendered: only what is saved can be changed here.
+            raise Unavailable(t("modules.adaptive_slowmode.config.channel_list.save_first",
+                                locale=locale))
+
         if self.action == "edit":
-            ch_cfg = working_config.get("channels", {}).get(str(self.channel_id))
-            if ch_cfg is None:
-                # Channel was removed from another session since this button
-                # was rendered — nothing to edit anymore.
-                return
             channel_view = AdaptiveSlowmodeChannelConfigView(
                 bot=bot, guild_id=interaction.guild_id, user_id=interaction.user.id, locale=locale,
                 working_config=working_config, has_existing_config=has_existing_config,
