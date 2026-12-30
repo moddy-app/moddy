@@ -46,10 +46,13 @@ class BrocoliError(Exception):
     ``expired``, ``network``, ``not_configured``.
     """
 
-    def __init__(self, code: str, status: Optional[int] = None, detail: str = ""):
+    def __init__(self, code: str, status: Optional[int] = None, detail: str = "",
+                 retry_after: Optional[int] = None):
         self.code = code
         self.status = status
         self.detail = detail
+        #: Seconds before a ``quota`` refusal lifts (``Retry-After``).
+        self.retry_after = retry_after
         super().__init__(f"{code}({status}): {detail}" if status else code)
 
 
@@ -96,7 +99,8 @@ class BrocoliClient:
         return headers
 
     @staticmethod
-    def _raise_for_status(status: int, body: str) -> None:
+    def _raise_for_status(status: int, body: str,
+                          retry_after: Optional[str] = None) -> None:
         if status < 400:
             return
         code = _STATUS_CODES.get(status, "network")
@@ -104,7 +108,8 @@ class BrocoliClient:
         # differently: a turn already running, versus an action that timed out.
         if status == 409 and "xpir" in body:
             code = "expired"
-        raise BrocoliError(code, status=status, detail=body[:200])
+        wait = int(retry_after) if str(retry_after or "").isdigit() else None
+        raise BrocoliError(code, status=status, detail=body[:200], retry_after=wait)
 
     async def _post_json(
         self, path: str, user_id: int, guild_id: int, payload: dict
@@ -117,7 +122,8 @@ class BrocoliClient:
                 json=payload,
             ) as response:
                 body = await response.text()
-                self._raise_for_status(response.status, body)
+                self._raise_for_status(
+                    response.status, body, response.headers.get("Retry-After"))
                 return json.loads(body) if body else {}
         except aiohttp.ClientError as exc:
             raise BrocoliError("network", detail=str(exc)) from exc
@@ -146,7 +152,8 @@ class BrocoliClient:
                 headers=self._headers(user_id, guild_id),
             ) as response:
                 body = await response.text()
-                self._raise_for_status(response.status, body)
+                self._raise_for_status(
+                    response.status, body, response.headers.get("Retry-After"))
                 return json.loads(body)
         except aiohttp.ClientError as exc:
             raise BrocoliError("network", detail=str(exc)) from exc
@@ -203,7 +210,9 @@ class BrocoliClient:
                 json=payload,
             ) as response:
                 if response.status >= 400:
-                    self._raise_for_status(response.status, await response.text())
+                    self._raise_for_status(
+                        response.status, await response.text(),
+                        response.headers.get("Retry-After"))
 
                 event_name = "message"
                 data_lines: list[str] = []

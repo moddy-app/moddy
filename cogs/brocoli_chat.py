@@ -290,7 +290,7 @@ class BrocoliChat(commands.Cog):
                 state, guild_id, channel_id, user_id
             )
         except BrocoliError as exc:
-            await self._safe_edit(card, notice_card(exc.code, locale))
+            await self._safe_edit(card, notice_card(exc.code, locale, retry_after=exc.retry_after))
             return
         except Exception:
             # Backend/DB down: the member gets the "unavailable" card, not a
@@ -309,7 +309,7 @@ class BrocoliChat(commands.Cog):
                 )
             except BrocoliError as exc:
                 logger.warning("[Brocoli] turn failed (%s): %s", exc.code, exc.detail)
-                await self._safe_edit(card, notice_card(exc.code, locale))
+                await self._safe_edit(card, notice_card(exc.code, locale, retry_after=exc.retry_after))
             except discord.HTTPException as exc:
                 logger.info("[Brocoli] Discord refused an update in %s: %s", channel_id, exc)
             except Exception:
@@ -480,7 +480,7 @@ class BrocoliChat(commands.Cog):
         except BrocoliError as exc:
             logger.warning("[Brocoli] decision failed (%s): %s", exc.code, exc.detail)
             await interaction.followup.send(
-                view=notice_card(exc.code, locale), ephemeral=True
+                view=notice_card(exc.code, locale, retry_after=exc.retry_after), ephemeral=True
             )
 
 

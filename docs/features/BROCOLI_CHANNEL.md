@@ -168,7 +168,7 @@ alors que `BOT_ASSERT_SECRET` manque ou fait moins de 32 caractères.
 
 | Code | HTTP | Ce que le salon dit |
 |---|---|---|
-| `quota` | 429 | Limite quotidienne atteinte, remise à zéro à minuit UTC |
+| `quota` | 429 | Quota IA épuisé, retour sous 24 h |
 | `unavailable` | 503 | Assistant indisponible, rien n'a été modifié |
 | `busy` | 409 | Un tour est déjà en cours |
 | `expired` | 409 | L'action en attente a expiré |
@@ -269,3 +269,4 @@ serveur HTTP local (voir §8).
   tour sur un outil `ask_user` ; la PR #73 du backend l'a remplacée par du texte.
   Le journal de session de la PR #72 décrit encore l'ancienne mécanique — ne pas
   s'y fier, le code fait foi.
+  

@@ -8831,8 +8831,9 @@
     },
     "notice": {
       "quota": {
-        "title": "Daily limit reached",
-        "description": "I've answered as much as I can today. The counter resets at midnight UTC."
+        "title": "AI limit reached",
+        "description": "The AI quota is used up. It comes back within 24 hours of the last use.",
+        "reset": "The limit will reset at {time}."
       },
       "unavailable": {
         "title": "I'm unavailable",

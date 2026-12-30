@@ -10775,8 +10775,9 @@
     },
     "notice": {
       "quota": {
-        "title": "Tageslimit erreicht",
-        "description": "Ich habe heute so viel beantwortet, wie ich kann. Der Zähler wird um Mitternacht UTC zurückgesetzt."
+        "title": "KI-Limit erreicht",
+        "description": "Das KI-Kontingent ist aufgebraucht. Es kommt innerhalb von 24 Stunden nach der letzten Nutzung zurück.",
+        "reset": "Das Limit wird um {time} zurückgesetzt."
       },
       "unavailable": {
         "title": "Ich bin nicht verfügbar",
