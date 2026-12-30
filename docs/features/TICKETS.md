@@ -1318,8 +1318,12 @@ content that must be withheld from the ticket's own author.
 The recap relayed to `moddy:dashboard` reports `panels`, `panels_posted` and
 `panels_failed`, so an admin can tell a save that stored fine but could not post.
 
-`message_id` is **owned by the bot**. The dashboard should round-trip whatever
-it reads there and never invent one.
+`message_id` is **owned by the bot**. The backend always keeps the stored one and
+ignores what the dashboard sends: the bot re-posts on every save, so an open page
+holds an outdated id. A panel removed, switched off or moved from the dashboard
+loses its message through `on_config_replaced(previous)`, which
+`ModuleManager.reload_module` calls with the config the live instance held (not
+available when the save lands right after a restart).
 
 Enabling or disabling the module also adds or removes `/ticket` in that guild —
 handled automatically, no extra event needed.

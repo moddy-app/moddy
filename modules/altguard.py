@@ -250,6 +250,24 @@ class AltGuardModule(ModuleBase):
             "permissions": recap,
         }
 
+    async def on_config_replaced(self, previous: Dict[str, Any]) -> None:
+        """The gate moved to another channel: take the panel of the old one down."""
+        channel_id, message_id = previous.get('channel_id'), previous.get('message_id')
+        guild = self.guild
+        if self.is_force_paused or not guild or not message_id \
+                or channel_id == self.channel_id:
+            return
+        channel = guild.get_channel(channel_id or 0)
+        if not isinstance(channel, discord.TextChannel):
+            return
+        try:
+            await channel.get_partial_message(message_id).delete()
+        except (discord.NotFound, discord.Forbidden):
+            pass
+        except discord.HTTPException as e:
+            logger.info(f"[AltGuard] Could not delete the moved panel in guild "
+                        f"{self.guild_id}: {e}")
+
     async def _resync_membership(self) -> None:
         """Hand the guild's current membership to the AltGuard service.
 

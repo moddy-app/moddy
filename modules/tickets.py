@@ -1227,6 +1227,12 @@ class TicketsModule(ModuleBase):
         already holds the new config (the manager reloaded it; an undo that
         deletes the config reloads it empty first).
         """
+        await self.on_config_replaced(previous or {})
+        if any(p.get('enabled') for p in self.all_panels):
+            await self.refresh_all_panels()
+
+    async def on_config_replaced(self, previous: Dict[str, Any]) -> None:
+        """Remove the messages of the panels deleted, switched off or moved."""
         current = {p['id']: p for p in self.all_panels if p.get('enabled')}
         guild = self.guild
         for panel in all_panels(normalize_config(previous)):
@@ -1243,8 +1249,6 @@ class TicketsModule(ModuleBase):
                 except discord.HTTPException as e:
                     logger.info(f"[Tickets] Could not delete panel message "
                                 f"{panel['message_id']} in guild {self.guild_id}: {e}")
-        if current:
-            await self.refresh_all_panels()
 
     # -- helpers ---------------------------------------------------------- #
     @property

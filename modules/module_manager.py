@@ -475,6 +475,15 @@ class ModuleBase(ABC):
         """
         return {}
 
+    async def on_config_replaced(self, previous: Dict[str, Any]) -> None:
+        """Take down what ``previous`` had in Discord and the new config forgot.
+
+        Called by :meth:`ModuleManager.reload_module` once the pushed config is
+        loaded, before :meth:`on_external_config_change`. ``previous`` is the
+        config the live instance held: the only trace of a panel that was
+        removed, or moved to another channel, from the dashboard.
+        """
+
     async def on_transfer_out(self, to_app: str) -> Dict[str, Any]:
         """This app is handing the module over to ``to_app`` (mini-bots).
 
@@ -989,6 +998,7 @@ class ModuleManager:
             return {"ok": True, "action": action, "cleaned": True, **recap}
 
         old_state = module.state if cached else None
+        previous = copy.deepcopy(module.config) if cached else None
         if not await self._load_instance(module, config):
             logger.error(f"[FAIL] Could not load pushed {module_id} config for guild {guild_id}")
             return {"ok": False, "error": "invalid_config"}
@@ -1002,6 +1012,12 @@ class ModuleManager:
         if old_state is not None and old_state != module.state:
             await self._notify_state_change(module, old_state, module.state)
 
+        if previous:
+            try:
+                await module.on_config_replaced(previous)
+            except Exception as e:
+                logger.error(f"[FAIL] {module_id}.on_config_replaced failed for guild "
+                             f"{guild_id}: {e}", exc_info=True)
         recap = await self._run_external_hook(module, action, guild_id, module_id)
         await self._sync_module_commands(guild_id, module_id)
         logger.info(
