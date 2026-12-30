@@ -10775,8 +10775,8 @@
     },
     "notice": {
       "quota": {
-        "title": "Límite diario alcanzado",
-        "description": "He respondido todo lo que podía por hoy. El contador se reinicia a medianoche UTC."
+        "title": "Límite de IA alcanzado",
+        "description": "La cuota de IA está agotada. Vuelve en las 24 horas siguientes al último uso."
       },
       "unavailable": {
         "title": "No estoy disponible",

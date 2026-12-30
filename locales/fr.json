@@ -8831,8 +8831,8 @@
     },
     "notice": {
       "quota": {
-        "title": "Limite du jour atteinte",
-        "description": "J'ai répondu autant que je le pouvais aujourd'hui. Le compteur repart à minuit UTC."
+        "title": "Limite IA atteinte",
+        "description": "Le quota IA est épuisé. Il revient dans les 24 h suivant la dernière utilisation."
       },
       "unavailable": {
         "title": "Je suis indisponible",
