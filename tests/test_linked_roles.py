@@ -768,3 +768,85 @@ class TestBottomPositions:
         assert not is_contained(roles, me, {11}, 12)
         other.position, team.position = 3, 2                # not strictly above the team role
         assert not is_contained(roles, me, {11}, 12)
+
+
+class TestWindowOnACrowdedServer:
+    """The whole window, on a server where roles share positions under Moddy."""
+
+    STAFF = 7
+
+    def _guild(self, *, keeps_order=True):
+        from unittest.mock import AsyncMock
+
+        everyone = FakeRole(1, default=True)
+        others = [FakeRole(1000 - i * 10, position=min(i, 33) + 1) for i in range(35)]
+        team, manager = FakeRole(5001, position=1), FakeRole(5002, position=1)
+        moddy = FakeRole(4000, managed=True, position=35)
+        roles = [everyone, *others, team, manager, moddy]
+        guild = SimpleNamespace(id=42, owner_id=0, roles=roles)
+        guild.me = SimpleNamespace(roles=[everyone, moddy], top_role=moddy)
+        guild.get_role = lambda rid: next((r for r in roles if r.id == rid), None)
+        guild.fetch_roles = AsyncMock(side_effect=lambda: list(roles))
+
+        def prepare(role):
+            role.guild = guild
+            role.edit = AsyncMock()
+            role.delete = AsyncMock(side_effect=lambda **_: roles.remove(role))
+            return role
+
+        async def create_role(**_):
+            roles.append(prepare(FakeRole(5003, position=1)))
+            return roles[-1]
+
+        async def edit_role_positions(positions, reason):
+            if keeps_order:
+                for role, position in positions.items():
+                    role.position = position
+            return list(roles)
+
+        for role in roles:
+            prepare(role)
+        guild.create_role, guild.edit_role_positions = create_role, edit_role_positions
+
+        # A cached member: the gateway updates its roles as soon as they change.
+        member = SimpleNamespace(id=self.STAFF, roles=[everyone, others[0]])
+
+        async def add_roles(*added, reason=None):
+            member.roles = [*member.roles, *added]
+
+        async def remove_roles(*removed, reason=None):
+            member.roles = [r for r in member.roles if r not in removed]
+
+        member.add_roles, member.remove_roles = add_roles, remove_roles
+        return guild, member, [team, manager]
+
+    def test_the_role_is_lent_then_everything_is_put_back(self):
+        from services import team_link_session as linking
+
+        guild, member, team_roles = self._guild()
+
+        async def scenario():
+            window = asyncio.ensure_future(
+                linking.run_window(SimpleNamespace(db=None), guild, member, team_roles))
+            for _ in range(20):
+                await asyncio.sleep(0)
+            during = [r.id for r in member.roles]
+            assert linking.finish(guild.id, self.STAFF)
+            return during, await window
+
+        during, result = asyncio.run(scenario())
+        assert during == [1, 5003]                  # lent, the other role set aside
+        assert result == linking.FINISHED
+        assert 1000 in [r.id for r in member.roles]  # given back
+        assert guild.get_role(5003) is None
+        assert linking.active_session(guild.id) is None
+
+    def test_nothing_is_lent_when_discord_changes_the_order(self):
+        from services import team_link_session as linking
+
+        guild, member, team_roles = self._guild(keeps_order=False)
+        result = asyncio.run(
+            linking.run_window(SimpleNamespace(db=None), guild, member, team_roles))
+        assert result == linking.CROWDED
+        assert [r.id for r in member.roles] == [1, 1000]
+        assert guild.get_role(5003) is None
