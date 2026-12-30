@@ -507,10 +507,13 @@ async def run_window(bot, guild: discord.Guild, member: discord.Member,
         fetched = await guild.fetch_roles()
         step = "reorder the roles"
         positions = bottom_positions(fetched, guild.me, roles, session.temp_role)
-        await guild.edit_role_positions(
+        moved = await guild.edit_role_positions(
             positions=positions,
             reason="Moddy Team linking window",
         )
+        # Checked on Discord's answer, before anything is lent.
+        if not is_contained(moved, guild.me, session.team_role_ids, session.temp_role.id):
+            raise HierarchyCrowded("Discord did not keep the order that was sent")
         step = "lend the throwaway role / set the other roles aside"
         await _strip_roles(session)
 
@@ -543,13 +546,12 @@ async def run_window(bot, guild: discord.Guild, member: discord.Member,
 
 
 class HierarchyCrowded(ValueError):
-    """Moddy's role sits too low to number the roles under it one by one.
+    """No order puts the throwaway role between the roles to link and the rest.
 
     Discord lets several roles share a position (its docs: "roles with the
     same position are sorted by id"), and a bot may only hand out positions
-    strictly below its own. When Moddy's role is, say, at 2 with three roles
-    under it, no payload can put the throwaway role above the Moddy Team role
-    — Discord answers 50013, Administrator or not. A human dragging Moddy's
+    strictly below its own. When Moddy's role is, say, at 2, no payload can put
+    the throwaway role above the Moddy Team role — Discord answers 50013, Administrator or not. A human dragging Moddy's
     role once in *Server Settings → Roles* renumbers the whole list.
     """
 
@@ -558,11 +560,14 @@ def bottom_positions(all_roles, me, team_roles, temp_role) -> Dict:
     """The full order of every role below Moddy's: the roles to link first,
     the throwaway role right above them, then the others as they were.
 
-    Every role below Moddy is numbered 1..n, not just the ones that move:
+    Every role below Moddy is numbered 1..n when there is room for it, not just the ones that move:
     positions on Discord can repeat (a new role lands on an occupied slot), and
     renumbering only two of them could leave the throwaway role level with
     Moddy's own. Roles are matched by id against ``all_roles`` — a fresh
     ``fetch_roles()`` — so cached positions never leak in.
+
+    With more roles than positions below Moddy, roles share positions instead
+    (:func:`_shared_positions`), in the same order.
     """
     by_id = {r.id: r for r in all_roles}
     my_ids = {r.id for r in getattr(me, "roles", [])}
@@ -575,10 +580,49 @@ def bottom_positions(all_roles, me, team_roles, temp_role) -> Dict:
     others = sorted(r for r in all_roles
                     if not r.is_default() and r < top and r.id not in moving_ids)
     order = moving + others
-    if len(order) >= top.position:
+    if len(order) < top.position:
+        return {role: index for index, role in enumerate(order, start=1)}
+    positions = _shared_positions(moving[:-1], moving[-1], others)
+    if max(positions.values()) >= top.position:
         raise HierarchyCrowded(
-            f"{len(order)} roles to number under Moddy's role at {top.position}")
-    return {role: index for index, role in enumerate(order, start=1)}
+            f"{len(order)} roles to place under Moddy's role at {top.position}")
+    return positions
+
+
+def _shared_positions(team_roles, temp_role, others) -> Dict:
+    """The same order on as few positions as possible.
+
+    At equal positions Discord puts the lowest id on top, so a role may share
+    the position of the one right below it when its id is lower. ``others`` is
+    sorted from the bottom up. The throwaway role is always strictly above the
+    roles to link, and never above another one.
+    """
+    positions = {role: 1 for role in team_roles}
+    level, below = 2, temp_role
+    positions[temp_role] = level
+    for role in others:
+        if role.id > below.id:
+            level += 1
+        positions[role] = level
+        below = role
+    return positions
+
+
+def is_contained(all_roles, me, team_role_ids, temp_role_id: int) -> bool:
+    """Whether the throwaway role is above the roles to link and nothing else,
+    and below Moddy's."""
+    def height(role):
+        return role.position, -role.id
+
+    my_ids = {r.id for r in getattr(me, "roles", [])}
+    temp = next((r for r in all_roles if r.id == temp_role_id), None)
+    if temp is None:
+        return False
+    under = {r.id for r in all_roles if not r.is_default() and height(r) < height(temp)}
+    # Strictly above by position: never rely on the id rule to reach them.
+    reachable = {r.id for r in all_roles if r.position < temp.position}
+    return (under == set(team_role_ids) and set(team_role_ids) <= reachable
+            and any(r.id in my_ids and r.position > temp.position for r in all_roles))
 
 
 async def _confirm_outcome(session: LinkSession, outcome: str) -> str:

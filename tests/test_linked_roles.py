@@ -310,8 +310,8 @@ class FakeRole:
     def is_default(self):
         return self._default
 
-    def __lt__(self, other):
-        return self.position < other.position
+    def __lt__(self, other):  # Discord: at equal positions, the lowest id is on top
+        return (self.position, -self.id) < (other.position, -other.id)
 
 
 class FakeGuildWithMe:
@@ -730,3 +730,41 @@ class TestBottomPositions:
         moddy = FakeRole(13, managed=True, position=2)
         with pytest.raises(HierarchyCrowded):
             bottom_positions([temp, team, moddy], self._me(moddy), [team], temp)
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_more_roles_than_positions_share_them_in_the_same_order(self, seed):
+        """Seen live: 37 roles to place under Moddy's role at 35."""
+        import random
+        from services.team_link_session import bottom_positions, is_contained
+
+        rng = random.Random(seed)
+        # Old servers: a newer role lands at the bottom, so ids mostly go down.
+        others = [FakeRole(1000 - i * 10, position=min(i, 33) + 1) for i in range(35)]
+        for role in rng.sample(others, 5):
+            role.id += rng.choice([-15, 15])
+        team, manager, temp = (FakeRole(i, position=1) for i in (5001, 5002, 5003))
+        moddy = FakeRole(4000, managed=True, position=35)
+        above = FakeRole(1, position=36)
+        me = self._me(moddy)
+        before = [r.id for r in sorted(others)]
+
+        roles = [*others, team, manager, temp, moddy, above]
+        result = bottom_positions(roles, me, [team, manager], temp)
+        assert moddy not in result and above not in result
+        assert max(result.values()) < moddy.position
+        for role, position in result.items():
+            role.position = position
+        assert [r.id for r in sorted(others)] == before
+        assert is_contained(roles, me, {5001, 5002}, 5003)
+
+    def test_containment_is_refused_when_another_role_is_reachable(self):
+        from services.team_link_session import is_contained
+
+        team, temp = FakeRole(11, position=1), FakeRole(12, position=2)
+        moddy, other = FakeRole(13, position=4), FakeRole(10, position=3)
+        roles, me = [team, temp, other, moddy], self._me(moddy)
+        assert is_contained(roles, me, {11}, 12)
+        other.position = 1                                  # under the throwaway role
+        assert not is_contained(roles, me, {11}, 12)
+        other.position, team.position = 3, 2                # not strictly above the team role
+        assert not is_contained(roles, me, {11}, 12)
