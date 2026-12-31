@@ -921,7 +921,9 @@
         "case_id": "Case ID",
         "rejoin": "Rejoin the server",
         "invite_note": "This invite is single-use and expires in 7 days.",
-        "sent_by": "Sent by [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Sent by [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Your ban has been lifted",
+        "lifted_ban_body": "A moderator lifted your temporary ban before its end — you can join the server again."
       },
       "errors": {
         "invalid_duration_title": "Invalid Duration",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Missing permission",
         "bot_missing_permission": "Moddy needs the server-wide \"{permission}\" permission for this action. Grant it to its role in Server Settings > Roles (a permission granted only in one channel is not enough).",
         "cannot_timeout_admin_title": "Can't time out an administrator",
-        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
+        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner.",
+        "untempban_bad_user_title": "User not found",
+        "untempban_bad_user": "Pick a user from the list, or paste their ID."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Comment added** to the case",
         "proof": "`{count}` proof(s) **added** to the case",
-        "delproof": "`{count}` proof(s) **removed** from the case"
+        "delproof": "`{count}` proof(s) **removed** from the case",
+        "untempban_no_dm": "I could not send this user a direct message: send them an invite."
       },
       "refusals": {
         "target_bot": "Moddy cannot sanction itself.",
@@ -8611,7 +8616,7 @@
     },
     "install": {
       "title": "Welcome to Moddy",
-      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and someone from the team will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nFound a bug? Tell us with {bug_report} or on the support server, and we will fix it."
+      "body": "Thanks for adding **Moddy** to **{server}**!\n\nEverything is configured from one place: run {config} on your server, or use the dashboard on [**dashboard.moddy.app**]({dashboard}). Moderation, logs, welcome messages, tickets: pick a module, set it up, done.\n\n**One month of premium is on us**, free and without a card, for this server. Join our [**support server**]({support}) and open a ticket to activate it.\n\nRather not set things up yourself? Press the button below and we will configure it with you. Our [**documentation**]({docs}) walks through every module.\n\nFound a bug? Tell us with {bug_report} or on the support server, and we will fix it."
     }
   },
   "support": {
@@ -8845,7 +8850,7 @@
       },
       "unavailable": {
         "title": "I'm unavailable",
-        "description": "I can't reach my brain right now. Try again in a few minutes — nothing was changed."
+        "description": "I can't reach my brain right now. Try again in a few minutes."
       },
       "busy": {
         "title": "One thing at a time",
@@ -8875,6 +8880,18 @@
     "error": {
       "no_permission_title": "I can't create the channel",
       "no_permission": "I need the **Manage Channels** permission to create the channel."
+    },
+    "dm": {
+      "buttons": {
+        "team": "Talk to the team",
+        "end": "End"
+      },
+      "opening": {
+        "body": "Tell me what you want on **{server}** and I'll set it up. For example: *I want tickets and a welcome message*. I always ask you to confirm before changing anything.",
+        "footer": "Brocoli is Moddy's AI assistant, it can make mistakes. It stops reading your messages when you press End, or after 24 hours without a message."
+      },
+      "ended": "Brocoli no longer reads your messages here. To start again, press **Configure it for me**.",
+      "text_only": "I only read text. Write what you want to set up."
     }
   },
   "announcement_translation": {
@@ -10322,7 +10339,9 @@
       "custom_message_webhook_author": "To post under another name, you need Manage Webhooks in this channel.",
       "custom_message_webhook_bot": "For this message posted under another name, Moddy needs Manage Webhooks in this channel.",
       "custom_message_webhook_gone": "The webhook of this message was deleted: Discord no longer lets anyone edit it.",
-      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again."
+      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again.",
+      "not_temp_banned": "This user has no temporary ban running on this server.",
+      "ban_permanent": "This ban is permanent. The `unban` text command lifts it."
     },
     "slash": {
       "done": "Done",
@@ -10671,6 +10690,9 @@
       },
       "slowmode": {
         "description": "Set the slowmode of a channel."
+      },
+      "untempban": {
+        "description": "Lift a temporary ban before it ends."
       }
     },
     "sanction_appeals": {
@@ -11286,7 +11308,7 @@
       "hello": "Hello **{name}**{badge},",
       "with_intro": "Thank you for adding Moddy to {server}. The transfer from Manage is complete, and these modules now run on Moddy:",
       "with_config": "There is nothing else you need to do. If you want to check or change your settings, use the {config} command on your server. You can also cancel the transfer there until January 15.",
-      "with_more": "If you want to try new modules, you can turn them on with {config}. You can also ask our team to do it with the **Configure it for me** button below this message.",
+      "with_more": "If you want to try new modules, you can turn them on with {config}. You can also ask us to do it with the **Configure it for me** button below this message.",
       "closing": "If you have a question or a doubt, we answer on the support server. We are glad to continue the journey with you.",
       "signature": "The Moddy and Manage team",
       "later": "**Modules not ready yet:** {modules} are not available on Moddy yet. Until then they keep running on Manage, and we will transfer them automatically as soon as they are ready.",
@@ -11296,7 +11318,7 @@
       "to_retry": "**Modules to retry:** {modules} could not be transferred. Your settings are kept, you can try again with the button below this message.",
       "thanks_only": "Thank you for adding Moddy to {server}.",
       "without_intro": "Thank you for adding Moddy to {server}. You had no module turned on in Manage, so there was nothing to transfer.",
-      "without_choose": "To choose your first modules, use the {config} command on your server. You can also ask our team to do it with the **Configure it for me** button below this message.",
+      "without_choose": "To choose your first modules, use the {config} command on your server. You can also ask us to do it with the **Configure it for me** button below this message.",
       "failed_body": "Thank you for adding Moddy to {server}. A problem stopped us from transferring your modules from Manage. Your settings are kept, you have lost nothing.",
       "failed_help": "Come and see us on the support server with the button below, and we will sort it out with you."
     },

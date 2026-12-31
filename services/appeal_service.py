@@ -152,6 +152,9 @@ class AppealService:
                 await self._drop_profile_hold(appeal)
                 if new_reason:
                     await self.db.update_case_reason(_as_uuid(appeal["case_id"]), new_reason)
+                if new_action == "ban" and duration_hours and guild is not None:
+                    from services.sanction_service import drop_stale_bans
+                    await drop_stale_bans(self.bot, guild, subject_id)
                 await self._record_new_sanction(
                     appeal, new_action, by_type, by_id, note, duration_hours=duration_hours)
                 await self._apply_discord(guild, subject_id, new_action,

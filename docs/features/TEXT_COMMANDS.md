@@ -7,7 +7,7 @@ lists what moderation adds to it.
 ## Slash commands, typed
 
 `!ban`, `!kick`, `!mute`, `!warn`, `!cases`, `!clear`, `!lock`, `!unlock` and
-`!slowmode` run the slash command itself.
+`!slowmode` and `!untempban` run the slash command itself.
 
 | Command | Extra aliases |
 |---|---|
@@ -15,6 +15,7 @@ lists what moderation adds to it.
 | `!kick <member> [reason]` | `expulser` |
 | `!mute <member> [duration] [reason]` | `timeout`, `to`, `exclure` |
 | `!warn <user> [reason]` | `avertir` |
+| `!untempban <user> [reason]` | `detempban` |
 | `!cases [case] [user]` | `case`, `dossier`, `dossiers`, `history`, `historique`, `sanctions` |
 | `!clear <amount>` | `purge`, `clean`, `effacer`, `nettoyer` |
 | `!slowmode <duration>` | `slow`, `lent` |
@@ -26,6 +27,9 @@ lists what moderation adds to it.
   timeout, the member's DM and the confirmation follow (action
   `moderation.sanction_edit`); Discord's audit log cannot be edited. A kick has no
   case: its button only edits the reason.
+- `!untempban` / `/untempban` only lift a **temporary** ban known to a case (a
+  permanent one is refused); the case is revoked and the member is DMed an invite
+  with the reason. `!unban` lifts any ban and sends nothing.
 - `!ban` and `!warn` also reach someone who left the server.
 - Files attached to a typed sanction are recorded as proofs
   on the case and sent with the DM.
@@ -39,7 +43,7 @@ except the case browser, which is private.
 
 | Command | Aliases | Permission |
 |---|---|---|
-| `!unban <user> [reason]` | `debannir`, `débannir`, `deban`, `untempban` | `ban_members` |
+| `!unban <user> [reason]` | `debannir`, `débannir`, `deban` | `ban_members` |
 | `!unmute <user> [reason]` | `untimeout`, `demute`, `démute` | `moderate_members` |
 | `!unwarn <user> [#case] [reason]` | | `moderate_members` |
 | `!caselist [moderator]` | | `manage_messages` |

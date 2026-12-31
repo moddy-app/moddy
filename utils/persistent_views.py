@@ -86,6 +86,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     from utils.automod_approval_views import AutomodApprovalPersistence
     from utils.automod_label_views import LabelPersistence
     from utils.transcription_views import TranscriptionPersistence
+    from utils.brocoli_dm_views import BrocoliDMPersistence
     from utils.brocoli_views import BrocoliDecisionPersistence
     from utils.manage_onboarding_views import ManageOnboardingPersistence
     from modules.configs.voice_transcription_config import VoiceTranscriptionConfigView
@@ -223,6 +224,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # (dynamic item, public: anyone who sees the voice message may click)
         TranscriptionPersistence,
         BrocoliDecisionPersistence,
+        BrocoliDMPersistence,
         # Quick setup, recaps and proposals after a move from Manage (dynamic
         # items carrying the server id; Manage Server re-checked on each click).
         ManageOnboardingPersistence,

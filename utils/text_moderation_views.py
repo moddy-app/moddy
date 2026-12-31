@@ -1,5 +1,6 @@
 """Cards answering the moderation commands typed only (``cogs/text_moderation.py``).
 
+``/untempban`` answers with :func:`untempban_card`.
 They are the slash commands' own cards: the green confirmation of ``/ban``
 (``utils/sanction_cards.py``) and the refusals of ``/ban``, ``/lock``,
 ``/clear`` and ``/cases`` with their texts. A
@@ -40,7 +41,7 @@ _SANCTION_REFUSALS = {
 #: Actions that act on a member: their refusals read like the slash sanctions.
 _SANCTIONS = frozenset({
     "moderation.warn", "moderation.ban", "moderation.kick", "moderation.timeout",
-    "moderation.unban", "moderation.untimeout", "moderation.unwarn",
+    "moderation.unban", "moderation.untempban", "moderation.untimeout", "moderation.unwarn",
     "moderation.sanction_edit",
 })
 
@@ -122,7 +123,7 @@ def error_card(code: str, locale: str, *, namespace: str = f"{_NS}.errors",
 
 def done_card(kind: str, *, user_id: Optional[int] = None, locale: str,
               reason: Optional[str] = None, reference: Optional[str] = None,
-              count: Optional[int] = None) -> ui.LayoutView:
+              count: Optional[int] = None, note: Optional[str] = None) -> ui.LayoutView:
     """A lift or a change to a case, on the sanction confirmation card."""
     if user_id:
         label = t(f"commands.moderation.confirm.action_{kind}", locale=locale)
@@ -135,4 +136,15 @@ def done_card(kind: str, *, user_id: Optional[int] = None, locale: str,
     if reference:
         lines.append(sanction_cards.field(
             "case_id", sanction_cards.case_link(reference), locale))
+    if note:
+        lines.append(f"-# {note}")
     return sanction_cards.confirmation_card(lines)
+
+
+def untempban_card(lifted: dict, reason: Optional[str], locale: str) -> ui.LayoutView:
+    """The answer of ``/untempban`` (the action's ``native``)."""
+    note = None
+    if not lifted["delivered"]:
+        note = t(f"{_NS}.done.untempban_no_dm", locale=locale)
+    return done_card("unban", user_id=lifted["user"].id, locale=locale, reason=reason,
+                     reference=lifted["reference"], note=note)

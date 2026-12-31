@@ -36,6 +36,8 @@ HELP_CATEGORY = "moderation"          # once per cog file: its place in /help
   translation; two equal translations are settled by the server language.
 - A duration parameter is annotated `Duration`: the callback receives a
   normalized string (`7j` → `7d`, `perm` → `permanent`).
+- A `user: str` parameter that needs a slash autocomplete is annotated
+  `UserRef`: in text it is one word, so the words after it are not swallowed.
 - A group is one surface: put `@surfaces` on the whole group. A text-only
   sub-command in a published group raises `TypeError` at startup.
 
