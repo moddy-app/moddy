@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import time
 from typing import Optional
 
 import discord
@@ -45,13 +44,8 @@ from config import (
     COLORS,
 )
 from services.brocoli_client import BrocoliClient, BrocoliError
-from utils.brocoli_views import (
-    answer_card,
-    confirmation_card,
-    decided_card,
-    loading_card,
-    notice_card,
-)
+from services.brocoli_turn import MAX_INPUT, render_turn, resume_after_decision
+from utils.brocoli_views import loading_card, notice_card
 from utils.components_v2 import create_error_message
 from utils.emojis import SETTINGS
 from utils.guild_language import guild_locale
@@ -68,15 +62,6 @@ DATA_PATH = "brocoli"
 # Default channel name. Deliberately close to `moddy-updates`, the channel the
 # bot already creates on join, so the two read as one family.
 CHANNEL_NAME = "moddy-chat"
-
-# Minimum delay between two edits of the answer card while a turn streams.
-# Discord rate-limits edits per channel; editing on every text_delta would burn
-# the bucket and make the card lag further behind than this throttle does.
-EDIT_INTERVAL = 1.5
-
-# Longest message accepted from a member. The backend has its own limits; this
-# one keeps an accidental paste out of the quota.
-MAX_INPUT = 2000
 
 
 class BrocoliChat(commands.Cog):
@@ -356,74 +341,7 @@ class BrocoliChat(commands.Cog):
         locale: str,
         card: Optional[discord.Message] = None,
     ) -> None:
-        """Turn the event stream into one message that updates in place.
-
-        A Discord message cannot stream token by token — editing on every
-        ``text_delta`` would hit the per-channel edit bucket in seconds. The
-        card is therefore edited on a throttle and finalised once, which is
-        also what makes the "thinking" state readable rather than flickering.
-        """
-        buffer: list[str] = []
-        tool: Optional[str] = None
-        last_edit = 0.0
-
-        async def paint(*, thinking: bool, force: bool = False) -> None:
-            nonlocal card, last_edit
-            now = time.monotonic()
-            if not force and now - last_edit < EDIT_INTERVAL:
-                return
-            last_edit = now
-
-            text = "".join(buffer)
-            if not thinking and not text:
-                # The turn produced no prose — it went straight to a
-                # confirmation card, or ended empty. A container with no
-                # content is rejected by Discord, and a stranded "thinking"
-                # card would sit there forever, so the placeholder goes away.
-                if card is not None:
-                    await card.delete()
-                    card = None
-                return
-
-            view = answer_card(text, locale=locale, thinking=thinking, tool=tool)
-            if card is None:
-                card = await channel.send(view=view)
-            else:
-                await card.edit(view=view)
-
-        async for event in stream:
-            name, data = event.get("event"), event.get("data") or {}
-
-            if name == "text_delta":
-                buffer.append(data.get("delta", ""))
-                await paint(thinking=True)
-
-            elif name == "tool_call":
-                tool = _tool_label(data.get("name", ""), locale)
-                await paint(thinking=True)
-
-            elif name == "tool_result":
-                tool = None
-
-            elif name == "permission_request":
-                # Finalise whatever Brocoli said first, then ask separately: the
-                # question must be a card with buttons, never a sentence in the
-                # middle of a paragraph.
-                await paint(thinking=False, force=True)
-                await channel.send(
-                    view=confirmation_card(data, conversation_id, locale=locale)
-                )
-
-            elif name == "error":
-                logger.warning("[Brocoli] stream error: %s", data.get("code"))
-                await channel.send(view=notice_card("unavailable", locale))
-
-            elif name == "run_end":
-                tool = None
-                if data.get("status") == "max_iterations":
-                    buffer.append("\n\n" + t("brocoli.max_iterations", locale=locale))
-                if buffer or card is not None:
-                    await paint(thinking=False, force=True)
+        await render_turn(stream, channel, conversation_id, locale, card=card)
 
     # ------------------------------------------------------------------
     # Confirmation
@@ -448,60 +366,11 @@ class BrocoliChat(commands.Cog):
         await interaction.response.defer()  # ack before the locale lookup (DB)
         locale = await guild_locale(self.bot, interaction.guild)
 
-        try:
-            stream = self.client.decide(
-                conversation_id,
-                action_id,
-                interaction.user.id,
-                interaction.guild_id,
-                approve,
-            )
-            # Replace the question with its outcome before the answer arrives:
-            # leaving live buttons under a decision already taken invites a
-            # second click that can only fail.
-            await interaction.message.edit(
-                view=decided_card(approve, "", locale)
-            )
-            # A decision resumes the turn, so it gets the same placeholder as a
-            # typed message: applying a change can take several seconds and the
-            # channel should show that something is happening.
-            try:
-                card = await interaction.channel.send(view=loading_card(locale))
-            except discord.HTTPException:
-                # No Send Messages: the decision was recorded, report through
-                # the interaction (works without the permission).
-                await interaction.followup.send(
-                    view=notice_card("unavailable", locale), ephemeral=True
-                )
-                return
-            await self._render(
-                stream, interaction.channel, conversation_id, locale, card=card
-            )
-        except BrocoliError as exc:
-            logger.warning("[Brocoli] decision failed (%s): %s", exc.code, exc.detail)
-            await interaction.followup.send(
-                view=notice_card(exc.code, locale), ephemeral=True
-            )
-
-
-# Tools we have a human sentence for. Anything outside this set — a tool added
-# backend-side after this cog shipped — falls back to a generic line rather than
-# rendering `[brocoli.tools.x]`: i18n returns the key when it is missing, and a
-# bracketed key in a member's channel reads as a bug.
-_NAMED_TOOLS = frozenset({
-    "search_documentation", "read_documentation_page", "read_internal_guide",
-    "get_guild_overview", "list_channels", "list_roles", "lookup_member",
-    "get_bot_capabilities", "list_modules", "list_module_catalogue",
-    "get_module_config", "describe_module_config", "get_module_schema",
-    "validate_module_config", "get_guild_language", "set_module_config",
-    "disable_module", "set_guild_language",
-})
-
-
-def _tool_label(name: str, locale: str) -> str:
-    """What Brocoli is doing right now, in the member's language."""
-    key = f"brocoli.tools.{name}" if name in _NAMED_TOOLS else "brocoli.tools.generic"
-    return t(key, locale=locale)
+        await resume_after_decision(
+            interaction, self.client, guild_id=interaction.guild_id,
+            conversation_id=conversation_id, action_id=action_id,
+            approve=approve, locale=locale,
+        )
 
 
 async def setup(bot):

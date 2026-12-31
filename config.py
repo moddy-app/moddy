@@ -203,6 +203,14 @@ BROCOLI_CHANNEL_IDS: list[int] = [
     if part.strip().isdigit()
 ]
 
+# « Configurer pour moi » ouvre une conversation avec Brocoli en MP, au lieu du
+# formulaire adressé à l'équipe. Demande BOT_ASSERT_SECRET, et
+# BOT_ASSERT_ALLOWED_GUILDS=* côté backend : le bouton arrive sur des serveurs
+# qu'aucune liste ne peut nommer d'avance.
+BROCOLI_DM_ENABLED: bool = os.environ.get(
+    "BROCOLI_DM_ENABLED", "false"
+).lower() in ("true", "1", "yes")
+
 # Fenêtre de déploiement uniquement (docs/integration/TASK_SIGNATURE.md §6) : accepte les
 # entrées non signées tant que le backend ne signe pas encore. À remettre à
 # false dès que le backend est en production.
@@ -285,6 +293,8 @@ LOG_WEBHOOK_ENV = {
     "api_call": "LOG_WEBHOOK_API_CALL",        # gateway: every outbound API call
     # bot identity changed on a server (nickname / avatar / bio / name style)
     "bot_customization": "LOG_WEBHOOK_BOT_CUSTOMIZATION",
+    # server moved from Manage, with its settings before / after (else: database)
+    "manage_migration": "LOG_WEBHOOK_MANAGE_MIGRATION",
 }
 
 # Resolved category -> webhook URL (only those actually configured)
@@ -447,6 +457,13 @@ def validate_config():
             "rejected with a 401. Generate one with `python -c \"import secrets; "
             "print(secrets.token_urlsafe(48))\"` and set the SAME value on the bot "
             "and the backend."
+        )
+
+    if BROCOLI_DM_ENABLED and len(BOT_ASSERT_SECRET) < 32:
+        logger.error(
+            "BROCOLI_DM_ENABLED is set but BOT_ASSERT_SECRET is missing or too "
+            "short (32 minimum) - Brocoli stays off in DMs and the configuration "
+            "help button keeps asking the team."
         )
 
     if not TASK_STREAM_SECRET:

@@ -25,7 +25,9 @@ from discord import AppCommandOptionType as Kind
 from discord import ui
 
 from actions.adapters.text.catalogue import TEXT_LOCALES, Entry
-from moddy.app_commands import DurationTransformer, is_duration, is_duration_unit
+from moddy.app_commands import (
+    DurationTransformer, UserRefTransformer, is_duration, is_duration_unit,
+)
 from utils.command_translator import command_texts
 from utils.errors import ModdyError, Severity, build_error_card
 from utils.i18n import t
@@ -90,7 +92,8 @@ def _is_duration(param) -> bool:
 
 
 def _is_text(param) -> bool:
-    return param.type is Kind.string and not param.choices and not _is_duration(param)
+    return (param.type is Kind.string and not param.choices and not _is_duration(param)
+            and not isinstance(param._annotation, UserRefTransformer))
 
 
 @dataclass

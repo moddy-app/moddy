@@ -38,6 +38,7 @@ Each category reads its own webhook URL. Any category left unset falls back to
 | `database` | `LOG_WEBHOOK_DATABASE` | Config changes / important DB writes |
 | `security` | `LOG_WEBHOOK_SECURITY` | Sensitive events (blacklist blocks, blacklist attribute…) |
 | `bot_customization` | `LOG_WEBHOOK_BOT_CUSTOMIZATION` | Moddy's per-guild identity changed (nickname / avatar / bio / name style) |
+| `manage_migration` | `LOG_WEBHOOK_MANAGE_MIGRATION` | A server moved from Manage (done, failed or cancelled), with a text file of every setting before and after. Unset: sent to `database` |
 
 **Every card names its bot.** The mini-bots write to these same webhooks; the
 footer ends with ``bot `<name>` `` (Moddy's cards too), and the webhook username

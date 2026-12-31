@@ -23,7 +23,7 @@ from utils.text_moderation_views import done_card, refusal_card
 
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 TARGET, ABSENT = 222222222222222222, 444444444444444444
-ACTIONS = ("warn", "ban", "kick", "timeout", "unban", "untimeout", "unwarn", "cases_view",
+ACTIONS = ("warn", "ban", "kick", "timeout", "unban", "untempban", "untimeout", "unwarn", "cases_view",
            "case_comment", "case_proof_add", "case_proof_remove")
 TEXT_ONLY = ("unban", "unmute", "unwarn", "caselist", "note", "proof", "delproof")
 MOD = discord.Permissions(
@@ -59,7 +59,9 @@ def world():
         get_case_by_reference=AsyncMock(return_value=None), get_case_by_id=AsyncMock(),
         search_cases=AsyncMock(return_value=[]), count_cases=AsyncMock(return_value=0),
         revoke_sanction=AsyncMock(return_value=True),
-        remove_case_evidence=AsyncMock(return_value=0))
+        remove_case_evidence=AsyncMock(return_value=0),
+        list_active_bans=AsyncMock(return_value=[]))
+    bot.expirations = SimpleNamespace(notify_ban_lifted=AsyncMock(return_value=True))
     bot.cases = SimpleNamespace(
         record_sanction=AsyncMock(return_value={"id": "1", "reference": "ABC234"}),
         revoke_sanction=AsyncMock(return_value=1))
@@ -159,6 +161,79 @@ def test_unban_of_someone_not_banned(world):
         MagicMock(status=404, reason="x"), "unknown ban")
     assert "not banned" in say(world, f"!unban {ABSENT}")
     world.guild.unban.assert_not_called()
+
+
+def _temp_banned(world, *, expires_at=datetime(2027, 1, 1)):
+    """ABSENT is banned on Discord and holds one ban sanction on the server."""
+    world.guild.fetch_ban.return_value = SimpleNamespace(user=SimpleNamespace(id=ABSENT))
+    world.bot.db.list_active_bans.return_value = [
+        {"subject_id": str(ABSENT), "reference": "ABC234", "expires_at": expires_at}]
+
+
+@pytest.mark.parametrize("name", ["untempban", "detempban"])
+def test_untempban_lifts_revokes_and_tells_the_member(world, name):
+    _temp_banned(world)
+    answer = say(world, f"!{name} {ABSENT} good behaviour")
+    assert f"<@{ABSENT}> **unbanned**" in answer and "ABC234" in answer
+    assert "direct message" not in answer
+    world.guild.unban.assert_awaited_once()
+    assert world.bot.cases.revoke_sanction.call_args.kwargs["action"] == "ban"
+    assert (GUILD, ABSENT, "unban") in world.bot._moddy_initiated_sanctions
+    told = world.bot.expirations.notify_ban_lifted.await_args.kwargs
+    assert told == {"reference": "ABC234", "reason": "good behaviour", "moderator_id": world.mod.id}
+
+
+@pytest.mark.parametrize("banned,bans,expected", [
+    (True, [None], "This ban is permanent"),
+    (True, [], "no temporary ban"),
+    (False, [], "not banned"),
+])
+def test_untempban_only_lifts_a_temporary_ban(world, banned, bans, expected):
+    _temp_banned(world, expires_at=None)
+    if not bans:
+        world.bot.db.list_active_bans.return_value = []
+    if not banned:
+        world.guild.fetch_ban.side_effect = discord.NotFound(
+            MagicMock(status=404, reason="x"), "unknown ban")
+    assert expected in say(world, f"!untempban {ABSENT}")
+    world.guild.unban.assert_not_called()
+    world.bot.cases.revoke_sanction.assert_not_called()
+
+
+def test_untempban_says_when_the_member_could_not_be_told(world):
+    _temp_banned(world)
+    world.bot.expirations.notify_ban_lifted.return_value = False
+    answer = say(world, f"!untempban {ABSENT}")
+    assert "**unbanned**" in answer and "send them an invite" in answer
+
+
+def test_untempban_refused_by_discord_changes_nothing(world):
+    _temp_banned(world)
+    world.guild.unban.side_effect = discord.Forbidden(MagicMock(status=403, reason="x"), "no")
+    assert "**unbanned**" not in say(world, f"!untempban {ABSENT}")
+    assert world.bot.db.actions.runs[-1]["status"] == "failed"
+    world.bot.cases.revoke_sanction.assert_not_called()
+    world.bot.expirations.notify_ban_lifted.assert_not_called()
+
+
+@pytest.mark.parametrize("still_banned", [True, False])
+def test_a_temporary_ban_drops_the_sanctions_of_an_unseen_unban(world, still_banned):
+    from services.sanction_service import drop_stale_bans
+
+    if not still_banned:
+        world.guild.fetch_ban.side_effect = discord.NotFound(
+            MagicMock(status=404, reason="x"), "unknown ban")
+    run(drop_stale_bans(world.bot, world.guild, ABSENT))
+    assert world.bot.cases.revoke_sanction.await_count == (0 if still_banned else 1)
+
+
+@pytest.mark.parametrize("line,dropped", [("!ban {id} 7d scams", True), ("!ban {id} scams", False)])
+def test_only_a_temporary_ban_looks_for_stale_sanctions(world, monkeypatch, line, dropped):
+    drop = AsyncMock()
+    monkeypatch.setattr("services.sanction_service.drop_stale_bans", drop)
+    world.guild.ban = AsyncMock()
+    say(world, line.format(id=ABSENT))
+    assert drop.await_count == (1 if dropped else 0)
 
 
 def test_unmute(world):

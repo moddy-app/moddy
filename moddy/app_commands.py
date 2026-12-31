@@ -180,6 +180,22 @@ class DurationTransformer(_app_commands.Transformer):
 Duration = _app_commands.Transform[str, DurationTransformer]
 
 
+class UserRefTransformer(_app_commands.Transformer):
+    """Someone typed as text (a mention or an ID), for a slash autocomplete."""
+
+    @property
+    def type(self) -> discord.AppCommandOptionType:
+        return discord.AppCommandOptionType.string
+
+    async def transform(self, interaction, value: str, /) -> str:
+        return value
+
+
+#: Annotate a ``user`` parameter that needs autocomplete with it: in text it is
+#: one word, like a user option, instead of free text.
+UserRef = _app_commands.Transform[str, UserRefTransformer]
+
+
 async def answer_on_click(interaction: Any) -> bool:
     """``True`` when the command must stop here and run again from a click.
 
@@ -235,7 +251,7 @@ def __getattr__(name: str):
 
 
 __all__ = (
-    "CommandSurfaces", "CommandTree", "Duration", "answer_on_click", "global_command",
+    "CommandSurfaces", "CommandTree", "Duration", "UserRef", "answer_on_click", "global_command",
     "guild_command", "invocation_message", "is_duration", "is_duration_unit",
     "normalize_duration", "surfaces", "surfaces_of",
 )

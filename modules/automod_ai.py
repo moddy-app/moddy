@@ -1551,6 +1551,9 @@ class AutomodModule(ModuleBase):
                 audit = self._audit_reason(case_ref, self._expiry_for(decision, "ban"),
                                            decision.raison)
                 try:
+                    if self._expiry_for(decision, "ban"):
+                        from services.sanction_service import drop_stale_bans
+                        await drop_stale_bans(self.bot, guild, uid)
                     self._mark_moddy_initiated(uid, "ban")
                     # A scam account (usually compromised) spams every channel:
                     # its last hour of messages goes with the ban.

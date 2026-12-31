@@ -71,6 +71,7 @@ _USERNAMES = {
     "security": "Moddy • Security",
     "api_call": "Moddy • API Gateway",
     "bot_customization": "Moddy • Bot Customization",
+    "manage_migration": "Moddy • Transfers from Manage",
 }
 
 
@@ -402,13 +403,24 @@ class TechLogger:
         except Exception as exc:
             logger.warning("log_minibot_lifecycle failed: %s", exc)
 
-    async def log_manage_migration(self, ok: bool, lines: list[str]) -> None:
-        """A server was moved from Manage, or that was cancelled — a config
-        change, so it goes to the ``database`` webhook."""
+    async def log_manage_migration(self, state: str, lines: list[str], *,
+                                   content: Optional[str] = None,
+                                   filename: str = "transfer.txt") -> None:
+        """A server was moved from Manage, or that was cancelled. ``content``: every
+        setting before and after, attached as a text file. Without its own
+        webhook it stays with the config changes (``database``)."""
         try:
-            view = self._card("database" if ok else "error_warn", SYNC,
-                              "Transfer from Manage", lines)
-            await self._dispatch("database", view)
+            title, accent = {
+                "done": ("Transfer from Manage", "guild_join"),
+                "failed": ("Transfer from Manage failed", "error"),
+                "cancelled": ("Transfer from Manage cancelled", "error_warn"),
+            }.get(state, ("Transfer from Manage", "database"))
+            view = self._card(accent, SYNC, title, lines,
+                              attachment_names=[filename] if content else None)
+            files = [discord.File(io.BytesIO(content.encode("utf-8")), filename=filename)] \
+                if content else None
+            category = "manage_migration" if self._urls.get("manage_migration") else "database"
+            await self._dispatch(category, view, files=files)
         except Exception as exc:
             logger.warning("log_manage_migration failed: %s", exc)
 

@@ -921,7 +921,9 @@
         "case_id": "Fallnummer",
         "rejoin": "Server wieder beitreten",
         "invite_note": "Diese Einladung ist einmalig nutzbar und läuft in 7 Tagen ab.",
-        "sent_by": "Gesendet von [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Gesendet von [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Dein Bann wurde aufgehoben",
+        "lifted_ban_body": "Ein Moderator hat deinen temporären Bann vorzeitig aufgehoben – du kannst dem Server wieder beitreten."
       },
       "errors": {
         "invalid_duration_title": "Ungültige Dauer",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Berechtigung fehlt",
         "bot_missing_permission": "Moddy braucht für diese Aktion die serverweite Berechtigung \"{permission}\". Vergib sie an seine Rolle unter Servereinstellungen > Rollen (eine nur in einem Kanal vergebene Berechtigung reicht nicht).",
         "cannot_timeout_admin_title": "Administratoren können nicht stummgeschaltet werden",
-        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
+        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer.",
+        "untempban_bad_user_title": "Nutzer nicht gefunden",
+        "untempban_bad_user": "Wähle einen Nutzer aus der Liste oder füge seine ID ein."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Kommentar** zum Fall **hinzugefügt**",
         "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
-        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**"
+        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**",
+        "untempban_no_dm": "Ich konnte diesem Nutzer keine Direktnachricht senden: Schick ihm eine Einladung."
       },
       "refusals": {
         "target_bot": "Moddy kann sich nicht selbst sanktionieren.",
@@ -8635,7 +8640,7 @@
     },
     "install": {
       "title": "Willkommen bei Moddy",
-      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und jemand aus dem Team macht es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nEinen Fehler gefunden? Sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben ihn."
+      "body": "Danke, dass du **Moddy** zu **{server}** hinzugefügt hast!\n\nAlles wird an einer Stelle eingerichtet: {config} auf deinem Server oder das Dashboard auf [**dashboard.moddy.app**]({dashboard}). Moderation, Logs, Willkommensnachrichten, Tickets: Modul auswählen, einstellen, fertig.\n\n**Einen Monat Premium schenken wir dir** für diesen Server, kostenlos und ohne Kreditkarte. Komm auf unseren [**Support-Server**]({support}) und öffne ein Ticket, um es zu aktivieren.\n\nLieber nicht selbst einrichten? Drück den Knopf unten und wir machen es mit dir. Unsere [**Dokumentation**]({docs}) erklärt jedes Modul.\n\nEinen Fehler gefunden? Sag uns mit {bug_report} oder auf dem Support-Server Bescheid, und wir beheben ihn."
     }
   },
   "support": {
@@ -10260,7 +10265,9 @@
       "custom_message_webhook_author": "Um unter einem anderen Namen zu senden, brauchst du in diesem Kanal „Webhooks verwalten“.",
       "custom_message_webhook_bot": "Für diese Nachricht unter anderem Namen braucht Moddy in diesem Kanal „Webhooks verwalten“.",
       "custom_message_webhook_gone": "Der Webhook dieser Nachricht wurde gelöscht: Discord lässt sie nicht mehr bearbeiten.",
-      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut."
+      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut.",
+      "not_temp_banned": "Dieser Nutzer hat auf diesem Server keinen laufenden temporären Bann.",
+      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf."
     },
     "slash": {
       "done": "Erledigt",
@@ -10609,6 +10616,9 @@
       },
       "slowmode": {
         "description": "Stellt den Slowmode eines Kanals ein."
+      },
+      "untempban": {
+        "description": "Hebt einen temporären Bann vorzeitig auf."
       }
     },
     "sanction_appeals": {
@@ -10817,7 +10827,7 @@
       },
       "unavailable": {
         "title": "Ich bin nicht verfügbar",
-        "description": "Ich erreiche mein Gehirn gerade nicht. Versuche es in ein paar Minuten erneut: Es wurde nichts geändert."
+        "description": "Ich erreiche mein Gehirn gerade nicht. Versuche es in ein paar Minuten erneut."
       },
       "busy": {
         "title": "Eins nach dem anderen",
@@ -10847,6 +10857,18 @@
     "error": {
       "no_permission_title": "Ich kann den Kanal nicht erstellen",
       "no_permission": "Ich brauche die Berechtigung **Kanäle verwalten**, um den Kanal zu erstellen."
+    },
+    "dm": {
+      "buttons": {
+        "team": "Mit dem Team sprechen",
+        "end": "Beenden"
+      },
+      "opening": {
+        "body": "Sag mir, was du auf **{server}** möchtest, und ich richte es ein. Zum Beispiel: *ich möchte Tickets und eine Willkommensnachricht*. Bevor ich etwas ändere, bitte ich dich immer um Bestätigung.",
+        "footer": "Brocoli ist der KI-Assistent von Moddy und kann sich irren. Er liest deine Nachrichten nicht mehr, wenn du auf Beenden drückst oder 24 Stunden lang nichts schreibst."
+      },
+      "ended": "Brocoli liest deine Nachrichten hier nicht mehr. Um weiterzumachen, drück erneut auf **Für mich einrichten**.",
+      "text_only": "Ich lese nur Text. Schreib mir, was du einrichten möchtest."
     }
   },
   "text_commands": {
@@ -11308,7 +11330,7 @@
       "hello": "Hallo **{name}**{badge},",
       "with_intro": "Danke, dass du Moddy zu {server} hinzugefügt hast. Die Übertragung von Manage ist abgeschlossen, und diese Module laufen jetzt mit Moddy:",
       "with_config": "Du musst nichts weiter tun. Wenn du deine Einstellungen prüfen oder ändern möchtest, nutze den Befehl {config} auf deinem Server. Dort kannst du die Übertragung auch bis zum 15. Januar abbrechen.",
-      "with_more": "Wenn du neue Module ausprobieren möchtest, kannst du sie mit {config} aktivieren. Du kannst auch unser Team bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
+      "with_more": "Wenn du neue Module ausprobieren möchtest, kannst du sie mit {config} aktivieren. Du kannst auch uns bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
       "closing": "Bei Fragen oder Zweifeln antworten wir auf dem Support-Server. Wir freuen uns, den Weg mit dir weiterzugehen.",
       "signature": "Das Team von Moddy und Manage",
       "later": "**Noch nicht fertige Module:** {modules} sind bei Moddy noch nicht verfügbar. Bis dahin laufen sie weiter mit Manage, und wir übertragen sie automatisch, sobald sie fertig sind.",
@@ -11318,7 +11340,7 @@
       "to_retry": "**Module für einen neuen Versuch:** {modules} konnten nicht übertragen werden. Deine Einstellungen bleiben erhalten, du kannst es mit der Schaltfläche unter dieser Nachricht erneut versuchen.",
       "thanks_only": "Danke, dass du Moddy zu {server} hinzugefügt hast.",
       "without_intro": "Danke, dass du Moddy zu {server} hinzugefügt hast. Du hattest bei Manage kein Modul aktiviert, es gab also nichts zu übertragen.",
-      "without_choose": "Um deine ersten Module auszuwählen, nutze den Befehl {config} auf deinem Server. Du kannst auch unser Team bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
+      "without_choose": "Um deine ersten Module auszuwählen, nutze den Befehl {config} auf deinem Server. Du kannst auch uns bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
       "failed_body": "Danke, dass du Moddy zu {server} hinzugefügt hast. Ein Problem hat die Übertragung deiner Module von Manage verhindert. Deine Einstellungen bleiben erhalten, du hast nichts verloren.",
       "failed_help": "Komm mit der Schaltfläche unten auf unseren Support-Server, wir kümmern uns gemeinsam mit dir darum."
     },

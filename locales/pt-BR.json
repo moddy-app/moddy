@@ -921,7 +921,9 @@
         "case_id": "N.º do caso",
         "rejoin": "Entrar no servidor",
         "invite_note": "Este convite é de uso único e expira em 7 dias.",
-        "sent_by": "Enviado por [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Enviado por [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Seu banimento foi removido",
+        "lifted_ban_body": "Um moderador removeu seu banimento temporário antes do fim: você já pode voltar ao servidor."
       },
       "errors": {
         "invalid_duration_title": "Duração Inválida",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Permissão ausente",
         "bot_missing_permission": "O Moddy precisa da permissão de servidor \"{permission}\" para esta ação. Conceda-a ao cargo dele em Configurações do servidor > Cargos (uma permissão concedida só em um canal não basta).",
         "cannot_timeout_admin_title": "Não é possível silenciar um administrador",
-        "cannot_timeout_admin": "O Discord não permite aplicar timeout a um administrador ou ao dono do servidor."
+        "cannot_timeout_admin": "O Discord não permite aplicar timeout a um administrador ou ao dono do servidor.",
+        "untempban_bad_user_title": "Usuário não encontrado",
+        "untempban_bad_user": "Escolha um usuário na lista ou cole o ID dele."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Comentário adicionado** ao caso",
         "proof": "`{count}` prova(s) **adicionada(s)** ao caso",
-        "delproof": "`{count}` prova(s) **removida(s)** do caso"
+        "delproof": "`{count}` prova(s) **removida(s)** do caso",
+        "untempban_no_dm": "Não consegui enviar uma mensagem privada a este usuário: envie um convite a ele."
       },
       "refusals": {
         "target_bot": "O Moddy não pode sancionar a si mesmo.",
@@ -8635,7 +8640,7 @@
     },
     "install": {
       "title": "Bem-vindo ao Moddy",
-      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e alguém da equipe configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nEncontrou um bug? Conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
+      "body": "Obrigado por adicionar o **Moddy** em **{server}**!\n\nTudo se configura em um só lugar: use {config} no seu servidor ou o painel em [**dashboard.moddy.app**]({dashboard}). Moderação, logs, mensagens de boas-vindas, tickets: escolha um módulo, ajuste e pronto.\n\n**Um mês de premium é por nossa conta** para este servidor, de graça e sem cartão. Entre no nosso [**servidor de suporte**]({support}) e abra um ticket para ativar.\n\nPrefere não cuidar disso? Aperte o botão abaixo e a gente configura com você. A nossa [**documentação**]({docs}) explica cada módulo.\n\nEncontrou um bug? Conte para a gente com {bug_report} ou no servidor de suporte, e a gente corrige."
     }
   },
   "support": {
@@ -10260,7 +10265,9 @@
       "custom_message_webhook_author": "Para enviar com outro nome, você precisa de “Gerenciar webhooks” neste canal.",
       "custom_message_webhook_bot": "Para esta mensagem enviada com outro nome, o Moddy precisa de “Gerenciar webhooks” neste canal.",
       "custom_message_webhook_gone": "O webhook desta mensagem foi excluído: o Discord não permite mais editá-la.",
-      "custom_message_webhook_limit": "Este canal já tem 15 webhooks, o máximo do Discord. Exclua um e tente de novo."
+      "custom_message_webhook_limit": "Este canal já tem 15 webhooks, o máximo do Discord. Exclua um e tente de novo.",
+      "not_temp_banned": "Este usuário não tem nenhum banimento temporário em andamento neste servidor.",
+      "ban_permanent": "Este banimento é permanente. O comando de texto `unban` permite removê-lo."
     },
     "slash": {
       "done": "Feito",
@@ -10609,6 +10616,9 @@
       },
       "slowmode": {
         "description": "Ajusta o modo lento de um canal."
+      },
+      "untempban": {
+        "description": "Remove um banimento temporário antes do fim."
       }
     },
     "sanction_appeals": {
@@ -10817,7 +10827,7 @@
       },
       "unavailable": {
         "title": "Estou indisponível",
-        "description": "Não consigo acessar meu cérebro agora. Tente novamente em alguns minutos: nada foi alterado."
+        "description": "Não consigo acessar meu cérebro agora. Tente novamente em alguns minutos."
       },
       "busy": {
         "title": "Uma coisa de cada vez",
@@ -10847,6 +10857,18 @@
     "error": {
       "no_permission_title": "Não consigo criar o canal",
       "no_permission": "Preciso da permissão **Gerenciar canais** para criar o canal."
+    },
+    "dm": {
+      "buttons": {
+        "team": "Falar com a equipe",
+        "end": "Encerrar"
+      },
+      "opening": {
+        "body": "Me diga o que você quer em **{server}** e eu cuido disso. Por exemplo: *quero tickets e uma mensagem de boas-vindas*. Sempre peço sua confirmação antes de mudar algo.",
+        "footer": "O Brocoli é o assistente de IA do Moddy, ele pode errar. Ele para de ler suas mensagens quando você aperta Encerrar, ou após 24 horas sem mensagens."
+      },
+      "ended": "O Brocoli não lê mais suas mensagens aqui. Para retomar, aperte **Configurem para mim** de novo.",
+      "text_only": "Só leio texto. Escreva o que você quer configurar."
     }
   },
   "text_commands": {
@@ -11308,7 +11330,7 @@
       "hello": "Olá, **{name}**{badge},",
       "with_intro": "Obrigado por adicionar o Moddy a {server}. A transferência do Manage terminou, e estes módulos agora funcionam no Moddy:",
       "with_config": "Você não precisa fazer mais nada. Se quiser conferir ou alterar suas configurações, use o comando {config} no seu servidor. Lá você também pode cancelar a transferência até 15 de janeiro.",
-      "with_more": "Se quiser experimentar novos módulos, você pode ativá-los com {config}. Você também pode pedir à nossa equipe para cuidar disso com o botão **Configurem para mim** abaixo desta mensagem.",
+      "with_more": "Se quiser experimentar novos módulos, você pode ativá-los com {config}. Você também pode pedir para a gente cuidar disso com o botão **Configurem para mim** abaixo desta mensagem.",
       "closing": "Se tiver alguma pergunta ou dúvida, respondemos no servidor de suporte. Estamos felizes em continuar essa jornada com você.",
       "signature": "A equipe do Moddy e do Manage",
       "later": "**Módulos ainda não prontos:** {modules} ainda não estão disponíveis no Moddy. Enquanto isso, continuam funcionando no Manage, e vamos transferi-los automaticamente assim que estiverem prontos.",
@@ -11318,7 +11340,7 @@
       "to_retry": "**Módulos para tentar de novo:** {modules} não puderam ser transferidos. Suas configurações foram mantidas, você pode tentar de novo com o botão abaixo desta mensagem.",
       "thanks_only": "Obrigado por adicionar o Moddy a {server}.",
       "without_intro": "Obrigado por adicionar o Moddy a {server}. Você não tinha nenhum módulo ativado no Manage, então não havia nada para transferir.",
-      "without_choose": "Para escolher seus primeiros módulos, use o comando {config} no seu servidor. Você também pode pedir à nossa equipe para cuidar disso com o botão **Configurem para mim** abaixo desta mensagem.",
+      "without_choose": "Para escolher seus primeiros módulos, use o comando {config} no seu servidor. Você também pode pedir para a gente cuidar disso com o botão **Configurem para mim** abaixo desta mensagem.",
       "failed_body": "Obrigado por adicionar o Moddy a {server}. Um problema nos impediu de transferir seus módulos do Manage. Suas configurações foram mantidas, você não perdeu nada.",
       "failed_help": "Fale com a gente no servidor de suporte pelo botão abaixo e vamos resolver isso com você."
     },
