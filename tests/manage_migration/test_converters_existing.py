@@ -286,6 +286,19 @@ async def test_social_one_unknown_channel_does_not_fail_the_rest():
     assert "social_notifications" in modules
 
 
+async def test_social_a_closed_channel_leaves_its_place():
+    conversion = run("youtube", social_data(channel(1), channel(2), channel(3)))
+    bot, cog = social_bot([(False, {"error": "channel_not_found"}),
+                           (True, {"target_id": "UC2"})])
+    await apply(bot, "youtube", conversion)
+    assert [c.kwargs["identifier"] for c in cog.add_subscription.await_args_list] == ["UC1", "UC2"]
+    assert conversion.report.moved == {"subscriptions": 1}
+    missing = [(m["code"], m["params"]["name"]) for m in conversion.report.missing
+               if m["code"] in ("social_unresolved", "social_over_limit")]
+    assert sorted(missing) == [("social_over_limit", "Chaîne 3"),
+                               ("social_unresolved", "Chaîne 1")]
+
+
 @pytest.mark.parametrize("error, code", [("timeout", "social_service_unavailable"),
                                          ("not_found", "social_none_moved")])
 async def test_social_nothing_moved_is_a_failure(error, code):

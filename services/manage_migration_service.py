@@ -618,7 +618,8 @@ class ManageMigrationService:
             module = self.bot.module_manager.registered_modules.get(module_id)
             if module is not None and conversion.config is not None:
                 needs.update(module.channel_requirements(conversion.config))
-            for sub in conversion.rows.get("subscriptions") or []:
+            for sub in [*(conversion.rows.get("subscriptions") or []),
+                        *(conversion.rows.get("spare_subscriptions") or [])]:
                 if sub.get("channel_id"):
                     needs.setdefault(int(sub["channel_id"]),
                                      ["view_channel", "send_messages", "embed_links"])

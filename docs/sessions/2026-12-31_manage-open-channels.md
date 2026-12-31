@@ -22,3 +22,6 @@ characters at most) on `POST /manage-migration/{guild}` and `/finish`.
 
 **Recruitment without any position** (a panel never finished in Manage) is saved paused
 with a line in the report, instead of `failed` / `not_running`.
+
+**Social channels**: a channel closed by YouTube / Twitch no longer uses up the server's
+limit; the next one of Manage's list takes its place (`spare_subscriptions`).

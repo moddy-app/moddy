@@ -19,7 +19,9 @@ async def apply(bot, guild, conversion) -> None:
         raise ConversionError("social_service_unavailable")
     existing = await bot.db.list_social_subscriptions(guild.id)
     done = 0
-    for row in rows:
+    queue, spares = list(rows), list(conversion.rows.get("spare_subscriptions") or [])
+    while queue:
+        row = queue.pop(0)
         platform = row["platform"]
         ok, reply = await cog.add_subscription(
             guild=guild, platform=platform, identifier=row["identifier"],
@@ -34,6 +36,14 @@ async def apply(bot, guild, conversion) -> None:
             code = "social_over_limit" if error.startswith("limit_reached") \
                 else "social_unresolved"
             conversion.report.miss(code, name=row["name"], platform=platform)
+            if code == "social_unresolved" and spares:
+                # A closed channel leaves its place to the next one.
+                spare = spares.pop(0)
+                line = {"code": "social_over_limit",
+                        "params": {"name": spare["name"], "platform": spare["platform"]}}
+                if line in conversion.report.missing:
+                    conversion.report.missing.remove(line)
+                queue.append(spare)
             continue
         done += 1
         if conversion.paused:

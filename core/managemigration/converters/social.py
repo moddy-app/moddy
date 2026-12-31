@@ -46,7 +46,7 @@ def _convert(platform):
         result = Conversion(report=report, paused=paused)
         default = mapping(data.get("defaultMessage"))
         limit = platform_subscription_limit(view.premium)
-        subscriptions, over = [], []
+        subscriptions, spares = [], []
         for entry in items(data.get("channels")):
             login = text(entry.get("login"), 100)
             external = text(entry.get("channelId"), 100)
@@ -60,9 +60,9 @@ def _convert(platform):
                 if snowflake(entry.get("notifChannelId")) is None:
                     report.miss("social_no_channel", name=name, platform=platform)
                 continue
-            if len(subscriptions) >= limit:
-                over.append(name)
-                continue
+            # Past the limit a channel is a spare: it takes the place of one that
+            # no longer exists (services/manage_migration_appliers/social.py).
+            over = len(subscriptions) >= limit
             roles = []
             pings = entry.get("pingRoleIds")
             for value in pings if isinstance(pings, list) else []:
@@ -77,15 +77,17 @@ def _convert(platform):
                 if platform == "youtube" else []
             if platform == "youtube" and not kinds:
                 kinds = ["video"]
-            subscriptions.append({
+            (spares if over else subscriptions).append({
                 "platform": platform, "identifier": identifier, "external_id": external,
                 "name": name, "channel_id": channel, "role_ids": list(dict.fromkeys(roles)),
                 "message": message, "embed_color": color, "show_avatar": avatar,
                 "show_media": media, "content_types": kinds})
-        for name in over:
-            report.miss("social_over_limit", name=name, platform=platform)
+        for spare in spares:
+            report.miss("social_over_limit", name=spare["name"], platform=platform)
         if subscriptions:
             result.rows["subscriptions"] = subscriptions
+            if spares:
+                result.rows["spare_subscriptions"] = spares
             report.count("subscriptions", len(subscriptions))
         return result
 
