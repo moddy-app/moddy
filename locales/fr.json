@@ -8611,7 +8611,7 @@
     },
     "install": {
       "title": "Bienvenue chez Moddy",
-      "body": "Merci d'avoir ajouté **Moddy** sur **{server}** !\n\nTout se configure au même endroit : la commande {config} sur ton serveur, ou le dashboard sur [**dashboard.moddy.app**]({dashboard}). Modération, logs, messages de bienvenue, tickets : tu choisis un module, tu le règles, c'est fait.\n\n**Un mois de premium t'est offert** pour ce serveur, gratuitement et sans carte bancaire. Rejoins notre [**serveur support**]({support}) et ouvre un ticket pour l'activer.\n\nTu préfères ne pas t'en occuper ? Appuie sur le bouton ci-dessous et un membre de l'équipe le configurera avec toi. Notre [**documentation**]({docs}) détaille chaque module.\n\nUn bug ? Signale-le avec {bug_report} ou sur le serveur support, et on le corrige."
+      "body": "Merci d'avoir ajouté **Moddy** sur **{server}** !\n\nTout se configure au même endroit : la commande {config} sur ton serveur, ou le dashboard sur [**dashboard.moddy.app**]({dashboard}). Modération, logs, messages de bienvenue, tickets : tu choisis un module, tu le règles, c'est fait.\n\n**Un mois de premium t'est offert** pour ce serveur, gratuitement et sans carte bancaire. Rejoins notre [**serveur support**]({support}) et ouvre un ticket pour l'activer.\n\nTu préfères ne pas t'en occuper ? Appuie sur le bouton ci-dessous et on le configure avec toi. Notre [**documentation**]({docs}) détaille chaque module.\n\nUn bug ? Signale-le avec {bug_report} ou sur le serveur support, et on le corrige."
     }
   },
   "support": {
@@ -8845,7 +8845,7 @@
       },
       "unavailable": {
         "title": "Je suis indisponible",
-        "description": "Je n'arrive pas à joindre mon cerveau pour le moment. Réessaie dans quelques minutes — rien n'a été modifié."
+        "description": "Je n'arrive pas à joindre mon cerveau pour le moment. Réessaie dans quelques minutes."
       },
       "busy": {
         "title": "Une chose à la fois",
@@ -8875,6 +8875,18 @@
     "error": {
       "no_permission_title": "Je ne peux pas créer le salon",
       "no_permission": "Il me faut la permission **Gérer les salons** pour créer le salon."
+    },
+    "dm": {
+      "buttons": {
+        "team": "Parler à l'équipe",
+        "end": "Terminer"
+      },
+      "opening": {
+        "body": "Dis-moi ce que tu veux mettre en place sur **{server}** et je m'en occupe. Par exemple : *je veux des tickets et un message de bienvenue*. Je te demande toujours de confirmer avant de changer quelque chose.",
+        "footer": "Brocoli est l'assistant IA de Moddy, il peut se tromper. Il arrête de lire tes messages quand tu appuies sur Terminer, ou après 24 heures sans message."
+      },
+      "ended": "Brocoli ne lit plus tes messages ici. Pour reprendre, appuie à nouveau sur **Configurer pour moi**.",
+      "text_only": "Je ne lis que le texte. Écris-moi ce que tu veux configurer."
     }
   },
   "announcement_translation": {
@@ -11286,7 +11298,7 @@
       "hello": "Bonjour **{name}**{badge},",
       "with_intro": "Merci d’avoir ajouté Moddy à {server}. Le transfert depuis Manage est terminé, et ces modules fonctionnent maintenant sur Moddy :",
       "with_config": "Vous n’avez rien d’autre à faire. Si vous voulez vérifier ou modifier vos réglages, utilisez la commande {config} sur votre serveur. Vous pouvez aussi y annuler le transfert jusqu’au 15 janvier.",
-      "with_more": "Si vous voulez essayer de nouveaux modules, vous pouvez les activer avec {config}. Vous pouvez aussi demander à notre équipe de s’en occuper avec le bouton **Configurer pour moi** sous ce message.",
+      "with_more": "Si vous voulez essayer de nouveaux modules, vous pouvez les activer avec {config}. Vous pouvez aussi nous demander de nous en occuper avec le bouton **Configurer pour moi** sous ce message.",
       "closing": "Pour une question ou un doute, nous répondons sur le serveur support. Nous sommes contents de continuer l’aventure avec vous.",
       "signature": "L’équipe de Moddy et de Manage",
       "later": "**Modules pas encore prêts :** {modules} ne sont pas encore disponibles sur Moddy. En attendant, ils continuent de fonctionner sur Manage, et nous les transférerons automatiquement dès qu’ils seront prêts.",
@@ -11296,7 +11308,7 @@
       "to_retry": "**Modules à reprendre :** {modules} n’ont pas pu être transférés. Vos réglages sont conservés, vous pouvez réessayer avec le bouton sous ce message.",
       "thanks_only": "Merci d’avoir ajouté Moddy à {server}.",
       "without_intro": "Merci d’avoir ajouté Moddy à {server}. Vous n’aviez pas de module activé sur Manage, il n’y avait donc rien à transférer.",
-      "without_choose": "Pour choisir vos premiers modules, utilisez la commande {config} sur votre serveur. Vous pouvez aussi demander à notre équipe de s’en occuper avec le bouton **Configurer pour moi** sous ce message.",
+      "without_choose": "Pour choisir vos premiers modules, utilisez la commande {config} sur votre serveur. Vous pouvez aussi nous demander de nous en occuper avec le bouton **Configurer pour moi** sous ce message.",
       "failed_body": "Merci d’avoir ajouté Moddy à {server}. Un problème nous a empêchés de transférer vos modules depuis Manage. Vos réglages sont conservés, vous n’avez rien perdu.",
       "failed_help": "Venez nous voir sur le serveur support avec le bouton ci-dessous, nous nous en occuperons avec vous."
     },

@@ -499,7 +499,7 @@ class ConfigHelpButton(
     ui.DynamicItem[ui.Button],
     template=r"moddy:support:confighelp(?::(?P<guild>\d+))?",
 ):
-    """Ask the team to set Moddy up for you.
+    """Get help setting Moddy up: Brocoli in the DM when it can, else the team.
 
     Public by design: whoever clicks *is* the person asking, so there is no
     owner to check. ``guild`` is optional — the button is usually clicked from
@@ -525,29 +525,39 @@ class ConfigHelpButton(
 
     @_guarded
     async def callback(self, interaction: discord.Interaction):
-        locale = i18n.get_user_locale(interaction)
-        service = getattr(interaction.client, "support_requests", None)
-        # Refusing before the form keeps people from typing a long message that
-        # would be refused anyway; the lookup is bounded (fail-open) so it can
-        # never eat the 3 s window that send_modal has to meet.
-        limited = False
-        if service is not None:
-            try:
-                limited = await asyncio.wait_for(
-                    service.is_rate_limited(interaction.user.id, KIND_CONFIG_HELP), 1.5)
-            except asyncio.TimeoutError:
-                limited = False
-        if limited:
-            await interaction.response.send_message(view=create_error_message(
-                t("support.errors.rate_limited.title", locale=locale),
-                t("support.errors.rate_limited.description", locale=locale),
-            ), ephemeral=True)
+        # In a DM the assistant takes it from here (docs/features/BROCOLI_CHANNEL.md
+        # §11); its messages keep a button to this form.
+        brocoli = getattr(interaction.client, "brocoli_dm", None)
+        if brocoli is not None and await brocoli.start(interaction, self.guild_id):
             return
+        await open_config_help_form(interaction, self.guild_id or interaction.guild_id)
 
-        guild_id = self.guild_id or interaction.guild_id
-        guild = interaction.client.get_guild(guild_id) if guild_id else None
-        await interaction.response.send_modal(
-            ConfigHelpModal(locale=locale, guild=guild))
+
+async def open_config_help_form(interaction: discord.Interaction,
+                                guild_id: Optional[int]) -> None:
+    """Show the form that asks the team, unless the person has just sent several."""
+    locale = i18n.get_user_locale(interaction)
+    service = getattr(interaction.client, "support_requests", None)
+    # Refusing before the form keeps people from typing a long message that
+    # would be refused anyway; the lookup is bounded (fail-open) so it can
+    # never eat the 3 s window that send_modal has to meet.
+    limited = False
+    if service is not None:
+        try:
+            limited = await asyncio.wait_for(
+                service.is_rate_limited(interaction.user.id, KIND_CONFIG_HELP), 1.0)
+        except asyncio.TimeoutError:
+            limited = False
+    if limited:
+        await interaction.response.send_message(view=create_error_message(
+            t("support.errors.rate_limited.title", locale=locale),
+            t("support.errors.rate_limited.description", locale=locale),
+        ), ephemeral=True)
+        return
+
+    guild = interaction.client.get_guild(guild_id) if guild_id else None
+    await interaction.response.send_modal(
+        ConfigHelpModal(locale=locale, guild=guild))
 
 
 class ConfigHelpModal(BaseModal):

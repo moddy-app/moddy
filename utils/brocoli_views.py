@@ -1,4 +1,4 @@
-"""Cards and buttons for the Brocoli channel.
+"""Cards and buttons for Brocoli, in a server channel or in DMs.
 
 Two things live here:
 
@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import logging
 import re
+import uuid
 from typing import Optional
 
 import discord
@@ -176,6 +177,20 @@ def _short(value, limit: int = 60) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _compact(identifier: str) -> str:
+    """A uuid without its dashes: two dashed ones make a 104-character
+    ``custom_id``, and Discord refuses the whole card past 100."""
+    return identifier.replace("-", "")
+
+
+def _expand(identifier: str) -> str:
+    """Back to the dashed form the backend compares with."""
+    try:
+        return str(uuid.UUID(identifier))
+    except ValueError:
+        return identifier
+
+
 class DecisionButton(
     ui.DynamicItem[ui.Button],
     template=rf"{_CID_PREFIX}:(?P<verdict>approve|deny):(?P<conversation_id>[0-9a-f\-]+):(?P<action_id>[0-9a-f\-]+)",
@@ -214,7 +229,7 @@ class DecisionButton(
                     else discord.ButtonStyle.secondary
                 ),
                 emoji=discord.PartialEmoji.from_str(CHECK if approve else UNDONE),
-                custom_id=f"{_CID_PREFIX}:{verdict}:{conversation_id}:{action_id}",
+                custom_id=f"{_CID_PREFIX}:{verdict}:{_compact(conversation_id)}:{_compact(action_id)}",
             )
         )
         self.verdict = verdict
@@ -225,11 +240,22 @@ class DecisionButton(
     async def from_custom_id(cls, interaction, item, match: re.Match, /):
         return cls(
             match["verdict"],
-            match["conversation_id"],
-            match["action_id"],
+            _expand(match["conversation_id"]),
+            _expand(match["action_id"]),
         )
 
     async def callback(self, interaction: discord.Interaction):
+        if interaction.guild_id is None:
+            dm = getattr(interaction.client, "brocoli_dm", None)
+            if dm is not None:
+                await dm.handle_decision(
+                    interaction,
+                    conversation_id=self.conversation_id,
+                    action_id=self.action_id,
+                    approve=self.verdict == "approve",
+                )
+                return
+
         cog = interaction.client.get_cog("BrocoliChat")
         if cog is None:
             # The cog was unloaded (hot reload, disabled feature). Say so

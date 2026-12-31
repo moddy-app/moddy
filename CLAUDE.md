@@ -462,7 +462,8 @@ moddy/
 │   ├── announcement_setup.py
 │   ├── task_signature.py      #   moddy:tasks HMAC verification (signature, freshness, anti-replay)
 │   ├── brocoli_signature.py   #   HMAC identity assertions sent to the backend's /ai surface
-│   ├── brocoli_views.py       #   Brocoli channel cards + persistent confirmation buttons
+│   ├── brocoli_views.py       #   Brocoli cards + persistent confirmation buttons
+│   ├── brocoli_dm_views.py    #   Brocoli in DMs: opening card, Talk to the team / End (persistent)
 │   ├── incognito.py
 │   ├── tool_card.py           #   Shared tool card (ToolCard, source_line, loading/error/expired, save_state)
 │   ├── tool_views_registry.py #   Feeds every tools_*_views PERSISTENT_VIEWS / DYNAMIC_ITEM_CASES
@@ -526,6 +527,8 @@ moddy/
 │   ├── altguard_client.py     #   AltGuard service client (HTTP + altguard:* Pub/Sub)
 │   ├── altguard_invites.py    #   Invite-use tracker → inviter_id sent with the AltGuard token call
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
+│   ├── brocoli_turn.py        #   One Brocoli turn shown in Discord (channel + DM)
+│   ├── brocoli_dm_service.py  #   bot.brocoli_dm: "Configure it for me" → Brocoli in the DM, before the modmail
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -612,6 +615,7 @@ moddy/
     ├── test_invoice_notifications.py # Stripe invoices: variant wording, amounts, dedup
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
+    ├── test_brocoli_dm.py     #   Brocoli in DMs: opening, routing with the modmail, confirmations, buttons
     ├── test_tickets.py        #   Tickets: schema, permissions, claim, overwrites, screens, i18n
     ├── test_temp_voice.py     #   Temporary voice: rules, config, service lifecycle with fakes (creation, sweep, recovery, waiting room), panel auth, views, i18n
     ├── test_modmail_staff_server.py # Modmail answered from another server: rights, routing, selectors, people
@@ -1073,7 +1077,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/features/AUTOMOD.md](docs/features/AUTOMOD.md) | Automod — detection pipeline (+ `/config` panel, §0), nano decider, scalable features, **images (NSFW + scam screenshots)**, **Moddy team labeling queue**, rules + custom-infraction safety check, **infraction catalogue & per-type sanctions**, **custom infractions**, **member profiles** |
 | [docs/features/AUTO_ROLE.md](docs/features/AUTO_ROLE.md) | **Auto Role** — join roles for members/bots + roles mirrored on the server tag (gateway hook, tag detection) |
 | [docs/features/BOT_CUSTOMIZATION.md](docs/features/BOT_CUSTOMIZATION.md) | Bot Customization — per-guild nickname/avatar/banner/bio + name styles, Redis dashboard contract |
-| [docs/features/BROCOLI_CHANNEL.md](docs/features/BROCOLI_CHANNEL.md) | **Brocoli in a channel** — the AI assistant as a Discord channel, signed identity assertions, confirmation cards, dev-guild gating |
+| [docs/features/BROCOLI_CHANNEL.md](docs/features/BROCOLI_CHANNEL.md) | **Brocoli in a channel and in DMs** ("Configure it for me") — the AI assistant in Discord, signed identity assertions, confirmation cards, dev-guild gating |
 | [docs/features/BUMP_PROSPECTS.md](docs/features/BUMP_PROSPECTS.md) | **Bump prospects** (internal) — servers bumping on a directory with no reminder → team card (Invite / Claim / Close), `/dev bumpscan` |
 | [docs/features/BUMP_REMINDER.md](docs/features/BUMP_REMINDER.md) | **Bump Reminder** — detecting a *successful* bump on 7 directories, the reminder, ping modes, quotas |
 | [docs/features/GLOBAL_SANCTIONS.md](docs/features/GLOBAL_SANCTIONS.md) | **Global sanctions** — Moddy-team warn / limited / suspended, on users *and* servers |

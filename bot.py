@@ -183,6 +183,9 @@ class ModdyBot(ModdyFrameworkBot):
         self.ticket_closure = TicketClosureDetector(self)
         from services.modmail_service import ModmailService
         self.modmail = ModmailService(self)  # tickets answered from Moddy's DMs
+        from services.brocoli_dm_service import BrocoliDMService
+        # "Configure it for me": Brocoli answers in the DM (docs/features/BROCOLI_CHANNEL.md §11)
+        self.brocoli_dm = BrocoliDMService(self)
         from services.invoice_notifier import InvoiceNotifier
         # Stripe invoices (notify_invoice): one DM per invoice, trials included
         self.invoices = InvoiceNotifier(self)
@@ -3053,6 +3056,9 @@ class ModdyBot(ModdyFrameworkBot):
         if getattr(self, "tech_logger", None):
             await _step("tech log shutdown", self.tech_logger.log_shutdown)
             await _step("tech logger close", self.tech_logger.close)
+
+        if getattr(self, "brocoli_dm", None):
+            await _step("brocoli dm close", self.brocoli_dm.close)
 
         # Stop tasks BEFORE closing
         for loop_task in (self.status_update, self.case_expiry, self.enforcement_sweep):
