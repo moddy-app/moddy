@@ -2,8 +2,9 @@
 Moderation Commands — /ban, /kick, /mute, /warn
 
 Guild-only commands. With a reason (``!ban @user 7d spam``, ``/ban`` with its
-options) the sanction is applied at once; without one, a V2 Modal collects the
-details. Both end in :class:`Sanctioner`, which applies the Discord action,
+options) the sanction is applied at once. Without one, the slash command opens a
+V2 Modal; the typed one applies ``NO_REASON`` at once, with a button to edit it.
+All end in :class:`Sanctioner`, which applies the Discord action,
 records the case and sends the DM.
 """
 
@@ -24,7 +25,7 @@ from discord.ext import commands
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from moddy.app_commands import (
-    Duration, answer_on_click, invocation_message, normalize_duration, surfaces,
+    Duration, invocation_message, normalize_duration, surfaces,
 )
 from notifications.models import NotificationContent, NotificationSource
 from services.sanction_service import apply_sanction
@@ -39,6 +40,9 @@ logger = logging.getLogger("moddy.moderation_commands")
 
 #: Same limit as the form's.
 Reason = app_commands.Range[str, 1, 1000]
+
+#: Reason of a sanction typed without one. English on every server, asked by the owner.
+NO_REASON = "No reason specified"
 
 MODDY_CASE_URL = "https://moddy.app/cases?{ref}"
 
@@ -565,8 +569,10 @@ class Sanctioner:
         mod: Union[discord.Member, discord.User],
         bot,
         locale: str,
+        editable_reason: bool = False,
     ):
         self.action = action
+        self.editable_reason = editable_reason
         self.incognito = incognito
         self.guild = guild
         self.mod = mod
@@ -668,7 +674,8 @@ class Sanctioner:
             reason=reason, duration=duration, expires_at=expires_at, group_id=group_id,
             notify_dm=notify_dm, attachments=attachments,
         )
-        return {"user": user, "case": outcome.case, "discord_ok": outcome.discord_ok}
+        return {"user": user, "case": outcome.case, "discord_ok": outcome.discord_ok,
+                "dm": outcome.dm}
 
     # ── Confirmation panel ───────────────────────────────────────────────────
 
@@ -679,7 +686,15 @@ class Sanctioner:
         reason: str,
         expires_at: Optional[datetime],
     ):
-        view = sanction_confirmation(self.action, results, reason, expires_at, self.locale)
+        button = None
+        if self.editable_reason and len(results) == 1:
+            from utils.sanction_reason_views import EditReasonButton
+            done = results[0]
+            button = EditReasonButton(
+                self.action, done["user"].id, (done["case"] or {}).get("reference"),
+                getattr(done["dm"], "id", None), locale=self.locale)
+        view = sanction_confirmation(self.action, results, reason, expires_at, self.locale,
+                                     button=button)
         await interaction.followup.send(view=view, ephemeral=self.incognito)
 
 
@@ -897,28 +912,35 @@ class ModerationCommands(commands.Cog):
         incognito: Optional[bool],
         duration: Optional[str] = None,
     ) -> None:
-        """Shared by the four commands: apply now with a reason, else ask for it."""
+        """Shared by the four commands: apply now with a reason, else ask for it.
+
+        A typed command never asks: it applies ``NO_REASON``, editable afterwards.
+        """
         locale = get_locale(interaction)
         err = _hierarchy_check(interaction.guild, interaction.user, user, action, locale)
         if err is not None:
             await interaction.response.send_message(view=err, ephemeral=True)
             return
 
-        if reason is not None and reason.strip():
+        typed = invocation_message(interaction)
+        reason = (reason or "").strip()
+        editable = typed is not None and not reason
+        if editable:
+            # Public: a private answer with a button would run the command again.
+            reason, incognito = NO_REASON, False
+
+        if reason:
             if incognito is None:
                 incognito = await _resolve_incognito(self.bot, interaction.user.id, default=True)
             await interaction.response.defer(ephemeral=incognito, thinking=True)
-            typed = invocation_message(interaction)
             await Sanctioner(
                 action=action, incognito=incognito, guild=interaction.guild,
                 mod=interaction.user, bot=self.bot, locale=locale,
-            ).run(interaction, [user], reason.strip(), duration,
+                editable_reason=editable,
+            ).run(interaction, [user], reason, duration,
                   attachments=list(typed.attachments) if typed else None)
             return
 
-        # A typed command cannot open the form: it waits for a click.
-        if await answer_on_click(interaction):
-            return
         if incognito is None:
             incognito, prefill_reason = await asyncio.gather(
                 _resolve_incognito(self.bot, interaction.user.id, default=True),

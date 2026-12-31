@@ -10552,6 +10552,9 @@
       "cases_view": {
         "description": "Consulta os casos do servidor."
       },
+      "sanction_reason": {
+        "description": "Altera o motivo de uma sanção já aplicada."
+      },
       "case_comment": {
         "description": "Adiciona um comentário a um caso."
       },

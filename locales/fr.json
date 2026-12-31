@@ -10638,6 +10638,9 @@
       "cases_view": {
         "description": "Consulte les dossiers du serveur."
       },
+      "sanction_reason": {
+        "description": "Modifie la raison d'une sanction déjà appliquée."
+      },
       "case_comment": {
         "description": "Ajoute un commentaire à un dossier."
       },

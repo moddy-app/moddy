@@ -636,17 +636,42 @@ def test_text_and_slash_do_the_same_thing(moderation, name, typed, params):
     assert answer(world.channel) == texts(click.followup.send.await_args.kwargs["view"])
 
 
-def test_a_sanction_without_a_reason_asks_for_it(moderation):
+@pytest.mark.parametrize("name", ["ban", "kick", "mute", "warn"])
+def test_a_typed_sanction_without_a_reason_applies_at_once(moderation, name):
+    from utils.sanction_reason_views import EditReasonButton
+
     world = moderation
-    with patch("cogs.moderation_commands._ai_reason_safe", AsyncMock(return_value=None)) as ai:
-        say(world, f"!ban {world.target.mention} 7j")
-        ai.assert_not_awaited()  # nobody would see the suggestion yet
-        world.guild.ban.assert_not_awaited()
-        click = make_click(world.bot, world.mod, world.channel)
-        run(open_button(world.channel).callback(click))
+    say(world, f"!{name} {world.target.mention}")
+    assert world.bot.errors == []
+    done = {"ban": world.guild.ban, "kick": world.target.kick, "mute": world.target.timeout,
+            "warn": world.bot.cases.record_sanction}[name]
+    done.assert_awaited_once()
+    assert "No reason specified" in done.await_args.kwargs["reason"]
+    assert "No reason specified" in answer(world.channel)
+    view = world.channel.sent[-1].kwargs["view"]
+    [button] = [i for i in view.walk_children() if isinstance(i, EditReasonButton)]
+    assert (button.action, button.user_id) == (name, world.target.id)
+    assert button.reference == (None if name == "kick" else "A7F2K9")
+    assert len(button.custom_id) <= 100
+
+
+def test_a_reason_typed_after_a_mention_of_the_bot_is_used(moderation):
+    from utils.sanction_reason_views import EditReasonButton
+
+    world = moderation
+    say(world, f"<@{world.bot.user.id}> kick {world.target.mention} pub en mp")
+    assert world.target.kick.await_args.kwargs["reason"].endswith(": pub en mp")
+    view = world.channel.sent[-1].kwargs["view"]
+    assert not any(isinstance(i, EditReasonButton) for i in view.walk_children())
+
+
+def test_the_slash_sanction_still_opens_the_form(moderation):
+    world = moderation
+    with patch("cogs.moderation_commands._ai_reason_safe", AsyncMock(return_value=None)):
+        click = run(slash(world, "ban", user=world.target, duration="7j", incognito=False))
+    world.guild.ban.assert_not_awaited()
     modal = click.response.send_modal.await_args.args[0]
     assert modal.duration_label.component.default == "7d"
-    assert modal.sanctioner.incognito is False
 
 
 def test_sanction_refusals_are_the_same(moderation):

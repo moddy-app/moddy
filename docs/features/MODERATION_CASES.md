@@ -437,6 +437,7 @@ schema change** (both effects are *derived* at read time):
 
 `cogs/moderation_commands.py`. `reason` (and `duration` for ban / mute) are
 optional. With a reason, the sanction applies at once; without one, the form
-opens, pre-filled. Both go through `Sanctioner`: same checks, case, DM and
+opens, pre-filled (slash), or `No reason specified` applies with a button to edit it
+(text). All go through `Sanctioner`: same checks, case, DM and
 confirmation, in slash and in text (`!ban @user 7d spam`, see
 [TEXT_COMMANDS.md](../guides/TEXT_COMMANDS.md)).

@@ -16,7 +16,7 @@ from actions.spec import ActionContext, ActionResult, Actor
 from core.textcmd import parsing
 from tests.actions.fakes import FakeActionsRepo, Role
 from tests.text_fakes import (
-    BOT, GUILD, FakeBot, load, make_channel, make_guild, make_member, make_message, run, texts,
+    BOT, GUILD, FakeBot, load, make_channel, make_click, make_guild, make_member, make_message, run, texts,
 )
 from utils.sanction_cards import sanction_confirmation
 from utils.text_moderation_views import done_card, refusal_card
@@ -227,3 +227,98 @@ def test_every_refusal_and_card_has_its_texts():
         for view in views:
             for text in texts(view):
                 assert "[commands." not in text and "[actions." not in text, (locale, text)
+
+
+# "Edit reason", under a sanction typed without one
+
+def _click(world, member, view):
+    click = make_click(world.bot, member, world.channel)
+    click.message = SimpleNamespace(
+        components=[discord.components._component_factory(c) for c in view.to_components()])
+    return click
+
+
+def _edit(world, action="ban", reference="ABC234", dm=77, reason="line 1\nline 2"):
+    from utils.sanction_reason_views import EditReasonButton, EditReasonModal
+
+    button = EditReasonButton(action, TARGET, reference, dm)
+    case = {"reference": reference} if reference else None
+    view = sanction_confirmation(action, [{"user": SimpleNamespace(id=TARGET), "case": case}],
+                                 "No reason specified", None, "en-US", button=button)
+    click = _click(world, world.mod, view)
+
+    async def go():
+        modal = EditReasonModal(button, "en-US")
+        modal.reason.component._value = reason
+        await modal.on_submit(click)
+        while world.tasks:
+            await world.tasks.pop(0)
+
+    run(go())
+    return click
+
+
+def test_editing_the_reason_changes_the_case_the_dm_and_the_card(world):
+    from cogs.error_handler import BaseView
+    from discord import ui
+
+    dm_view = BaseView()
+    dm_view.add_item(ui.Container(ui.TextDisplay(
+        "### T\n> **Raison :** No reason specified\n> **By:** x\n> **Ends:** y\n> **Case:** z\n-# sent")))
+    dm_view.add_item(ui.ActionRow(ui.Button(label="Appeal", url="https://x.y")))
+    message = SimpleNamespace(edit=AsyncMock(), components=[
+        discord.components._component_factory(c) for c in dm_view.to_components()])
+    channel = SimpleNamespace(fetch_message=AsyncMock(return_value=message))
+    world.bot.fetch_user = AsyncMock(return_value=SimpleNamespace(id=TARGET, dm_channel=channel))
+    world.bot.get_user = lambda uid: None
+    world.bot.notifications = SimpleNamespace(
+        record=AsyncMock(return_value={"id": 1}), mark_delivered=AsyncMock(), mark_failed=AsyncMock())
+    world.bot.db.get_case_by_reference.return_value = _case()
+    world.bot.db.update_case_reason = AsyncMock(return_value=True)
+
+    click = _edit(world)
+    assert world.bot.db.update_case_reason.await_args.args[1] == "line 1\nline 2"
+    card = click.edit_original_response.await_args.kwargs["view"]
+    assert "**Reason:** line 1\nline 2\n> **Duration" in texts(card) and "ABC234" in texts(card)
+    assert any(getattr(i, "custom_id", None) for i in card.walk_children())  # still editable
+    sent = message.edit.await_args.kwargs["view"]
+    assert texts(sent) == ("### T\n> **Raison :** line 1\nline 2\n> **By:** x\n> **Ends:** y\n"
+                           "> **Case:** z\n-# sent")
+    assert any(getattr(i, "url", None) for i in sent.walk_children())
+    recorded = world.bot.notifications.record.await_args.kwargs["content"]
+    assert "line 2" in recorded.body and recorded.title == "T"
+    world.bot.notifications.mark_delivered.assert_awaited_once()
+
+    # Edited again from the edited card: a reason of several lines leaves nothing behind.
+    from utils.sanction_cards import with_reason
+    assert "line" not in with_reason(texts(card), "short", 2)
+
+
+def test_a_kick_has_no_case_and_a_lost_dm_does_not_stop_the_edit(world):
+    world.bot.get_user = lambda uid: None
+    world.bot.fetch_user = AsyncMock(side_effect=RuntimeError("down"))
+    click = _edit(world, "kick", None, reason="pub")
+    assert "**Reason:** pub" in texts(click.edit_original_response.await_args.kwargs["view"])
+
+
+@pytest.mark.parametrize("action, missing", [
+    ("ban", "ban_members"), ("kick", "kick_members"),
+    ("mute", "moderate_members"), ("warn", "moderate_members")])
+def test_editing_a_reason_needs_the_permission_of_the_sanction(world, action, missing):
+    rights = discord.Permissions(MOD.value)
+    setattr(rights, missing, False)
+    world.mod.guild_permissions = rights
+    world.bot.db.get_case_by_reference.return_value = _case()
+    world.bot.db.update_case_reason = AsyncMock()
+    click = _edit(world, action)
+    world.bot.db.update_case_reason.assert_not_awaited()
+    click.edit_original_response.assert_not_awaited()
+    click.followup.send.assert_awaited_once()
+
+
+def test_the_reason_of_another_servers_case_cannot_be_edited(world):
+    world.bot.db.get_case_by_reference.return_value = _case(scope=12345)
+    world.bot.db.update_case_reason = AsyncMock()
+    click = _edit(world)
+    world.bot.db.update_case_reason.assert_not_awaited()
+    click.edit_original_response.assert_not_awaited()

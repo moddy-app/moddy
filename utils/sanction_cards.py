@@ -21,6 +21,28 @@ CASE_URL = "https://moddy.app/cases?{ref}"
 _NS = "commands.moderation.confirm"
 
 
+#: Lines under the reason: duration and case here; responsible, expiry, case and
+#: "sent by" in the member's DM (``cogs/moderation_commands.py``).
+CONFIRM_LINES_AFTER_REASON = 2
+DM_LINES_AFTER_REASON = 4
+
+
+def first_text(view: ui.LayoutView) -> ui.TextDisplay:
+    """The text of a sanction card."""
+    return next(item for item in view.walk_children() if isinstance(item, ui.TextDisplay))
+
+
+def with_reason(text: str, reason: str, lines_after: int) -> str:
+    """``text`` of a card for one member, with another reason.
+
+    Counts the lines around the reason, which may hold several, so it works
+    whatever language the card was written in.
+    """
+    lines = text.split("\n")
+    label = lines[1].split(":** ", 1)[0]
+    return "\n".join([lines[0], f"{label}:** {reason}", *lines[-lines_after:]])
+
+
 def expires_text(expires_at: Optional[datetime], locale: str) -> str:
     """Formatted expiry for the confirmation card."""
     if expires_at is None:
@@ -53,20 +75,27 @@ def heading(text: str, icon: Optional[str] = None) -> str:
 
 
 def sanction_confirmation(action: str, results: List[Any], reason: str,
-                          expires_at: Optional[datetime], locale: str) -> ui.LayoutView:
-    """``results``: ``{"user", "case"}`` per sanctioned member (``case`` may be None)."""
+                          expires_at: Optional[datetime], locale: str, *,
+                          button: Optional[ui.Item] = None) -> ui.LayoutView:
+    """``results``: ``{"user", "case"}`` per sanctioned member (``case`` may be None).
+
+    ``button`` goes under the card of a single member.
+    """
     action_label = t(f"{_NS}.action_{action}", locale=locale)
     exp_text = expires_text(expires_at, locale)
 
     if len(results) == 1:
         user, case = results[0]["user"], results[0]["case"]
         mention = getattr(user, "mention", None) or f"<@{user.id}>"
-        return confirmation_card([
+        view = confirmation_card([
             heading(f"{mention} **{action_label}**", sanction_icons.icon(action)),
             field("reason", reason, locale),
             field("duration", exp_text, locale),
             field("case_id", case_link(case["reference"] if case else "N/A"), locale),
         ])
+        if button is not None:
+            view.add_item(ui.ActionRow(button))
+        return view
 
     lines = [
         heading(f"`{len(results)}` {t(f'{_NS}.users_sanctioned', locale=locale)} **{action_label}**",

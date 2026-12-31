@@ -28,6 +28,8 @@ class SanctionOutcome:
     case: Optional[dict]
     discord_ok: bool
     expires_at: Optional[datetime] = None
+    #: The member's DM, when it could be delivered.
+    dm: Any = None
 
     @property
     def reference(self) -> Optional[str]:
@@ -118,15 +120,58 @@ async def apply_sanction(
     # their DM leaves before the action, and is taken back if Discord refuses it.
     early = notify_dm and (action == "ban" or (
         action == "kick" and isinstance(user, discord.Member)))
-    early_dm = await send_dm() if early else None
+    dm = await send_dm() if early else None
     discord_ok = await _discord_action(guild, user, action, discord_reason, duration)
 
     if early and not discord_ok:
-        await take_back(early_dm)
+        await take_back(dm)
+        dm = None
     elif notify_dm and discord_ok and not early:
-        await send_dm()
+        dm = await send_dm()
 
-    return SanctionOutcome(user=user, case=case, discord_ok=discord_ok, expires_at=expires_at)
+    return SanctionOutcome(user=user, case=case, discord_ok=discord_ok,
+                           expires_at=expires_at, dm=dm)
+
+
+async def update_dm_reason(bot, guild, moderator_id: int, action: str, user_id: int,
+                           message_id: int, reason: str) -> bool:
+    """Put another reason in a sanction DM already sent. Never raises.
+
+    The new wording is recorded as its own notification: it is the moderator's,
+    and what a member may report must be what they read.
+    """
+    from notifications.models import NotificationContent, NotificationSource, RecipientType
+    from utils import sanction_icons
+    from utils.guild_language import guild_locale
+    from utils.sanction_cards import DM_LINES_AFTER_REASON, first_text, with_reason
+
+    try:
+        user = bot.get_user(user_id) or await bot.fetch_user(user_id)
+        channel = user.dm_channel or await user.create_dm()
+        message = await channel.fetch_message(message_id)
+        # The card as it was sent, with its proofs and its appeal link.
+        view = discord.ui.LayoutView.from_message(message, timeout=None)
+        text = first_text(view)
+        text.content = with_reason(text.content, reason, DM_LINES_AFTER_REASON)
+        record = await bot.notifications.record(
+            content=NotificationContent(
+                title=text.content.split("\n", 1)[0].removeprefix("### "), body=text.content,
+                icon=sanction_icons.icon(action), template_id=f"moderation.dm.{action}"),
+            source=NotificationSource.guild(guild.id, actor_id=moderator_id),
+            recipient_type=RecipientType.DISCORD_USER, recipient_id=user_id,
+            locale=await guild_locale(bot, guild))
+        try:
+            await message.edit(view=view)
+        except discord.HTTPException as exc:
+            await bot.notifications.mark_failed(record, str(exc))
+            raise
+        await bot.notifications.mark_delivered(record, message)
+        return True
+    except discord.HTTPException as exc:
+        logger.info("Could not update the sanction DM of %s: %s", user_id, exc)
+    except Exception as exc:  # noqa: BLE001 - the reason itself is saved
+        logger.warning("Could not update the sanction DM of %s: %s", user_id, exc, exc_info=True)
+    return False
 
 
 async def attach_evidence(bot, case_id, author_id: int, attachments: Sequence[Any]) -> int:

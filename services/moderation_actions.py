@@ -20,7 +20,7 @@ from __future__ import annotations
 import logging
 import uuid
 from datetime import timedelta
-from typing import Optional
+from typing import Literal, Optional
 
 import discord
 from pydantic import BaseModel, Field
@@ -67,6 +67,13 @@ class LiftParams(BaseModel):
 class UnwarnParams(LiftParams):
     reference: Optional[str] = Field(
         None, max_length=12, description="Case to take the warning from; omit for the latest one")
+
+
+class SanctionReasonParams(SanctionParams):
+    action: Literal["ban", "kick", "mute", "warn"] = Field(..., description="The sanction")
+    reference: Optional[str] = Field(
+        None, max_length=12, description="Its case; omit for a kick, which has none")
+    dm_id: Optional[int] = Field(None, description="The DM that announced it")
 
 
 class CaseNoteParams(BaseModel):
@@ -322,6 +329,34 @@ async def _guild_case(ctx: ActionContext, reference: str) -> Optional[dict]:
 
 def _case_id(data: dict) -> uuid.UUID:
     return uuid.UUID(str(data["case"]["id"]))
+
+
+#: Who may reword a sanction: whoever may apply it.
+SANCTION_PERMISSION = {"ban": "ban_members", "kick": "kick_members",
+                       "mute": "moderate_members", "warn": "moderate_members"}
+
+
+@action("moderation.sanction_reason", params=SanctionReasonParams, module=None, risk=Risk.LOW,
+        surfaces=_HUMAN, delegable=False, timeout_s=30.0)
+async def sanction_reason(ctx: ActionContext, p: SanctionReasonParams) -> ActionResult:
+    """Change the reason of a sanction: its case and the member's DM.
+
+    The permission depends on the sanction, so it is checked here. Discord's
+    audit log cannot be edited.
+    """
+    needed = SANCTION_PERMISSION[p.action]
+    if not getattr(ctx.actor.member.guild_permissions, needed, False):
+        return ActionResult.refused("member_perms", permissions=[needed])
+    if p.reference:
+        data = await _guild_case(ctx, p.reference)
+        if data is None or str(data["case"]["subject_id"]) != str(p.user_id):
+            return ActionResult.refused("case_unknown")
+        if not await ctx.bot.db.update_case_reason(_case_id(data), p.reason):
+            return ActionResult.refused("case_unknown")
+    dm_updated = bool(p.dm_id) and await sanction_service.update_dm_reason(
+        ctx.bot, ctx.guild, ctx.actor.id, p.action, p.user_id, p.dm_id, p.reason)
+    return ActionResult("ok", done={"user_id": p.user_id, "case": p.reference,
+                                    "dm_updated": dm_updated})
 
 
 @action("moderation.cases_view", params=NoParams, module=None, risk=Risk.READ,
