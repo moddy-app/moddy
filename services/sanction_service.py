@@ -133,9 +133,9 @@ async def apply_sanction(
                            expires_at=expires_at, dm=dm)
 
 
-async def update_dm_reason(bot, guild, moderator_id: int, action: str, user_id: int,
-                           message_id: int, reason: str) -> bool:
-    """Put another reason in a sanction DM already sent. Never raises.
+async def update_dm(bot, guild, moderator_id: int, action: str, user_id: int, message_id: int,
+                    *, reason: Optional[str] = None, expiry: Optional[str] = None) -> bool:
+    """Change the reason / expiry in a sanction DM already sent. Never raises.
 
     The new wording is recorded as its own notification: it is the moderator's,
     and what a member may report must be what they read.
@@ -143,7 +143,7 @@ async def update_dm_reason(bot, guild, moderator_id: int, action: str, user_id: 
     from notifications.models import NotificationContent, NotificationSource, RecipientType
     from utils import sanction_icons
     from utils.guild_language import guild_locale
-    from utils.sanction_cards import DM_LINES_AFTER_REASON, first_text, with_reason
+    from utils.sanction_cards import DM_LINES_AFTER_REASON, edited, first_text
 
     try:
         user = bot.get_user(user_id) or await bot.fetch_user(user_id)
@@ -152,7 +152,8 @@ async def update_dm_reason(bot, guild, moderator_id: int, action: str, user_id: 
         # The card as it was sent, with its proofs and its appeal link.
         view = discord.ui.LayoutView.from_message(message, timeout=None)
         text = first_text(view)
-        text.content = with_reason(text.content, reason, DM_LINES_AFTER_REASON)
+        text.content = edited(text.content, DM_LINES_AFTER_REASON,
+                              reason=reason, expiry=expiry)
         record = await bot.notifications.record(
             content=NotificationContent(
                 title=text.content.split("\n", 1)[0].removeprefix("### "), body=text.content,
@@ -169,7 +170,7 @@ async def update_dm_reason(bot, guild, moderator_id: int, action: str, user_id: 
         return True
     except discord.HTTPException as exc:
         logger.info("Could not update the sanction DM of %s: %s", user_id, exc)
-    except Exception as exc:  # noqa: BLE001 - the reason itself is saved
+    except Exception as exc:  # noqa: BLE001 - the case itself is saved
         logger.warning("Could not update the sanction DM of %s: %s", user_id, exc, exc_info=True)
     return False
 

@@ -32,15 +32,29 @@ def first_text(view: ui.LayoutView) -> ui.TextDisplay:
     return next(item for item in view.walk_children() if isinstance(item, ui.TextDisplay))
 
 
-def with_reason(text: str, reason: str, lines_after: int) -> str:
-    """``text`` of a card for one member, with another reason.
+def _label(line: str) -> str:
+    return line.split(":** ", 1)[0] + ":** "
+
+
+def reason_of(text: str, lines_after: int) -> str:
+    """The reason written in the card of one member."""
+    return "\n".join(text.split("\n")[1:-lines_after]).split(":** ", 1)[1]
+
+
+def edited(text: str, lines_after: int, *, reason: Optional[str] = None,
+           expiry: Optional[str] = None) -> str:
+    """``text`` of a card for one member, with another reason and / or expiry.
 
     Counts the lines around the reason, which may hold several, so it works
     whatever language the card was written in.
     """
     lines = text.split("\n")
-    label = lines[1].split(":** ", 1)[0]
-    return "\n".join([lines[0], f"{label}:** {reason}", *lines[-lines_after:]])
+    if expiry is not None:  # the line above the case
+        at = -2 if lines_after == CONFIRM_LINES_AFTER_REASON else -3
+        lines[at] = _label(lines[at]) + expiry
+    if reason is not None:
+        lines[1:-lines_after] = [_label(lines[1]) + reason]
+    return "\n".join(lines)
 
 
 def expires_text(expires_at: Optional[datetime], locale: str) -> str:

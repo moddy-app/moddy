@@ -638,7 +638,7 @@ def test_text_and_slash_do_the_same_thing(moderation, name, typed, params):
 
 @pytest.mark.parametrize("name", ["ban", "kick", "mute", "warn"])
 def test_a_typed_sanction_without_a_reason_applies_at_once(moderation, name):
-    from utils.sanction_reason_views import EditReasonButton
+    from utils.sanction_edit_views import EditSanctionButton
 
     world = moderation
     say(world, f"!{name} {world.target.mention}")
@@ -649,20 +649,20 @@ def test_a_typed_sanction_without_a_reason_applies_at_once(moderation, name):
     assert "No reason specified" in done.await_args.kwargs["reason"]
     assert "No reason specified" in answer(world.channel)
     view = world.channel.sent[-1].kwargs["view"]
-    [button] = [i for i in view.walk_children() if isinstance(i, EditReasonButton)]
+    [button] = [i for i in view.walk_children() if isinstance(i, EditSanctionButton)]
     assert (button.action, button.user_id) == (name, world.target.id)
     assert button.reference == (None if name == "kick" else "A7F2K9")
     assert len(button.custom_id) <= 100
 
 
 def test_a_reason_typed_after_a_mention_of_the_bot_is_used(moderation):
-    from utils.sanction_reason_views import EditReasonButton
+    from utils.sanction_edit_views import EditSanctionButton
 
     world = moderation
     say(world, f"<@{world.bot.user.id}> kick {world.target.mention} pub en mp")
     assert world.target.kick.await_args.kwargs["reason"].endswith(": pub en mp")
     view = world.channel.sent[-1].kwargs["view"]
-    assert not any(isinstance(i, EditReasonButton) for i in view.walk_children())
+    assert not any(isinstance(i, EditSanctionButton) for i in view.walk_children())
 
 
 def test_the_slash_sanction_still_opens_the_form(moderation):

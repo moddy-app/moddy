@@ -20,10 +20,12 @@ lists what moderation adds to it.
 | `!slowmode <duration>` | `slow`, `lent` |
 
 - Without a reason, a sanction applies at once with `No reason specified` (always in
-  English) and its confirmation gets an **Edit reason** button. It is for whoever may
-  apply that sanction, survives a restart, and changes the case, the member's DM and
-  the confirmation (action `moderation.sanction_reason`). Discord's audit log keeps the
-  first reason: it cannot be edited. A kick has no case.
+  English) and its confirmation gets an **Edit case** button: reason, duration (ban,
+  mute; counted from now) and proofs. An empty field changes nothing. It is for
+  whoever may apply that sanction and survives a restart. The case, the Discord
+  timeout, the member's DM and the confirmation follow (action
+  `moderation.sanction_edit`); Discord's audit log cannot be edited. A kick has no
+  case: its button only edits the reason.
 - `!ban` and `!warn` also reach someone who left the server.
 - Files attached to a typed sanction are recorded as proofs
   on the case and sent with the DM.

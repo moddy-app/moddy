@@ -3,7 +3,7 @@ Moderation Commands — /ban, /kick, /mute, /warn
 
 Guild-only commands. With a reason (``!ban @user 7d spam``, ``/ban`` with its
 options) the sanction is applied at once. Without one, the slash command opens a
-V2 Modal; the typed one applies ``NO_REASON`` at once, with a button to edit it.
+V2 Modal; the typed one applies ``NO_REASON`` at once, with a button to edit the case.
 All end in :class:`Sanctioner`, which applies the Discord action,
 records the case and sends the DM.
 """
@@ -569,10 +569,10 @@ class Sanctioner:
         mod: Union[discord.Member, discord.User],
         bot,
         locale: str,
-        editable_reason: bool = False,
+        editable: bool = False,
     ):
         self.action = action
-        self.editable_reason = editable_reason
+        self.editable = editable
         self.incognito = incognito
         self.guild = guild
         self.mod = mod
@@ -687,10 +687,10 @@ class Sanctioner:
         expires_at: Optional[datetime],
     ):
         button = None
-        if self.editable_reason and len(results) == 1:
-            from utils.sanction_reason_views import EditReasonButton
+        if self.editable and len(results) == 1:
+            from utils.sanction_edit_views import EditSanctionButton
             done = results[0]
-            button = EditReasonButton(
+            button = EditSanctionButton(
                 self.action, done["user"].id, (done["case"] or {}).get("reference"),
                 getattr(done["dm"], "id", None), locale=self.locale)
         view = sanction_confirmation(self.action, results, reason, expires_at, self.locale,
@@ -936,7 +936,7 @@ class ModerationCommands(commands.Cog):
             await Sanctioner(
                 action=action, incognito=incognito, guild=interaction.guild,
                 mod=interaction.user, bot=self.bot, locale=locale,
-                editable_reason=editable,
+                editable=editable,
             ).run(interaction, [user], reason, duration,
                   attachments=list(typed.attachments) if typed else None)
             return

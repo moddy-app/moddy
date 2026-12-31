@@ -857,6 +857,15 @@
       }
     },
     "moderation": {
+      "edit": {
+        "title": "Edit case",
+        "duration": "New duration",
+        "duration_hint": "Counted from now. Leave empty to keep the current one",
+        "duration_placeholder": "e.g. 7d, 24h, 30m or permanent",
+        "proofs": "Add evidence",
+        "invalid_duration_title": "Invalid duration",
+        "invalid_duration": "Use formats like `7d`, `24h`, `30m`, or `permanent`. Leave it empty to keep the current duration."
+      },
       "modal": {
         "title_ban": "Ban",
         "title_mute": "Timeout",
@@ -10287,6 +10296,7 @@
       "target_administrator": "Discord does not allow timing out an administrator.",
       "not_banned": "This user is not banned from this server.",
       "not_timed_out": "This member is not timed out.",
+      "sanction_over": "This sanction is already over: its duration can no longer change.",
       "case_unknown": "This case does not exist on this server, or is about someone else.",
       "no_warning": "There is no active warning to remove.",
       "no_proof": "There is no proof to handle.",
@@ -10638,8 +10648,8 @@
       "cases_view": {
         "description": "Browse the server's moderation cases."
       },
-      "sanction_reason": {
-        "description": "Change the reason of a sanction already applied."
+      "sanction_edit": {
+        "description": "Edit a sanction already applied: reason, duration, evidence."
       },
       "case_comment": {
         "description": "Add a comment to a case."

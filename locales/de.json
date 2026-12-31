@@ -857,6 +857,15 @@
       }
     },
     "moderation": {
+      "edit": {
+        "title": "Fall bearbeiten",
+        "duration": "Neue Dauer",
+        "duration_hint": "Ab jetzt gerechnet. Leer lassen, um die aktuelle zu behalten",
+        "duration_placeholder": "z. B. 7d, 24h, 30m oder permanent",
+        "proofs": "Beweise hinzufügen",
+        "invalid_duration_title": "Ungültige Dauer",
+        "invalid_duration": "Verwende Formate wie `7d`, `24h`, `30m` oder `permanent`. Leer lassen, um die aktuelle Dauer zu behalten."
+      },
       "modal": {
         "title_ban": "Bann",
         "title_mute": "Timeout",
@@ -10201,6 +10210,7 @@
       "target_administrator": "Discord erlaubt es nicht, einen Administrator stummzuschalten.",
       "not_banned": "Diese Person ist auf diesem Server nicht gebannt.",
       "not_timed_out": "Dieses Mitglied ist nicht stummgeschaltet.",
+      "sanction_over": "Diese Sanktion ist bereits beendet: Ihre Dauer kann nicht mehr geändert werden.",
       "case_unknown": "Diesen Fall gibt es auf diesem Server nicht, oder er betrifft jemand anderen.",
       "no_warning": "Es gibt keine aktive Verwarnung zum Entfernen.",
       "no_proof": "Es gibt keinen Beweis.",
@@ -10552,8 +10562,8 @@
       "cases_view": {
         "description": "Zeigt die Fälle des Servers."
       },
-      "sanction_reason": {
-        "description": "Ändert den Grund einer bereits verhängten Sanktion."
+      "sanction_edit": {
+        "description": "Bearbeitet eine bereits verhängte Sanktion: Grund, Dauer, Beweise."
       },
       "case_comment": {
         "description": "Fügt einem Fall einen Kommentar hinzu."

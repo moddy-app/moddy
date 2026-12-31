@@ -857,6 +857,15 @@
       }
     },
     "moderation": {
+      "edit": {
+        "title": "Modifier le dossier",
+        "duration": "Nouvelle durée",
+        "duration_hint": "À partir de maintenant. Laisse vide pour garder l'actuelle",
+        "duration_placeholder": "ex. 7d, 24h, 30m ou permanent",
+        "proofs": "Ajouter des preuves",
+        "invalid_duration_title": "Durée invalide",
+        "invalid_duration": "Utilise des formats comme `7d`, `24h`, `30m`, ou `permanent`. Laisse vide pour garder la durée actuelle."
+      },
       "modal": {
         "title_ban": "Bannissement",
         "title_mute": "Expiration du droit de parole",
@@ -10287,6 +10296,7 @@
       "target_administrator": "Discord interdit de mettre un administrateur en sourdine.",
       "not_banned": "Cette personne n'est pas bannie de ce serveur.",
       "not_timed_out": "Ce membre n'est pas en sourdine.",
+      "sanction_over": "Cette sanction est déjà terminée : sa durée ne peut plus changer.",
       "case_unknown": "Ce dossier n'existe pas sur ce serveur, ou ne concerne pas ce membre.",
       "no_warning": "Aucun avertissement actif à retirer.",
       "no_proof": "Aucune preuve à traiter.",
@@ -10638,8 +10648,8 @@
       "cases_view": {
         "description": "Consulte les dossiers du serveur."
       },
-      "sanction_reason": {
-        "description": "Modifie la raison d'une sanction déjà appliquée."
+      "sanction_edit": {
+        "description": "Modifie une sanction déjà appliquée : raison, durée, preuves."
       },
       "case_comment": {
         "description": "Ajoute un commentaire à un dossier."

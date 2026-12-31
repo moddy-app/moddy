@@ -857,6 +857,15 @@
       }
     },
     "moderation": {
+      "edit": {
+        "title": "Editar o caso",
+        "duration": "Nova duração",
+        "duration_hint": "A partir de agora. Deixe em branco para manter a atual",
+        "duration_placeholder": "ex: 7d, 24h, 30m ou permanent",
+        "proofs": "Adicionar evidências",
+        "invalid_duration_title": "Duração inválida",
+        "invalid_duration": "Use formatos como `7d`, `24h`, `30m`, ou `permanent`. Deixe em branco para manter a duração atual."
+      },
       "modal": {
         "title_ban": "Banir",
         "title_mute": "Silenciar",
@@ -10201,6 +10210,7 @@
       "target_administrator": "O Discord não permite silenciar um administrador.",
       "not_banned": "Este usuário não está banido deste servidor.",
       "not_timed_out": "Este membro não está silenciado.",
+      "sanction_over": "Esta sanção já terminou: a duração não pode mais ser alterada.",
       "case_unknown": "Esse caso não existe neste servidor ou é de outra pessoa.",
       "no_warning": "Não há nenhum aviso ativo para remover.",
       "no_proof": "Não há nenhuma prova.",
@@ -10552,8 +10562,8 @@
       "cases_view": {
         "description": "Consulta os casos do servidor."
       },
-      "sanction_reason": {
-        "description": "Altera o motivo de uma sanção já aplicada."
+      "sanction_edit": {
+        "description": "Edita uma sanção já aplicada: motivo, duração, evidências."
       },
       "case_comment": {
         "description": "Adiciona um comentário a um caso."

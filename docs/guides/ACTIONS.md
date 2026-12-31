@@ -286,7 +286,7 @@ human who asked for it themselves is never asked to confirm.
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |
 | `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | — (`/ban` and friends call `sanction_service` directly, MDY-210) | `target_*`, `hierarchy_*`, `target_administrator` |
 | `moderation.unban` / `.untimeout` / `.unwarn` | HIGH (unwarn: MEDIUM) | `!unban` `!unmute` `!unwarn` | `not_banned`, `not_timed_out`, `no_warning` |
-| `moderation.sanction_reason` | LOW, permission of the sanction (checked in the handler) | *Edit reason* button of a typed sanction | `member_perms`, `case_unknown` |
+| `moderation.sanction_edit` | HIGH, permission of the sanction (checked in the handler) | *Edit case* button of a typed sanction | `member_perms`, `case_unknown`, `sanction_over`, `hierarchy_*` |
 | `moderation.cases_view` / `.case_comment` / `.case_proof_add` / `.case_proof_remove` | READ / LOW / LOW / MEDIUM | `!caselist` `!note` `!proof` `!delproof` | `case_unknown`, `no_proof` |
 | `moderation.clean` / `.lock` / `.unlock` / `.slowmode` | HIGH (slowmode: MEDIUM), channel permissions | — (not wired: `!clear` and friends run the slash commands) | `commands.clean.errors.*`, `commands.lock.errors.*` |
 

@@ -41,6 +41,7 @@ _SANCTION_REFUSALS = {
 _SANCTIONS = frozenset({
     "moderation.warn", "moderation.ban", "moderation.kick", "moderation.timeout",
     "moderation.unban", "moderation.untimeout", "moderation.unwarn",
+    "moderation.sanction_edit",
 })
 
 

@@ -229,7 +229,7 @@ def test_every_refusal_and_card_has_its_texts():
                 assert "[commands." not in text and "[actions." not in text, (locale, text)
 
 
-# "Edit reason", under a sanction typed without one
+# "Edit case", under a sanction typed without one
 
 def _click(world, member, view):
     click = make_click(world.bot, member, world.channel)
@@ -238,18 +238,23 @@ def _click(world, member, view):
     return click
 
 
-def _edit(world, action="ban", reference="ABC234", dm=77, reason="line 1\nline 2"):
-    from utils.sanction_reason_views import EditReasonButton, EditReasonModal
+def _edit(world, action="ban", reference="ABC234", dm=77, reason="line 1\nline 2", duration="",
+          files=()):
+    from utils.sanction_edit_views import EditSanctionButton, EditSanctionModal
 
-    button = EditReasonButton(action, TARGET, reference, dm)
+    button = EditSanctionButton(action, TARGET, reference, dm)
     case = {"reference": reference} if reference else None
     view = sanction_confirmation(action, [{"user": SimpleNamespace(id=TARGET), "case": case}],
                                  "No reason specified", None, "en-US", button=button)
     click = _click(world, world.mod, view)
 
     async def go():
-        modal = EditReasonModal(button, "en-US")
+        modal = EditSanctionModal(button, "No reason specified", "en-US")
         modal.reason.component._value = reason
+        if modal.duration:
+            modal.duration.component._value = duration
+        if modal.proofs:
+            modal.proofs.component._values = list(files)
         await modal.on_submit(click)
         while world.tasks:
             await world.tasks.pop(0)
@@ -290,8 +295,9 @@ def test_editing_the_reason_changes_the_case_the_dm_and_the_card(world):
     world.bot.notifications.mark_delivered.assert_awaited_once()
 
     # Edited again from the edited card: a reason of several lines leaves nothing behind.
-    from utils.sanction_cards import with_reason
-    assert "line" not in with_reason(texts(card), "short", 2)
+    from utils.sanction_cards import edited, reason_of
+    assert reason_of(texts(card), 2) == "line 1\nline 2"
+    assert "line" not in edited(texts(card), 2, reason="short")
 
 
 def test_a_kick_has_no_case_and_a_lost_dm_does_not_stop_the_edit(world):
@@ -322,3 +328,61 @@ def test_the_reason_of_another_servers_case_cannot_be_edited(world):
     click = _edit(world)
     world.bot.db.update_case_reason.assert_not_awaited()
     click.edit_original_response.assert_not_awaited()
+
+
+def _active(action):
+    return _case(sanctions=[{"id": "s1", "action": action, "status": "active"}])
+
+
+@pytest.fixture
+def editable(world, monkeypatch):
+    async def locale(bot, guild):
+        return "en-US"
+
+    monkeypatch.setattr("utils.guild_language.guild_locale", locale)
+    world.bot.db.update_case_reason = AsyncMock(return_value=True)
+    world.bot.db.set_sanction_expiry = AsyncMock(return_value=True)
+    monkeypatch.setattr("services.sanction_service.update_dm", AsyncMock(return_value=True))
+    return world
+
+
+@pytest.mark.parametrize("action", ["ban", "mute"])
+def test_editing_the_duration_and_the_proofs(editable, monkeypatch, action):
+    from services import sanction_service
+
+    world, attach = editable, AsyncMock(return_value=1)
+    monkeypatch.setattr(sanction_service, "attach_evidence", attach)
+    world.bot.db.get_case_by_reference.return_value = _active(action)
+    click = _edit(world, action, reason="", duration="2h", files=["proof"])
+    sanction, end = world.bot.db.set_sanction_expiry.await_args.args
+    assert sanction == "s1" and 7100 < (end - discord.utils.utcnow()).total_seconds() <= 7200
+    assert world.target.timeout.await_count == (action == "mute")
+    world.bot.db.update_case_reason.assert_not_awaited()  # left empty: kept
+    assert attach.await_args.args[3] == ["proof"]
+    card = texts(click.edit_original_response.await_args.kwargs["view"])
+    assert f"<t:{int(end.timestamp())}:R>" in card and "No reason specified" in card
+    assert sanction_service.update_dm.await_args.kwargs["expiry"] == f"<t:{int(end.timestamp())}:R>"
+
+    click = _edit(world, action, reason="", duration="permanent")
+    assert world.bot.db.set_sanction_expiry.await_args.args == ("s1", None)
+    assert "Permanent" in texts(click.edit_original_response.await_args.kwargs["view"])
+
+
+def test_a_duration_that_cannot_change_changes_nothing(editable):
+    world = editable
+    world.bot.db.get_case_by_reference.return_value = _case()  # already lifted
+    over = _edit(world, duration="2h")
+    assert "already over" in texts(over.followup.send.await_args.kwargs["view"])
+    bad = _edit(world, duration="soon")
+    assert "Invalid duration" in texts(bad.followup.send.await_args.kwargs["view"])
+    world.bot.db.get_case_by_reference.return_value = _active("mute")
+    world.target.timeout = AsyncMock(
+        side_effect=discord.Forbidden(SimpleNamespace(status=403, reason=""), "no"))
+    refused = _edit(world, "mute", duration="2h")
+    world.target.top_role = OrderedRole(TARGET, 50)
+    above = _edit(world, "ban", duration="2h")
+    for click in (over, bad, refused, above):
+        click.followup.send.assert_awaited_once()
+        click.edit_original_response.assert_not_awaited()
+    world.bot.db.set_sanction_expiry.assert_not_awaited()
+    world.bot.db.update_case_reason.assert_not_awaited()

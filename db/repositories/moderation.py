@@ -470,6 +470,22 @@ class ModerationRepository:
                 sid, expires_at)
         return res.endswith(" 1")
 
+    async def set_sanction_expiry(
+        self, sanction_id: Union[str, uuid.UUID], expires_at: Optional[datetime],
+    ) -> bool:
+        """Give an ACTIVE sanction another end, or none. ``False`` when it is over."""
+        sid = sanction_id if isinstance(sanction_id, uuid.UUID) else uuid.UUID(str(sanction_id))
+        async with self.pool.acquire() as conn:
+            async with conn.transaction():
+                case_id = await conn.fetchval(
+                    "UPDATE case_sanctions SET expires_at = $2 "
+                    "WHERE id = $1 AND status = 'active'::sanction_status RETURNING case_id",
+                    sid, expires_at)
+                if case_id is None:
+                    return False
+                await conn.execute("UPDATE cases SET updated_at = now() WHERE id = $1", case_id)
+        return True
+
     async def revoke_sanction(
         self,
         sanction_id: uuid.UUID,

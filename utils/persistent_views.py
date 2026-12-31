@@ -31,7 +31,7 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
     """
     # Imported lazily so this module can be imported before cogs are loaded.
     from actions.adapters.text.views import OpenCommandView
-    from utils.sanction_reason_views import SanctionReasonPersistence
+    from utils.sanction_edit_views import SanctionEditPersistence
     from cogs.moddy import ModdyMainView, AttributionView, WeSupportView
     from utils.help_views import HelpListView
     from utils.tool_views_registry import (
@@ -379,9 +379,9 @@ def _collect_persistent_view_classes() -> List[Type["BaseView"]]:
         # carrying its owner, 0 on a private answer).
         OpenCommandView,
         HelpListView,
-        # "Edit reason" under a sanction typed without one (dynamic item carrying
+        # "Edit case" under a sanction typed without one (dynamic item carrying
         # the sanction, the member, the case and the DM; rights read per click).
-        SanctionReasonPersistence,
+        SanctionEditPersistence,
         # Group 17 — utility tools (/define, /regex, /password, /status,
         # /image…) and the music links / translate button modules. Each theme
         # lists its own classes in its views module; see

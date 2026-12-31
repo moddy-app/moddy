@@ -453,7 +453,7 @@ moddy/
 │   ├── members.py             #   Member lookup without the startup chunk
 │   │                          #   (get_or_fetch_member / fetch_all_members)
 │   ├── connection_icons.py    #   Signal bars of /ping (good, fair, poor), uploaded from assets/emojis/connection
-│   ├── sanction_reason_views.py # "Edit reason" button under a sanction typed without a reason (persistent)
+│   ├── sanction_edit_views.py #   "Edit case" button under a sanction typed without a reason (persistent)
 │   ├── sanction_icons.py      #   The one icon of each sanction + the status icons (case, sanction), uploaded from assets/emojis/sanctions
 │   ├── moderation_cases.py    #   Cases domain model + enums + reference gen
 │   ├── global_sanctions.py    #   Global (Moddy-team) sanction levels: warn/limited/suspended

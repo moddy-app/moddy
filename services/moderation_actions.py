@@ -69,11 +69,19 @@ class UnwarnParams(LiftParams):
         None, max_length=12, description="Case to take the warning from; omit for the latest one")
 
 
-class SanctionReasonParams(SanctionParams):
+class SanctionEditParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
     action: Literal["ban", "kick", "mute", "warn"] = Field(..., description="The sanction")
+    user_id: int = Field(..., description="The member's id")
     reference: Optional[str] = Field(
         None, max_length=12, description="Its case; omit for a kick, which has none")
     dm_id: Optional[int] = Field(None, description="The DM that announced it")
+    reason: Optional[str] = Field(None, min_length=1, max_length=1000,
+                                  description="The new reason; omit to keep it")
+    duration_s: Optional[int] = Field(
+        None, ge=1, description="New length from now in seconds; omit to keep it")
+    permanent: bool = Field(False, description="Remove the end date")
 
 
 class CaseNoteParams(BaseModel):
@@ -331,32 +339,77 @@ def _case_id(data: dict) -> uuid.UUID:
     return uuid.UUID(str(data["case"]["id"]))
 
 
-#: Who may reword a sanction: whoever may apply it.
+#: Who may edit a sanction: whoever may apply it.
 SANCTION_PERMISSION = {"ban": "ban_members", "kick": "kick_members",
                        "mute": "moderate_members", "warn": "moderate_members"}
 
 
-@action("moderation.sanction_reason", params=SanctionReasonParams, module=None, risk=Risk.LOW,
+@action("moderation.sanction_edit", params=SanctionEditParams, module=None, risk=Risk.HIGH,
         surfaces=_HUMAN, delegable=False, timeout_s=30.0)
-async def sanction_reason(ctx: ActionContext, p: SanctionReasonParams) -> ActionResult:
-    """Change the reason of a sanction: its case and the member's DM.
+async def sanction_edit(ctx: ActionContext, p: SanctionEditParams) -> ActionResult:
+    """Change a sanction already applied: reason, duration, proofs (``attachments``).
 
-    The permission depends on the sanction, so it is checked here. Discord's
-    audit log cannot be edited.
+    The case, the Discord timeout and the member's DM follow. The permission
+    depends on the sanction, so it is checked here. Discord's audit log cannot
+    be edited. ``native``: the new expiry (``None`` when permanent).
     """
+    from utils.guild_language import guild_locale
+    from utils.i18n import t
+
     needed = SANCTION_PERMISSION[p.action]
     if not getattr(ctx.actor.member.guild_permissions, needed, False):
         return ActionResult.refused("member_perms", permissions=[needed])
+
+    case_id = None
     if p.reference:
         data = await _guild_case(ctx, p.reference)
         if data is None or str(data["case"]["subject_id"]) != str(p.user_id):
             return ActionResult.refused("case_unknown")
-        if not await ctx.bot.db.update_case_reason(_case_id(data), p.reason):
-            return ActionResult.refused("case_unknown")
-    dm_updated = bool(p.dm_id) and await sanction_service.update_dm_reason(
-        ctx.bot, ctx.guild, ctx.actor.id, p.action, p.user_id, p.dm_id, p.reason)
-    return ActionResult("ok", done={"user_id": p.user_id, "case": p.reference,
-                                    "dm_updated": dm_updated})
+        case_id = _case_id(data)
+
+    expiry = expires_at = None
+    if p.action in ("ban", "mute") and (p.duration_s or p.permanent):
+        sanction = next((s for s in data["sanctions"] if s["action"] == p.action
+                         and s["status"] == "active"), None) if case_id else None
+        if sanction is None:
+            return ActionResult.refused("sanction_over")
+        user = await _member(ctx, p.user_id) or discord.Object(id=p.user_id)
+        refusal = hierarchy_refusal(ctx.guild, ctx.actor.member, user, needs_bot_rank=True)
+        if refusal:
+            return ActionResult.refused(refusal, param="user_id")
+        seconds = None if p.permanent else p.duration_s
+        if p.action == "mute":
+            if not isinstance(user, discord.Member):
+                return ActionResult.refused("target_unknown", param="user_id")
+            seconds = seconds and min(seconds, TIMEOUT_MAX_SECONDS)
+            sanction_service.mark_initiated(ctx.bot, ctx.guild.id, p.user_id, "mute")
+            # Discord first: refused, the case keeps its date.
+            await user.timeout(timedelta(seconds=seconds or TIMEOUT_MAX_SECONDS),
+                               reason=_audit_reason(ctx, p.reason))
+        if seconds:
+            expires_at = discord.utils.utcnow() + timedelta(seconds=seconds)
+        if not await ctx.bot.db.set_sanction_expiry(sanction["id"], expires_at):
+            return ActionResult.refused("sanction_over")
+        expiry = (f"<t:{int(expires_at.timestamp())}:R>" if expires_at else
+                  t("commands.moderation.dm.permanent",
+                    locale=await guild_locale(ctx.bot, ctx.guild)))
+
+    proofs = 0
+    if case_id:
+        if p.reason:
+            await ctx.bot.db.update_case_reason(case_id, p.reason)
+        files = ctx.extras.get("attachments") or ()
+        if files:
+            proofs = await sanction_service.attach_evidence(
+                ctx.bot, case_id, ctx.actor.id, files)
+
+    dm_updated = bool(p.dm_id and (p.reason or expiry)) and await sanction_service.update_dm(
+        ctx.bot, ctx.guild, ctx.actor.id, p.action, p.user_id, p.dm_id,
+        reason=p.reason, expiry=expiry)
+    result = ActionResult("ok", done={"user_id": p.user_id, "case": p.reference,
+                                      "proofs": proofs, "dm_updated": dm_updated})
+    result.native = expires_at
+    return result
 
 
 @action("moderation.cases_view", params=NoParams, module=None, risk=Risk.READ,

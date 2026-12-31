@@ -857,6 +857,15 @@
       }
     },
     "moderation": {
+      "edit": {
+        "title": "Editar el caso",
+        "duration": "Nueva duración",
+        "duration_hint": "A partir de ahora. Déjalo vacío para mantener la actual",
+        "duration_placeholder": "p. ej. 7d, 24h, 30m o permanent",
+        "proofs": "Añadir pruebas",
+        "invalid_duration_title": "Duración no válida",
+        "invalid_duration": "Usa formatos como `7d`, `24h`, `30m`, o `permanent`. Déjalo vacío para mantener la duración actual."
+      },
       "modal": {
         "title_ban": "Expulsión permanente",
         "title_mute": "Silencio temporal",
@@ -10201,6 +10210,7 @@
       "target_administrator": "Discord no permite aislar a un administrador.",
       "not_banned": "Este usuario no está baneado de este servidor.",
       "not_timed_out": "Este miembro no está aislado.",
+      "sanction_over": "Esta sanción ya ha terminado: su duración ya no se puede cambiar.",
       "case_unknown": "Ese caso no existe en este servidor o es de otra persona.",
       "no_warning": "No hay ninguna advertencia activa que retirar.",
       "no_proof": "No hay ninguna prueba.",
@@ -10552,8 +10562,8 @@
       "cases_view": {
         "description": "Consulta los casos del servidor."
       },
-      "sanction_reason": {
-        "description": "Cambia el motivo de una sanción ya aplicada."
+      "sanction_edit": {
+        "description": "Edita una sanción ya aplicada: motivo, duración, pruebas."
       },
       "case_comment": {
         "description": "Añade un comentario a un caso."
