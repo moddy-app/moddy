@@ -122,6 +122,13 @@ class ManageClient:
             "POST", f"/internal/tickets/{guild_id}/grant", timeout=EXPORT_TIMEOUT,
             json={"moddyId": str(moddy_id), "channelIds": [str(c) for c in channel_ids]})
 
+    async def grant_channels(self, guild_id: int, moddy_id: int,
+                             channel_ids: Iterable[Any]) -> Dict[str, Any]:
+        """Let Moddy write in the channels of the modules it takes over."""
+        return await self._request(
+            "POST", f"/internal/channels/{guild_id}/grant", timeout=TIMEOUT,
+            json={"moddyId": str(moddy_id), "channelIds": [str(c) for c in channel_ids]})
+
     async def release_tickets(self, guild_id: int,
                               channel_ids: Iterable[Any]) -> Dict[str, Any]:
         return await self._request(

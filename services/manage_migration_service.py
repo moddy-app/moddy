@@ -33,6 +33,7 @@ from services.manage_client import (
     ManageClient, ManageError, ManageNotOpen, ManageRefused, ManageUnknownGuild, ManageUnreachable,
 )
 from utils.background import spawn
+from utils.bot_permissions import channel_missing
 
 logger = logging.getLogger("moddy.manage_migration")
 
@@ -116,6 +117,12 @@ def _data(part: Dict[str, Any]) -> Dict[str, Any]:
     """What a converter reads: the data, told when Manage had it switched off."""
     data = part.get("data") or {}
     return {**data, "enabled": False} if part.get("enabled") is False else data
+
+
+#: What Manage gives Moddy in a channel (its ``/internal/channels`` route).
+OPENABLE = frozenset({"view_channel", "send_messages", "send_messages_in_threads",
+                      "read_message_history", "embed_links", "attach_files"})
+GRANT_CHECKS, GRANT_PAUSE = 10, 0.5
 
 
 def _plain(value: Any) -> Any:
@@ -564,6 +571,7 @@ class ManageMigrationService:
             if module_id:
                 previous[module_id].pop("written", None)
                 row = await self._set(row, previous=previous)
+            await self._open_channels(guild, module_id, conversion)
             social = module_id == SOCIAL
             subscribed = await self._subscriptions(guild.id) if social else set()
             try:
@@ -593,6 +601,43 @@ class ManageMigrationService:
             logger.error("Module %s of %s not moved", key, guild.id, exc_info=exc)
             report.miss("module_failed")
         return row, FAILED, report.to_dict()
+
+    async def _open_channels(self, guild, module_id: Optional[str], conversion) -> None:
+        """Ask Manage to let Moddy write where it takes over (private log
+        channels, read-only welcome channels). Best effort: what is still
+        missing afterwards is reported by the writer as before."""
+        me = guild.me
+        if me is None:
+            return
+        needs: Dict[int, List[str]] = {}
+        try:
+            module = self.bot.module_manager.registered_modules.get(module_id)
+            if module is not None and conversion.config is not None:
+                needs.update(module.channel_requirements(conversion.config))
+            for sub in conversion.rows.get("subscriptions") or []:
+                if sub.get("channel_id"):
+                    needs.setdefault(int(sub["channel_id"]),
+                                     ["view_channel", "send_messages", "embed_links"])
+
+            def closed() -> List[int]:
+                return [channel_id for channel_id, keys in needs.items()
+                        if (channel := guild.get_channel(channel_id)) is not None
+                        and set(channel_missing(channel, me, keys)) & OPENABLE]
+
+            wanted = closed()
+            if not wanted:
+                return
+            answer = await self.client.grant_channels(guild.id, me.id, wanted)
+            granted = {int(c) for c in answer.get("granted") or []}
+            logger.info("Manage opened %s of %s channels to Moddy in %s",
+                        len(granted), len(wanted), guild.id)
+            # The new permissions reach us through the gateway.
+            for _ in range(GRANT_CHECKS):
+                if not granted.intersection(closed()):
+                    break
+                await asyncio.sleep(GRANT_PAUSE)
+        except Exception as exc:  # noqa: BLE001 - a help, never a condition
+            logger.warning("Channels of %s not opened by Manage: %s", guild.id, exc)
 
     async def _subscriptions(self, guild_id: int) -> set:
         rows = await self.bot.db.list_social_subscriptions(guild_id)
