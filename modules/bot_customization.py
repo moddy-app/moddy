@@ -92,6 +92,10 @@ FONTS: Dict[int, str] = {
     12: "Zilla Slab",
 }
 
+# Discord's regular face. An effect sent without a font is refused (400, code
+# 670009), so "no font" goes out as this id. Stored as "no font", never offered.
+DEFAULT_FONT_ID = 11
+
 EFFECT_GRADIENT = 2
 EFFECT_NEON = 3
 EFFECT_TOON = 4
@@ -182,7 +186,9 @@ def normalize_style(style: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             font_id = int(font_id)
         except (TypeError, ValueError):
             raise CustomizationError("invalid_font")
-        if font_id not in FONTS:
+        if font_id == DEFAULT_FONT_ID:
+            font_id = None
+        elif font_id not in FONTS:
             raise CustomizationError("invalid_font")
 
     if effect_id is not None:
@@ -579,7 +585,8 @@ def _style_payload(style: Dict[str, Any]) -> Dict[str, Any]:
     """Map a canonical style dict onto the three API fields.
 
     Resetting means sending ``null`` on all three — ``0`` / ``[]`` are refused
-    by the API.
+    by the API. An effect without a font takes the default one: Discord refuses
+    the effect alone.
     """
     if style_is_empty(style):
         return {
@@ -588,8 +595,9 @@ def _style_payload(style: Dict[str, Any]) -> Dict[str, Any]:
             "display_name_colors": None,
         }
     colors = style.get("colors") or []
+    font_id = style.get("font_id")
     return {
-        "display_name_font_id": style.get("font_id"),
+        "display_name_font_id": DEFAULT_FONT_ID if font_id is None else font_id,
         "display_name_effect_id": style.get("effect_id"),
         "display_name_colors": colors or None,
     }

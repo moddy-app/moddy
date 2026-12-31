@@ -131,3 +131,15 @@ def test_style_payload_maps_to_api_fields():
         "display_name_effect_id": EFFECT_NEON,
         "display_name_colors": [255],
     }
+
+
+def test_an_effect_without_a_font_is_sent_with_the_default_one():
+    """Discord refuses the effect alone (400, code 670009)."""
+    for font_id in (None, 11):
+        style = normalize_style({"font_id": font_id, "effect_id": EFFECT_NEON, "colors": [255]})
+        assert style["font_id"] is None
+        assert _style_payload(style)["display_name_font_id"] == 11
+
+
+def test_the_default_font_alone_is_no_style():
+    assert style_is_empty(normalize_style({"font_id": 11}))

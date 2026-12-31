@@ -114,6 +114,9 @@ Gotchas, all encoded in `normalize_style` / `_style_payload`:
   above render something distinguishable. Anything else is refused by us
   before it reaches Discord.
 - Gradient with fewer than 2 colours → `400`.
+- **An effect without a font → `400`, code `670009`** ("Display name styles
+  could not be applied"). "No font" is stored as `null` and sent as font `11`
+  (`DEFAULT_FONT_ID`), Discord's regular face.
 - **Resetting means sending `null` on all three fields** — `0` or `[]` are
   refused.
 - **There is no GET.** The active style cannot be read back from Discord, which
