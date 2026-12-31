@@ -15,15 +15,12 @@ MODULE = "social_notifications"
 CONTENT_TYPES = {"video", "short", "live"}
 
 
-def _message(settings, report):
+def _message(settings):
     """``(message or None, embed colour or None, show_avatar, show_media)``."""
     embed = mapping(settings.get("embed"))
     color, avatar, media = None, True, True
     if settings.get("messageType") == "embed":
         footer = text(embed.get("footer"), 500)
-        if footer == "{game}":
-            footer = ""
-            report.miss("social_no_game")
         title = text(embed.get("title"), 300)
         lines = [text(embed.get("content"), 1000), f"## {title}" if title else "",
                  text(embed.get("description"), 1000), f"-# {footer}" if footer else ""]
@@ -39,9 +36,6 @@ def _message(settings, report):
         media = embed.get("imageEnabled") is not False
     else:
         message = text(mapping(settings.get("classic")).get("content"), 4000)
-    if "{game}" in message:
-        message = message.replace("{game}", "")
-        report.miss("social_no_game")
     message = message.replace("{channel}", "{author}")[:MAX_MESSAGE_LENGTH]
     return message or None, color, avatar, media
 
@@ -77,14 +71,17 @@ def _convert(platform):
                 elif (role := usable_role(view, value, report)) is not None:
                     roles.append(role)
             settings = entry if entry.get("useCustomMessage") else default
-            message, color, avatar, media = _message(settings, report)
-            if platform == "youtube" and set(entry.get("contentTypes") or ["video"]) != CONTENT_TYPES:
-                report.miss("social_all_content")
+            message, color, avatar, media = _message(settings)
+            # Manage announces videos only when nothing is chosen.
+            kinds = [kind for kind in entry.get("contentTypes") or [] if kind in CONTENT_TYPES] \
+                if platform == "youtube" else []
+            if platform == "youtube" and not kinds:
+                kinds = ["video"]
             subscriptions.append({
                 "platform": platform, "identifier": identifier, "external_id": external,
                 "name": name, "channel_id": channel, "role_ids": list(dict.fromkeys(roles)),
                 "message": message, "embed_color": color, "show_avatar": avatar,
-                "show_media": media})
+                "show_media": media, "content_types": kinds})
         for name in over:
             report.miss("social_over_limit", name=name, platform=platform)
         if subscriptions:

@@ -26,13 +26,19 @@ backend so both sides agree — see docs/features/SOCIAL_NOTIFICATIONS.md.
 """
 
 import logging
+import re
 import time
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 import discord
 from discord import ui
 
+from core.social.message import (
+    DEFAULT_DESCRIPTION_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_MESSAGE_LENGTH, PLATFORM_VARIABLES,
+    fill_template, format_duration, normalize_description_length,
+)
 from modules.module_manager import ModuleBase
 from utils.emojis import (
     SOCIAL, get_platform_emoji,
@@ -65,16 +71,6 @@ PLATFORMS: Dict[str, Dict[str, Any]] = {
 # Order shown in the platform picker.
 SUPPORTED_PLATFORMS: List[str] = ["youtube", "twitch", "bluesky", "rss", "instagram"]
 
-# Maps a platform to the i18n ``notify.open.<type>`` label used on the link
-# button under the notification (e.g. youtube -> "Watch", rss -> "Read article").
-PLATFORM_OPEN_TYPE: Dict[str, str] = {
-    "youtube": "video",
-    "twitch": "live",
-    "bluesky": "post",
-    "rss": "article",
-    "instagram": "post",
-}
-
 # Requested poll interval (seconds) per platform, by tier.
 # premium = fastest the platform allows; free = slower but still reasonable.
 # Realtime platforms (bluesky) are omitted — interval is ignored by the service.
@@ -82,27 +78,21 @@ PLATFORM_OPEN_TYPE: Dict[str, str] = {
 POLL_INTERVALS: Dict[str, Dict[str, int]] = {
     "youtube": {"premium": 60, "free": 300},
     "twitch": {"premium": 30, "free": 120},
-    "rss": {"premium": 120, "free": 600},
+    "rss": {"premium": 60, "free": 60},
     "instagram": {"premium": 600, "free": 1800},
 }
 
-# Supported message-template placeholders (all platforms understand these,
-# but some values may be empty on platforms that don't expose them — see
-# ``PLATFORM_PLACEHOLDERS`` for the per-platform availability shown in the UI).
-MESSAGE_PLACEHOLDERS = ("{author}", "{title}", "{url}", "{link}", "{platform}", "{timestamp}")
-
-# Placeholders advertised in the customization modal, per platform. ``{timestamp}``
-# is always available (it falls back to the dispatch time). ``{url}`` and
-# ``{platform}`` are always available too.
-PLATFORM_PLACEHOLDERS: Dict[str, List[str]] = {
-    "youtube": ["{author}", "{title}", "{url}", "{platform}", "{timestamp}"],
-    "twitch": ["{author}", "{title}", "{url}", "{platform}", "{timestamp}"],
-    "bluesky": ["{author}", "{url}", "{platform}", "{timestamp}"],
-    "rss": ["{title}", "{url}", "{platform}", "{timestamp}"],
-    "instagram": ["{author}", "{url}", "{platform}", "{timestamp}"],
+#: What each platform can publish. A subscription may keep only some of them
+#: (``content_types``); platforms with a single kind offer no choice.
+#: >>> KEEP IN SYNC WITH THE BACKEND <<<
+CONTENT_TYPES: Dict[str, List[str]] = {
+    "youtube": ["video", "short", "live"],
+    "twitch": ["live"],
+    "bluesky": ["post"],
+    "rss": ["article"],
+    "instagram": ["post"],
 }
 
-MAX_MESSAGE_LENGTH = 1500
 
 # Per-platform subscription quota: how many distinct accounts a guild may follow
 # on a single platform. Premium guilds get a higher cap.
@@ -153,6 +143,22 @@ DEFAULT_MESSAGES: Dict[str, str] = {
     ),
 }
 
+# Same thing for the content types that would read wrong with the text above.
+TYPE_MESSAGES: Dict[tuple, str] = {
+    ("youtube", "short"): (
+        "## " + YOUTUBE + " New short!\n"
+        "{author} just posted a new short on {platform}: « {title} »\n"
+        "{url}\n"
+        "-# <t:{timestamp}:R>"
+    ),
+    ("youtube", "live"): (
+        "## " + YOUTUBE + " Live now!\n"
+        "{author} is now live on {platform}: « {title} »\n"
+        "{url}\n"
+        "-# <t:{timestamp}:R>"
+    ),
+}
+
 
 def is_realtime(platform: str) -> bool:
     return PLATFORMS.get(platform, {}).get("realtime", False)
@@ -177,14 +183,55 @@ def supports_media(platform: str) -> bool:
     return PLATFORMS.get(platform, {}).get("media", False)
 
 
-def get_default_message(platform: str) -> str:
-    """Pre-filled message template shown when a subscription has none."""
-    return DEFAULT_MESSAGES.get(platform, DEFAULT_MESSAGES["rss"])
+def content_types(platform: str) -> List[str]:
+    """Kinds of content a platform can publish."""
+    return CONTENT_TYPES.get(platform, [])
+
+
+def has_type_choice(platform: str) -> bool:
+    return len(content_types(platform)) > 1
+
+
+def normalize_content_types(platform: str, selected) -> List[str]:
+    """Stored form of a selection. An empty list means "everything".
+
+    Everything checked is stored empty too. Raises ``ValueError`` on a type the
+    platform does not have.
+    """
+    selected = set(selected or [])
+    known = content_types(platform)
+    if selected - set(known):
+        raise ValueError(f"unknown content type for {platform}")
+    return [] if selected == set(known) else [kind for kind in known if kind in selected]
+
+
+def accepts_event(subscription: Dict[str, Any], event: Dict[str, Any]) -> bool:
+    """Whether the subscription wants this kind of content."""
+    wanted = subscription.get("content_types") or []
+    return not wanted or event.get("type") in wanted
+
+
+def get_default_message(platform: str, kind: Optional[str] = None) -> str:
+    """Message template used when a subscription has none."""
+    return TYPE_MESSAGES.get((platform, kind)) \
+        or DEFAULT_MESSAGES.get(platform, DEFAULT_MESSAGES["rss"])
+
+
+def custom_message(platform: str, message: Optional[str]) -> Optional[str]:
+    """``message``, or None when it is one of the platform's default texts.
+
+    The editor opens on the default text: saved untouched, it must stay the
+    default, which follows the type of what was published.
+    """
+    text = (message or "").strip()
+    defaults = {get_default_message(platform, kind) for kind in content_types(platform)}
+    return None if not text or text in defaults else message
 
 
 def platform_placeholders(platform: str) -> List[str]:
     """Placeholders advertised in the customization modal for a platform."""
-    return PLATFORM_PLACEHOLDERS.get(platform, ["{title}", "{url}", "{platform}", "{timestamp}"])
+    names = PLATFORM_VARIABLES.get(platform, ["title", "url", "platform", "timestamp"])
+    return [f"{{{name}}}" for name in names]
 
 
 def normalize_identifier(platform: str, raw: str) -> str:
@@ -303,34 +350,77 @@ class SocialNotificationsModule(ModuleBase):
 # --------------------------------------------------------------------------- #
 # Notification rendering (Components V2)
 # --------------------------------------------------------------------------- #
-def _resolve_timestamp(event: Dict[str, Any]) -> int:
-    """Best-effort unix timestamp (seconds) for the ``{timestamp}`` placeholder.
+def parse_event_time(value: Any) -> Optional[float]:
+    """Unix time of a date sent by the service (ISO 8601, or already a number)."""
+    if isinstance(value, (int, float)):
+        return float(value)
+    if not isinstance(value, str) or not value:
+        return None
+    if value.isdigit():
+        return float(value)
+    try:
+        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)).timestamp()
 
-    Falls back to the dispatch time when the event carries no usable date.
-    """
-    for key in ("timestamp", "published_at", "published", "created_at"):
-        value = event.get(key)
-        if isinstance(value, (int, float)):
-            return int(value)
-        if isinstance(value, str) and value.isdigit():
-            return int(value)
+
+def _resolve_timestamp(event: Dict[str, Any]) -> int:
+    """Unix timestamp (seconds) for ``{timestamp}``: publication, else now."""
+    for key in ("timestamp", "published_at"):
+        moment = parse_event_time(event.get(key))
+        if moment is not None:
+            return int(moment)
     return int(time.time())
 
 
-def _format_message_template(template: str, event: Dict[str, Any]) -> str:
-    """Substitute supported placeholders inside a message template."""
-    url = event.get("url", "") or ""
-    replacements = {
-        "{author}": event.get("author_name", "") or "",
-        "{title}": event.get("title", "") or "",
-        "{url}": url,
-        "{link}": url,
-        "{platform}": (event.get("platform", "") or "").capitalize(),
-        "{timestamp}": str(_resolve_timestamp(event)),
+#: Thousands separator per server language (narrow no-break space in French).
+_THOUSANDS = {"fr": "\u202f", "de": ".", "es-ES": ".", "pt-BR": "."}
+
+
+def _format_count(value: Any, locale: str) -> str:
+    if not isinstance(value, int) or value <= 0:
+        return ""
+    return f"{value:,}".replace(",", _THOUSANDS.get(locale, ","))
+
+
+def _event_description(event: Dict[str, Any]) -> str:
+    """The post's own text, unable to change the layout of the message.
+
+    It is written by someone outside the server: its markdown (headings, masked
+    links, spoilers…) is shown as typed.
+    """
+    text = event.get("description") or ""
+    if not text and event.get("platform") == "bluesky":
+        text = event.get("content") or ""
+    return re.sub(r"\n\s*\n\s*", "\n\n", text.strip())
+
+
+def _event_values(event: Dict[str, Any], locale: str) -> Dict[str, str]:
+    url = event.get("url") or ""
+    return {
+        "author": event.get("author_name") or "",
+        "title": event.get("title") or "",
+        "description": discord.utils.escape_markdown(_event_description(event)),
+        "url": url,
+        "link": url,
+        "type": _type_label(event, locale),
+        "duration": format_duration(event.get("duration")),
+        "game": event.get("game") or "",
+        "viewers": _format_count(event.get("viewers"), locale),
+        "thumbnail": event.get("thumbnail") or "",
+        "image": event.get("image") or "",
+        "author_url": event.get("author_url") or "",
+        "platform": (event.get("platform") or "").capitalize(),
+        "timestamp": str(_resolve_timestamp(event)),
     }
-    for key, value in replacements.items():
-        template = template.replace(key, str(value))
-    return template
+
+
+def _type_label(event: Dict[str, Any], locale: str) -> str:
+    kind = event.get("type")
+    if kind not in content_types(event.get("platform") or ""):
+        kind = "default"
+    return t(f"modules.social_notifications.notify.type.{kind}", locale=locale)
 
 
 def build_notification_view(
@@ -358,8 +448,11 @@ def build_notification_view(
 
     # Message: user's custom template, or the platform default. This is the
     # ONLY text rendered in the notification.
-    template = subscription.get("message") or get_default_message(platform)
-    text = _format_message_template(template, event).strip()
+    kind = event.get("type")
+    template = custom_message(platform, subscription.get("message")) \
+        or get_default_message(platform, kind)
+    text = fill_template(template, _event_values(event, locale),
+                         subscription.get("description_length") or DEFAULT_DESCRIPTION_LENGTH)
 
     color_int = subscription.get("embed_color")
     if color_int is None:
@@ -401,15 +494,16 @@ def build_notification_view(
     # 4. Link button under the container — always present when we have a URL,
     #    with a platform-adapted label (reuses the notify.open.* labels).
     if url:
-        open_type = PLATFORM_OPEN_TYPE.get(platform, "default")
+        known = content_types(platform)
+        open_type = kind if kind in known else (known[0] if known else "default")
         open_label = t(f"modules.social_notifications.notify.open.{open_type}", locale=locale)
-        if open_label.startswith("["):  # missing key -> fallback
-            open_label = t("modules.social_notifications.notify.open.default", locale=locale)
         row = ui.ActionRow()
         row.add_item(ui.Button(label=open_label, style=discord.ButtonStyle.link, url=url))
         view.add_item(row)
 
-    allowed = discord.AllowedMentions(everyone=False, users=False, roles=bool(role_ids))
+    # Only the chosen roles: the text also carries words written by someone else.
+    allowed = discord.AllowedMentions(
+        everyone=False, users=False, roles=[discord.Object(rid) for rid in role_ids])
     return view, allowed
 
 
@@ -437,9 +531,20 @@ def _profile_url(subscription: Dict[str, Any]) -> Optional[str]:
 
 
 def sample_event(subscription: Dict[str, Any], locale: str) -> Dict[str, Any]:
-    """A made-up post from the followed account, for a test notification."""
+    """A made-up post from the followed account, for a test notification.
+
+    Every variable has a value, so a message under test shows all its lines.
+    """
+    platform = subscription.get("platform", "")
+    kinds = subscription.get("content_types") or content_types(platform)
     return {
-        "platform": subscription.get("platform", ""),
+        "platform": platform,
+        "type": kinds[0] if kinds else None,
+        "description": t("modules.social_notifications.test.sample_description", locale=locale),
+        "duration": 754,
+        "game": "Just Chatting",
+        "viewers": 1234,
+        "author_url": _profile_url(subscription),
         "target_id": subscription.get("target_id"),
         "author_name": subscription.get("display_name") or subscription.get("identifier") or "",
         "author_avatar": subscription.get("avatar_url"),

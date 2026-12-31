@@ -130,7 +130,6 @@ async def test_social_dispatch_skips_paused_guilds():
     bot.get_guild.return_value = guild
     bot.db.get_target_followers = AsyncMock(return_value=[{"guild_id": 1, "channel_id": 2}])
     bot.module_manager.get_module_state = AsyncMock(return_value="paused")
-    cog = SocialNotifications.__new__(SocialNotifications)
-    cog.bot = bot
+    cog = SocialNotifications(bot)
     await cog._dispatch_event({"platform": "x", "target_id": "t"})
     channel.send.assert_not_called()

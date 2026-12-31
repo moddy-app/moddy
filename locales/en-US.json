@@ -2310,7 +2310,19 @@
         "ph_timestamp": "Date — e.g. <t:{timestamp}:R>",
         "button": "Customize message",
         "default_state": "Using the default message",
-        "custom_state": "Custom message set"
+        "custom_state": "Custom message set",
+        "length_label": "Maximum description length",
+        "length_option": "{count} characters",
+        "ph_description": "Description",
+        "ph_type": "Content type",
+        "ph_duration": "Duration",
+        "ph_thumbnail": "Thumbnail address",
+        "ph_author_url": "Link to the channel or account",
+        "ph_game": "Game",
+        "ph_viewers": "Viewers",
+        "ph_image": "Image address",
+        "empty_lines": "A line whose variable is empty is not shown.",
+        "default_state_types": "Using the default message, adapted to each content type"
       },
       "add": {
         "title": "Add a subscription",
@@ -2383,14 +2395,16 @@
           "live": "Live now",
           "post": "New post",
           "article": "New article",
-          "default": "New content"
+          "default": "New content",
+          "short": "New short"
         },
         "open": {
           "video": "Watch",
           "live": "Watch live",
           "post": "View post",
           "article": "Read article",
-          "default": "Open"
+          "default": "Open",
+          "short": "Watch the short"
         },
         "default_caption": "**{author}** just posted something new!"
       },
@@ -2413,10 +2427,20 @@
         "no_permission": "<:error:1519790252594827264> You need the **Manage Server** permission to configure this.",
         "limit_reached_free": "<:warning:1519789903100121139> Free servers can follow only **1 account per platform**. Remove one or upgrade to Premium to follow up to 5.",
         "limit_reached_premium": "<:warning:1519789903100121139> You've reached the maximum of **5 accounts per platform** for this server.",
-        "internal_error": "<:error:1519790252594827264> Something went wrong. Please try again."
+        "internal_error": "<:error:1519790252594827264> Something went wrong. Please try again.",
+        "invalid_description_length": "<:error:1519790252594827264> Invalid description length: between 20 and 1500 characters.",
+        "invalid_content_types": "<:error:1519790252594827264> This content type does not exist on this platform."
       },
       "test": {
-        "sample_title": "This is a test post"
+        "sample_title": "This is a test post",
+        "sample_description": "This is what the description will look like. It carries the text written by the author, with its links and line breaks.\n\nPast 500 characters, it is cut between two words."
+      },
+      "types": {
+        "title": "Announced content",
+        "description": "Only the content types checked here are announced.",
+        "video": "Videos",
+        "short": "Shorts",
+        "live": "Lives"
       }
     },
     "bump_reminder": {
@@ -11052,8 +11076,6 @@
         "social_service_unavailable": "The notification service is not answering. Try again later.",
         "social_none_moved": "No channel could be moved.",
         "social_everyone_ping": "Notifications for {name} will no longer ping @everyone or @here.",
-        "social_all_content": "Moddy does not filter YouTube content: Shorts and streams reported by the service are announced too.",
-        "social_no_game": "Moddy does not show the stream's game, so {game} was removed from the messages.",
         "sanctions_invalid": "Unreadable sanctions that were not moved: {count}.",
         "sanctions_mute_over_28": "Timeouts longer than 28 days: {count}. Moddy does not extend them, renew them by hand.",
         "levels_above_cap": "Members above level {max}: {count}. They keep their XP.",

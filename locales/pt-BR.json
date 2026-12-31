@@ -2310,7 +2310,19 @@
         "ph_timestamp": "Data — ex: <t:{timestamp}:R>",
         "button": "Personalizar mensagem",
         "default_state": "Usando a mensagem padrão",
-        "custom_state": "Mensagem personalizada definida"
+        "custom_state": "Mensagem personalizada definida",
+        "length_label": "Tamanho máximo da descrição",
+        "length_option": "{count} caracteres",
+        "ph_description": "Descrição",
+        "ph_type": "Tipo de conteúdo",
+        "ph_duration": "Duração",
+        "ph_thumbnail": "Endereço da miniatura",
+        "ph_author_url": "Link do canal ou da conta",
+        "ph_game": "Jogo",
+        "ph_viewers": "Espectadores",
+        "ph_image": "Endereço da imagem",
+        "empty_lines": "Uma linha cuja variável está vazia não é exibida.",
+        "default_state_types": "Mensagem padrão em uso, adaptada a cada tipo de conteúdo"
       },
       "add": {
         "title": "Adicionar uma inscrição",
@@ -2383,14 +2395,16 @@
           "live": "Ao vivo agora",
           "post": "Nova postagem",
           "article": "Novo artigo",
-          "default": "Novo conteúdo"
+          "default": "Novo conteúdo",
+          "short": "Novo short"
         },
         "open": {
           "video": "Assistir",
           "live": "Assistir ao vivo",
           "post": "Ver postagem",
           "article": "Ler artigo",
-          "default": "Abrir"
+          "default": "Abrir",
+          "short": "Assistir ao short"
         },
         "default_caption": "**{author}** acabou de postar algo novo!"
       },
@@ -2413,10 +2427,20 @@
         "no_permission": "<:error:1519790252594827264> Você precisa da permissão **Gerenciar Servidor** para configurar isso.",
         "limit_reached_free": "<:warning:1519789903100121139> Servidores gratuitos podem seguir apenas **1 conta por plataforma**. Remova uma ou faça upgrade para o Premium para seguir até 5.",
         "limit_reached_premium": "<:warning:1519789903100121139> Você atingiu o máximo de **5 contas por plataforma** para este servidor.",
-        "internal_error": "<:error:1519790252594827264> Algo deu errado. Tente novamente."
+        "internal_error": "<:error:1519790252594827264> Algo deu errado. Tente novamente.",
+        "invalid_description_length": "<:error:1519790252594827264> Tamanho de descrição inválido: entre 20 e 1500 caracteres.",
+        "invalid_content_types": "<:error:1519790252594827264> Este tipo de conteúdo não existe nesta plataforma."
       },
       "test": {
-        "sample_title": "Esta é uma publicação de teste"
+        "sample_title": "Esta é uma publicação de teste",
+        "sample_description": "É assim que a descrição vai aparecer. Ela traz o texto escrito pelo autor, com os links e as quebras de linha.\n\nAcima de 500 caracteres, ela é cortada entre duas palavras."
+      },
+      "types": {
+        "title": "Conteúdos anunciados",
+        "description": "Só os conteúdos marcados são anunciados.",
+        "video": "Vídeos",
+        "short": "Shorts",
+        "live": "Lives"
       }
     },
     "bump_reminder": {
@@ -11052,8 +11076,6 @@
         "social_service_unavailable": "O serviço de notificações não responde. Tente mais tarde.",
         "social_none_moved": "Nenhum canal pôde ser copiado.",
         "social_everyone_ping": "As notificações de {name} não vão mais mencionar @everyone nem @here.",
-        "social_all_content": "O Moddy não filtra o conteúdo do YouTube: Shorts e lives enviados pelo serviço também são anunciados.",
-        "social_no_game": "O Moddy não mostra o jogo da live: {game} foi removido das mensagens.",
         "sanctions_invalid": "Sanções ilegíveis não copiadas: {count}.",
         "sanctions_mute_over_28": "Castigos de mais de 28 dias: {count}. O Moddy não os prolonga, renove-os manualmente.",
         "levels_above_cap": "Membros acima do nível {max}: {count}. Eles mantêm o XP.",

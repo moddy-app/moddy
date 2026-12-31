@@ -236,6 +236,7 @@ moddy/
 │   │                              #   members, messages, channels, roles, guild, threads, voice,
 │   │                              #   invites, assets, scheduled_events, stage, polls,
 │   │                              #   integrations, automod, moderation
+│   ├── social/                    # Social notifications core (pure): message variables, truncation — docs/features/SOCIAL_NOTIFICATIONS.md
 │   ├── staff/                     # Staff team core (pure): rules.py (hierarchy, posts, editing), chart.py (the dashboard chart as a picture)
 │   ├── surveillance/              # Actions that can be watched + stored config (pure) — docs/features/SURVEILLANCE.md
 │   ├── textcmd/                   # Case references and links typed in the text moderation commands (pure)
@@ -672,6 +673,7 @@ moddy/
     ├── test_welcome_image.py  #   Welcome: image styles, background upload/storage, config, best-effort send, the merged /config screen, i18n
     ├── test_economy.py        #   Economy: money rules, validation, earnings, deliveries, screens, i18n
     ├── test_levels.py         #   Levels + activity events: curve, guards, roles, announcements, card, panel, i18n
+    ├── test_social_notifications.py # Social notifications: variables, content types, parallel delivery, panels, i18n
     ├── test_someone.py        #   /someone: who can be picked, fallbacks, answer
     ├── test_music_links.py, test_translate_button.py          # Music links (default-enabled) + translate button (opt-in)
     ├── test_staff_badge_command.py # m.badge: selection = what the user has, /user shows each one
