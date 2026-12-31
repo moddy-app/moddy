@@ -25,3 +25,5 @@ with a line in the report, instead of `failed` / `not_running`.
 
 **Social channels**: a channel closed by YouTube / Twitch no longer uses up the server's
 limit; the next one of Manage's list takes its place (`spare_subscriptions`).
+
+**Hot patch** (asked by the owner): `POST /hotpatch`, see `docs/infra/HOTPATCH.md`.

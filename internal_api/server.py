@@ -172,7 +172,9 @@ async def status(request: Request):
 from .routes.automod import router as automod_router  # noqa: E402
 from .routes.welcome import router as welcome_router  # noqa: E402
 from .routes.manage_migration import router as manage_router  # noqa: E402
+from .routes.hotpatch import router as hotpatch_router  # noqa: E402
 
 app.include_router(automod_router)
 app.include_router(welcome_router)
 app.include_router(manage_router)
+app.include_router(hotpatch_router)

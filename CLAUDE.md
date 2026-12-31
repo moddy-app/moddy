@@ -580,6 +580,7 @@ moddy/
 │   ├── listen.py              #   Listening sockets: PORT + the backend's 3000, IPv4 + IPv6
 │   ├── routes/                #   API route handlers
 │   │   ├── automod.py         #     POST /automod/rules_check (custom-infraction safety check)
+│   │   ├── hotpatch.py        #     POST /hotpatch (signed code run in the live bot, docs/infra/HOTPATCH.md)
 │   │   └── welcome.py         #     PUT/GET/DELETE /welcome/{guild}/{entry}/background (welcome image upload)
 │   └── middleware/             #   Auth middleware
 │
@@ -1139,6 +1140,7 @@ All documentation is in [docs/](docs/) (structure and conventions: [docs/README.
 | [docs/infra/DATABASE.md](docs/infra/DATABASE.md) | Database schema, queries, repository pattern (a new table must also be classified in `core/privacy/registry.py`) |
 | [docs/infra/DATADOG.md](docs/infra/DATADOG.md) | **Datadog** — `moddy.bot.*` health and activity metrics, variables, dashboard behind `datadog.moddy.app` |
 | [docs/infra/HEALTH_MONITOR.md](docs/infra/HEALTH_MONITOR.md) | **Health Monitor heartbeats** — dead man's switch push to `moddy-health-monitor` (`HM_URL`/`HM_INGEST_TOKEN`) and the Better Stack cron ping (`BETTERSTACK_HEARTBEAT_URL`) |
+| [docs/infra/HOTPATCH.md](docs/infra/HOTPATCH.md) | **Hot patch** — signed code run in the live bot without a restart: key, limits, how to turn it off |
 | [docs/infra/RAILWAY.md](docs/infra/RAILWAY.md) | Environment variables, deployment, troubleshooting, **memory footprint & Railway cost** |
 | [docs/infra/STATS.md](docs/infra/STATS.md) | **Statistics** — recording anything (`bot.stats`), the metric registry, what is stored and for how long, the growth/retention/acquisition queries, the backend UTM contract |
 | [docs/infra/TECHNICAL_LOGS.md](docs/infra/TECHNICAL_LOGS.md) | Internal technical staff logs (webhook-based, per-event channels) |
