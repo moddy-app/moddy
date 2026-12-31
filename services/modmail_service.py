@@ -357,6 +357,7 @@ class ModmailService:
                 self._pickers.pop(user.id, None)
                 # They may also follow somebody else's conversation.
                 self._selected.put(user.id, result.native.id)
+                await self._leave_brocoli(user.id)
                 await self._relay_pending(pending, result.native.id)
             return result
 
@@ -370,8 +371,16 @@ class ModmailService:
                 raise TicketError('modules.tickets.modmail.errors.closed')
             self._selected.put(user.id, channel_id)
             self._pickers.pop(user.id, None)
+            await self._leave_brocoli(user.id)
             await self._relay_pending(await self._written_before(user, picker), channel_id)
             return ticket
+
+    async def _leave_brocoli(self, user_id: int) -> None:
+        """Choosing a team in the DM ends a conversation with Brocoli there:
+        what follows is meant for that team."""
+        brocoli = getattr(self.bot, 'brocoli_dm', None)
+        if brocoli is not None:
+            await brocoli.end(user_id)
 
     async def start_from_server(self, member: discord.Member) -> discord.Message:
         """The server message's button: send the member their picker by DM."""

@@ -80,6 +80,11 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 **Description :** Salons déjà existants où Brocoli écoute, sans avoir à lancer `/brocoli`
 **Note :** Le salon doit se trouver dans une guilde listée par `BROCOLI_GUILD_IDS`. Utile pour un salon de test, ou pour reprendre la main si l'entrée `guilds.data.brocoli` est perdue.
 
+### BROCOLI_DM_ENABLED
+**Valeur :** `true` ou `false` (défaut)
+**Description :** « Configurer pour moi » ouvre une conversation avec Brocoli en MP au lieu du formulaire adressé à l'équipe
+**Note :** Demande `BOT_ASSERT_SECRET`, et `BOT_ASSERT_ALLOWED_GUILDS=*` côté backend (à poser avant), sinon chaque message repart en `403`. Voir `docs/features/BROCOLI_CHANNEL.md` §11.
+
 ### BROCOLI_API_URL
 **Valeur :** `https://api.moddy.app` (défaut)
 **Description :** Base publique de l'API backend qui héberge Brocoli
@@ -455,6 +460,7 @@ et les notifications
 - [ ] `BOT_ASSERT_SECRET` (si salon Brocoli, identique côté backend, ≠ `TASK_STREAM_SECRET`)
 - [ ] `BROCOLI_GUILD_IDS` (si salon Brocoli, identique à `BOT_ASSERT_ALLOWED_GUILDS`)
 - [ ] `BROCOLI_CHANNEL_IDS` (facultatif — salon existant, sinon `/brocoli` en crée un)
+- [ ] `BROCOLI_DM_ENABLED` (si Brocoli en MP, avec `BOT_ASSERT_ALLOWED_GUILDS=*` côté backend)
 - [ ] `PORT` → `3000`
 - [ ] `ENV_MODE` → `production`
 - [ ] `DEBUG` → `False`
