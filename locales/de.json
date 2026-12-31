@@ -921,7 +921,9 @@
         "case_id": "Fallnummer",
         "rejoin": "Server wieder beitreten",
         "invite_note": "Diese Einladung ist einmalig nutzbar und läuft in 7 Tagen ab.",
-        "sent_by": "Gesendet von [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Gesendet von [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Dein Bann wurde aufgehoben",
+        "lifted_ban_body": "Ein Moderator hat deinen temporären Bann vorzeitig aufgehoben – du kannst dem Server wieder beitreten."
       },
       "errors": {
         "invalid_duration_title": "Ungültige Dauer",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Berechtigung fehlt",
         "bot_missing_permission": "Moddy braucht für diese Aktion die serverweite Berechtigung \"{permission}\". Vergib sie an seine Rolle unter Servereinstellungen > Rollen (eine nur in einem Kanal vergebene Berechtigung reicht nicht).",
         "cannot_timeout_admin_title": "Administratoren können nicht stummgeschaltet werden",
-        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer."
+        "cannot_timeout_admin": "Discord erlaubt keinen Timeout für Administratoren oder den Serverbesitzer.",
+        "untempban_bad_user_title": "Nutzer nicht gefunden",
+        "untempban_bad_user": "Wähle einen Nutzer aus der Liste oder füge seine ID ein."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Kommentar** zum Fall **hinzugefügt**",
         "proof": "`{count}` Beweis(e) zum Fall **hinzugefügt**",
-        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**"
+        "delproof": "`{count}` Beweis(e) aus dem Fall **entfernt**",
+        "untempban_no_dm": "Ich konnte diesem Nutzer keine Direktnachricht senden: Schick ihm eine Einladung."
       },
       "refusals": {
         "target_bot": "Moddy kann sich nicht selbst sanktionieren.",
@@ -10236,7 +10241,9 @@
       "custom_message_webhook_author": "Um unter einem anderen Namen zu senden, brauchst du in diesem Kanal „Webhooks verwalten“.",
       "custom_message_webhook_bot": "Für diese Nachricht unter anderem Namen braucht Moddy in diesem Kanal „Webhooks verwalten“.",
       "custom_message_webhook_gone": "Der Webhook dieser Nachricht wurde gelöscht: Discord lässt sie nicht mehr bearbeiten.",
-      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut."
+      "custom_message_webhook_limit": "Dieser Kanal hat bereits 15 Webhooks, das Maximum von Discord. Lösche einen und versuche es erneut.",
+      "not_temp_banned": "Dieser Nutzer hat auf diesem Server keinen laufenden temporären Bann.",
+      "ban_permanent": "Dieser Bann ist dauerhaft. Der Textbefehl `unban` hebt ihn auf."
     },
     "slash": {
       "done": "Erledigt",
@@ -10585,6 +10592,9 @@
       },
       "slowmode": {
         "description": "Stellt den Slowmode eines Kanals ein."
+      },
+      "untempban": {
+        "description": "Hebt einen temporären Bann vorzeitig auf."
       }
     },
     "sanction_appeals": {

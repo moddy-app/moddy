@@ -921,7 +921,9 @@
         "case_id": "Case ID",
         "rejoin": "Rejoin the server",
         "invite_note": "This invite is single-use and expires in 7 days.",
-        "sent_by": "Sent by [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Sent by [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Your ban has been lifted",
+        "lifted_ban_body": "A moderator lifted your temporary ban before its end — you can join the server again."
       },
       "errors": {
         "invalid_duration_title": "Invalid Duration",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Missing permission",
         "bot_missing_permission": "Moddy needs the server-wide \"{permission}\" permission for this action. Grant it to its role in Server Settings > Roles (a permission granted only in one channel is not enough).",
         "cannot_timeout_admin_title": "Can't time out an administrator",
-        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner."
+        "cannot_timeout_admin": "Discord does not allow timing out an administrator or the server owner.",
+        "untempban_bad_user_title": "User not found",
+        "untempban_bad_user": "Pick a user from the list, or paste their ID."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Comment added** to the case",
         "proof": "`{count}` proof(s) **added** to the case",
-        "delproof": "`{count}` proof(s) **removed** from the case"
+        "delproof": "`{count}` proof(s) **removed** from the case",
+        "untempban_no_dm": "I could not send this user a direct message: send them an invite."
       },
       "refusals": {
         "target_bot": "Moddy cannot sanction itself.",
@@ -10322,7 +10327,9 @@
       "custom_message_webhook_author": "To post under another name, you need Manage Webhooks in this channel.",
       "custom_message_webhook_bot": "For this message posted under another name, Moddy needs Manage Webhooks in this channel.",
       "custom_message_webhook_gone": "The webhook of this message was deleted: Discord no longer lets anyone edit it.",
-      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again."
+      "custom_message_webhook_limit": "This channel already has 15 webhooks, Discord's maximum. Delete one, then try again.",
+      "not_temp_banned": "This user has no temporary ban running on this server.",
+      "ban_permanent": "This ban is permanent. The `unban` text command lifts it."
     },
     "slash": {
       "done": "Done",
@@ -10671,6 +10678,9 @@
       },
       "slowmode": {
         "description": "Set the slowmode of a channel."
+      },
+      "untempban": {
+        "description": "Lift a temporary ban before it ends."
       }
     },
     "sanction_appeals": {

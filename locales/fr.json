@@ -921,7 +921,9 @@
         "case_id": "Numéro de dossier",
         "rejoin": "Rejoindre le serveur",
         "invite_note": "Cette invitation est à usage unique et expire dans 7 jours.",
-        "sent_by": "Envoyé par [**{guild}**]({guild_url}) (`{guild_id}`)"
+        "sent_by": "Envoyé par [**{guild}**]({guild_url}) (`{guild_id}`)",
+        "lifted_ban_title": "Votre bannissement a été levé",
+        "lifted_ban_body": "Un modérateur a levé votre bannissement temporaire avant son terme — vous pouvez rejoindre le serveur."
       },
       "errors": {
         "invalid_duration_title": "Durée invalide",
@@ -941,7 +943,9 @@
         "bot_missing_permission_title": "Permission manquante",
         "bot_missing_permission": "Moddy a besoin de la permission serveur « {permission} » pour cette action. Accordez-la à son rôle dans Paramètres du serveur > Rôles (une permission accordée uniquement dans un salon ne suffit pas).",
         "cannot_timeout_admin_title": "Impossible de mettre un administrateur en sourdine",
-        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur."
+        "cannot_timeout_admin": "Discord interdit de mettre en sourdine (timeout) un administrateur ou le propriétaire du serveur.",
+        "untempban_bad_user_title": "Membre introuvable",
+        "untempban_bad_user": "Choisissez un membre dans la liste, ou collez son identifiant."
       }
     },
     "levels": {
@@ -1489,7 +1493,8 @@
       "done": {
         "note": "**Commentaire ajouté** au dossier",
         "proof": "`{count}` preuve(s) **ajoutée(s)** au dossier",
-        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier"
+        "delproof": "`{count}` preuve(s) **retirée(s)** du dossier",
+        "untempban_no_dm": "Je n'ai pas pu prévenir ce membre en message privé : envoyez-lui une invitation."
       },
       "refusals": {
         "target_bot": "Moddy ne peut pas se sanctionner lui-même.",
@@ -10322,7 +10327,9 @@
       "custom_message_webhook_author": "Pour envoyer sous un autre nom, il te faut la permission « Gérer les webhooks » dans ce salon.",
       "custom_message_webhook_bot": "Pour ce message envoyé sous un autre nom, Moddy a besoin de la permission « Gérer les webhooks » dans ce salon.",
       "custom_message_webhook_gone": "Le webhook de ce message a été supprimé : Discord ne permet plus de le modifier.",
-      "custom_message_webhook_limit": "Ce salon a déjà 15 webhooks, le maximum de Discord. Supprimes-en un, puis réessaie."
+      "custom_message_webhook_limit": "Ce salon a déjà 15 webhooks, le maximum de Discord. Supprimes-en un, puis réessaie.",
+      "not_temp_banned": "Cette personne n'a pas de ban temporaire en cours sur ce serveur.",
+      "ban_permanent": "Ce bannissement est définitif. La commande texte `unban` permet de le lever."
     },
     "slash": {
       "done": "C'est fait",
@@ -10671,6 +10678,9 @@
       },
       "slowmode": {
         "description": "Règle le mode lent d'un salon."
+      },
+      "untempban": {
+        "description": "Lève un ban temporaire avant son terme."
       }
     },
     "sanction_appeals": {

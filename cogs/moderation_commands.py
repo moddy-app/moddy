@@ -1,5 +1,5 @@
 """
-Moderation Commands — /ban, /kick, /mute, /warn
+Moderation Commands — /ban, /kick, /mute, /warn, /untempban
 
 Guild-only commands. With a reason (``!ban @user 7d spam``, ``/ban`` with its
 options) the sanction is applied at once. Without one, the slash command opens a
@@ -22,14 +22,17 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
+from actions.adapters.slash import run_interaction
 from cogs.error_handler import BaseModal, BaseView
 from config import COLORS
 from moddy.app_commands import (
-    Duration, invocation_message, normalize_duration, surfaces,
+    Duration, UserRef, invocation_message, normalize_duration, surfaces,
 )
 from notifications.models import NotificationContent, NotificationSource
-from services.sanction_service import apply_sanction
+from core.textcmd import parsing
+from services.sanction_service import apply_sanction, drop_stale_bans
 from utils.sanction_cards import sanction_confirmation
+from utils.text_moderation_views import NO_MENTIONS, refusal_card, untempban_card
 from utils import sanction_icons
 from utils.i18n import t, get_locale
 from utils.members import get_or_fetch_member
@@ -45,6 +48,9 @@ Reason = app_commands.Range[str, 1, 1000]
 NO_REASON = "No reason specified"
 
 MODDY_CASE_URL = "https://moddy.app/cases?{ref}"
+
+#: How long the /untempban autocomplete waits for the names it does not have.
+_NAME_LOOKUP_SECONDS = 1.5
 
 # Accent colours for DM messages
 _DM_ACCENT_WARN = 0xF28500
@@ -1056,6 +1062,98 @@ class ModerationCommands(commands.Cog):
     ):
         await self._sanction(interaction, "warn", user, reason, incognito)
 
+    # ── /untempban ───────────────────────────────────────────────────────────
+
+    @app_commands.command(
+        name="untempban",
+        description="Lift a temporary ban before it ends.",
+    )
+    @surfaces(aliases=("detempban",))
+    @app_commands.guild_only()
+    @app_commands.default_permissions(ban_members=True)
+    @app_commands.describe(
+        user="Temporarily banned user: pick one, or paste an ID",
+        reason="Why the ban is lifted (the user receives it)",
+        incognito="Show the confirmation only to you (default: True)",
+    )
+    async def untempban(
+        self,
+        interaction: discord.Interaction,
+        user: UserRef,
+        reason: Optional[app_commands.Range[str, 1, 500]] = None,
+        incognito: Optional[bool] = None,
+    ):
+        locale = get_locale(interaction)
+        user_id = parsing.user_id(user)
+        if user_id is None:
+            await interaction.response.send_message(view=_make_error_view(
+                t("commands.moderation.errors.untempban_bad_user_title", locale=locale),
+                t("commands.moderation.errors.untempban_bad_user", locale=locale),
+            ), ephemeral=True)
+            return
+        if incognito is None:
+            incognito = await _resolve_incognito(self.bot, interaction.user.id, default=True)
+        await interaction.response.defer(ephemeral=incognito, thinking=True)
+        result = await run_interaction(
+            interaction, "moderation.untempban", user_id=user_id, reason=reason)
+        view = (untempban_card(result.native, reason, locale) if result.ok
+                else refusal_card(result, "moderation.untempban", locale))
+        await interaction.followup.send(
+            view=view, ephemeral=incognito, allowed_mentions=NO_MENTIONS)
+
+    @untempban.autocomplete("user")
+    async def _untempban_choices(self, interaction: discord.Interaction, current: str):
+        """The server's temporary bans, the one ending first on top."""
+        guild = interaction.guild
+        # The ban list is not shown to whoever could not lift from it.
+        if guild is None or not interaction.user.guild_permissions.ban_members:
+            return []
+        try:
+            bans = await self.bot.db.list_active_bans(guild.id, temporary_only=True, limit=50)
+        except Exception as exc:  # noqa: BLE001 - an ID can still be typed
+            logger.warning("Could not list the temporary bans of %s: %s", guild.id, exc)
+            return []
+        names = await self._user_names([int(b["subject_id"]) for b in bans])
+        needle = current.strip().lower()
+        choices = []
+        for ban in bans:
+            user_id = str(ban["subject_id"])
+            name = names.get(int(user_id), user_id)
+            if needle and needle not in name.lower() and needle not in user_id:
+                continue
+            until = ban["expires_at"].astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+            choices.append(app_commands.Choice(
+                name=f"{name} · {until} · {ban['reference']}"[:100], value=user_id))
+        return choices[:25]
+
+    async def _user_names(self, user_ids: List[int]) -> dict:
+        """``{id: username}`` for those known in time: banned users are rarely cached."""
+        known = getattr(self, "_names", None)
+        if known is None:
+            known = self._names = {}
+        missing = []
+        for user_id in user_ids:
+            user = self.bot.get_user(user_id)
+            if user is not None:
+                known[user_id] = user.name
+            elif user_id not in known:
+                missing.append(user_id)
+
+        async def fetch(user_id: int) -> None:
+            try:
+                known[user_id] = (await self.bot.fetch_user(user_id)).name
+            except discord.HTTPException:
+                pass
+
+        if missing:
+            try:
+                await asyncio.wait_for(
+                    asyncio.gather(*(fetch(uid) for uid in missing[:25])),
+                    timeout=_NAME_LOOKUP_SECONDS)
+            except asyncio.TimeoutError:
+                pass  # the others show their ID this time
+        return known
+
     # ── Backend dashboard tasks (moddy:tasks) ───────────────────────────────
     # A dashboard sanction on a guild case is executed here, exactly like a
     # manual /ban /mute /warn: same audit reason, same DM, same DB write. This
@@ -1146,6 +1244,8 @@ class ModerationCommands(commands.Cog):
 
         try:
             if action == "ban":
+                if expires_at:
+                    await drop_stale_bans(self.bot, guild, subject_id)
                 self.bot._moddy_initiated_sanctions[(guild_id, subject_id, "ban")] = time.time()
                 await guild.ban(discord.Object(id=subject_id), reason=discord_reason, delete_message_seconds=0)
             elif action == "mute":
@@ -1209,6 +1309,11 @@ class ModerationCommands(commands.Cog):
         guild = self.bot.get_guild(guild_id)
         subject_id = int(case_row["subject_id"])
         action = sanction_row["action"]
+
+        # Revoking one ban leaves the member out while another still holds.
+        if action == "ban" and await self.bot.db.list_active_bans(
+                guild_id, subject_id=subject_id, exclude_sanction_id=sanction_uuid):
+            action = None
 
         if guild is not None:
             try:

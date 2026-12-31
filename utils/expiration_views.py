@@ -47,23 +47,31 @@ def build_expiration_dm_view(
     reference: Optional[str] = None,
     expired_at=None,
     invite_url: Optional[str] = None,
+    lifted_early: bool = False,
+    reason: Optional[str] = None,
 ) -> BaseView:
     """The DM a subject receives when one of their sanctions expires.
 
     ``invite_url`` is only ever passed for an expired **ban** — the other
-    actions never removed the member from the server.
+    actions never removed the member from the server. ``lifted_early`` words it
+    as a moderator ending a temporary ban before its date, with their
+    ``reason`` when they gave one.
     """
     icon = sanction_icons.icon(action) if action in NOTIFIABLE_ACTIONS else emojis.DONE
     guild_url = f"https://discord.com/channels/{guild_id}"
+    prefix = f"lifted_{action}" if lifted_early else action
 
-    title = t(_key(action, "title"), locale=locale)
+    title = t(_key(prefix, "title"), locale=locale)
     if title.startswith("["):  # unknown action → generic wording
         title = t("commands.moderation.expiry_dm.title", locale=locale)
-    body = t(_key(action, "body"), locale=locale)
+    body = t(_key(prefix, "body"), locale=locale)
     if body.startswith("["):
         body = t("commands.moderation.expiry_dm.body", locale=locale)
 
     lines = [f"### {icon} {title}", body]
+    if reason:
+        lines.append(
+            f"> **{t('commands.moderation.confirm.reason', locale=locale)}:** {reason}")
     if expired_at is not None:
         lines.append(
             f"> **{t('commands.moderation.expiry_dm.expired_at', locale=locale)}:** "

@@ -332,6 +332,24 @@ change into what the subject actually experiences:
 | `guild` / `warn` | nothing | "your warning no longer counts" |
 | `global` / * | nothing — no Discord side | none (its own notice flow, see [GLOBAL_SANCTIONS.md](GLOBAL_SANCTIONS.md)) |
 
+A ban is **not** lifted while another ban sanction still holds the member out
+(a later or permanent ban given on top of the temporary one):
+`db.list_active_bans` is checked first, by the expiry job and by a revocation
+from the dashboard. If that check fails, the ban stays.
+
+A temporary ban can be ended early with `/untempban` or `!untempban`
+([TEXT_COMMANDS.md](TEXT_COMMANDS.md)): the case is revoked and the member gets
+the same DM, worded as a lift (`ExpirationNotifier.notify_ban_lifted`). With a
+reason, that DM is attributed to the server and reportable.
+
+An unban Moddy never saw (bot offline, no access to the audit log) leaves its
+sanction active. So before a **temporary** ban (command, dashboard, automod,
+appeal), `services/sanction_service.py::drop_stale_bans` revokes the ban
+sanctions of someone Discord does not hold banned: otherwise an old permanent one
+would keep the new ban from ever being lifted.
+
+Known limit: an unban Discord refuses at expiry is not retried.
+
 The invite is **only** attached to an expired ban — the other actions never
 removed the member from the server — and only when the unban actually
 succeeded, so the DM never promises a way back that does not exist. It is

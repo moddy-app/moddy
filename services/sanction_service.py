@@ -61,6 +61,28 @@ async def take_back(message) -> None:
         logger.warning("Could not take back a sanction DM: %s", exc)
 
 
+async def drop_stale_bans(bot, guild: discord.Guild, user_id: int) -> None:
+    """Revoke the ban sanctions of someone Discord does not hold banned.
+
+    Call it right before a TEMPORARY ban: an unban Moddy never saw leaves the
+    old sanction active, and a permanent one would keep the new ban from ever
+    being lifted. Never raises.
+    """
+    try:
+        await guild.fetch_ban(discord.Object(id=user_id))
+        return  # still banned: every sanction stands
+    except discord.NotFound:
+        pass
+    except Exception as exc:  # noqa: BLE001 - never stop the ban for this
+        logger.warning("Could not read the ban of %s in guild %s: %s", user_id, guild.id, exc)
+        return
+    try:
+        await bot.cases.revoke_sanction(
+            "guild", subject_id=user_id, action="ban", scope_id=guild.id)
+    except Exception as exc:  # noqa: BLE001 - the new ban matters more
+        logger.error("Could not revoke the stale bans of %s in %s: %s", user_id, guild.id, exc)
+
+
 async def apply_sanction(
     bot,
     guild: discord.Guild,
@@ -84,6 +106,8 @@ async def apply_sanction(
     mark_initiated(bot, guild.id, user.id, action)
     if duration is not None and expires_at is None:
         expires_at = datetime.now(timezone.utc) + duration
+    if action == "ban" and expires_at is not None:
+        await drop_stale_bans(bot, guild, user.id)
 
     # Kick is a plain Discord action — it is no longer recorded as a case.
     case = None

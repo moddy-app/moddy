@@ -68,7 +68,7 @@ class TextModeration(commands.Cog):
                 kind, user_id=user.id, locale=locale, reason=reason))
 
     @app_commands.command(name="unban", description="Lift the ban of someone")
-    @surfaces("text", aliases=("debannir", "débannir", "deban", "untempban"))
+    @surfaces("text", aliases=("debannir", "débannir", "deban"))
     @app_commands.guild_only()
     @app_commands.default_permissions(ban_members=True)
     async def unban(self, interaction: discord.Interaction, user: discord.User,

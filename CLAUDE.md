@@ -530,7 +530,7 @@ moddy/
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
 │   ├── case_service.py        #   Scalable sanction→case entry point (source registry)
-│   ├── expiration_notifier.py #   Expired sanctions: lift the ban + DM the subject (invite)
+│   ├── expiration_notifier.py #   Expired sanctions: lift the ban + DM the subject (invite); same DM for /untempban
 │   ├── subscription_notifier.py # Subscription lifecycle DMs (started, renewed, payment issue…)
 │   ├── invoice_notifier.py    #   Stripe invoices (notify_invoice): one DM per invoice, trials incl.
 │   ├── global_sanction_service.py # Global sanctions: grouped cases, notice DM, 48h countdown, Redis
