@@ -31,3 +31,8 @@ Tickets MDY-188, MDY-204, MDY-256, MDY-257, MDY-258, MDY-259. Goes with the same
 ## Follow-ups
 - The default texts are English on every server, while the button follows its language.
 - Not measured in production: read the `[Social] delivered` lines after the deployment.
+
+## Follow-up: length of the description
+Each subscription chooses the longest `{description}` (`description_length`, 20 to 1500, default 500). In `/config` it is a list in the message modal: a typed number could be refused and lose the text just written.
+
+Known issue, not caused by this work: when Discord refuses the edit of a panel (outage simulated by the washing machine, `--seed 1`), the buttons of that panel stop answering: `_build_view()` detached the old buttons before `show()` failed.

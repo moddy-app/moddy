@@ -3,16 +3,17 @@ template is filled. The dashboard preview mirrors :func:`fill_template`
 (`app/src/lib/social-message.ts`): change both together."""
 
 import re
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 MAX_MESSAGE_LENGTH = 1500
 
-#: Longest ``{description}``: YouTube allows 5000 characters, which would bury the
-#: rest of the message.
-MAX_DESCRIPTION_LENGTH = 500
-
-#: Below this, what is left of a description is not worth showing.
-_MIN_DESCRIPTION_LENGTH = 20
+#: Longest ``{description}``, chosen per subscription. By default 500: YouTube allows
+#: 5000 characters, which would bury the rest of the message. Under the minimum, what
+#: is left is not worth showing.
+#: >>> KEEP IN SYNC WITH THE BACKEND (app/modules/specs/social_notifications.py) <<<
+MIN_DESCRIPTION_LENGTH = 20
+DEFAULT_DESCRIPTION_LENGTH = 500
+MAX_DESCRIPTION_LENGTH = MAX_MESSAGE_LENGTH
 
 #: Variables offered to the user, per platform, in display order.
 #: >>> KEEP IN SYNC WITH THE BACKEND (app/routers/social_notifications.py) <<<
@@ -48,6 +49,16 @@ def format_duration(seconds) -> str:
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
+def normalize_description_length(value: Optional[int]) -> int:
+    """The stored length (``None`` = the default). Raises ``ValueError`` out of bounds."""
+    if value is None:
+        return DEFAULT_DESCRIPTION_LENGTH
+    if isinstance(value, bool) or not isinstance(value, int) \
+            or not MIN_DESCRIPTION_LENGTH <= value <= MAX_DESCRIPTION_LENGTH:
+        raise ValueError(f"invalid description length: {value!r}")
+    return value
+
+
 def truncate_words(text: str, limit: int) -> str:
     """Cut ``text`` at a space or a line break, never inside a word."""
     if len(text) <= limit:
@@ -69,11 +80,13 @@ def _keep_line(line: str, values: Dict[str, str]) -> bool:
     return bool(re.search(r"\w", _VARIABLE_RE.sub("", line)))
 
 
-def fill_template(template: str, values: Dict[str, str]) -> str:
+def fill_template(template: str, values: Dict[str, str],
+                  description_length: int = DEFAULT_DESCRIPTION_LENGTH) -> str:
     """Replace the ``{variables}`` of ``template``.
 
     A value is never searched for variables itself: a video titled ``{url}`` stays
-    so. The description takes the room left under :data:`MAX_MESSAGE_LENGTH`.
+    so. The description has at most ``description_length`` characters, less when the
+    message would go over :data:`MAX_MESSAGE_LENGTH`.
     """
     lines = [line for line in template.split("\n") if _keep_line(line, values)]
     description = values.get("description") or ""
@@ -81,8 +94,8 @@ def fill_template(template: str, values: Dict[str, str]) -> str:
     if description and uses:
         others = {**values, "description": ""}
         room = MAX_MESSAGE_LENGTH - len(_replace("\n".join(lines), others))
-        limit = min(MAX_DESCRIPTION_LENGTH, room // uses)
-        description = truncate_words(description, limit) if limit >= _MIN_DESCRIPTION_LENGTH else ""
+        limit = min(description_length, room // uses)
+        description = truncate_words(description, limit) if limit >= MIN_DESCRIPTION_LENGTH else ""
         values = {**values, "description": description}
         lines = [line for line in lines if _keep_line(line, values)]
 

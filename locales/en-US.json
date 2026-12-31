@@ -2306,7 +2306,9 @@
         "button": "Customize message",
         "default_state": "Using the default message",
         "custom_state": "Custom message set",
-        "ph_description": "Description (500 characters at most)",
+        "length_label": "Maximum description length",
+        "length_option": "{count} characters",
+        "ph_description": "Description",
         "ph_type": "Content type",
         "ph_duration": "Duration",
         "ph_thumbnail": "Thumbnail address",
@@ -2421,6 +2423,7 @@
         "limit_reached_free": "<:warning:1519789903100121139> Free servers can follow only **1 account per platform**. Remove one or upgrade to Premium to follow up to 5.",
         "limit_reached_premium": "<:warning:1519789903100121139> You've reached the maximum of **5 accounts per platform** for this server.",
         "internal_error": "<:error:1519790252594827264> Something went wrong. Please try again.",
+        "invalid_description_length": "<:error:1519790252594827264> Invalid description length: between 20 and 1500 characters.",
         "invalid_content_types": "<:error:1519790252594827264> This content type does not exist on this platform."
       },
       "test": {

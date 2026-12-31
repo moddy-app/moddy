@@ -36,8 +36,8 @@ import discord
 from discord import ui
 
 from core.social.message import (
-    MAX_DESCRIPTION_LENGTH, MAX_MESSAGE_LENGTH, PLATFORM_VARIABLES,
-    fill_template, format_duration, truncate_words,
+    DEFAULT_DESCRIPTION_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_MESSAGE_LENGTH, PLATFORM_VARIABLES,
+    fill_template, format_duration, normalize_description_length,
 )
 from modules.module_manager import ModuleBase
 from utils.emojis import (
@@ -393,8 +393,7 @@ def _event_description(event: Dict[str, Any]) -> str:
     text = event.get("description") or ""
     if not text and event.get("platform") == "bluesky":
         text = event.get("content") or ""
-    text = re.sub(r"\n\s*\n\s*", "\n\n", text.strip())
-    return truncate_words(text, MAX_DESCRIPTION_LENGTH)
+    return re.sub(r"\n\s*\n\s*", "\n\n", text.strip())
 
 
 def _event_values(event: Dict[str, Any], locale: str) -> Dict[str, str]:
@@ -452,7 +451,8 @@ def build_notification_view(
     kind = event.get("type")
     template = custom_message(platform, subscription.get("message")) \
         or get_default_message(platform, kind)
-    text = fill_template(template, _event_values(event, locale))
+    text = fill_template(template, _event_values(event, locale),
+                         subscription.get("description_length") or DEFAULT_DESCRIPTION_LENGTH)
 
     color_int = subscription.get("embed_color")
     if color_int is None:

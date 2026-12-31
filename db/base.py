@@ -2693,6 +2693,7 @@ class ModdyDatabase(
                     show_media BOOLEAN NOT NULL DEFAULT TRUE,
                     mention_role_ids BIGINT[] NOT NULL DEFAULT '{}',
                     content_types TEXT[] NOT NULL DEFAULT '{}',
+                    description_length INTEGER NOT NULL DEFAULT 500,
                     poll_interval INTEGER,
                     enabled BOOLEAN NOT NULL DEFAULT TRUE,
                     created_by BIGINT,
@@ -2709,7 +2710,8 @@ class ModdyDatabase(
                     ADD COLUMN IF NOT EXISTS embed_color INTEGER,
                     ADD COLUMN IF NOT EXISTS show_avatar BOOLEAN NOT NULL DEFAULT TRUE,
                     ADD COLUMN IF NOT EXISTS show_media BOOLEAN NOT NULL DEFAULT TRUE,
-                    ADD COLUMN IF NOT EXISTS content_types TEXT[] NOT NULL DEFAULT '{}'
+                    ADD COLUMN IF NOT EXISTS content_types TEXT[] NOT NULL DEFAULT '{}',
+                    ADD COLUMN IF NOT EXISTS description_length INTEGER NOT NULL DEFAULT 500
             """)
 
             await conn.execute("""

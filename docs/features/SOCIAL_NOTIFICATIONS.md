@@ -35,6 +35,7 @@ display_name, avatar_url, channel_id, message (custom template, nullable),
 embed_color INTEGER (accent colour, nullable = platform default),
 show_avatar BOOLEAN (author pp as thumbnail), show_media BOOLEAN (large preview),
 mention_role_ids BIGINT[], content_types TEXT[] ('{}' = every type),
+description_length INTEGER (longest {description}, 20..1500, default 500),
 poll_interval, enabled, created_by, timestamps
 UNIQUE (guild_id, platform, target_id)
 INDEX (platform, target_id)   -- dispatch
@@ -184,9 +185,9 @@ Task message (`XADD moddy:tasks type=<...> guild_id=<id> payload=<json>`):
 
 | `type` | `payload` |
 |---|---|
-| `social_subscribe` | `{request_id?, platform, identifier, channel_id, role_ids?, message?, embed_color?, show_avatar?, show_media?, content_types?, created_by?}` |
+| `social_subscribe` | `{request_id?, platform, identifier, channel_id, role_ids?, message?, embed_color?, show_avatar?, show_media?, content_types?, description_length?, created_by?}` |
 | `social_unsubscribe` / `social_remove` | `{request_id?, platform, target_id}` |
-| `social_update` | `{request_id?, platform, target_id, channel_id?, message?, embed_color?, show_avatar?, show_media?, mention_role_ids?, content_types?, enabled?}` (DB-only) |
+| `social_update` | `{request_id?, platform, target_id, channel_id?, message?, embed_color?, show_avatar?, show_media?, mention_role_ids?, content_types?, description_length?, enabled?}` (DB-only) |
 
 The bot publishes the **result** back on the `moddy:dashboard` Pub/Sub channel,
 correlated by `request_id`:
@@ -198,7 +199,7 @@ correlated by `request_id`:
 ```
 On failure: `{ "ok": false, "error": "<code>" }` (service error codes from §2, plus
 `guild_not_found`, `missing_fields`, `module_unavailable`, `unknown_action`,
-`invalid_content_types`, `internal_error`). Handled in `bot.py::_process_social_task` →
+`invalid_content_types`, `invalid_description_length`, `internal_error`). Handled in `bot.py::_process_social_task` →
 `cogs/social_notifications.py::SocialNotifications.handle_backend_task`.
 
 > With Option A the backend has **zero** duplicated logic: poll-interval policy,
@@ -229,6 +230,7 @@ is needed for the table itself.
 | `show_media` | `BOOLEAN` — render the large media/cover as a MediaGallery (ignored where the platform has no media) |
 | `mention_role_ids` | `BIGINT[]` roles to ping (`{}` = none). Rendered **outside** the container, above it |
 | `content_types` | `TEXT[]` types to announce: any of `video`/`short`/`live` on YouTube. `{}` = all of them, also stored when everything is checked. One type on the other platforms, so always `{}` there |
+| `description_length` | `INTEGER NOT NULL DEFAULT 500` — longest `{description}`, 20 to 1500. A list in `/config` (a value set from the dashboard is added to it), any number on the dashboard |
 | `poll_interval` | the interval **this guild requested** (premium vs free, §3); `NULL` for realtime/default. Used by `MIN()` on unsubscribe |
 | `enabled` | `false` = paused (dispatch skips it, target stays subscribed) |
 
@@ -300,7 +302,7 @@ The button under the message follows the type too.
 |---|---|---|---|---|---|
 | `{author}` | ✓ | ✓ | ✓ | | Channel or account name |
 | `{title}` | ✓ | ✓ | | ✓ | |
-| `{description}` | ✓ | | ✓ | ✓ | The post's own text, 500 characters at most |
+| `{description}` | ✓ | | ✓ | ✓ | The post's own text, cut at the subscription's `description_length` (500 by default) |
 | `{url}` / `{link}` | ✓ | ✓ | ✓ | ✓ | |
 | `{type}` | ✓ | | | | "New video", "New short", "Live", in the server's language |
 | `{duration}` | ✓ | | | | `12:34`. Needs `YOUTUBE_API_KEY` on the service |

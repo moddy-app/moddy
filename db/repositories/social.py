@@ -31,6 +31,7 @@ _UPDATABLE_COLUMNS = {
     "show_media",
     "mention_role_ids",
     "content_types",
+    "description_length",
     "poll_interval",
     "enabled",
     "display_name",
@@ -57,6 +58,7 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "mention_role_ids": list(row["mention_role_ids"] or []),
         # Empty = every type the platform publishes.
         "content_types": list(row["content_types"] or []),
+        "description_length": row["description_length"],
         "poll_interval": row["poll_interval"],
         "enabled": row["enabled"],
         "created_by": row["created_by"],
@@ -82,6 +84,7 @@ class SocialSubscriptionsRepository:
         show_media: bool = True,
         mention_role_ids: Optional[List[int]] = None,
         content_types: Optional[List[str]] = None,
+        description_length: int = 500,
         poll_interval: Optional[int] = None,
         created_by: Optional[int] = None,
     ) -> Optional[Dict[str, Any]]:
@@ -98,9 +101,9 @@ class SocialSubscriptionsRepository:
                         guild_id, platform, target_id, identifier, display_name,
                         avatar_url, channel_id, message, embed_color, show_avatar,
                         show_media, mention_role_ids, poll_interval, enabled,
-                        created_by, content_types, created_at, updated_at
+                        created_by, content_types, description_length, created_at, updated_at
                     )
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, TRUE, $14, $15, NOW(), NOW())
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, TRUE, $14, $15, $16, NOW(), NOW())
                     ON CONFLICT (guild_id, platform, target_id) DO UPDATE SET
                         identifier = EXCLUDED.identifier,
                         display_name = EXCLUDED.display_name,
@@ -112,6 +115,7 @@ class SocialSubscriptionsRepository:
                         show_media = EXCLUDED.show_media,
                         mention_role_ids = EXCLUDED.mention_role_ids,
                         content_types = EXCLUDED.content_types,
+                        description_length = EXCLUDED.description_length,
                         poll_interval = EXCLUDED.poll_interval,
                         enabled = TRUE,
                         updated_at = NOW()
@@ -120,7 +124,7 @@ class SocialSubscriptionsRepository:
                     guild_id, platform, target_id, identifier, display_name,
                     avatar_url, channel_id, message, embed_color, show_avatar,
                     show_media, list(mention_role_ids or []), poll_interval, created_by,
-                    list(content_types or []),
+                    list(content_types or []), description_length,
                 )
                 return _row_to_dict(row) if row else None
         except Exception as e:

@@ -32,6 +32,7 @@ from modules.social_notifications import (
     is_guild_paused,
     platform_subscription_limit,
     normalize_content_types,
+    normalize_description_length,
     normalize_identifier,
     parse_event_time,
 )
@@ -89,6 +90,7 @@ class SocialNotifications(commands.Cog):
         show_avatar: bool = True,
         show_media: bool = True,
         content_types: Optional[list] = None,
+        description_length: Optional[int] = None,
         created_by: Optional[int] = None,
     ) -> Tuple[bool, Dict[str, Any]]:
         """Resolve a target via the service then persist the subscription.
@@ -100,6 +102,10 @@ class SocialNotifications(commands.Cog):
             content_types = normalize_content_types(platform, content_types)
         except ValueError:
             return False, {"ok": False, "error": "invalid_content_types"}
+        try:
+            description_length = normalize_description_length(description_length)
+        except ValueError:
+            return False, {"ok": False, "error": "invalid_description_length"}
 
         # Normalize a pasted profile URL into a clean handle (idempotent).
         identifier = normalize_identifier(platform, identifier)
@@ -150,6 +156,7 @@ class SocialNotifications(commands.Cog):
             show_media=show_media,
             mention_role_ids=role_ids or [],
             content_types=content_types,
+            description_length=description_length,
             poll_interval=poll,
             created_by=created_by,
         )
@@ -195,10 +202,11 @@ class SocialNotifications(commands.Cog):
 
         Supported actions / payload fields:
           - ``subscribe``:   platform, identifier, channel_id, role_ids?, message?,
-                             content_types?, created_by?
+                             content_types?, description_length?, created_by?
           - ``unsubscribe`` / ``remove``: platform, target_id
           - ``update``:      platform, target_id, + any of channel_id, message,
-                             mention_role_ids, content_types, enabled (DB-only)
+                             mention_role_ids, content_types,
+                             description_length, enabled (DB-only)
 
         ``content_types`` is a list of the platform's types; empty = all of them.
         """
@@ -221,6 +229,7 @@ class SocialNotifications(commands.Cog):
                 show_avatar=bool(payload.get("show_avatar", True)),
                 show_media=bool(payload.get("show_media", True)),
                 content_types=payload.get("content_types"),
+                description_length=payload.get("description_length"),
                 created_by=payload.get("created_by"),
             )
             return {
@@ -262,6 +271,12 @@ class SocialNotifications(commands.Cog):
                         platform, payload["content_types"])
                 except ValueError:
                     return {"ok": False, "error": "invalid_content_types"}
+            if "description_length" in payload:
+                try:
+                    fields["description_length"] = normalize_description_length(
+                        payload["description_length"])
+                except ValueError:
+                    return {"ok": False, "error": "invalid_description_length"}
             if "enabled" in payload:
                 fields["enabled"] = bool(payload["enabled"])
             if not fields:

@@ -13,7 +13,7 @@ import pytest
 from cogs import social_notifications as cog_module
 from cogs.social_notifications import SocialNotifications
 from core.social.message import (
-    MAX_MESSAGE_LENGTH, PLATFORM_VARIABLES, VARIABLES, fill_template, format_duration,
+    MAX_MESSAGE_LENGTH, PLATFORM_VARIABLES, VARIABLES, fill_template, format_duration, normalize_description_length,
     truncate_words,
 )
 from modules import social_notifications as social
@@ -83,6 +83,34 @@ def test_description_takes_the_room_left():
     text = fill_template(template, {"description": "word " * 100})
     assert len(text) <= MAX_MESSAGE_LENGTH and text.endswith("word…")
     assert fill_template("x" * 1495 + "\n{description}", {"description": "word " * 100}) == "x" * 1495
+
+
+def test_description_length_is_chosen():
+    values = {"description": "word " * 390}
+    assert len(fill_template("{description}", values)) <= 500
+    assert fill_template("{description}", values, 50) == "word " * 9 + "word…"
+    assert 1400 < len(fill_template("{description}", values, 1500)) <= MAX_MESSAGE_LENGTH
+    text, _, _ = render("{description}", {"description": "word " * 390}, description_length=100)
+    assert 90 < len(text) <= 100
+
+
+@pytest.mark.parametrize("value, stored", [(None, 500), (20, 20), (1500, 1500)])
+def test_description_length_bounds(value, stored):
+    assert normalize_description_length(value) == stored
+
+
+@pytest.mark.parametrize("value", [19, 1501, True, "200", 50.5])
+def test_wrong_description_lengths(value):
+    with pytest.raises(ValueError):
+        normalize_description_length(value)
+
+
+def test_the_modal_keeps_a_length_set_on_the_dashboard():
+    from modules.configs.social_notifications_config import MessageCustomizationModal
+    modal = MessageCustomizationModal("fr", "youtube", None, None, True, True, None, 240)
+    assert [o.value for o in modal.length_select.options if o.default] == ["240"]
+    assert len(modal.children) == 5
+    assert MessageCustomizationModal("fr", "twitch", None, None, True, True, None).length_select is None
 
 
 def test_every_line_of_a_quoted_description_is_quoted():

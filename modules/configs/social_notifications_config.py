@@ -41,7 +41,10 @@ from modules.configs._common import (
 from modules.configs._test_send import TestSendButton, confirmation_view
 from modules.social_notifications import (
     SUPPORTED_PLATFORMS,
+    DEFAULT_DESCRIPTION_LENGTH,
+    MAX_DESCRIPTION_LENGTH,
     MAX_MESSAGE_LENGTH,
+    PLATFORM_VARIABLES,
     content_types,
     custom_message,
     has_type_choice,
@@ -231,6 +234,10 @@ class AccountModal(BaseModal):
         await self.callback_func(interaction, self.identifier_input.value.strip())
 
 
+#: Lengths offered for {description}.
+DESCRIPTION_LENGTHS = (100, 200, 300, 500, 750, 1000, MAX_DESCRIPTION_LENGTH)
+
+
 class MessageCustomizationModal(BaseModal):
     """Customizes the message, accent colour and display toggles.
 
@@ -247,6 +254,7 @@ class MessageCustomizationModal(BaseModal):
         show_avatar: bool,
         show_media: bool,
         callback_func,
+        description_length: int = DEFAULT_DESCRIPTION_LENGTH,
     ):
         super().__init__(
             title=t('modules.social_notifications.customize.modal_title', locale=locale),
@@ -274,7 +282,27 @@ class MessageCustomizationModal(BaseModal):
         # 2. Placeholder cheat-sheet (static text, adapts to the platform).
         self.add_item(ui.TextDisplay(_placeholder_help(platform, locale)))
 
-        # 3. Accent colour: a Color Picker, optional (cleared = platform colour).
+        # 3. Longest {description}. The dashboard takes any number: one that is not
+        #    in the list is added to it, so that saving the modal never changes it.
+        self.description_length = description_length
+        self.length_select: Optional[ui.Select] = None
+        if "description" in PLATFORM_VARIABLES.get(platform, []):
+            self.length_select = ui.Select(
+                custom_id="moddy:social:customize:description_length",
+                options=[
+                    discord.SelectOption(
+                        label=t('modules.social_notifications.customize.length_option',
+                                locale=locale, count=count),
+                        value=str(count), default=count == description_length,
+                    ) for count in sorted({*DESCRIPTION_LENGTHS, description_length})
+                ],
+            )
+            self.add_item(ui.Label(
+                text=t('modules.social_notifications.customize.length_label', locale=locale),
+                component=self.length_select,
+            ))
+
+        # 4. Accent colour: a Color Picker, optional (cleared = platform colour).
         default_color = current_color if current_color is not None else platform_color(platform)
         self.color_input = ColorPicker(
             custom_id="moddy:social:customize:color",
@@ -287,7 +315,7 @@ class MessageCustomizationModal(BaseModal):
             component=self.color_input,
         ))
 
-        # 4. Display toggles — only those the platform supports.
+        # 5. Display toggles — only those the platform supports.
         self.options_group: Optional[ui.CheckboxGroup] = None
         options = []
         if supports_avatar(platform):
@@ -321,7 +349,10 @@ class MessageCustomizationModal(BaseModal):
             # Platform exposes neither — keep them off (renderer ignores anyway).
             show_avatar = False
             show_media = False
-        await self.callback_func(interaction, message, color, show_avatar, show_media)
+        length = self.description_length
+        if self.length_select is not None and self.length_select.values:
+            length = int(self.length_select.values[0])
+        await self.callback_func(interaction, message, color, show_avatar, show_media, length)
 
 
 # =========================================================================== #
@@ -551,6 +582,7 @@ class AddSubscriptionView(BaseView):
         self.identifier: Optional[str] = None
         # Message customization (None / defaults until the user opens the modal).
         self.message: Optional[str] = None
+        self.description_length: int = DEFAULT_DESCRIPTION_LENGTH
         self.embed_color: Optional[int] = None
         self.show_avatar: bool = True
         self.show_media: bool = True
@@ -733,6 +765,7 @@ class AddSubscriptionView(BaseView):
         self.platform = interaction.data['values'][0]
         # Reset platform-specific customization to that platform's defaults.
         self.message = None
+        self.description_length = DEFAULT_DESCRIPTION_LENGTH
         self.embed_color = None
         self.show_avatar = True
         self.show_media = True
@@ -789,12 +822,15 @@ class AddSubscriptionView(BaseView):
             self.locale, self.platform,
             self.message or _default_text(self.platform, self.content_types), self.embed_color,
             self.show_avatar, self.show_media, self._on_customized,
+            self.description_length,
         )
         modal.bot = self.bot
         await interaction.response.send_modal(modal)
 
     async def _on_customized(self, interaction: discord.Interaction, message: str,
-                             color: Optional[int], show_avatar: bool, show_media: bool):
+                             color: Optional[int], show_avatar: bool, show_media: bool,
+                             description_length: int):
+        self.description_length = description_length
         self.message = custom_message(self.platform, message)
         self.embed_color = color
         self.show_avatar = show_avatar
@@ -829,6 +865,7 @@ class AddSubscriptionView(BaseView):
             show_avatar=self.show_avatar,
             show_media=self.show_media,
             content_types=self.content_types,
+            description_length=self.description_length,
             created_by=interaction.user.id,
         )
 
@@ -1069,16 +1106,19 @@ class ManageSubscriptionView(BaseView):
             self.sub.get('embed_color'),
             self.sub.get('show_avatar', True), self.sub.get('show_media', True),
             self._on_message_edited,
+            self.sub.get('description_length') or DEFAULT_DESCRIPTION_LENGTH,
         )
         modal.bot = self.bot
         await interaction.response.send_modal(modal)
 
     async def _on_message_edited(self, interaction: discord.Interaction, message: str,
-                                 color: Optional[int], show_avatar: bool, show_media: bool):
+                                 color: Optional[int], show_avatar: bool, show_media: bool,
+                                 description_length: int):
         await ack(interaction)
         await self._persist(
             message=custom_message(self.sub['platform'], message), embed_color=color,
             show_avatar=show_avatar, show_media=show_media,
+            description_length=description_length,
         )
         self._build_view()
         await show(interaction, self)

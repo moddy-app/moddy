@@ -58,7 +58,7 @@ def test_social_modal_stores_int_and_none():
     from modules.configs.social_notifications_config import MessageCustomizationModal
     got = []
 
-    async def cb(interaction, message, color, avatar, media):
+    async def cb(interaction, message, color, avatar, media, description_length):
         got.append(color)
 
     modal = MessageCustomizationModal("en-US", "twitch", None, None, False, False, cb)

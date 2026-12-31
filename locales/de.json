@@ -2306,7 +2306,9 @@
         "button": "Nachricht anpassen",
         "default_state": "Standardnachricht wird verwendet",
         "custom_state": "Benutzerdefinierte Nachricht festgelegt",
-        "ph_description": "Beschreibung (höchstens 500 Zeichen)",
+        "length_label": "Maximale Länge der Beschreibung",
+        "length_option": "{count} Zeichen",
+        "ph_description": "Beschreibung",
         "ph_type": "Art des Inhalts",
         "ph_duration": "Dauer",
         "ph_thumbnail": "Adresse des Vorschaubilds",
@@ -2421,6 +2423,7 @@
         "limit_reached_free": "<:warning:1519789903100121139> Kostenlose Server können nur **1 Konto pro Plattform** folgen. Entferne eines oder wechsle zu Premium, um bis zu 5 zu folgen.",
         "limit_reached_premium": "<:warning:1519789903100121139> Du hast das Maximum von **5 Konten pro Plattform** für diesen Server erreicht.",
         "internal_error": "<:error:1519790252594827264> Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+        "invalid_description_length": "<:error:1519790252594827264> Ungültige Länge der Beschreibung: zwischen 20 und 1500 Zeichen.",
         "invalid_content_types": "<:error:1519790252594827264> Diese Art von Inhalt gibt es auf dieser Plattform nicht."
       },
       "test": {

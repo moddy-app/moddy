@@ -2306,7 +2306,9 @@
         "button": "Personalizar mensagem",
         "default_state": "Usando a mensagem padrão",
         "custom_state": "Mensagem personalizada definida",
-        "ph_description": "Descrição (500 caracteres no máximo)",
+        "length_label": "Tamanho máximo da descrição",
+        "length_option": "{count} caracteres",
+        "ph_description": "Descrição",
         "ph_type": "Tipo de conteúdo",
         "ph_duration": "Duração",
         "ph_thumbnail": "Endereço da miniatura",
@@ -2421,6 +2423,7 @@
         "limit_reached_free": "<:warning:1519789903100121139> Servidores gratuitos podem seguir apenas **1 conta por plataforma**. Remova uma ou faça upgrade para o Premium para seguir até 5.",
         "limit_reached_premium": "<:warning:1519789903100121139> Você atingiu o máximo de **5 contas por plataforma** para este servidor.",
         "internal_error": "<:error:1519790252594827264> Algo deu errado. Tente novamente.",
+        "invalid_description_length": "<:error:1519790252594827264> Tamanho de descrição inválido: entre 20 e 1500 caracteres.",
         "invalid_content_types": "<:error:1519790252594827264> Este tipo de conteúdo não existe nesta plataforma."
       },
       "test": {
