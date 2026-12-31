@@ -41,8 +41,15 @@ from modules.configs._common import (
 from modules.configs._test_send import TestSendButton, confirmation_view
 from modules.social_notifications import (
     SUPPORTED_PLATFORMS,
+    DEFAULT_DESCRIPTION_LENGTH,
+    MAX_DESCRIPTION_LENGTH,
     MAX_MESSAGE_LENGTH,
+    PLATFORM_VARIABLES,
+    content_types,
+    custom_message,
+    has_type_choice,
     is_platform_disabled,
+    normalize_content_types,
     normalize_identifier,
     platform_subscription_limit,
     supports_avatar,
@@ -78,6 +85,7 @@ _CID_MAIN_MANAGE = "moddy:social:main:manage"
 _CID_ADD_PLATFORM = "moddy:social:add:platform"
 _CID_ADD_CHANNEL = "moddy:social:add:channel"
 _CID_ADD_ROLES = "moddy:social:add:roles"
+_CID_ADD_TYPES = "moddy:social:add:types"
 _CID_ADD_ACCOUNT = "moddy:social:add:account"
 _CID_ADD_CUSTOMIZE = "moddy:social:add:customize"
 _CID_ADD_CONFIRM = "moddy:social:add:confirm"
@@ -85,6 +93,7 @@ _CID_ADD_BACK = "moddy:social:add:back"
 
 _CID_MANAGE_CHANNEL = "moddy:social:manage:channel"
 _CID_MANAGE_ROLES = "moddy:social:manage:roles"
+_CID_MANAGE_TYPES = "moddy:social:manage:types"
 _CID_MANAGE_EDIT = "moddy:social:manage:edit"
 _CID_MANAGE_TOGGLE = "moddy:social:manage:toggle"
 _CID_MANAGE_REMOVE = "moddy:social:manage:remove"
@@ -115,19 +124,55 @@ def _placeholder_help(platform: str, locale: str) -> str:
     Fetched WITHOUT kwargs so the literal ``{placeholder}`` braces survive
     (``i18n.t`` only runs ``str.format`` when kwargs are passed).
     """
-    label_keys = {
-        "{author}": "modules.social_notifications.customize.ph_author",
-        "{title}": "modules.social_notifications.customize.ph_title",
-        "{platform}": "modules.social_notifications.customize.ph_platform",
-        "{url}": "modules.social_notifications.customize.ph_url",
-        "{timestamp}": "modules.social_notifications.customize.ph_timestamp",
-    }
     header = t("modules.social_notifications.customize.placeholders_header", locale=locale)
     lines = [header]
     for ph in platform_placeholders(platform):
-        label = t(label_keys.get(ph, ""), locale=locale) if label_keys.get(ph) else ph
+        label = t(f"modules.social_notifications.customize.ph_{ph[1:-1]}", locale=locale)
         lines.append(f"`{ph}` — {label}")
+    lines.append("-# " + t("modules.social_notifications.customize.empty_lines", locale=locale))
     return "\n".join(lines)
+
+
+def _types_label(platform: str, selected: List[str], locale: str) -> str:
+    """Names of the followed content types, e.g. ``Videos, Lives``."""
+    return ", ".join(
+        t(f"modules.social_notifications.types.{kind}", locale=locale)
+        for kind in (selected or content_types(platform)))
+
+
+def _add_types_section(container: ui.Container, platform: str, selected: List[str],
+                       locale: str, custom_id: str, callback) -> None:
+    """Which content is announced. Only for a platform that publishes several kinds."""
+    container.add_item(ui.TextDisplay(
+        f"**{t('modules.social_notifications.types.title', locale=locale)}**\n"
+        f"-# {t('modules.social_notifications.types.description', locale=locale)}"
+    ))
+    kinds = content_types(platform)
+    select = ui.Select(
+        options=[discord.SelectOption(
+            label=t(f"modules.social_notifications.types.{kind}", locale=locale),
+            value=kind, default=not selected or kind in selected,
+        ) for kind in kinds],
+        min_values=1, max_values=len(kinds), custom_id=custom_id,
+    )
+    select.callback = callback
+    row = ui.ActionRow()
+    row.add_item(select)
+    container.add_item(row)
+
+
+def _default_text(platform: str, selected: Optional[List[str]]) -> str:
+    """Default text the editor opens on: the one of the first type announced."""
+    kinds = selected or content_types(platform)
+    return get_default_message(platform, kinds[0] if kinds else None)
+
+
+def _message_state(platform: Optional[str], customized: bool, locale: str) -> str:
+    if customized:
+        key = "custom_state"
+    else:
+        key = "default_state_types" if has_type_choice(platform or "") else "default_state"
+    return t(f"modules.social_notifications.customize.{key}", locale=locale)
 
 
 async def _check_perms(interaction: discord.Interaction) -> bool:
@@ -189,6 +234,10 @@ class AccountModal(BaseModal):
         await self.callback_func(interaction, self.identifier_input.value.strip())
 
 
+#: Lengths offered for {description}.
+DESCRIPTION_LENGTHS = (100, 200, 300, 500, 750, 1000, MAX_DESCRIPTION_LENGTH)
+
+
 class MessageCustomizationModal(BaseModal):
     """Customizes the message, accent colour and display toggles.
 
@@ -205,6 +254,7 @@ class MessageCustomizationModal(BaseModal):
         show_avatar: bool,
         show_media: bool,
         callback_func,
+        description_length: int = DEFAULT_DESCRIPTION_LENGTH,
     ):
         super().__init__(
             title=t('modules.social_notifications.customize.modal_title', locale=locale),
@@ -232,7 +282,27 @@ class MessageCustomizationModal(BaseModal):
         # 2. Placeholder cheat-sheet (static text, adapts to the platform).
         self.add_item(ui.TextDisplay(_placeholder_help(platform, locale)))
 
-        # 3. Accent colour: a Color Picker, optional (cleared = platform colour).
+        # 3. Longest {description}. The dashboard takes any number: one that is not
+        #    in the list is added to it, so that saving the modal never changes it.
+        self.description_length = description_length
+        self.length_select: Optional[ui.Select] = None
+        if "description" in PLATFORM_VARIABLES.get(platform, []):
+            self.length_select = ui.Select(
+                custom_id="moddy:social:customize:description_length",
+                options=[
+                    discord.SelectOption(
+                        label=t('modules.social_notifications.customize.length_option',
+                                locale=locale, count=count),
+                        value=str(count), default=count == description_length,
+                    ) for count in sorted({*DESCRIPTION_LENGTHS, description_length})
+                ],
+            )
+            self.add_item(ui.Label(
+                text=t('modules.social_notifications.customize.length_label', locale=locale),
+                component=self.length_select,
+            ))
+
+        # 4. Accent colour: a Color Picker, optional (cleared = platform colour).
         default_color = current_color if current_color is not None else platform_color(platform)
         self.color_input = ColorPicker(
             custom_id="moddy:social:customize:color",
@@ -245,7 +315,7 @@ class MessageCustomizationModal(BaseModal):
             component=self.color_input,
         ))
 
-        # 4. Display toggles — only those the platform supports.
+        # 5. Display toggles — only those the platform supports.
         self.options_group: Optional[ui.CheckboxGroup] = None
         options = []
         if supports_avatar(platform):
@@ -279,7 +349,10 @@ class MessageCustomizationModal(BaseModal):
             # Platform exposes neither — keep them off (renderer ignores anyway).
             show_avatar = False
             show_media = False
-        await self.callback_func(interaction, message, color, show_avatar, show_media)
+        length = self.description_length
+        if self.length_select is not None and self.length_select.values:
+            length = int(self.length_select.values[0])
+        await self.callback_func(interaction, message, color, show_avatar, show_media, length)
 
 
 # =========================================================================== #
@@ -432,6 +505,8 @@ class SocialNotificationsConfigView(BaseView):
         channel_ref = channel.mention if channel else f"`{sub['channel_id']}`"
         line = f"{emoji} **{discord.utils.escape_markdown(name)}** → {channel_ref}"
         extras = []
+        if sub.get('content_types'):
+            extras.append(_types_label(sub['platform'], sub['content_types'], self.locale))
         if sub.get('mention_role_ids'):
             extras.append(t('modules.social_notifications.config.list.roles',
                             locale=self.locale, count=len(sub['mention_role_ids'])))
@@ -503,9 +578,11 @@ class AddSubscriptionView(BaseView):
         self.platform: Optional[str] = None
         self.channel_id: Optional[int] = None
         self.role_ids: List[int] = []
+        self.content_types: List[str] = []  # empty = every type
         self.identifier: Optional[str] = None
         # Message customization (None / defaults until the user opens the modal).
         self.message: Optional[str] = None
+        self.description_length: int = DEFAULT_DESCRIPTION_LENGTH
         self.embed_color: Optional[int] = None
         self.show_avatar: bool = True
         self.show_media: bool = True
@@ -616,7 +693,12 @@ class AddSubscriptionView(BaseView):
         role_row.add_item(role_select)
         container.add_item(role_row)
 
-        # 4. Account.
+        # 4. Content types (the shell registers the select for every server).
+        if self.bot is None or has_type_choice(self.platform or ""):
+            _add_types_section(container, self.platform or "youtube", self.content_types,
+                               self.locale, _CID_ADD_TYPES, self.on_types_select)
+
+        # 5. Account.
         if self.identifier:
             src = f"`{discord.utils.escape_markdown(self.identifier)}`"
         else:
@@ -636,12 +718,11 @@ class AddSubscriptionView(BaseView):
         account_row.add_item(account_btn)
         container.add_item(account_row)
 
-        # 5. Message customization.
-        state_key = 'custom_state' if self.customized else 'default_state'
+        # 6. Message customization.
         container.add_item(ui.TextDisplay(
             f"**{t('modules.social_notifications.customize.title', locale=self.locale)}**\n"
             f"-# {t('modules.social_notifications.customize.section_description', locale=self.locale)}\n"
-            f"-# {t(f'modules.social_notifications.customize.{state_key}', locale=self.locale)}"
+            f"-# {_message_state(self.platform, self.customized, self.locale)}"
         ))
         customize_row = ui.ActionRow()
         customize_btn = ui.Button(
@@ -684,10 +765,12 @@ class AddSubscriptionView(BaseView):
         self.platform = interaction.data['values'][0]
         # Reset platform-specific customization to that platform's defaults.
         self.message = None
+        self.description_length = DEFAULT_DESCRIPTION_LENGTH
         self.embed_color = None
         self.show_avatar = True
         self.show_media = True
         self.customized = False
+        self.content_types = []
         self._build_view()
         await show(interaction, self)
 
@@ -705,6 +788,15 @@ class AddSubscriptionView(BaseView):
             return
         await ack(interaction)
         self.role_ids = [int(r) for r in interaction.data.get('values', [])]
+        self._build_view()
+        await show(interaction, self)
+
+    async def on_types_select(self, interaction: discord.Interaction):
+        if not await _check_perms(interaction):
+            return
+        await ack(interaction)
+        self.content_types = normalize_content_types(
+            self.platform, interaction.data.get('values', []))
         self._build_view()
         await show(interaction, self)
 
@@ -727,19 +819,23 @@ class AddSubscriptionView(BaseView):
         if not self.platform:
             return
         modal = MessageCustomizationModal(
-            self.locale, self.platform, self.message, self.embed_color,
+            self.locale, self.platform,
+            self.message or _default_text(self.platform, self.content_types), self.embed_color,
             self.show_avatar, self.show_media, self._on_customized,
+            self.description_length,
         )
         modal.bot = self.bot
         await interaction.response.send_modal(modal)
 
     async def _on_customized(self, interaction: discord.Interaction, message: str,
-                             color: Optional[int], show_avatar: bool, show_media: bool):
-        self.message = message
+                             color: Optional[int], show_avatar: bool, show_media: bool,
+                             description_length: int):
+        self.description_length = description_length
+        self.message = custom_message(self.platform, message)
         self.embed_color = color
         self.show_avatar = show_avatar
         self.show_media = show_media
-        self.customized = True
+        self.customized = self.message is not None
         self._build_view()
         await show(interaction, self)
 
@@ -768,6 +864,8 @@ class AddSubscriptionView(BaseView):
             embed_color=self.embed_color,
             show_avatar=self.show_avatar,
             show_media=self.show_media,
+            content_types=self.content_types,
+            description_length=self.description_length,
             created_by=interaction.user.id,
         )
 
@@ -904,12 +1002,17 @@ class ManageSubscriptionView(BaseView):
         role_row.add_item(role_select)
         container.add_item(role_row)
 
+        # Content types (the shell registers the select for every server).
+        if self.bot is None or has_type_choice(platform):
+            _add_types_section(container, platform or "youtube", self.sub.get('content_types') or [],
+                               self.locale, _CID_MANAGE_TYPES, self.on_types_select)
+
         # Message customization state.
-        state_key = 'custom_state' if self.sub.get('message') else 'default_state'
+        customized = custom_message(platform, self.sub.get('message')) is not None
         container.add_item(ui.TextDisplay(
             f"**{t('modules.social_notifications.customize.title', locale=self.locale)}**\n"
             f"-# {t('modules.social_notifications.customize.section_description', locale=self.locale)}\n"
-            f"-# {t(f'modules.social_notifications.customize.{state_key}', locale=self.locale)}"
+            f"-# {_message_state(platform, customized, self.locale)}"
         ))
         msg_row = ui.ActionRow()
         msg_btn = ui.Button(
@@ -984,24 +1087,38 @@ class ManageSubscriptionView(BaseView):
         self._build_view()
         await show(interaction, self)
 
+    async def on_types_select(self, interaction: discord.Interaction):
+        if not await _check_perms(interaction):
+            return
+        await ack(interaction)
+        await self._persist(content_types=normalize_content_types(
+            self.sub['platform'], interaction.data.get('values', [])))
+        self._build_view()
+        await show(interaction, self)
+
     async def on_edit_message(self, interaction: discord.Interaction):
         if not await _check_perms(interaction):
             return
         modal = MessageCustomizationModal(
-            self.locale, self.sub['platform'], self.sub.get('message'),
+            self.locale, self.sub['platform'],
+            custom_message(self.sub['platform'], self.sub.get('message'))
+            or _default_text(self.sub['platform'], self.sub.get('content_types')),
             self.sub.get('embed_color'),
             self.sub.get('show_avatar', True), self.sub.get('show_media', True),
             self._on_message_edited,
+            self.sub.get('description_length') or DEFAULT_DESCRIPTION_LENGTH,
         )
         modal.bot = self.bot
         await interaction.response.send_modal(modal)
 
     async def _on_message_edited(self, interaction: discord.Interaction, message: str,
-                                 color: Optional[int], show_avatar: bool, show_media: bool):
+                                 color: Optional[int], show_avatar: bool, show_media: bool,
+                                 description_length: int):
         await ack(interaction)
         await self._persist(
-            message=message, embed_color=color,
+            message=custom_message(self.sub['platform'], message), embed_color=color,
             show_avatar=show_avatar, show_media=show_media,
+            description_length=description_length,
         )
         self._build_view()
         await show(interaction, self)

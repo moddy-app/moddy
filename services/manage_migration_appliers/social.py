@@ -25,7 +25,8 @@ async def apply(bot, guild, conversion) -> None:
             guild=guild, platform=platform, identifier=row["identifier"],
             channel_id=row["channel_id"], role_ids=row["role_ids"], message=row["message"],
             embed_color=row["embed_color"], show_avatar=row["show_avatar"],
-            show_media=row["show_media"], created_by=None)
+            show_media=row["show_media"], content_types=row.get("content_types"),
+            created_by=None)
         if not ok:
             error = str(reply.get("error") or "")
             if error in TRANSIENT:
