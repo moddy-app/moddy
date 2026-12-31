@@ -22,7 +22,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
-from core.managemigration import guard
+from core.managemigration import guard, record
 from core.managemigration.base import (
     DONE, EXPORT_VERSION, FAILED, KEPT, LATER, PENDING, SKIPPED, ConversionError, GuildView,
     ModuleReport,
@@ -373,9 +373,11 @@ class ManageMigrationService:
         """Run a pending row to its end. The caller holds the guild lock."""
         beat = asyncio.create_task(self._keep_alive(row["id"]))
         lookup: Dict[str, Any] = {}
+        trace: Dict[str, Any] = {"at": time.monotonic()}  # for the team's record
         try:
             with guard.importing(guild.id):
-                row, lookup = await self._transfer(guild, row)
+                trace["before"] = await self._settings(guild.id)
+                row, lookup = await self._transfer(guild, row, trace)
         except asyncio.CancelledError:
             raise  # a shutdown: the row stays running and is resumed
         except ManageUnknownGuild:
@@ -391,10 +393,10 @@ class ManageMigrationService:
                                   finished=True)
         finally:
             beat.cancel()
-        await self._after(guild, row, lookup)
+        await self._after(guild, row, lookup, trace)
         return row
 
-    async def _transfer(self, guild, row):
+    async def _transfer(self, guild, row, trace: Dict[str, Any]):
         row = await self._set(row, push=True, state="exporting", step="lookup")
         lookup = await self._fetch_lookup(guild.id)
         if lookup.get("v", EXPORT_VERSION) != EXPORT_VERSION:
@@ -424,6 +426,7 @@ class ManageMigrationService:
         if ready:
             row = await self._set(row, step="export", modules=statuses, report=report)
             export = await self._export(guild.id, ready)
+            trace["export"] = export["modules"]
             source = "backup" if export.get("origin") == "backup" else "live"
 
         row = await self._set(row, push=True, state="importing", step="import",
@@ -611,9 +614,9 @@ class ManageMigrationService:
     # After a run
     # ------------------------------------------------------------------ #
 
-    async def _after(self, guild, row, lookup) -> None:
+    async def _after(self, guild, row, lookup, trace: Optional[Dict[str, Any]] = None) -> None:
         self._stat("manage.transfer", origin=row["origin"], state=row["state"])
-        await self._tech_log(row)
+        await self._tech_log(guild, row, trace)
         # One arrival message per outcome: nothing more once a success was announced.
         if row.get("error") == "unknown_guild" \
                 or row["report"].get("announced") in ("done", row["state"]):
@@ -633,20 +636,100 @@ class ManageMigrationService:
         if stats is not None:
             stats.incr(metric, dims=dims)
 
-    async def _tech_log(self, row) -> None:
+    async def _settings(self, guild_id: int) -> Dict[str, Any]:
+        """Everything Moddy stores for this server that a transfer can change.
+        ``{}`` when it cannot be read: a record never stops a transfer."""
+        try:
+            stored = _plain(await self._stored(guild_id))
+            data = ((await self.bot.db.get_guild(guild_id)) or {}).get("data") or {}
+            stored["(server settings)"] = _plain(data.get("settings") or {})
+            rows = await self.bot.db.list_social_subscriptions(guild_id)
+            stored["(social subscriptions)"] = _plain([dict(row) for row in rows])
+            return {key: value for key, value in stored.items() if value}
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Settings of %s not read for the record: %s", guild_id, exc)
+            return {}
+
+    @staticmethod
+    def _result_lines(row) -> Dict[str, List[str]]:
+        """What moved and what did not, in words, per Manage module."""
+        from utils.i18n import t
+
+        def text(key: str, **params) -> str:
+            value = t(f"manage_migration.report.{key}", locale="en-US", **params)
+            return f"{key.rsplit('.', 1)[-1]} {params or ''}".strip() if value.startswith("[") \
+                else value
+
+        lines: Dict[str, List[str]] = {}
+        details = row["report"].get("modules") or {}
+        for key, status in effective_modules(row).items():
+            if status in (PENDING, SKIPPED):
+                continue
+            detail = details.get(key) or {}
+            lines[f"{t(f'manage_migration.modules.{key}', locale='en-US')} [{status}]"] = [
+                *(text(f"moved.{name}", count=count)
+                  for name, count in (detail.get("moved") or {}).items()),
+                *(text(f"codes.{entry['code']}", **(entry.get("params") or {}))
+                  for entry in detail.get("missing") or [])]
+        return lines
+
+    async def _tech_log(self, guild, row, trace: Optional[Dict[str, Any]] = None) -> None:
+        """The team's card, with every setting before and after in a text file."""
         tech = getattr(self.bot, "tech_logger", None)
         if tech is None:
             return
-        counts: Dict[str, List[str]] = {}
-        for key, status in effective_modules(row).items():
-            if status not in (PENDING, SKIPPED):
-                counts.setdefault(status, []).append(key)
-        lines = [f"**Guild** `{row['guild_id']}` • **State** `{row['state']}` • "
-                 f"**Origin** `{row['origin']}` • **By** `{row.get('actor_id') or 'moddy'}`"]
-        lines += [f"**{status}** `{', '.join(keys)}`" for status, keys in counts.items()]
-        if row.get("error"):
-            lines.append(f"**Error** `{row['error']}`")
-        await tech.log_manage_migration(row["state"] != "failed", lines)
+        try:
+            groups: Dict[str, List[str]] = {}
+            for key, status in effective_modules(row).items():
+                if status not in (PENDING, SKIPPED):
+                    groups.setdefault(status, []).append(key)
+            details = row["report"].get("modules") or {}
+            notes = sum(len((details.get(key) or {}).get("missing") or [])
+                        for keys in groups.values() for key in keys)
+            lines = [f"**Guild** `{guild.name}` `{guild.id}` • "
+                     f"**Members** `{getattr(guild, 'member_count', None) or 0}`",
+                     f"**Owner** `{getattr(guild, 'owner_id', None) or 'unknown'}`",
+                     f"**State** `{row['state']}` • **Origin** `{row['origin']}` • "
+                     f"**By** `{row.get('actor_id') or 'moddy'}`"]
+            if row.get("export_origin"):
+                lines.append(f"**Read from** `{row['export_origin']}`")
+            if trace:
+                lines.append(f"**Took** `{time.monotonic() - trace['at']:.1f}s`")
+            lines += [f"**{status}** `{', '.join(keys)}`" for status, keys in groups.items()]
+            if notes:
+                lines.append(f"**Not moved as is** `{notes}` (see the file)")
+            if row["report"].get("not_taken"):
+                lines.append(f"**Not taken over** `{', '.join(row['report']['not_taken'])}`")
+            for entry in row["report"].get("cancel") or []:
+                lines.append(f"**Not put back** `{(entry.get('params') or {}).get('module')}` "
+                             f"`{entry['code']}`")
+            if row.get("error"):
+                lines.append(f"**Error** `{row['error']}`")
+            # Nothing was read nor written for a server Manage does not know.
+            content = None
+            if trace and row.get("error") != "unknown_guild":
+                content = record.build(
+                    header=[line.replace("**", "").replace("`", "") for line in lines]
+                    + [f"Transfer {row['id']}", f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC"],
+                    results=self._result_lines(row), export=trace.get("export"),
+                    before=trace.get("before") or {}, after=await self._settings(guild.id),
+                    name_of=lambda value: self._name_of(guild, value))
+        except Exception as exc:  # noqa: BLE001 - a log never fails a transfer
+            logger.error("Record of the transfer of %s not written", guild.id, exc_info=exc)
+            lines, content = [f"**Guild** `{guild.id}` • **State** `{row['state']}`"], None
+        await tech.log_manage_migration(
+            row["state"], lines, content=content, filename=f"transfer-{guild.id}.txt")
+
+    @staticmethod
+    def _name_of(guild, value: int) -> Optional[str]:
+        get_channel = getattr(guild, "get_channel", None)
+        channel = get_channel(value) if get_channel else None
+        if channel is not None:
+            # Discord hides the name of a channel Moddy cannot see.
+            seen = guild.me is None or channel.permissions_for(guild.me).view_channel
+            return f"#{channel.name}" if seen else "(channel Moddy cannot see)"
+        role = guild.get_role(value) if hasattr(guild, "get_role") else None
+        return f"@{role.name}" if role is not None else None
 
     # ------------------------------------------------------------------ #
     # Telling Manage
@@ -706,6 +789,7 @@ class ManageMigrationService:
                 raise MigrationError("no_transfer")
             if row["state"] in RUNNING:
                 raise MigrationError("in_progress")
+            trace = {"at": time.monotonic(), "before": await self._settings(guild.id)}
             report = {**row["report"], "cancel": []}
             with guard.importing(guild.id):
                 for module_id, entry in row["previous"].items():
@@ -725,7 +809,7 @@ class ManageMigrationService:
                                          report=report, previous={}, finished=True)
             self._push(row)
         self._stat("manage.transfer", origin=row["origin"], state="cancelled")
-        await self._tech_log(row)
+        await self._tech_log(guild, row, trace)
         return row
 
     def _tickets_taken(self, row) -> bool:

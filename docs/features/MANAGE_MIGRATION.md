@@ -60,6 +60,10 @@ cooldown becomes a `cooldown` condition of each position. Temporary voice withou
 its creation channel is `skipped`: Moddy refuses such a configuration.
 
 While importing, server logs and level announcements are muted for the server.
+
+Each run and each cancellation is posted on the team's webhook `LOG_WEBHOOK_MANAGE_MIGRATION`
+with a text file (`core/managemigration/record.py`): result per module, Manage settings, then
+Moddy settings before and after. Members' data is counted in it, never copied.
 A server that never chose a language is set to French. State changes are pushed
 to Manage with a growing `updatedAt`; unacknowledged ones are sent again every
 minute. A transfer cut by a restart is resumed, and fails after 3 resumes.

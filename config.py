@@ -285,6 +285,8 @@ LOG_WEBHOOK_ENV = {
     "api_call": "LOG_WEBHOOK_API_CALL",        # gateway: every outbound API call
     # bot identity changed on a server (nickname / avatar / bio / name style)
     "bot_customization": "LOG_WEBHOOK_BOT_CUSTOMIZATION",
+    # server moved from Manage, with its settings before / after (else: database)
+    "manage_migration": "LOG_WEBHOOK_MANAGE_MIGRATION",
 }
 
 # Resolved category -> webhook URL (only those actually configured)
