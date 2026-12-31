@@ -1,7 +1,9 @@
-# Brocoli en salon Discord
+# Brocoli dans Discord : en salon et en MP
 
-> Un salon où un administrateur configure son serveur en écrivant des phrases.
-> Côté bot : `cogs/brocoli_chat.py`, `services/brocoli_client.py`,
+> Un salon où un administrateur configure son serveur en écrivant des phrases,
+> et la même chose en MP depuis « Configurer pour moi » (§11).
+> Côté bot : `cogs/brocoli_chat.py`, `services/brocoli_dm_service.py`,
+> `services/brocoli_turn.py` (rendu d'un tour, commun), `services/brocoli_client.py`,
 > `utils/brocoli_signature.py`, `utils/brocoli_views.py`.
 > Côté backend : `website-backend`, `docs/AI_ASSISTANT.md` et
 > `docs/BOT_ASSERTED_AUTH.md`.
@@ -102,7 +104,10 @@ Les boutons sont des `DynamicItem` persistants (`utils/brocoli_views.py`) : la
 décision est scopée à une conversation **et** à une action, que ni
 `interaction.guild_id` ni `interaction.user.id` ne fournissent — un `custom_id`
 statique ne suffirait pas à reconstruire l'état après un redémarrage. Voir
-`docs/guides/PERSISTENT_VIEWS.md`.
+`docs/guides/PERSISTENT_VIEWS.md`. Les deux uuid y sont écrits **sans tirets** : avec,
+le `custom_id` fait 104 caractères et Discord refuse la carte (100 au plus).
+
+La carte ne passe à « Appliqué » qu'une fois la décision acceptée par le backend.
 
 L'expiration (`AI_ACTION_TTL`, 900 s côté backend) n'est **pas** doublée côté
 bot : les boutons restent cliquables et c'est le backend qui répond « expiré ».
@@ -157,6 +162,7 @@ quand elle manque, et un `[brocoli.tools.x]` dans un salon se lit comme un bug.
 | `BROCOLI_API_URL` | `https://api.moddy.app` | Base de l'API backend |
 | `BOT_ASSERT_SECRET` | `""` | Secret HMAC des attestations. **Ne jamais réutiliser `TASK_STREAM_SECRET`** : celui-là protège Redis contre un attaquant qui y a déjà accès, celui-ci permet de parler au nom d'un compte |
 | `BROCOLI_GUILD_IDS` | `""` | Guildes où `/brocoli` est enregistrée, séparées par des virgules. Vide = fonctionnalité désactivée |
+| `BROCOLI_DM_ENABLED` | `false` | « Configurer pour moi » ouvre une conversation en MP (§11). Demande `BOT_ASSERT_ALLOWED_GUILDS=*` côté backend |
 | `BROCOLI_CHANNEL_IDS` | `""` | Salons **déjà existants** à traiter comme des salons Brocoli, sans passer par `/brocoli`. Sert au serveur de test, et à reprendre la main si l'entrée en base est perdue |
 
 `config.py` log une erreur au démarrage si `BROCOLI_GUILD_IDS` est renseignée
@@ -173,6 +179,7 @@ alors que `BOT_ASSERT_SECRET` manque ou fait moins de 32 caractères.
 | `busy` | 409 | Un tour est déjà en cours |
 | `expired` | 409 | L'action en attente a expiré |
 | `forbidden` | 401/403 | Il faut être administrateur |
+| `text_only` | — | En MP, un message sans texte (image, sticker) |
 | `not_configured` | — | `BOT_ASSERT_SECRET` absent |
 
 Un code inconnu retombe sur `unavailable` avec un warning, plutôt que d'afficher
@@ -269,3 +276,50 @@ serveur HTTP local (voir §8).
   tour sur un outil `ask_user` ; la PR #73 du backend l'a remplacée par du texte.
   Le journal de session de la PR #72 décrit encore l'ancienne mécanique — ne pas
   s'y fier, le code fait foi.
+
+## 11. En MP : « Configurer pour moi »
+
+Le message envoyé à la personne qui ajoute Moddy (`utils/install_welcome.py`, et celui
+du transfert depuis Manage) porte le bouton **Configurer pour moi**. Avec
+`BROCOLI_DM_ENABLED`, il ouvre une conversation avec Brocoli dans ce MP
+(`bot.brocoli_dm`) : la personne écrit, Brocoli répond et propose des changements à
+confirmer, comme en salon.
+
+**Quand le formulaire de l'équipe reste affiché.** Fonction éteinte, bouton cliqué hors
+MP ou sans serveur connu, Moddy parti du serveur, ou personne qui n'est pas
+administrateur : le backend l'exige, elle serait refusée au premier message.
+Le message d'ouverture porte **Parler à l'équipe** (ce même formulaire) et **Terminer** ;
+une panne, un quota atteint ou un refus repropose **Parler à l'équipe**.
+
+**Des messages simples, comme le modmail.** Ni cadre, ni titre, ni bouton sous les
+réponses : Moddy « est en train d'écrire », puis envoie du texte ordinaire
+(`write_turn`). Un problème tient en une ligne (`problem()`). Seule une confirmation est
+une carte.
+
+**Quel serveur.** Celui du `custom_id` du bouton, jamais un nom lu dans un message.
+L'état est dans `users.data.brocoli_dm` : `{guild_id, conversation_id, locale, last_at}`,
+relu à chaque message, sans copie en mémoire. Un seul serveur à la fois : le bouton d'un
+autre serveur ouvre une autre conversation, et une confirmation de l'ancienne répond
+« expirée ».
+
+**Partage du MP avec le modmail.** `cogs/modmail.py` est le seul à distribuer : Brocoli
+d'abord, le modmail sinon.
+
+| Situation | Destinataire |
+|---|---|
+| Conversation ouverte | Brocoli |
+| Réponse Discord à un message relayé d'une équipe | cette équipe |
+| Ticket ouvert ou choisi en MP | l'équipe, et la conversation avec Brocoli se termine |
+| **Terminer**, ou 24 h sans message (`IDLE_SECONDS`) | modmail |
+
+**Notifications.** Les réponses de Brocoli sont une conversation, comme celles du
+modmail : elles ne passent pas par `bot.notifications`. Le backend garde l'historique.
+
+**Mise en service**, dans cet ordre : backend déployé avec
+`BOT_ASSERT_ALLOWED_GUILDS=*`, le même `BOT_ASSERT_SECRET` des deux côtés, puis
+`BROCOLI_DM_ENABLED=true` sur le bot. Sans `*`, chaque message reçoit un `403`.
+
+**Limite.** Brocoli est réservé aux administrateurs et au propriétaire. Discord laisse
+« Gérer le serveur » ajouter un bot : cette personne garde le formulaire.
+
+Tests : `tests/test_brocoli_dm.py`.

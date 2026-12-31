@@ -61,7 +61,10 @@ class Modmail(commands.Cog):
         if message.guild is None:
             if isinstance(message.channel, discord.DMChannel) and not self._ignored(message) \
                     and not await self._is_command(message):
-                await service.on_member_message(message)
+                # One dispatcher for both, so a DM never reaches Brocoli and a team.
+                brocoli = getattr(self.bot, 'brocoli_dm', None)
+                if brocoli is None or not await brocoli.on_message(message):
+                    await service.on_member_message(message)
         elif isinstance(message.channel, discord.TextChannel) \
                 and self.bot.tickets.is_open_ticket_channel(message.channel.id) \
                 and not self._ignored(message) and not await self._is_command(message):
