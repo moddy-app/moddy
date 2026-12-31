@@ -720,8 +720,7 @@ class TestSocialDispatch:
         monkeypatch.setattr(cog_mod, "guild_locale", AsyncMock(return_value="en-US"))
         monkeypatch.setattr(cog_mod, "build_notification_view",
                             lambda *a, **k: (object(), discord.AllowedMentions.none()))
-        cog = cog_mod.SocialNotifications.__new__(cog_mod.SocialNotifications)
-        cog.bot, cog._warned = bot, set()
+        cog = cog_mod.SocialNotifications(bot)
         await cog._dispatch_event({"platform": "rss", "target_id": "t"})
         locked.send.assert_not_awaited()
         failing.send.assert_awaited_once()
@@ -740,8 +739,7 @@ class TestSocialDispatch:
                             AsyncMock(side_effect=[RuntimeError("pg"), "en-US"]))
         monkeypatch.setattr(cog_mod, "build_notification_view",
                             lambda *a, **k: (object(), discord.AllowedMentions.none()))
-        cog = cog_mod.SocialNotifications.__new__(cog_mod.SocialNotifications)
-        cog.bot, cog._warned = bot, set()
+        cog = cog_mod.SocialNotifications(bot)
         await cog._dispatch_event({"platform": "rss", "target_id": "t"})
         b.send.assert_awaited_once()
 

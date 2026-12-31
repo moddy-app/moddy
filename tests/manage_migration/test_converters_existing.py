@@ -19,7 +19,6 @@ from modules.welcome_channel import WelcomeChannelModule
 from services.manage_migration_appliers import applier_for
 from tests.actions.config_fakes import (ACCUEIL, BOT_PERMS, GENERAL, GUILD, HIDDEN, ROLE_HIGH,
                                         ROLE_LOW, FakeRole, make_bot, perms)
-from utils.i18n import t
 
 NOW = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
 GONE = 555555555555555555
@@ -251,8 +250,19 @@ def test_social_embed_message():
              "footer": "{game}", "content": "", "description": "", "imageEnabled": False}}
     conversion = run("twitch", social_data(channel(1, useCustomMessage=True, **embed)))
     (row,) = conversion.rows["subscriptions"]
-    assert row["identifier"] == "login1" and row["message"] == "## {title}\n{url}"
+    assert row["identifier"] == "login1" and row["message"] == "## {title}\n-# {game}\n{url}"
     assert row["embed_color"] == 0x9146FF and row["show_media"] is False
+
+
+def test_social_keeps_the_youtube_filter():
+    def kinds(chosen):
+        data = social_data(channel(1, contentTypes=chosen))
+        return run("youtube", data).rows["subscriptions"][0]["content_types"]
+
+    assert kinds(["live", "short"]) == ["live", "short"]
+    assert kinds(None) == kinds([]) == ["video"]  # Manage's own default
+    twitch = run("twitch", social_data(channel(1))).rows["subscriptions"][0]
+    assert twitch["content_types"] == []
 
 
 def social_bot(replies):
@@ -439,4 +449,3 @@ def test_every_code_and_count_is_translated_in_5_locales():
             "manage_migration"]["report"]
         assert used <= set(report["codes"]), used - set(report["codes"])
         assert moved <= set(report["moved"]), moved - set(report["moved"])
-    assert "{game}" in t("manage_migration.report.codes.social_no_game", locale="fr")

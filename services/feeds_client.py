@@ -19,8 +19,9 @@ import json
 import logging
 import os
 import socket
-from typing import Any, Awaitable, Callable, Dict, Optional
+from typing import Any, Awaitable, Callable, Dict, Optional, Set
 from uuid import uuid4
+from weakref import WeakValueDictionary
 
 logger = logging.getLogger('moddy.services.feeds')
 
@@ -30,6 +31,9 @@ QUEUE_STREAM = "notifications:queue"
 HEARTBEAT_KEY = "feeds:heartbeat"
 
 QUEUE_GROUP = "discord-bot"
+
+# Events dispatched side by side; beyond, the queue waits in Redis.
+MAX_PARALLEL_EVENTS = 20
 
 DEFAULT_REPLY_TIMEOUT = 10  # seconds (per integration contract)
 
@@ -49,6 +53,10 @@ class FeedsClient:
         self._waiter_task: Optional[asyncio.Task] = None
         self._consumer_name = f"bot-{socket.gethostname()}-{os.getpid()}"
         self._started = False
+        # Events being dispatched. A lock lives as long as an event uses it.
+        self._events: Set[asyncio.Task] = set()
+        self._slots = asyncio.Semaphore(MAX_PARALLEL_EVENTS)
+        self._target_locks: "WeakValueDictionary[tuple, asyncio.Lock]" = WeakValueDictionary()
 
     @property
     def redis(self):
@@ -96,6 +104,8 @@ class FeedsClient:
         for task in (self._reply_task, self._queue_task, self._waiter_task):
             if task and not task.done():
                 task.cancel()
+        if self._events:  # let what is being posted finish
+            await asyncio.wait(set(self._events), timeout=5)
         self._started = False
 
     # ------------------------------------------------------------------ #
@@ -220,18 +230,11 @@ class FeedsClient:
                 delay = 2.0
                 for _stream, messages in resp or []:
                     for msg_id, fields in messages:
-                        try:
-                            event = json.loads(fields.get("data", "{}"))
-                            await handler(event)
-                        except Exception as e:
-                            logger.error(f"[Feeds] Error handling notification {msg_id}: {e}", exc_info=True)
-                        finally:
-                            # Always ack: the service guarantees dedup, so we never
-                            # want a poison event stuck at the head of the queue.
-                            try:
-                                await self.redis.xack(QUEUE_STREAM, QUEUE_GROUP, msg_id)
-                            except Exception:
-                                pass
+                        await self._slots.acquire()
+                        task = asyncio.create_task(
+                            self._handle_event(handler, msg_id, fields), name="feeds-event")
+                        self._events.add(task)
+                        task.add_done_callback(self._event_done)
             except asyncio.CancelledError:
                 raise
             except Exception as e:
@@ -239,6 +242,34 @@ class FeedsClient:
                 group_ready = False  # NOGROUP / reconnect: verify the group again
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, 60.0)
+
+    def _event_done(self, task: "asyncio.Task") -> None:
+        self._events.discard(task)
+        self._slots.release()
+
+    async def _handle_event(
+        self, handler: QueueHandler, msg_id: str, fields: Dict[str, Any]
+    ) -> None:
+        """Dispatch one event, then ack it.
+
+        Events run side by side, so one followed by many servers does not delay
+        the next. Those of the same account keep their order.
+        """
+        try:
+            event = json.loads(fields.get("data", "{}"))
+            target = (event.get("platform"), event.get("target_id"))
+            lock = self._target_locks.setdefault(target, asyncio.Lock())
+            async with lock:
+                await handler(event)
+        except Exception as e:
+            logger.error(f"[Feeds] Error handling notification {msg_id}: {e}", exc_info=True)
+        finally:
+            # Always ack: the service guarantees dedup, so we never want a
+            # poison event stuck at the head of the queue.
+            try:
+                await self.redis.xack(QUEUE_STREAM, QUEUE_GROUP, msg_id)
+            except Exception:
+                pass
 
     # ------------------------------------------------------------------ #
     # Healthcheck

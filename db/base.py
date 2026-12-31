@@ -2692,6 +2692,7 @@ class ModdyDatabase(
                     show_avatar BOOLEAN NOT NULL DEFAULT TRUE,
                     show_media BOOLEAN NOT NULL DEFAULT TRUE,
                     mention_role_ids BIGINT[] NOT NULL DEFAULT '{}',
+                    content_types TEXT[] NOT NULL DEFAULT '{}',
                     poll_interval INTEGER,
                     enabled BOOLEAN NOT NULL DEFAULT TRUE,
                     created_by BIGINT,
@@ -2701,13 +2702,14 @@ class ModdyDatabase(
                 )
             """)
 
-            # Idempotent migrations so pre-existing tables gain the new
-            # message-customization columns (embed_color / show_avatar / show_media).
+            # Idempotent migrations so pre-existing tables gain the newer columns.
+            # An empty content_types means every type: nothing changes for them.
             await conn.execute("""
                 ALTER TABLE social_subscriptions
                     ADD COLUMN IF NOT EXISTS embed_color INTEGER,
                     ADD COLUMN IF NOT EXISTS show_avatar BOOLEAN NOT NULL DEFAULT TRUE,
-                    ADD COLUMN IF NOT EXISTS show_media BOOLEAN NOT NULL DEFAULT TRUE
+                    ADD COLUMN IF NOT EXISTS show_media BOOLEAN NOT NULL DEFAULT TRUE,
+                    ADD COLUMN IF NOT EXISTS content_types TEXT[] NOT NULL DEFAULT '{}'
             """)
 
             await conn.execute("""

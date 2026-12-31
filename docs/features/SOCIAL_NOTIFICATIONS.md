@@ -14,6 +14,7 @@ streams**. The bot never reads/writes the service's database.
 | File | Role |
 |---|---|
 | `modules/social_notifications.py` | Module registration (`/config` entry), platform catalogue, poll-interval policy, Components V2 notification renderer |
+| `core/social/message.py` | Variables of a message, filling a template, truncation (pure) |
 | `modules/configs/social_notifications_config.py` | `/config` panel (list / add / manage / remove); every followed account is listed, always visible |
 | `cogs/social_notifications.py` | Owns the feeds client, dispatches events to guilds, centralises subscribe/unsubscribe logic, guild cleanup |
 | `services/feeds_client.py` | Redis transport: send commands, await correlated replies, consume the notification queue |
@@ -33,7 +34,8 @@ id, guild_id, platform, target_id (CANONICAL), identifier (raw input),
 display_name, avatar_url, channel_id, message (custom template, nullable),
 embed_color INTEGER (accent colour, nullable = platform default),
 show_avatar BOOLEAN (author pp as thumbnail), show_media BOOLEAN (large preview),
-mention_role_ids BIGINT[], poll_interval, enabled, created_by, timestamps
+mention_role_ids BIGINT[], content_types TEXT[] ('{}' = every type),
+poll_interval, enabled, created_by, timestamps
 UNIQUE (guild_id, platform, target_id)
 INDEX (platform, target_id)   -- dispatch
 INDEX (guild_id)              -- config panel
@@ -75,7 +77,8 @@ queue if needed; correlation is by `request_id` so producers don't collide.
 - **subscribe / unsubscribe** → `XADD feeds:commands {data: <json>}`, then await
   the matching `request_id` on `feeds:replies` (10 s timeout).
 - **notifications** → consumed via consumer group `discord-bot` with `XACK`
-  after each event. The service guarantees dedup (7-day window), so the bot
+  after each event, up to 20 events at once (`MAX_PARALLEL_EVENTS`); those of the
+  same account keep their order. The service guarantees dedup (7-day window), so the bot
   always acks (never re-queues a poison event).
 
 See the integration spec for the full command/reply/event JSON shapes.
@@ -97,9 +100,12 @@ one for free guilds.
 |---|---|---|---|
 | youtube | **60 s** | **300 s** | 60 / 3600 / 300 |
 | twitch | **30 s** | **120 s** | 30 / 600 / 60 |
-| rss | **120 s** | **600 s** | 120 / 3600 / 300 |
+| rss | **60 s** | **60 s** | 60 / 60 / 60 |
 | instagram (future) | **600 s** | **1800 s** | 600 / 86400 / 1800 |
 | bluesky | realtime | realtime | interval ignored |
+
+When the service receives an account by push (YouTube, Twitch, RSS feeds with a hub),
+these checks are only the safety net: every server is notified at once, Premium or not.
 
 - **Premium status** = the guild is linked to an **active subscription**
   (`subscription_servers` joined with `users`, via `db.is_guild_premium`). There
@@ -137,7 +143,13 @@ one for free guilds.
 
 **Dispatch:** the `discord-bot` consumer reads `notifications:queue`, looks up
 every enabled follower of `(platform, target_id)`, and posts a Components V2
-message (with optional role pings) in each guild's configured channel.
+message (with optional role pings) in each guild's configured channel. Servers that
+did not check the event's type are skipped. Messages go out side by side, at most 15 at
+a time (`MAX_PARALLEL_SENDS`), so a slow server does not delay the others.
+
+**Delay.** Each event logs one line, `[Social] delivered <event_id> to 29/30 server(s):
+detected after 4.2s, sent after 4.9s`, with `published_at`, `detected_at`, `sent_at`,
+`detection_seconds`, `total_seconds` and `via` (`push`, `upcoming`, `poll`) as fields.
 
 ---
 
@@ -172,9 +184,9 @@ Task message (`XADD moddy:tasks type=<...> guild_id=<id> payload=<json>`):
 
 | `type` | `payload` |
 |---|---|
-| `social_subscribe` | `{request_id?, platform, identifier, channel_id, role_ids?, message?, embed_color?, show_avatar?, show_media?, created_by?}` |
+| `social_subscribe` | `{request_id?, platform, identifier, channel_id, role_ids?, message?, embed_color?, show_avatar?, show_media?, content_types?, created_by?}` |
 | `social_unsubscribe` / `social_remove` | `{request_id?, platform, target_id}` |
-| `social_update` | `{request_id?, platform, target_id, channel_id?, message?, embed_color?, show_avatar?, show_media?, mention_role_ids?, enabled?}` (DB-only) |
+| `social_update` | `{request_id?, platform, target_id, channel_id?, message?, embed_color?, show_avatar?, show_media?, mention_role_ids?, content_types?, enabled?}` (DB-only) |
 
 The bot publishes the **result** back on the `moddy:dashboard` Pub/Sub channel,
 correlated by `request_id`:
@@ -186,7 +198,7 @@ correlated by `request_id`:
 ```
 On failure: `{ "ok": false, "error": "<code>" }` (service error codes from §2, plus
 `guild_not_found`, `missing_fields`, `module_unavailable`, `unknown_action`,
-`internal_error`). Handled in `bot.py::_process_social_task` →
+`invalid_content_types`, `internal_error`). Handled in `bot.py::_process_social_task` →
 `cogs/social_notifications.py::SocialNotifications.handle_backend_task`.
 
 > With Option A the backend has **zero** duplicated logic: poll-interval policy,
@@ -211,11 +223,12 @@ is needed for the table itself.
 | `identifier` | raw user input (display / fallback only) |
 | `display_name`, `avatar_url` | from the service reply (optional) |
 | `channel_id` | target Discord text/announcement channel (required) |
-| `message` | custom template ≤ 1500 chars **including the title** (markdown `##`/`#`/`###`), `NULL` = platform default template. Placeholders: `{author}` `{title}` `{url}`/`{link}` `{platform}` `{timestamp}` (some are empty on platforms that don't expose them) |
+| `message` | custom template ≤ 1500 chars **including the title** (markdown `##`/`#`/`###`), `NULL` = platform default template. Variables: §7 |
 | `embed_color` | `INTEGER` accent colour (the container's left bar). `NULL` = platform brand colour |
 | `show_avatar` | `BOOLEAN` — render the author pp as a Section thumbnail (ignored where the platform has no avatar) |
 | `show_media` | `BOOLEAN` — render the large media/cover as a MediaGallery (ignored where the platform has no media) |
 | `mention_role_ids` | `BIGINT[]` roles to ping (`{}` = none). Rendered **outside** the container, above it |
+| `content_types` | `TEXT[]` types to announce: any of `video`/`short`/`live` on YouTube. `{}` = all of them, also stored when everything is checked. One type on the other platforms, so always `{}` there |
 | `poll_interval` | the interval **this guild requested** (premium vs free, §3); `NULL` for realtime/default. Used by `MIN()` on unsubscribe |
 | `enabled` | `false` = paused (dispatch skips it, target stays subscribed) |
 
@@ -275,19 +288,40 @@ deletes a guild's data, it must run flow C for each `(platform, target_id)` too.
 
 ---
 
-## 7. Custom message placeholders
+## 7. Message variables
 
 A subscription's message is **fully customizable** and contains the title itself
-(markdown heading). When `message` is `NULL`, a **per-platform default template**
-is used (`modules/social_notifications.py::DEFAULT_MESSAGES`) — title in `##`
-with the platform emoji, English copy.
+(markdown heading). When `message` is `NULL`, a default text is used, per platform
+(`DEFAULT_MESSAGES`) and per type (`TYPE_MESSAGES`: a short, a live). It is English
+copy. A default text saved untouched is stored as `NULL`, so it keeps following the type.
+The button under the message follows the type too.
 
-Supported placeholders: `{author}`, `{title}`, `{url}` / `{link}`, `{platform}`,
-`{timestamp}`. `{timestamp}` is a unix epoch (from the event, falling back to
-dispatch time) meant to be wrapped by the user as `<t:{timestamp}:R>`. Some
-placeholders are empty on platforms that don't expose them (e.g. no `{title}` on
-Bluesky, no `{author}` on RSS) — `modules/social_notifications.py::PLATFORM_PLACEHOLDERS`
-is the per-platform availability list shown in the customization modal.
+| Variable | YouTube | Twitch | Bluesky | RSS | Value |
+|---|---|---|---|---|---|
+| `{author}` | ✓ | ✓ | ✓ | | Channel or account name |
+| `{title}` | ✓ | ✓ | | ✓ | |
+| `{description}` | ✓ | | ✓ | ✓ | The post's own text, 500 characters at most |
+| `{url}` / `{link}` | ✓ | ✓ | ✓ | ✓ | |
+| `{type}` | ✓ | | | | "New video", "New short", "Live", in the server's language |
+| `{duration}` | ✓ | | | | `12:34`. Needs `YOUTUBE_API_KEY` on the service |
+| `{game}`, `{viewers}` | | ✓ | | | |
+| `{thumbnail}` | ✓ | ✓ | | | Address of the picture |
+| `{image}` | | | | ✓ | Address of the picture |
+| `{author_url}` | ✓ | ✓ | ✓ | ✓ | |
+| `{platform}` | ✓ | ✓ | ✓ | ✓ | |
+| `{timestamp}` | ✓ | ✓ | ✓ | ✓ | Publication, unix time, for `<t:{timestamp}:R>` |
+
+The list lives in `core/social/message.py::PLATFORM_VARIABLES`, copied in the backend.
+
+Rules (`fill_template`, mirrored by the dashboard's preview):
+- a line whose optional variables (`description`, `duration`, `game`, `viewers`,
+  `thumbnail`, `image`, `author_url`) are all empty is removed, label included; with
+  `{author}`, `{title}`… only when nothing but punctuation is left around them;
+- the description is cut between two words, and shortened further so that the message
+  stays under 1500 characters;
+- it is written by someone outside the server: its markdown is escaped, and only the
+  roles chosen in the subscription can be pinged;
+- a value is never searched for variables.
 
 The notification container renders **only** the user's message (no extra
 bot-authored text). The author avatar (`show_avatar`) and the large media
