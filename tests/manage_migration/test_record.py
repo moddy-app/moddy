@@ -91,3 +91,19 @@ async def test_webhook_and_its_fallback(monkeypatch):
     await tech.log_manage_migration("cancelled", ["a"])
     assert [s[:2] for s in sent] == [("database", "t.txt"), ("manage_migration", "t.txt"),
                                      ("manage_migration", None)]
+
+
+async def test_settings_of_a_server_moddy_just_joined():
+    """Nothing stored yet: the server's own settings are still in the record."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from services.manage_migration_service import ManageMigrationService
+
+    row = {"guild_id": 1, "data": {"settings": {"language": "fr"}}}
+    bot = SimpleNamespace(
+        db=SimpleNamespace(get_guild=AsyncMock(return_value=row),
+                           list_social_subscriptions=AsyncMock(return_value=[])),
+        module_manager=SimpleNamespace(stored_modules=lambda row, guild_id: {}))
+    service = ManageMigrationService(bot, client=object(), enabled=True)
+    assert await service._settings(1) == {"(server settings)": {"language": "fr"}}

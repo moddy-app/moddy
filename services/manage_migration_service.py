@@ -640,7 +640,7 @@ class ManageMigrationService:
         """Everything Moddy stores for this server that a transfer can change.
         ``{}`` when it cannot be read: a record never stops a transfer."""
         try:
-            stored = _plain(await self._stored(guild_id))
+            stored = _plain(await self._stored(guild_id)) or {}  # None on a new server
             data = ((await self.bot.db.get_guild(guild_id)) or {}).get("data") or {}
             stored["(server settings)"] = _plain(data.get("settings") or {})
             rows = await self.bot.db.list_social_subscriptions(guild_id)
