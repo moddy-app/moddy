@@ -477,3 +477,23 @@ def test_every_button_is_recognised_by_exactly_one_template():
         matching = [cls for cls in views.ITEMS
                     if cls.__discord_ui_compiled_template__.fullmatch(item.item.custom_id)]
         assert matching == [type(item)]
+
+
+async def test_a_repaired_transfer_says_so_with_the_note_of_the_team(repo):
+    bot, service = build(repo)
+    await service.on_transfer_finished(bot.guild, transfer(state="failed"), None)
+    assert (await repo.get_arrival(GUILD))["payload"]["recovered"] is False
+    repaired = {**transfer({"welcome": "done"}, origin="moddy"),
+                "report": {"note": "Thanks {name}, <#1> was closed to Moddy."}}
+    await service.on_transfer_finished(bot.guild, repaired, LOOKUP)
+    payload = (await repo.get_arrival(GUILD))["payload"]
+    assert payload["recovered"] is True
+
+    plan = rules.plan_arrival(payload["transfer"], payload["lookup"])
+    content, variables = views.arrival_content(
+        plan, "en-US", guild_id=GUILD, server="S", name="N", badge="",
+        recovered=payload["recovered"], note=payload["note"])
+    body = content.render(variables).body
+    assert "is fixed. Sorry for the wait." in body
+    # Typed words are never read as a template.
+    assert "Thanks {name}, <#1> was closed to Moddy." in body

@@ -258,11 +258,13 @@ class ManageMigrationService:
 
     async def start(self, guild, origin: str, actor_id: Optional[int],
                     modules: Optional[Iterable[str]] = None, dry_run: bool = False,
-                    wait: bool = True, staff: bool = False) -> Dict[str, Any]:
+                    wait: bool = True, staff: bool = False,
+                    note: Optional[str] = None) -> Dict[str, Any]:
         """Move a server. ``auto`` is Moddy itself; any other origin needs an
         actor with Manage Server, except ``staff``: Manage's team, whose rights
         Manage checked (only its secret opens that door). ``wait=False`` returns the pending row and
-        runs in the background."""
+        runs in the background. ``note``: a few words of the team, added to the
+        message sent to whoever added Moddy."""
         self._require_enabled()
         if origin != "auto" and not staff:
             await self._require_manager(guild, actor_id)
@@ -282,7 +284,8 @@ class ManageMigrationService:
             if row is None:
                 raise MigrationError("in_progress")
             row = await self.repo.update(row["id"],
-                                         report={**row["report"], "requested": wanted})
+                                         report={**row["report"], "requested": wanted,
+                                                 "note": (note or "").strip()})
         except BaseException:
             lock.release()
             raise
@@ -302,13 +305,14 @@ class ManageMigrationService:
         return row
 
     async def finish(self, guild, actor_id: Optional[int], origin: str = "moddy",
-                     wait: bool = True, staff: bool = False) -> Dict[str, Any]:
+                     wait: bool = True, staff: bool = False,
+                     note: Optional[str] = None) -> Dict[str, Any]:
         """Move what was left (``later`` and ``failed``)."""
         self._require_enabled()
         row = await self.repo.latest(guild.id)
         if row is None or row["state"] == "cancelled":
             raise MigrationError("no_transfer")
-        return await self.start(guild, origin, actor_id, wait=wait, staff=staff)
+        return await self.start(guild, origin, actor_id, wait=wait, staff=staff, note=note)
 
     async def retry(self, guild_id: int, actor_id: int) -> Dict[str, Any]:
         """The "Try again" button of a failed transfer."""

@@ -88,3 +88,12 @@ def test_refusals(api):
     assert (absent.status_code, absent.json()["error"]) == (404, "moddy_absent")
     many = http.post("/manage-migration/lookup", headers=AUTH, json={"guildIds": ["1"] * 201})
     assert many.status_code == 400
+
+
+def test_the_note_of_the_team_is_checked(api):
+    http, _, _ = api
+    url, who = f"/manage-migration/{GUILD}", {"actorId": str(ADMIN)}
+    for note in (3, "x" * 601):
+        answer = http.post(url, headers=AUTH, json={**who, "note": note})
+        assert (answer.status_code, answer.json()["error"]) == (400, "invalid_note")
+    assert http.post(url, headers=AUTH, json={**who, "note": "Hello"}).status_code == 202

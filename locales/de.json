@@ -11343,6 +11343,7 @@
       "thanks_only": "Danke, dass du Moddy zu {server} hinzugefügt hast.",
       "without_intro": "Danke, dass du Moddy zu {server} hinzugefügt hast. Du hattest bei Manage kein Modul aktiviert, es gab also nichts zu übertragen.",
       "without_choose": "Um deine ersten Module auszuwählen, nutze den Befehl {config} auf deinem Server. Du kannst auch uns bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
+      "recovered": "Das Problem, das deine Übertragung blockiert hat, ist behoben. Entschuldige die Wartezeit.",
       "failed_body": "Danke, dass du Moddy zu {server} hinzugefügt hast. Ein Problem hat die Übertragung deiner Module von Manage verhindert. Deine Einstellungen bleiben erhalten, du hast nichts verloren.",
       "failed_help": "Komm mit der Schaltfläche unten auf unseren Support-Server, wir kümmern uns gemeinsam mit dir darum."
     },

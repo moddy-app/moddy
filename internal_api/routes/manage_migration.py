@@ -23,6 +23,7 @@ logger = logging.getLogger("moddy.internal_api.manage_migration")
 router = APIRouter(prefix="/manage-migration", tags=["manage-migration"])
 
 MAX_GUILD_IDS = 200
+MAX_NOTE = 600
 
 
 def _error(status: int, code: str) -> JSONResponse:
@@ -170,6 +171,10 @@ async def _action(guild_id: str, request: Request, action: str):
         return _error(400, "invalid_modules")
     # Manage's team acting from its console: Manage checked its own staff level.
     staff = body.get("staff") is True
+    # Words the team adds to the message sent to whoever added Moddy.
+    note = body.get("note")
+    if note is not None and not (isinstance(note, str) and len(note) <= MAX_NOTE):
+        return _error(400, "invalid_note")
     guild = bot.get_guild(gid)
     if guild is None:
         return _error(404, "moddy_absent")
@@ -178,9 +183,10 @@ async def _action(guild_id: str, request: Request, action: str):
         from services.manage_migration_service import public
         if action == "start":
             row = await service.start(guild, "manage", actor_id, modules=modules, wait=False,
-                                      staff=staff)
+                                      staff=staff, note=note)
         elif action == "finish":
-            row = await service.finish(guild, actor_id, origin="manage", wait=False, staff=staff)
+            row = await service.finish(guild, actor_id, origin="manage", wait=False, staff=staff,
+                                       note=note)
         else:
             row = await service.cancel(guild, actor_id, staff=staff)
         return JSONResponse(status_code=200 if action == "cancel" else 202,

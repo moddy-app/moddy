@@ -11343,6 +11343,7 @@
       "thanks_only": "Obrigado por adicionar o Moddy a {server}.",
       "without_intro": "Obrigado por adicionar o Moddy a {server}. Você não tinha nenhum módulo ativado no Manage, então não havia nada para transferir.",
       "without_choose": "Para escolher seus primeiros módulos, use o comando {config} no seu servidor. Você também pode pedir para a gente cuidar disso com o botão **Configurem para mim** abaixo desta mensagem.",
+      "recovered": "O problema que bloqueava sua transferência foi corrigido. Desculpe pela espera.",
       "failed_body": "Obrigado por adicionar o Moddy a {server}. Um problema nos impediu de transferir seus módulos do Manage. Suas configurações foram mantidas, você não perdeu nada.",
       "failed_help": "Fale com a gente no servidor de suporte pelo botão abaixo e vamos resolver isso com você."
     },

@@ -15,3 +15,7 @@ was closed to Moddy, while Manage could write in it.
 `tests/manage_migration/test_open_channels.py`, `tests/manage_migration/test_record.py`.
 
 **Limit**: a channel Manage cannot edit either stays closed; an admin has to open it.
+
+**Message after a repair**: when a transfer succeeds after a failed one, the arrival
+message starts with `arrival.recovered`. The team can add a few words with `note` (600
+characters at most) on `POST /manage-migration/{guild}` and `/finish`.

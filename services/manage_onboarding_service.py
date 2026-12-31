@@ -159,6 +159,8 @@ class ManageOnboardingService:
             "transfer": {k: transfer.get(k) for k in
                          ("id", "state", "origin", "actor_id", "modules")},
             "lookup": {"modules": (lookup or {}).get("modules") or {}},
+            "recovered": bool(row and row["variant"] == rules.FAILURE),
+            "note": (transfer.get("report") or {}).get("note") or "",
         }
         if await self.db.queue_arrival(guild.id, user_id, str(transfer.get("id")),
                                        plan.variant, payload):
@@ -187,7 +189,8 @@ class ManageOnboardingService:
             locale = await guild_locale(self.bot, guild)
             name, badge = await self._named(user)
             content, variables = views.arrival_content(
-                plan, locale, guild_id=guild.id, server=guild.name, name=name, badge=badge)
+                plan, locale, guild_id=guild.id, server=guild.name, name=name, badge=badge,
+                recovered=bool(payload.get("recovered")), note=payload.get("note") or "")
             view = views.arrival_view(plan, content, variables, guild.id, locale)
             result = await self.bot.notifications.send_dm(
                 user, content=content,

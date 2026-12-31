@@ -91,8 +91,10 @@ def _link(label: str, url: str) -> ui.Button:
 # --------------------------------------------------------------------------- #
 
 def arrival_content(plan: rules.Arrival, locale: str, *, guild_id: int, server: str,
-                    name: str, badge: str) -> Tuple[NotificationContent, Dict[str, str]]:
-    """``(uniform content, variables)``; names and values stay out of the template."""
+                    name: str, badge: str, recovered: bool = False,
+                    note: str = "") -> Tuple[NotificationContent, Dict[str, str]]:
+    """``(uniform content, variables)``; names and values stay out of the template.
+    ``recovered``: an earlier attempt had failed. ``note``: a few words of the team."""
     variables = {"server": server_link(guild_id, server), "name": name,
                  "badge": badge, "config": config.command_label("config")}
     keep = {key: "{%s}" % key for key in variables}
@@ -105,6 +107,11 @@ def arrival_content(plan: rules.Arrival, locale: str, *, guild_id: int, server: 
         return ", ".join(manage_name(k, locale) for k in keys)
 
     blocks = [line("hello")]
+    if recovered and not failed:
+        blocks.append(line("recovered"))
+    if note:
+        variables["note"] = note
+        blocks.append("{note}")
     if failed:
         blocks += [line("failed_body"), line("failed_help")]
     elif plan.variant == rules.WITHOUT:
