@@ -11135,6 +11135,7 @@
         "recruitment_question_options": "Einige Grenzen und Bedingungen der Fragen werden nicht übernommen.",
         "recruitment_questions_limited": "Fragen über 100 werden nicht übernommen: {count}.",
         "recruitment_roles_limited": "Moddy behält höchstens 5 Rollen pro Liste.",
+        "recruitment_no_position": "In Manage war keine Stelle ausgeschrieben. Füge mit /config eine hinzu, um das Modul zu starten.",
         "recruitment_templates": "Vorlagen für Zusagen und Absagen werden nicht übernommen.",
         "recruitment_votes_notes": "Stimmen und Notizen bleiben gespeichert, Moddy zeigt sie aber nicht an.",
         "ticket_auto_close": "Moddy schließt Tickets nicht automatisch.",

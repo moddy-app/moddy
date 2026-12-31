@@ -11135,6 +11135,7 @@
         "recruitment_question_options": "Alguns limites e condições das perguntas não são transferidos.",
         "recruitment_questions_limited": "Perguntas acima de 100 não transferidas: {count}.",
         "recruitment_roles_limited": "O Moddy mantém no máximo 5 cargos por lista.",
+        "recruitment_no_position": "Nenhuma vaga estava aberta no recrutamento do Manage. Adicione uma com /config para iniciar o módulo.",
         "recruitment_templates": "Os modelos de aprovação e recusa não são transferidos.",
         "recruitment_votes_notes": "Votos e notas são guardados, mas o Moddy não os mostra.",
         "ticket_auto_close": "O Moddy não fecha tickets automaticamente.",

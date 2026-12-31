@@ -223,3 +223,11 @@ def test_modmail_waits_for_a_tickets_module_that_knows_it():
     assert not tickets.available(manager("panels", "settings"))
     assert tickets.available(manager("panels", "modmail"))
     assert not tickets.available(SimpleNamespace(registered_modules={}))
+
+
+def test_recruitment_without_a_position_is_paused_not_failed():
+    data = {**X.RECRUITMENT, "applications": [],
+            "config": {**X.RECRUITMENT["config"], "enabled": True, "buttons": []}}
+    result = run(recruitment, "recruitment", data)
+    assert result.config["positions"] == [] and result.paused
+    assert "recruitment_no_position" in codes(result)

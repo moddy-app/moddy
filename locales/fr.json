@@ -11135,6 +11135,7 @@
         "recruitment_question_options": "Certaines limites et conditions des questions ne sont pas reprises.",
         "recruitment_questions_limited": "Questions non reprises au-delà de 100 : {count}.",
         "recruitment_roles_limited": "Moddy garde 5 rôles au plus par liste.",
+        "recruitment_no_position": "Aucun poste n'était ouvert au recrutement dans Manage. Ajoutez-en un avec /config pour lancer le module.",
         "recruitment_templates": "Les messages types d'acceptation et de refus ne sont pas repris.",
         "recruitment_votes_notes": "Les votes et les notes sont conservés, mais Moddy ne les affiche pas.",
         "ticket_auto_close": "La fermeture automatique des tickets n'existe pas sur Moddy.",

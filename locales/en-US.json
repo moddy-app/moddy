@@ -11135,6 +11135,7 @@
         "recruitment_question_options": "Some question limits and conditions are not carried over.",
         "recruitment_questions_limited": "Questions beyond 100 not carried over: {count}.",
         "recruitment_roles_limited": "Moddy keeps at most 5 roles per list.",
+        "recruitment_no_position": "No position was open for recruitment in Manage. Add one with /config to start the module.",
         "recruitment_templates": "Acceptance and refusal message templates are not carried over.",
         "recruitment_votes_notes": "Votes and notes are kept, but Moddy does not show them.",
         "ticket_auto_close": "Moddy does not close tickets automatically.",

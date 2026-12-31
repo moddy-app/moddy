@@ -340,8 +340,11 @@ def convert(data: Mapping[str, Any], view: GuildView, report: ModuleReport) -> C
         report.miss("recruitment_votes_notes")
     report.count("recruitment_positions", len(positions))
     report.count("recruitment_applications", len(rows))
+    if not positions:
+        report.miss("recruitment_no_position")
+    # Without a position the module cannot start: kept, but paused (not a failure).
     return Conversion(report, config=config, rows={"applications": rows},
-                      paused=cfg.get("enabled") is not True)
+                      paused=cfg.get("enabled") is not True or not positions)
 
 
 CONVERTERS = (Converter("recruitment", MODULE_ID, convert),)
