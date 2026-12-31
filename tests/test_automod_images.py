@@ -161,6 +161,10 @@ async def test_prepare_returns_none_for_garbage():
 
 
 async def test_safesearch_respects_pacing(monkeypatch):
+    # Mid-month: on its last day, almost the whole allowance may be spent.
+    middle = datetime(2026, 6, 15, tzinfo=timezone.utc).timestamp()
+    monkeypatch.setattr("services.automod_image_service.time",
+                        types.SimpleNamespace(time=lambda: middle, monotonic=lambda: middle))
     calls = []
 
     class Vision:
