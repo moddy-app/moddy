@@ -11265,7 +11265,9 @@
         "back": "Zurück",
         "keep_moddy": "Moddy behalten",
         "keep_manage": "Manage übernehmen"
-      }
+      },
+      "keep_manage": "Behalte Manage vorerst: {modules} laufen noch darüber. Wenn du es entfernst, fehlen deinem Server diese Module, bis sie bei Moddy verfügbar sind.",
+      "remove_manage": "Alles ist jetzt bei Moddy: Du kannst Manage entfernen. Behalte es nur, wenn du die Übertragung vielleicht abbrechen möchtest."
     },
     "confirm": {
       "question": "Übertragung abbrechen?",
@@ -11311,7 +11313,7 @@
       "with_more": "Wenn du neue Module ausprobieren möchtest, kannst du sie mit {config} aktivieren. Du kannst auch uns bitten, das zu übernehmen: mit der Schaltfläche **Für mich einrichten** unter dieser Nachricht.",
       "closing": "Bei Fragen oder Zweifeln antworten wir auf dem Support-Server. Wir freuen uns, den Weg mit dir weiterzugehen.",
       "signature": "Das Team von Moddy und Manage",
-      "later": "**Noch nicht fertige Module:** {modules} sind bei Moddy noch nicht verfügbar. Bis dahin laufen sie weiter mit Manage, und wir übertragen sie automatisch, sobald sie fertig sind.",
+      "later": "**Noch nicht fertige Module:** {modules} sind bei Moddy noch nicht verfügbar. Bis dahin laufen sie weiter mit Manage, und wir übertragen sie automatisch, sobald sie fertig sind. Behalte Manage bis dahin auf deinem Server: Wenn du es entfernst, laufen diese Module nicht mehr.",
       "not_taken": "**Nicht übernommene Module:** {modules} gibt es bei Moddy nicht, deshalb wurden sie nicht übertragen.",
       "set_up": "**Selbst einzurichtende Module:** {modules}. Moddy bietet sie auch, aber ihre Einstellungen wurden nicht übertragen: Richte sie mit {config} ein.",
       "to_choose": "**Module zur Auswahl:** {modules} waren bei Moddy schon eingerichtet. Wir haben nichts ersetzt: Wähle mit {config}, welche Einstellung bleiben soll.",

@@ -345,6 +345,14 @@ class ManageMigrationView(BaseView):
                 names = ", ".join(module_name(k, locale) for k in keys)
                 box.add_item(ui.TextDisplay(
                     f"**{_t(f'screen.groups.{heading}', locale)}**\n-# {names}"))
+        # Removing Manage stops what still runs there: say so, by name.
+        if groups["later"]:
+            names = ", ".join(module_name(k, locale) for k in groups["later"])
+            box.add_item(ui.TextDisplay(
+                f"{WARNING} {_t('screen.keep_manage', locale, modules=names)}"))
+        elif state == "done" and groups["done"] and not not_taken and not any(
+                groups[g] for g in ("choose", "failed", "pending")):
+            box.add_item(ui.TextDisplay(_t("screen.remove_manage", locale)))
         if not any(groups.values()) and not not_taken and state == "done":
             box.add_item(ui.TextDisplay(_t("screen.nothing", locale)))
 

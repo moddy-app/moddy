@@ -11265,7 +11265,9 @@
         "back": "Volver",
         "keep_moddy": "Conservar Moddy",
         "keep_manage": "Usar Manage"
-      }
+      },
+      "keep_manage": "Mantén Manage por ahora: {modules} siguen funcionando en él. Si lo quitas, tu servidor se queda sin estos módulos hasta que lleguen a Moddy.",
+      "remove_manage": "Todo está ya en Moddy: puedes quitar Manage. Mantenlo solo si crees que vas a cancelar la transferencia."
     },
     "confirm": {
       "question": "¿Cancelar la transferencia?",
@@ -11311,7 +11313,7 @@
       "with_more": "Si quieres probar módulos nuevos, puedes activarlos con {config}. También puedes pedirnos que lo hagamos con el botón **Configúralo por mí** debajo de este mensaje.",
       "closing": "Si tienes alguna pregunta o duda, respondemos en el servidor de soporte. Nos alegra seguir esta aventura contigo.",
       "signature": "El equipo de Moddy y de Manage",
-      "later": "**Módulos aún no listos:** {modules} todavía no están disponibles en Moddy. Mientras tanto siguen funcionando en Manage, y los transferiremos automáticamente en cuanto estén listos.",
+      "later": "**Módulos aún no listos:** {modules} todavía no están disponibles en Moddy. Mientras tanto siguen funcionando en Manage, y los transferiremos automáticamente en cuanto estén listos. Mantén Manage en tu servidor hasta entonces: si lo quitas, estos módulos se detienen.",
       "not_taken": "**Módulos no incluidos:** {modules} no existen en Moddy y por eso no se han transferido.",
       "set_up": "**Módulos que debes configurar:** {modules}. Moddy también los ofrece, pero sus ajustes no se han transferido: configúralos con {config}.",
       "to_choose": "**Módulos por elegir:** {modules} ya estaban configurados en Moddy. No hemos sustituido nada: elige qué ajuste conservar con {config}.",

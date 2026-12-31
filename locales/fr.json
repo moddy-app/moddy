@@ -11265,7 +11265,9 @@
         "back": "Retour",
         "keep_moddy": "Garder Moddy",
         "keep_manage": "Prendre Manage"
-      }
+      },
+      "keep_manage": "Gardez Manage pour l'instant : {modules} fonctionnent encore dessus. Si vous le retirez, votre serveur n'a plus ces modules tant qu'ils ne sont pas arrivés sur Moddy.",
+      "remove_manage": "Tout est passé sur Moddy : vous pouvez retirer Manage. Gardez-le seulement si vous pensez annuler le transfert."
     },
     "confirm": {
       "question": "Annuler le transfert ?",
@@ -11311,7 +11313,7 @@
       "with_more": "Si vous voulez essayer de nouveaux modules, vous pouvez les activer avec {config}. Vous pouvez aussi nous demander de nous en occuper avec le bouton **Configurer pour moi** sous ce message.",
       "closing": "Pour une question ou un doute, nous répondons sur le serveur support. Nous sommes contents de continuer l’aventure avec vous.",
       "signature": "L’équipe de Moddy et de Manage",
-      "later": "**Modules pas encore prêts :** {modules} ne sont pas encore disponibles sur Moddy. En attendant, ils continuent de fonctionner sur Manage, et nous les transférerons automatiquement dès qu’ils seront prêts.",
+      "later": "**Modules pas encore prêts :** {modules} ne sont pas encore disponibles sur Moddy. En attendant, ils continuent de fonctionner sur Manage, et nous les transférerons automatiquement dès qu’ils seront prêts. Gardez donc Manage sur votre serveur d’ici là : si vous le retirez, ces modules s’arrêtent.",
       "not_taken": "**Modules non repris :** {modules} n’existent pas sur Moddy et n’ont donc pas été transférés.",
       "set_up": "**Modules à régler vous-même :** {modules}. Moddy les propose aussi, mais leurs réglages n’ont pas été transférés : configurez-les avec {config}.",
       "to_choose": "**Modules à choisir :** {modules} étaient déjà réglés sur Moddy. Nous n’avons rien remplacé : choisissez le réglage à garder avec {config}.",

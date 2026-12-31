@@ -67,6 +67,20 @@ def test_buttons_follow_the_state(monkeypatch):
     assert _button("cancel") not in _ids(late)
 
 
+def test_says_when_manage_can_be_removed():
+    def text(modules, **kwargs):
+        return _texts(screen.ManageMigrationView(
+            GUILD, "fr", {"transfer": _row("done", modules, **kwargs)}))
+
+    waiting = text({"logs": "done", "automod": "later", "antiraid": "later"})
+    assert "Gardez Manage pour l'instant" in waiting and "vous pouvez retirer Manage" not in waiting
+    assert "vous pouvez retirer Manage" in text({"logs": "done"})
+    for modules, extra in (({"logs": "done", "welcome": "kept"}, {}), ({}, {}),
+                           ({"logs": "done"}, {"report": {"not_taken": ["bingo"]}})):
+        result = text(modules, **extra)
+        assert "retirer Manage" not in result and "Gardez Manage" not in result
+
+
 def _click(bot, user_id):
     member = bot.guild.get_member(user_id)
     response = SimpleNamespace(is_done=lambda: False, send_message=AsyncMock(),

@@ -11265,7 +11265,9 @@
         "back": "Back",
         "keep_moddy": "Keep Moddy",
         "keep_manage": "Use Manage"
-      }
+      },
+      "keep_manage": "Keep Manage for now: {modules} still run on it. If you remove it, your server loses these modules until they arrive on Moddy.",
+      "remove_manage": "Everything is now on Moddy: you can remove Manage. Only keep it if you might cancel the transfer."
     },
     "confirm": {
       "question": "Cancel the transfer?",
@@ -11311,7 +11313,7 @@
       "with_more": "If you want to try new modules, you can turn them on with {config}. You can also ask us to do it with the **Configure it for me** button below this message.",
       "closing": "If you have a question or a doubt, we answer on the support server. We are glad to continue the journey with you.",
       "signature": "The Moddy and Manage team",
-      "later": "**Modules not ready yet:** {modules} are not available on Moddy yet. Until then they keep running on Manage, and we will transfer them automatically as soon as they are ready.",
+      "later": "**Modules not ready yet:** {modules} are not available on Moddy yet. Until then they keep running on Manage, and we will transfer them automatically as soon as they are ready. So keep Manage on your server until then: if you remove it, these modules stop.",
       "not_taken": "**Modules not taken over:** {modules} do not exist on Moddy, so they were not transferred.",
       "set_up": "**Modules to set up yourself:** {modules}. Moddy has them too, but their settings were not transferred: set them up with {config}.",
       "to_choose": "**Modules to choose:** {modules} were already set up on Moddy. We did not replace anything: choose which setting to keep with {config}.",
