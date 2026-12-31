@@ -54,7 +54,7 @@ def truncate_words(text: str, limit: int) -> str:
         return text
     cut = text[:limit - 1]
     if not text[limit - 1].isspace():
-        shorter = re.sub(r"\S+$", "", cut)
+        shorter = re.sub(r"\S+\Z", "", cut)
         cut = shorter if shorter.strip() else cut  # one endless word: cut it anyway
     return cut.rstrip(" \t\r\n,;:.-\\") + "…"
 

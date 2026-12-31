@@ -56,6 +56,7 @@ def test_duration():
 def test_truncate_never_cuts_a_word():
     assert truncate_words("one two three", 9) == "one two…"
     assert truncate_words("one two three", 8) == "one two…"
+    assert truncate_words("one two\nthree four", 9) == "one two…"
     assert truncate_words("one two", 7) == "one two"
     assert truncate_words("x" * 50, 10) == "x" * 9 + "…"
 
