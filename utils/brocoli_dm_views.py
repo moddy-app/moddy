@@ -14,7 +14,8 @@ import discord
 from discord import ui
 
 from cogs.error_handler import BaseView
-from utils.emojis import DONE, SUPPORT, WARNING
+from utils import staff_icons
+from utils.emojis import DONE, SUPPORT_AGENT, WARNING
 from utils.i18n import i18n, t
 from utils.support_request_views import (
     _guard_staff, _guarded, open_config_help_form, shorten,
@@ -31,7 +32,7 @@ class BrocoliTeamButton(
         super().__init__(ui.Button(
             label=shorten(t("brocoli.dm.buttons.team", locale=locale)),
             style=discord.ButtonStyle.secondary,
-            emoji=discord.PartialEmoji.from_str(SUPPORT),
+            emoji=discord.PartialEmoji.from_str(SUPPORT_AGENT),
             custom_id=f"moddy:brocoli:dm:team:{guild_id}",
         ))
         self.guild_id = guild_id
@@ -55,6 +56,7 @@ class BrocoliEndButton(
         super().__init__(ui.Button(
             label=shorten(t("brocoli.dm.buttons.end", locale=locale)),
             style=discord.ButtonStyle.secondary,
+            emoji=staff_icons.icon("chat_ended") or None,
             custom_id="moddy:brocoli:dm:end",
         ))
 

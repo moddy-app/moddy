@@ -4,7 +4,9 @@
   happened to someone (promotion, demotion...), an absence, a position, an application;
   and white Material Symbols (Outlined, filled) for the module and the types of questions:
   ``construction``, ``checklist``, ``toggle_on``, ``calendar_month``,
-  ``linear_scale``.
+  ``linear_scale``;
+- ``chat_ended`` (Material ``comments_disabled``): the button that ends a conversation
+  with Brocoli. No icon until it is uploaded.
 
 Uploaded to the app from ``assets/emojis/team``; until then, or if Discord refuses, the
 usual icons are used. A redrawn icon needs a new name: an uploaded one is never
@@ -43,6 +45,7 @@ WHITE: Dict[str, str] = {
     "question_yes_no": emojis.TOGGLE_ON,
     "question_date": emojis.TIME,
     "question_scale": emojis.STAR,
+    "chat_ended": "",
 }
 
 #: Already in Moddy's set: the same Material icons, never uploaded twice.

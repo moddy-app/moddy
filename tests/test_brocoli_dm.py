@@ -351,3 +351,12 @@ async def test_the_monthly_cap_is_told_as_such(code, kind):
     assert error.value.code == kind
     shown = str(problem(kind, "en-US", 5).to_components())
     assert ("this month" in shown) == (kind == "budget") and "team" in shown
+
+
+def test_the_buttons_have_their_own_icons(monkeypatch):
+    from utils import staff_icons
+    from utils.brocoli_dm_views import BrocoliEndButton, BrocoliTeamButton
+    assert BrocoliTeamButton(5).item.emoji.name == "support_agent"
+    assert BrocoliEndButton().item.emoji is None  # not uploaded yet: still a valid button
+    monkeypatch.setitem(staff_icons.WHITE, "chat_ended", "<:chat_ended:123456789012345678>")
+    assert BrocoliEndButton().item.emoji.name == "chat_ended"

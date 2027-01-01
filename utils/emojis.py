@@ -246,7 +246,8 @@ TICKET_PERMISSIONS = "<:admin_panel_settings:1586441865085976676>"  # per-role t
 TICKET_ACCESS = "<:door_open:1586441873315336212>"           # who may open a ticket
 TICKET_APPEARANCE = "<:palette:1586441878234996806>"         # name, emoji, colour of a category
 TICKET_OPTIONS = "<:tune:1586441893225566349>"               # options of a category
-TICKET_STAFF_SERVER = "<:support_agent:1586441887596945660>"  # the server the staff answer from
+SUPPORT_AGENT = "<:support_agent:1586441887596945660>"       # talk to a person of the team — Material `support_agent`
+TICKET_STAFF_SERVER = SUPPORT_AGENT                           # the server the staff answer from
 TICKET_REOPEN = SYNC            # reopen a closed ticket          (placeholder)
 
 # =============================================================================
