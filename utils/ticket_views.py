@@ -777,6 +777,13 @@ def build_ticket_message(ticket: Dict[str, Any], category: Dict[str, Any],
     return TicketControlView(ticket, category, body, locale)
 
 
+def is_control_message(message: discord.Message) -> bool:
+    """Is it the message a ticket opens with? Told by its buttons, which may all
+    be in the "…" menu."""
+    return any("moddy:tickets:ctrl" in str(component.to_dict())
+               for component in message.components)
+
+
 # =========================================================================== #
 # 3. The closing card
 #
@@ -1485,6 +1492,23 @@ def build_claim_notice(actor: discord.abc.User, *,
         'modules.tickets.claim.claimed_description' if claimed
         else 'modules.tickets.claim.released_description',
         locale=locale, user=actor.mention)))
+    view.add_item(container)
+    return view
+
+
+def build_move_notice(actor: discord.abc.User, category: Dict[str, Any], *,
+                      released: bool, locale: str) -> ui.LayoutView:
+    """Say in the channel which category the ticket is in now, and that nobody
+    holds it any more when the move ``released`` it."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    container.add_item(ui.TextDisplay(
+        f"### {t('modules.tickets.move.done_title', locale=locale)}"))
+    body = t('modules.tickets.move.card_description', locale=locale,
+             user=actor.mention, category=category['name'])
+    if released:
+        body += "\n" + t('modules.tickets.claim.released_done', locale=locale)
+    container.add_item(ui.TextDisplay(body))
     view.add_item(container)
     return view
 

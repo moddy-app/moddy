@@ -674,7 +674,7 @@ the commands are the contract. Both call the same method, so they cannot drift.
 | `toggle_claim` | *see above* | What the button runs. |
 | `escalate` | `admin` | Asks about manual participants when there are any; releases and parks the claim. |
 | `deescalate` | `admin` | Restores the parked claim. |
-| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. People added by hand stay; the claim is released if its holder is not staff there. |
+| `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. People added by hand stay; the claim is released if its holder is not staff there. The pinned message is redrawn with the new category's text and buttons (`refresh_control_message`), and a notice in the channel says who moved the ticket and where. Nobody is pinged. |
 | `rename_ticket` | `rename` | Keeps the status dot. |
 | `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. See *Who is in a ticket, and why*. |
 | `open_staff_thread` | `staff_thread` | Private thread; each staffer joins by running the action once (Discord has no role-based thread membership). |

@@ -233,12 +233,94 @@ class TestMove:
         assert self.db.calls[-1] == (555, 'p1', 'c1')
 
 
+    def _control(self, author_id, view):
+        from discord.components import _component_factory
+        edits = []
+
+        async def edit(**kwargs):
+            edits.append(kwargs)
+        return SimpleNamespace(
+            author=SimpleNamespace(id=author_id), edit=edit, edits=edits,
+            components=[_component_factory(c) for c in view.to_components()])
+
+    def _movable(self, monkeypatch, pins=(), history=(), send_error=None):
+        channel = FakeTicketChannel(self.guild, perms(view_channel=True, manage_channels=True))
+        self._wire(channel)
+        monkeypatch.setattr(discord, "CategoryChannel", type(self.parent), raising=False)
+        self.guild.name = "Server"
+        channel.mention = "<#555>"
+        channel.sent = []
+
+        async def stream(messages):
+            for message in messages:
+                yield message
+
+        async def send(**kwargs):
+            if send_error:
+                raise send_error
+            channel.sent.append(kwargs['view'])
+        channel.pins = lambda: stream(pins)
+        channel.history = lambda **_k: stream(history)
+        channel.send = send
+
+        async def locale(_guild):
+            return "en-US"
+        self.service.ticket_locale = locale
+        self.target.update(name="Billing", open_message="Hello {user}, {category}",
+                           buttons=['close'])
+        return channel
+
+    @pytest.mark.parametrize("pinned", [True, False])
+    @pytest.mark.parametrize("buttons", [['close', 'claim'], []])
+    @pytest.mark.asyncio
+    async def test_a_move_redraws_the_pinned_message_and_says_so(
+            self, monkeypatch, pinned, buttons):
+        from utils.ticket_views import build_claim_notice, build_ticket_message
+        me = self.guild.me.id
+        old = build_ticket_message({'number': 1}, dict(self.target, buttons=buttons),
+                                   "Old text", "en-US")
+        control = self._control(me, old)
+        other = self._control(me, build_claim_notice(self.actor, claimed=True, locale="en-US"))
+        foreign = self._control(me + 1, old)
+        found = [foreign, other, control]
+        channel = self._movable(monkeypatch, pins=found if pinned else [other],
+                                history=found)
+        await self.service.move_ticket(channel, self.actor, 'p2', 'c2')
+
+        assert not other.edits and not foreign.edits
+        drawn = str(control.edits[0]['view'].to_components())
+        assert "Billing" in drawn and "Old text" not in drawn
+        assert "moddy:tickets:ctrl:close" in drawn and "ctrlmenu:claim" in drawn
+        assert len(channel.sent) == 1
+        notice = str(channel.sent[0].to_components())
+        assert self.actor.mention in notice and "`Billing`" in notice
+
+    @pytest.mark.asyncio
+    async def test_a_move_stands_when_the_messages_are_refused(self, monkeypatch):
+        channel = self._movable(monkeypatch, send_error=forbidden())
+
+        async def refused():
+            raise forbidden()
+            yield
+        channel.pins = refused
+        await self.service.move_ticket(channel, self.actor, 'p2', 'c2')
+        assert self.db.calls == [(555, 'p2', 'c2')]
+
+
 def test_hidden_category_is_named_by_mention():
     hidden = SimpleNamespace(id=42, name="___hidden___",
                              flags=SimpleNamespace(value=1 << 17))
     visible = SimpleNamespace(id=43, name="Support", flags=SimpleNamespace(value=0))
     assert category_label(hidden) == "<#42>"
     assert category_label(visible) == "Support"
+
+
+@pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])
+def test_move_notice_in_every_locale(locale):
+    from utils.ticket_views import build_move_notice
+    text = str(build_move_notice(FakeMember(1), {'name': "Billing"}, released=True,
+                                 locale=locale).to_components())
+    assert "`Billing`" in text and "modules.tickets" not in text
 
 
 @pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])

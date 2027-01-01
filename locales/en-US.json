@@ -4601,6 +4601,7 @@
         "muted_notice": "The people added by hand can still read the ticket but no longer write in it."
       },
       "move": {
+        "card_description": "{user} moved this ticket to the category `{category}`.",
         "done_title": "Ticket moved",
         "done_description": "The ticket now follows the permissions of its new category."
       },

@@ -4601,6 +4601,7 @@
         "muted_notice": "Die von Hand hinzugefügten Personen können das Ticket weiter lesen, aber nicht mehr darin schreiben."
       },
       "move": {
+        "card_description": "{user} hat dieses Ticket in die Kategorie `{category}` verschoben.",
         "done_title": "Ticket verschoben",
         "done_description": "Das Ticket folgt jetzt den Rechten seiner neuen Kategorie."
       },

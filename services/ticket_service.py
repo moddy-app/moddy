@@ -1075,17 +1075,8 @@ class TicketService:
         # conversation gets. The whole of its text is the category's opening
         # message — title line and footer included — so an admin controls every
         # word their members read.
-        # In a modmail the member never sees this channel: their opening message
-        # goes to their DM, and the staff get a card saying who is writing.
-        if modmail:
-            from utils.modmail_views import staff_card_body
-            rendered = await staff_card_body(
-                self.bot, member, ticket, category, locale,
-                server=guild.name if host.id != guild.id else None)
-        else:
-            body = category.get('open_message') or default_open_message(locale)
-            rendered = render_text(body, member=member, guild=guild, category=category,
-                                   number=ticket['number'], channel=channel)
+        rendered = await self._control_body(channel, ticket, category, member,
+                                            guild, locale)
         try:
             message = await channel.send(
                 view=build_ticket_message(ticket, category, rendered, locale=locale))
@@ -1106,6 +1097,70 @@ class TicketService:
             stats.incr("ticket.opened", guild_id=guild.id,
                        dims={"panel": str(panel.get('id'))})
         return channel
+
+    async def _control_body(self, channel: discord.TextChannel, ticket: Dict[str, Any],
+                            category: Dict[str, Any], member: discord.abc.User,
+                            guild: discord.Guild, locale: str) -> str:
+        """The text of the pinned message. ``guild`` is the members' server.
+
+        In a modmail the member never sees this channel: their opening message
+        goes to their DM, and the staff get a card saying who is writing.
+        """
+        if is_modmail(ticket):
+            from utils.modmail_views import staff_card_body
+            return await staff_card_body(
+                self.bot, member, ticket, category, locale,
+                server=guild.name if channel.guild.id != guild.id else None)
+        body = category.get('open_message') or default_open_message(locale)
+        return render_text(body, member=member, guild=guild, category=category,
+                           number=ticket['number'], channel=channel)
+
+    async def _find_control_message(self, channel: discord.TextChannel
+                                    ) -> Optional[discord.Message]:
+        """The pinned message of a ticket: no id is stored, its buttons tell it.
+
+        Looked for in the pins, then among the first messages of the channel
+        (Moddy may not have been allowed to pin it, or somebody unpinned it).
+        """
+        from utils.ticket_views import is_control_message
+
+        me = channel.guild.me
+        for messages in (channel.pins(), channel.history(limit=10, oldest_first=True)):
+            async for message in messages:
+                if message.author.id == me.id and is_control_message(message):
+                    return message
+        return None
+
+    async def refresh_control_message(self, channel: discord.TextChannel,
+                                      ticket: Dict[str, Any],
+                                      category: Dict[str, Any]) -> bool:
+        """Redraw the pinned message for ``category``: its text and its buttons.
+
+        Best effort: the ticket has already changed category, and its buttons
+        read the category on every click whatever the message shows.
+        """
+        from utils.ticket_views import build_ticket_message
+
+        try:
+            guild = self.home_guild(channel, ticket)
+            owner = await get_or_fetch_member(guild, ticket['owner_id']) \
+                or await self.bot.fetch_user(ticket['owner_id'])
+            message = await self._find_control_message(channel)
+            if message is None:
+                logger.info(f"[Tickets] No control message to refresh in {channel.id}")
+                return False
+            locale = await self.ticket_locale(channel.guild)
+            body = await self._control_body(channel, ticket, category, owner, guild, locale)
+            await message.edit(view=build_ticket_message(ticket, category, body,
+                                                         locale=locale))
+            return True
+        except discord.HTTPException as e:
+            logger.warning(f"[Tickets] Could not refresh the control message of "
+                           f"{channel.id}: {e}")
+        except Exception as e:  # noqa: BLE001 - the move itself is already done
+            logger.error(f"[Tickets] Could not refresh the control message of "
+                         f"{channel.id}: {e}", exc_info=True)
+        return False
 
     async def _require_no_open_modmail(self, user_id: int) -> None:
         """Refuse a second conversation, naming the server of the first one."""
@@ -1979,7 +2034,8 @@ class TicketService:
         added by hand stay, and a claim is released when its holder is not staff
         of the new category. The actor needs ``move`` **here**; a category they
         could not work in is still a valid destination, exactly like handing a
-        ticket over to another team.
+        ticket over to another team. The pinned message becomes the one of the
+        new category, and the move is announced in the channel.
         """
         ticket, panel, category = await self.resolve(channel)
         self.require(actor, category, ticket, PERM_MOVE)
@@ -2061,10 +2117,27 @@ class TicketService:
 
         if released:
             await self.bot.db.set_ticket_claim(channel.id, None)
+        await self.refresh_control_message(channel, ticket, target)
+        await self._announce_move(channel, target, actor, released=released)
         await self._tell_modmail_member(channel, ticket, target, 'move', actor)
         logger.info(f"[Tickets] #{ticket['number']} moved to {target['id']} "
                     f"by {actor.id}")
         return ticket
+
+    async def _announce_move(self, channel: discord.TextChannel,
+                             category: Dict[str, Any], actor: discord.Member, *,
+                             released: bool) -> None:
+        """Say in the channel where the ticket went: whoever reads it changed."""
+        from utils.ticket_views import build_move_notice
+
+        try:
+            await channel.send(view=build_move_notice(
+                actor, category,
+                released=released and category.get('claim_enabled', True),
+                locale=await self.ticket_locale(channel.guild)))
+        except discord.HTTPException as e:
+            logger.warning(f"[Tickets] Could not post the move notice in "
+                           f"{channel.id}: {e}")
 
     # ------------------------------------------------------------------ #
     # Rename
