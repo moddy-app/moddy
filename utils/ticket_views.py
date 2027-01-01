@@ -143,8 +143,9 @@ _CID_ESC_KEEP = "moddy:tickets:escalate:keep"
 _CID_ESC_MUTE = "moddy:tickets:escalate:mute"
 _CID_ESC_DROP = "moddy:tickets:escalate:drop"
 
-# Panel ids are `p_xxxxxx` / `c_xxxxxx` (see modules/tickets.py).
-_ENTRY_ID = r"[a-z0-9_]+"
+# Panel ids are `p_xxxxxx` / `c_xxxxxx` (see modules/tickets.py), but a config
+# written by Brocoli may use readable ones, with hyphens (`support-panel`).
+_ENTRY_ID = r"[a-z0-9_-]+"
 
 # One row per five buttons — Discord's ActionRow limit.
 _BUTTONS_PER_ROW = 5
