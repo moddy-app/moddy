@@ -3459,7 +3459,8 @@
         "default_avatar": "Default avatar",
         "no_badge": "No badge",
         "datacenter_ip": "Connection from a host, cloud or VPN",
-        "vpn_detected": "VPN unmasked: the real IP behind it was found"
+        "vpn_detected": "VPN unmasked: the real IP behind it was found",
+        "fingerprint_tampered": "Browser fingerprint altered (extension)"
       }
     },
     "member_applications": {

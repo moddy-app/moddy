@@ -3459,7 +3459,8 @@
         "default_avatar": "Standard-Avatar",
         "no_badge": "Kein Badge",
         "datacenter_ip": "Verbindung über Hoster, Cloud oder VPN",
-        "vpn_detected": "VPN entlarvt: die echte IP dahinter wurde gefunden"
+        "vpn_detected": "VPN entlarvt: die echte IP dahinter wurde gefunden",
+        "fingerprint_tampered": "Browser-Fingerabdruck verändert (Erweiterung)"
       }
     },
     "member_applications": {

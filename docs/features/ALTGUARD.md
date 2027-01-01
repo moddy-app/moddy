@@ -117,7 +117,8 @@ description followed by the raw code (`modules.altguard.reasons.<code>`,
 as-is**, never dropped nor treated as an error — the service may add more.
 Since 2026-10-27: `connection_match` (same linked third-party account),
 `invited_by` (invited by this account — reinforcement only, worth nothing on its
-own; never sanction on it bot-side) and `vpn_detected` (VPN unmasked).
+own; never sanction on it bot-side) and `vpn_detected` (VPN or proxy unmasked).
+Since 2027-01-01: `fingerprint_tampered` (a browser extension rewrites the fingerprint APIs).
 
 ---
 

@@ -791,7 +791,8 @@ def test_every_reason_code_is_translated(locale):
              "gpu_match hardware_match fonts_match ip_match ip_prefix_match asn_match "
              "guild_overlap guild_overlap_high join_burst invited_by account_new_24h "
              "account_new_7d account_new_30d email_unverified email_disposable "
-             "default_avatar no_badge datacenter_ip vpn_detected").split()
+             "default_avatar no_badge datacenter_ip vpn_detected "
+             "fingerprint_tampered").split()
     for code in codes:
         assert format_reason(code, locale) != f"`{code}`", (locale, code)
 

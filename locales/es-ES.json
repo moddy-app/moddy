@@ -3459,7 +3459,8 @@
         "default_avatar": "Avatar por defecto",
         "no_badge": "Sin insignia",
         "datacenter_ip": "Conexión desde un alojamiento, la nube o una VPN",
-        "vpn_detected": "VPN desenmascarada: se encontró la IP real detrás"
+        "vpn_detected": "VPN desenmascarada: se encontró la IP real detrás",
+        "fingerprint_tampered": "Huella del navegador modificada (extensión)"
       }
     },
     "member_applications": {
