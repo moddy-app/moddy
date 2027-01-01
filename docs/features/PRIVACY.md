@@ -63,7 +63,8 @@ The person picks categories (`registry.CATEGORIES`) or everything, then confirms
 | `reminders`, `saved_messages` | the rows |
 | `activity` | XP, balances, invitations; settled purchases become anonymous. Once per 24 h, or the daily gift could be farmed |
 | `messages` | text of inter-server messages + the **message vault** keys, on every server |
-| `brocoli`, `lineup`, `dashboard` | the backend's parts `ai`; `lineup`; `sessions` + `linked_roles` (signs the person out) |
+| `brocoli` | the open conversation in DMs and the team's copy of it (threads, `services/brocoli_copy.py`), and the backend's part `ai` |
+| `lineup`, `dashboard` | the backend's parts `lineup`; `sessions` + `linked_roles` (signs the person out) |
 | `altguard` | everything AltGuard holds except the proof of consent; **the person must verify again** (below) |
 | `notifications` | stored DMs, except sanctions, payments, erasure receipts and reported ones |
 | `support` | closed requests, their exchange and the team's card, forms; ticket ratings become anonymous |

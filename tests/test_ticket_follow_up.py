@@ -661,14 +661,15 @@ async def test_a_nudge_by_hand_moves_the_date():
     assert seen()[0] != before and "the ticket closes <t:" in seen()[0]
 
 
-async def test_the_departure_card_loses_its_countdown_and_its_buttons(text_channels):
+async def test_the_departure_card_loses_its_countdown(text_channels):
     w = Left()
     seen = w.keep_cards()
     await w.leaves()
     assert "left:keep" in seen()[0]
     await w.bot.tickets._stop_follow_up(555)
     await _settle()
-    assert "<t:" not in seen()[0] and "left:" not in seen()[0]
+    assert "<t:" not in seen()[0] and "left:keep" not in seen()[0]
+    assert "left:close" in seen()[0]  # still useful
     assert "no longer on the server" in seen()[0]
 
 

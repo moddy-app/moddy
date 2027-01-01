@@ -23,7 +23,9 @@ from typing import Any, Coroutine, Dict, Optional
 import discord
 
 from config import BOT_ASSERT_SECRET, BROCOLI_API_URL, BROCOLI_DM_ENABLED
+from services import brocoli_copy
 from services.brocoli_client import BrocoliClient, BrocoliError
+from services.brocoli_copy import CopiedChannel, person_says, view_text
 from services.brocoli_turn import MAX_INPUT, edit_card, with_first, write_turn
 from utils.brocoli_views import decided_card
 from utils.i18n import i18n
@@ -161,17 +163,22 @@ class BrocoliDMService:
 
     async def _turn(self, message: discord.Message, session: Dict[str, Any],
                     guild_id: int, locale: str) -> None:
+        text = message.content[:MAX_INPUT]
+        channel = CopiedChannel(message.channel)
+
         async def ask() -> None:
             try:
-                await self._ask(message, session, guild_id, locale)
+                await self._ask(channel, text, message.author.id, session, guild_id, locale)
             except BrocoliError as exc:
                 if exc.code != "not_found" or not session.get("conversation_id"):
                     raise
                 # Archived or erased since: start again.
                 session["conversation_id"] = None
-                await self._ask(message, session, guild_id, locale)
+                await self._ask(channel, text, message.author.id, session, guild_id, locale)
 
-        await self._answer(message.channel, message.author.id, guild_id, locale, ask())
+        await self._answer(channel, message.author.id, guild_id, locale, ask())
+        await brocoli_copy.copy(self.bot, message.author, guild_id,
+                                [person_says(message.author, text), *channel.lines])
 
     async def _answer(self, channel, user_id: int, guild_id: int, locale: str,
                       turn: Coroutine[Any, Any, None]) -> None:
@@ -200,9 +207,8 @@ class BrocoliDMService:
         except discord.HTTPException as exc:
             logger.info("[Brocoli] cannot write to %s: %s", user_id, exc)
 
-    async def _ask(self, message: discord.Message, session: Dict[str, Any],
+    async def _ask(self, channel, text: str, user_id: int, session: Dict[str, Any],
                    guild_id: int, locale: str) -> None:
-        user_id = message.author.id
         if not session.get("conversation_id"):
             conversation = await self.client.open_conversation(user_id, guild_id)
             session["conversation_id"] = conversation["id"]
@@ -210,8 +216,8 @@ class BrocoliDMService:
         session["last_at"] = int(time.time())
         await self._save(user_id, session)
         stream = self.client.send_message(
-            session["conversation_id"], user_id, guild_id, message.content[:MAX_INPUT])
-        await write_turn(stream, message.channel, session["conversation_id"], locale)
+            session["conversation_id"], user_id, guild_id, text)
+        await write_turn(stream, channel, session["conversation_id"], locale)
 
     # ------------------------------------------------------------------ #
     # Confirmations
@@ -235,15 +241,19 @@ class BrocoliDMService:
                 await interaction.followup.send(view=problem("busy", locale))
                 return
             guild_id = int(session["guild_id"])
+            channel = CopiedChannel(interaction.channel)
 
             async def decide() -> None:
                 stream = self.client.decide(
                     conversation_id, action_id, user_id, guild_id, approve)
                 # "Applied" only once the backend has accepted the decision.
                 first = await anext(stream, None)
-                await edit_card(interaction.message, decided_card(approve, "", locale))
-                await write_turn(with_first(first, stream), interaction.channel,
+                card = decided_card(approve, "", locale)
+                channel.says(view_text(card))
+                await edit_card(interaction.message, card)
+                await write_turn(with_first(first, stream), channel,
                                  conversation_id, locale)
 
             async with lock:
-                await self._answer(interaction.channel, user_id, guild_id, locale, decide())
+                await self._answer(channel, user_id, guild_id, locale, decide())
+                await brocoli_copy.copy(self.bot, interaction.user, guild_id, channel.lines)

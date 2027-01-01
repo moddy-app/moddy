@@ -1587,24 +1587,25 @@ def is_countdown_card(message: discord.Message) -> bool:
 
 
 def move_countdown(message: discord.Message, until: str = "") -> Optional[ui.LayoutView]:
-    """The same card with ``until`` (a timestamp) as its date, or without its
+    """The same message with ``until`` (a timestamp) as its date, or without its
     countdown and its buttons. ``None`` when there is nothing to change."""
-    for card in message.components:
-        if card.id != _COUNTDOWN_CARD:
-            continue
-        title, body = [c.content for c in card.children][:2]
-        if _COUNTDOWN_LINE not in body:
-            return None
-        text, line = body.split(_COUNTDOWN_LINE, 1)
-        container = ui.Container(
-            accent_colour=card.accent_colour if until else None, id=_COUNTDOWN_CARD)
-        container.add_item(ui.TextDisplay(title))
-        container.add_item(ui.TextDisplay(
-            text + _COUNTDOWN_LINE + re.sub(r"<t:\d+:R>", until, line) if until else text))
-        view = ui.LayoutView(timeout=None)
-        view.add_item(container)
+    view = ui.LayoutView.from_message(message, timeout=None)
+    view.stop()  # the buttons left around the card keep their own handlers
+    card = view.find_item(_COUNTDOWN_CARD)
+    texts = [c for c in card.children if isinstance(c, ui.TextDisplay)]
+    line = next((c for c in texts if _COUNTDOWN_LINE in c.content
+                 and re.search(r"<t:\d+:R>", c.content)), None)
+    if line is None:
+        return None
+    if until:
+        line.content = re.sub(r"<t:\d+:R>", until, line.content)
         return view
-    return None
+    line.content = line.content.split(_COUNTDOWN_LINE, 1)[0]
+    card.accent_colour = None
+    for item in list(view.walk_children()):
+        if getattr(item, 'custom_id', None) == _CID_LEFT_KEEP:  # nothing left to cancel
+            item.parent.remove_item(item)
+    return view
 
 
 def build_follow_up(kind: str, when: str, locale: str, *,

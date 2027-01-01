@@ -287,7 +287,7 @@ CATEGORIES: Dict[str, Tuple[str, ...]] = {
     "saved_messages": ("moddy",),
     "activity": ("moddy",),
     "messages": ("moddy", "vault"),
-    "brocoli": ("dashboard",),
+    "brocoli": ("moddy", "dashboard"),
     "lineup": ("dashboard",),
     "altguard": ("moddy", "gates", "altguard"),
     "notifications": ("moddy",),
@@ -306,6 +306,11 @@ BACKEND_PARTS: Dict[str, Tuple[str, ...]] = {
 
 #: Category -> statements, ``$1`` = the user's id. One transaction for all.
 ERASURES: Dict[str, Tuple[str, ...]] = {
+    "brocoli": (
+        # The team's copy in a thread is deleted with it (services/brocoli_copy.py).
+        "UPDATE users SET data = COALESCE(data, '{}'::jsonb) "
+        f"- ARRAY['brocoli_dm', 'brocoli_threads'], updated_at = now() WHERE user_id = {ME}",
+    ),
     "preferences": (
         # Badges, subscription and billing stay on the account row, and the
         # email with them when there are invoices.

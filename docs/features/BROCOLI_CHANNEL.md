@@ -315,6 +315,15 @@ d'abord, le modmail sinon.
 **Notifications.** Les réponses de Brocoli sont une conversation, comme celles du
 modmail : elles ne passent pas par `bot.notifications`. Le backend garde l'historique.
 
+**Copie pour l'équipe** (`services/brocoli_copy.py`). Chaque échange est recopié après
+coup dans un fil du salon `MODDY_CONFIG_HELP_CHANNEL_ID` : un fil par personne et par
+serveur, sous la fiche de sa dernière demande s'il y en a une, sinon sous une ligne
+postée pour lui. Les confirmations, les décisions et les pannes y sont aussi. Le message
+d'ouverture dit que l'équipe peut lire la conversation. Les fils sont dans
+`users.data.brocoli_threads` ; `/privacy` (catégorie Brocoli) les supprime. Un échec ne
+coûte que la copie. Moddy a besoin dans ce salon de « Créer des fils publics » et
+« Envoyer des messages dans les fils ».
+
 **Mise en service**, dans cet ordre : backend déployé avec
 `BOT_ASSERT_ALLOWED_GUILDS=*`, le même `BOT_ASSERT_SECRET` des deux côtés, puis
 `BROCOLI_DM_ENABLED=true` sur le bot. Sans `*`, chaque message reçoit un `403`.

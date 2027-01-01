@@ -146,15 +146,18 @@ async def _export(bot, user_id: int, locale: str, file_limit: int) -> ActionResu
 # --------------------------------------------------------------------------- #
 
 async def _erase_database(bot, user_id: int, categories: List[str]) -> None:
+    from services import brocoli_copy
     from utils import user_preferences
     from utils.incognito import invalidate_incognito_cache
 
+    threads = await brocoli_copy.threads_of(bot, user_id) if "brocoli" in categories else []
     cards = await bot.db.privacy.support_cards(user_id) if "support" in categories else []
     await bot.db.privacy.erase(user_id, categories)
     user_preferences.forget(user_id)
     invalidate_incognito_cache(user_id)
     for channel_id, message_id in cards:
         await _delete_card(bot, channel_id, message_id)
+    await brocoli_copy.delete(bot, threads)
 
 
 def _vault_on(bot) -> bool:

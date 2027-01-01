@@ -10933,9 +10933,10 @@
       },
       "opening": {
         "body": "Sag mir, was du auf **{server}** möchtest, und ich richte es ein. Zum Beispiel: *ich möchte Tickets und eine Willkommensnachricht*. Bevor ich etwas ändere, bitte ich dich immer um Bestätigung.",
-        "footer": "Brocoli ist der KI-Assistent von Moddy und kann sich irren. Er liest deine Nachrichten nicht mehr, wenn du auf Beenden drückst oder 24 Stunden lang nichts schreibst."
+        "footer": "Brocoli ist der KI-Assistent von Moddy und kann sich irren. Das Moddy-Team kann dieses Gespräch lesen. Er liest deine Nachrichten nicht mehr, wenn du auf Beenden drückst oder 24 Stunden lang nichts schreibst."
       },
       "ended": "Brocoli liest deine Nachrichten hier nicht mehr. Um weiterzumachen, drück erneut auf **Für mich einrichten**.",
+      "copy": "Brocoli spricht mit {user} (`{user_id}`) über `{server}` (`{guild_id}`)",
       "text_only": "Ich lese nur Text. Schreib mir, was du einrichten möchtest."
     }
   },

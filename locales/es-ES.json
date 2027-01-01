@@ -10933,9 +10933,10 @@
       },
       "opening": {
         "body": "Dime qué quieres tener en **{server}** y yo me encargo. Por ejemplo: *quiero tickets y un mensaje de bienvenida*. Siempre te pido que confirmes antes de cambiar algo.",
-        "footer": "Brocoli es el asistente de IA de Moddy, puede equivocarse. Deja de leer tus mensajes cuando pulsas Terminar, o tras 24 horas sin mensajes."
+        "footer": "Brocoli es el asistente de IA de Moddy, puede equivocarse. El equipo de Moddy puede leer esta conversación. Deja de leer tus mensajes cuando pulsas Terminar, o tras 24 horas sin mensajes."
       },
       "ended": "Brocoli ya no lee tus mensajes aquí. Para retomarla, pulsa de nuevo **Configúralo por mí**.",
+      "copy": "Brocoli está hablando con {user} (`{user_id}`) sobre `{server}` (`{guild_id}`)",
       "text_only": "Solo leo texto. Escribe qué quieres configurar."
     }
   },

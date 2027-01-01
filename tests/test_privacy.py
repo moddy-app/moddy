@@ -14,6 +14,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import discord
 import pytest
@@ -245,7 +246,8 @@ def backend(monkeypatch):
 def make_bot():
     channel = FakeChannel()
     return SimpleNamespace(
-        db=SimpleNamespace(privacy=FakePrivacyRepo(), actions=Runs()), altguard=FakeService(),
+        db=SimpleNamespace(privacy=FakePrivacyRepo(), actions=Runs(),
+                           find_user=AsyncMock(return_value=None)), altguard=FakeService(),
         message_vault=FakeVault(), module_manager=None, channel=channel,
         notifications=FakeNotifications(), get_user=lambda uid: SimpleNamespace(id=uid),
         get_channel=lambda _id: channel)
@@ -321,10 +323,25 @@ async def test_erasing_everything_reaches_every_service(backend):
 async def test_only_what_was_chosen_is_erased(backend):
     bot = make_bot()
     assert (await run(bot, "privacy.erase", ["reminders", "brocoli"])).ok
-    assert bot.db.privacy.erased == [["reminders"]] and backend.erased == [["ai"]]
+    assert bot.db.privacy.erased == [["reminders", "brocoli"]] and backend.erased == [["ai"]]
     assert bot.altguard.erased == bot.message_vault.calls == bot.channel.deleted == []
     assert not hasattr(backend, "gates")
     assert (await run(bot, "privacy.erase", ["nonsense"])).status != "ok"
+
+
+async def test_the_team_copy_of_brocoli_goes_with_it(backend):
+    bot = make_bot()
+    bot.db.find_user = AsyncMock(return_value={"data": {"brocoli_threads": {
+        "1": {"id": 50, "own": True}}}})
+    thread = SimpleNamespace(parent_id=900, delete=AsyncMock())
+    message, team = SimpleNamespace(delete=AsyncMock()), SimpleNamespace()
+    team.get_partial_message = lambda mid: message if mid == 50 else None
+    bot.get_channel = {50: thread, 900: team}.get
+    assert (await run(bot, "privacy.erase", ["reminders"])).ok
+    thread.delete.assert_not_awaited()
+    assert (await run(bot, "privacy.erase", ["brocoli"])).ok
+    thread.delete.assert_awaited_once()
+    message.delete.assert_awaited_once()
 
 
 async def test_the_receipt_proves_what_was_erased(backend):
@@ -409,7 +426,8 @@ async def test_a_broken_database_does_not_stop_the_other_services(backend):
     bot = make_bot()
     bot.db.privacy.broken = {"erase"}
     result = await run(bot, "privacy.erase")
-    assert "reminders" in result.data["pending"] and "brocoli" in result.done["erased"]
+    assert {"reminders", "brocoli"} <= set(result.data["pending"])
+    assert "lineup" in result.done["erased"]
     assert bot.altguard.erased == [ME]
 
 

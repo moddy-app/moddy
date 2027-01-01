@@ -8977,9 +8977,10 @@
       },
       "opening": {
         "body": "Tell me what you want on **{server}** and I'll set it up. For example: *I want tickets and a welcome message*. I always ask you to confirm before changing anything.",
-        "footer": "Brocoli is Moddy's AI assistant, it can make mistakes. It stops reading your messages when you press End, or after 24 hours without a message."
+        "footer": "Brocoli is Moddy's AI assistant, it can make mistakes. The Moddy team can read this conversation. It stops reading your messages when you press End, or after 24 hours without a message."
       },
       "ended": "Brocoli no longer reads your messages here. To start again, press **Configure it for me**.",
+      "copy": "Brocoli is talking with {user} (`{user_id}`) about `{server}` (`{guild_id}`)",
       "text_only": "I only read text. Write what you want to set up."
     }
   },

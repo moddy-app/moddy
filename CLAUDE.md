@@ -532,6 +532,7 @@ moddy/
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
 │   ├── brocoli_turn.py        #   One Brocoli turn shown in Discord (channel + DM)
 │   ├── brocoli_dm_service.py  #   bot.brocoli_dm: "Configure it for me" → Brocoli in the DM, before the modmail
+│   ├── brocoli_copy.py        #   The team's copy of those DMs: one thread per person and server
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
