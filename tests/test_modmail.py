@@ -337,9 +337,9 @@ def test_a_staff_message_is_plain_text_signed_with_the_username():
     async def go():
         w = World()
         m = await w.staff_says("hi, see <@&5>")
-        assert w.copy_in_dm(m).content == f"{MESSAGE} [@**juthing_**](<https://discord.com/users/{STAFF}>): hi, see @Mods"
+        assert w.copy_in_dm(m).content == f"{MESSAGE} **@juthing_**: hi, see @Mods"
         long = await w.staff_says("# Title\ntext")
-        assert w.copy_in_dm(long).content == f"{MESSAGE} [@**juthing_**](<https://discord.com/users/{STAFF}>):\n# Title\ntext"
+        assert w.copy_in_dm(long).content == f"{MESSAGE} **@juthing_**:\n# Title\ntext"
     run(go())
 
 
@@ -401,14 +401,14 @@ def test_without_webhook_the_relay_posts_signed_messages():
         first = await w.staff_says("hi")
         m = await w.member_says("hello", reply_to=w.copy_in_dm(first).id)
         copy = w.copy_in_channel(m)
-        assert copy.content == f"{MESSAGE} [@**alice**](<https://discord.com/users/{ALICE}>): hello" and copy.webhook_id is None
+        assert copy.content == f"{MESSAGE} **@alice**: hello" and copy.webhook_id is None
         assert copy.reference.message_id == first.id
         # Edited with the signature it was posted with, webhook or not by then.
         w.channel.webhooks_allowed = True
         w.service._no_webhook.clear()
         m.content = "hello!"
         await w.service.on_member_edit(m)
-        assert copy.content == f"{MESSAGE} [@**alice**](<https://discord.com/users/{ALICE}>): hello!"
+        assert copy.content == f"{MESSAGE} **@alice**: hello!"
     run(go())
 
 
@@ -674,12 +674,12 @@ def test_webhook_names_discord_accepts():
 
 
 def test_every_signature_is_recognised():
-    user = SimpleNamespace(name="a_]b[c", id=12)
+    user = SimpleNamespace(name="a_bc", id=12)
     new = mm.staff_prefix(user)
-    assert new == f"{MESSAGE} [@**a_bc**](<https://discord.com/users/12>): "
+    assert new == f"{MESSAGE} **@a_bc**: "
     styled = mm.staff_prefix(SimpleNamespace(name="_ab_", id=12))  # would read in italic
     assert styled == f"{MESSAGE} **@\\_ab\\_**: "
-    for prefix in (new, styled, f"{MESSAGE} @a_b: ", f"{MESSAGE} [@**a\\_b**](https://discord.com/users/12): "):  # and the ones posted before
+    for prefix in (new, styled, f"{MESSAGE} [@**a_b**](<https://discord.com/users/12>): ", f"{MESSAGE} @a_b: ", f"{MESSAGE} [@**a\\_b**](https://discord.com/users/12): "):  # and the ones posted before
         assert mm.SIGNATURE.sub("", f"{prefix}hi: there", count=1) == "hi: there"
 
 
@@ -913,10 +913,10 @@ def test_everyone_in_the_conversation_reads_everyone():
         await w.staff_says("// between us")
         assert w.channel.texts() == ["hello", "me too", "hi both", "// between us"]
         assert [m.author.display_name for m in w.channel.messages.values()][:2] == ["Alice", "Bob"]
-        assert w.bob_dm.texts() == [f"{MESSAGE} [@**alice**](<https://discord.com/users/{ALICE}>): hello", "me too",
-                                    f"{MESSAGE} [@**juthing_**](<https://discord.com/users/{STAFF}>): hi both"]
-        assert w.dm.texts() == ["hello", f"{MESSAGE} [@**bob**](<https://discord.com/users/{BOB}>): me too",
-                                f"{MESSAGE} [@**juthing_**](<https://discord.com/users/{STAFF}>): hi both"]
+        assert w.bob_dm.texts() == [f"{MESSAGE} **@alice**: hello", "me too",
+                                    f"{MESSAGE} **@juthing_**: hi both"]
+        assert w.dm.texts() == ["hello", f"{MESSAGE} **@bob**: me too",
+                                f"{MESSAGE} **@juthing_**: hi both"]
         assert [a.data for a in next(iter(w.bob_dm.messages.values())).attachments] == [b"png"]
     run(go())
 
@@ -932,13 +932,13 @@ def test_replies_edits_and_deletions_reach_every_dm():
 
         hello.content = "hello!"
         await w.service.on_member_edit(hello)
-        assert in_bob.content == f"{MESSAGE} [@**alice**](<https://discord.com/users/{ALICE}>): hello!"
+        assert in_bob.content == f"{MESSAGE} **@alice**: hello!"
         assert w.copy_in_channel(hello).content == "hello!"
 
         staff = await w.staff_says("hi")
         staff.content = "hi there"
         await w.service.on_staff_edit(staff)
-        assert w.dm.texts()[-1] == w.bob_dm.texts()[-1] == f"{MESSAGE} [@**juthing_**](<https://discord.com/users/{STAFF}>): hi there"
+        assert w.dm.texts()[-1] == w.bob_dm.texts()[-1] == f"{MESSAGE} **@juthing_**: hi there"
         await w.service.on_staff_delete(CHANNEL, [staff.id])
         assert not any("hi there" in x for x in w.dm.texts() + w.bob_dm.texts())
 
@@ -981,7 +981,7 @@ def test_an_escalation_can_leave_them_reading_only():
         await w.member_says("still me")
         assert w.channel.texts() == ["still me"]
         assert "no longer write" in text_of(w.bob_dm.views()[0])
-        assert w.bob_dm.texts()[-1] == f"{MESSAGE} [@**alice**](<https://discord.com/users/{ALICE}>): still me"
+        assert w.bob_dm.texts()[-1] == f"{MESSAGE} **@alice**: still me"
     run(go())
 
 

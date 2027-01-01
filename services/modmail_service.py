@@ -64,7 +64,7 @@ from utils.emojis import MESSAGE, REPLY, STATUS_OK
 from utils.global_sanctions import is_suspended
 from utils.i18n import t
 from utils.icon_theme import use_icon_theme_for
-from utils.members import get_or_fetch_member, profile_link
+from utils.members import get_or_fetch_member, bold_username
 
 logger = logging.getLogger('moddy.services.modmail')
 
@@ -124,9 +124,8 @@ def is_note(content: Optional[str]) -> bool:
 
 
 def staff_prefix(user: discord.abc.User) -> str:
-    """How a message is signed when it has no webhook: the username, leading to
-    the profile."""
-    return f"{MESSAGE} {profile_link(user.id, user.name)}: "
+    """How a message is signed when it has no webhook: the username."""
+    return f"{MESSAGE} {bold_username(user.name)}: "
 
 
 def signed(prefix: str, text: str) -> str:

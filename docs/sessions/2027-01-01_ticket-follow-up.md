@@ -89,4 +89,4 @@ shows the form, the form itself is answered by Brocoli, and the reason is logged
 thread" notices are deleted from the team's channel.
 
 Modmail and Brocoli signature: no profile card under the message, no `\` in the username
-(`utils/members.py::profile_link`).
+(`utils/members.py::bold_username`, no link: even between `<>` the card came back).

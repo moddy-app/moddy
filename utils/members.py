@@ -100,13 +100,9 @@ async def fetch_all_members(
 _STYLED = re.compile(r"[*~`|\\<>]|_.*_(?!\w)|__.+__")
 
 
-def profile_link(user_id: int, username: str) -> str:
-    """A username leading to the profile, for who cannot be mentioned.
-
-    Discord shows a backslash as it is in the text of a link, so a name that needs one
-    is written without the link. ``<>`` keeps the profile card from opening below.
-    """
-    name = re.sub(r"[][]", "", username)
-    if _STYLED.search(name):
-        return f"**@{discord.utils.escape_markdown(name)}**"
-    return f"[@**{name}**](<https://discord.com/users/{user_id}>)"
+def bold_username(username: str) -> str:
+    """A username, for who cannot be mentioned. Never a link to the profile:
+    Discord opens a large profile card below the message."""
+    if _STYLED.search(username):
+        username = discord.utils.escape_markdown(username)
+    return f"**@{username}**"
