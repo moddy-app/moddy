@@ -2086,8 +2086,15 @@ class ModdyDatabase(
                         DEFAULT '{}'::jsonb,
                     -- modmail answered from another server: where its channel is.
                     -- NULL = in guild_id, like every other ticket
-                    ADD COLUMN IF NOT EXISTS channel_guild_id BIGINT
+                    ADD COLUMN IF NOT EXISTS channel_guild_id BIGINT,
+                    -- automatic follow-up: when the current wait for the member
+                    -- began (NULL = none) and how many ended without an answer
+                    ADD COLUMN IF NOT EXISTS follow_up_since TIMESTAMPTZ,
+                    ADD COLUMN IF NOT EXISTS follow_up_count INTEGER NOT NULL DEFAULT 0
             """)
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tickets_follow_up "
+                "ON tickets (follow_up_since) WHERE follow_up_since IS NOT NULL")
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "
                 "ON tickets (guild_id, status, number DESC)")
@@ -2837,6 +2844,10 @@ class ModdyDatabase(
                 ("user",   "sauce", "default", 15),
                 ("guild",  "sauce", "default", 150),
                 ("global", "sauce", "default", -1),
+                # Automatic follow-up of tickets (Bedrock). Past it, a message
+                # counts as an answer: the staff are rung, nothing is closed.
+                ("guild",  "ticket_follow_up", "default", 300),
+                ("global", "ticket_follow_up", "default", -1),
                 # /tldr channel summary (OpenAI gpt-4.1-mini): 10 a day per member.
                 ("user",   "tldr", "default", 10),
                 ("guild",  "tldr", "default", 100),

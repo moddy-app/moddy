@@ -212,6 +212,7 @@ ON CONFLICT (scope, key, type) DO UPDATE SET daily_limit = EXCLUDED.daily_limit;
 | `automod_embed` | openai/embed | — | ❌ |
 | `automod_decision` | openai/chat | guild | ✅ |
 | `automod_rules_check` | openai/chat | guild | ✅ |
+| `ticket_follow_up` | bedrock/chat (Claude Haiku) | guild | ✅ |
 | `text_fix` | openai/chat (`gpt-5.6-luna`) | user + guild | ✅ |
 | `text_rephrase` | openai/chat (`gpt-4.1-mini`) | user + guild | ✅ |
 | `text_summarize` | openai/chat (`gpt-4.1-mini`) | user + guild | ✅ |
@@ -228,6 +229,9 @@ ON CONFLICT (scope, key, type) DO UPDATE SET daily_limit = EXCLUDED.daily_limit;
 | `translation` (source `translate_button`) | deepl/translate | user (the person who clicks) | ✅ |
 | `ai_detector_command` | openai/content_provenance (accounted on `content_provenance`) | — (rate limits only) | ❌ |
 | `ai_detector_auto` | openai/content_provenance (accounted on `content_provenance_auto`) | — (rate limits only) | ❌ |
+
+> `metadata["private"] = True` keeps the texts of a call (sent and received) out of the
+> staff webhook: use it when they are members' private conversations.
 
 > `text_*` calls come from `cogs/text_tools.py` (`/fix`, `/rephrase`, `/summarize`).
 > The guild target is only added when the command runs inside a server — in DMs
@@ -286,6 +290,7 @@ Rules live in `gateway/config.py` and mirror the provider console:
 | | `rpd` | 2 000 requests | 1 day | `GROQ_WHISPER_RPD` |
 | | `ash` | 7 200 audio seconds | 1 hour | `GROQ_WHISPER_AUDIO_SECONDS_PER_HOUR` |
 | | `asd` | 28 800 audio seconds | 1 day | `GROQ_WHISPER_AUDIO_SECONDS_PER_DAY` |
+| bedrock / Claude Haiku | `rpm` | 120 requests | 1 min | `BEDROCK_HAIKU_RPM` |
 | openai / `text-embedding-3-small` | `rpm` | 3 000 requests | 1 min | `OPENAI_EMBED_RPM` |
 | openai / `gpt-5.6-luna` | `rpm` | 500 requests | 1 min | `OPENAI_NANO_RPM` |
 | openai / `gpt-4.1-mini` | `rpm` | 500 requests | 1 min | `OPENAI_MINI_RPM` |
@@ -435,6 +440,9 @@ except (APIUnavailableError, GatewayError):
 | `OPENAI_API_KEY` | — | Required for AI features |
 | `DEEPL_API_KEY` | — | Required for translation |
 | `GROQ_API_KEY` | — | Required for voice transcription |
+| `BEDROCK_API_KEY` | — | Claude models on Amazon Bedrock (ticket follow-up) |
+| `BEDROCK_REGION` | `us-east-1` | Bedrock runtime region |
+| `BEDROCK_HAIKU_RPM` | `120` | Claude Haiku requests per minute |
 | `GOOGLE_VISION_API_KEY` | — | Google Cloud Vision API key (SafeSearch for automod images, document OCR for `/ocr`). The Cloud project needs the Vision API enabled and a billing account, even inside the free tier |
 | `GOOGLE_VISION_SAFESEARCH_MONTHLY` | `1000` | SafeSearch units per calendar month (fail-closed) |
 | `GOOGLE_VISION_SAFESEARCH_PROFILE_MONTHLY` | `1000` | SafeSearch units per calendar month for member profiles (avatars / banners), accounted apart from message images (fail-closed) |

@@ -6,6 +6,9 @@ from ..spec import CallSpec, QuotaPlan
 from ..executor import GatewayExecutor
 from ..ratelimit import UNIT_REQUESTS
 
+# Small, fast model for short decisions, on Amazon Bedrock (worldwide profile).
+BEDROCK_SMALL_MODEL = "global.anthropic.claude-haiku-5-5"
+
 
 class AIClient:
     """High-level AI client.
@@ -52,6 +55,7 @@ class AIClient:
         system: str,
         user: str,
         model: str = "gpt-5.6-luna",
+        provider: str = "openai",
         json_mode: bool = False,
         temperature: float = 0.7,
         max_tokens: Optional[int] = None,
@@ -60,7 +64,12 @@ class AIClient:
         correlation_id: Optional[str] = None,
         metadata: Optional[dict] = None,
     ) -> str | dict:
-        """Chat completion with optional JSON mode. Always declaratively quota-gated."""
+        """Chat completion with optional JSON mode. Always declaratively quota-gated.
+
+        ``provider="bedrock"`` answers with plain text only (no JSON mode, no
+        temperature): ask for JSON in the prompt and parse it. ``metadata``'s
+        ``private`` keeps the texts out of the staff's API log.
+        """
         payload: dict = {
             "messages": [
                 {"role": "system", "content": system},
@@ -73,7 +82,7 @@ class AIClient:
             payload["max_tokens"] = max_tokens
 
         spec = CallSpec(
-            provider="openai",
+            provider=provider,
             operation="chat",
             model=model,
             payload=payload,

@@ -4998,6 +4998,42 @@
         "card_description": "{user}, {staff} wartet in diesem Ticket auf deine Antwort.",
         "done_title": "Erinnerung gesendet",
         "done_description": "Der Ersteller des Tickets wurde gerade benachrichtigt."
+      },
+      "follow_up": {
+        "start": {
+          "dm_title": "Beschreibe dein Anliegen",
+          "dm_description": "Sag hier, worum es geht: Das Team wird benachrichtigt, sobald du schreibst. Ohne Anliegen von dir wird dieses Ticket {when} geschlossen."
+        },
+        "silence": {
+          "dm_title": "Dein Anliegen wird erwartet",
+          "dm_description": "Du hast noch nicht gesagt, worum es geht. Schreib dein Anliegen und das Team wird benachrichtigt. Ohne Antwort wird dieses Ticket {when} geschlossen."
+        },
+        "greeting": {
+          "dm_title": "Wie können wir dir helfen?",
+          "dm_description": "Hallo! Beschreibe dein Anliegen in ein paar Worten und das Team wird benachrichtigt. Andernfalls wird dieses Ticket {when} geschlossen."
+        },
+        "last": "Letzte Erinnerung vor der Schließung.",
+        "answered": {
+          "title": "Neues Anliegen",
+          "description": "{user} hat das Anliegen beschrieben und wartet auf eine Antwort."
+        },
+        "close_reason": "Automatisch geschlossen: Das Mitglied hat sein Anliegen nicht beschrieben.",
+        "config": {
+          "title": "Automatische Erinnerung",
+          "explanation": "Beim Öffnen wird nur das Mitglied erwähnt. Moddy erinnert es, bis es sein Anliegen beschreibt, und erwähnt dann das Team. Eine KI liest die Nachrichten: Ein einfaches „Hallo“ startet den Timer neu.",
+          "enabled_label": "Automatische Erinnerung aktivieren",
+          "enabled_hint": "Endet auch, wenn jemand vom Team das Ticket übernimmt",
+          "delay_label": "Zeit zum Antworten",
+          "delay_hint": "Ohne echte Antwort nach dieser Zeit erinnert Moddy das Mitglied",
+          "attempts_label": "Ticket schließen nach",
+          "attempts_hint": "Schweigen oder ein einfaches „Hallo“ zählt als ein Versuch",
+          "attempts_choice": "{count} Versuchen ohne Antwort",
+          "minutes": "{count} Minuten",
+          "hours": "{count} Std.",
+          "days": "{count} Tage",
+          "summary_off": "deaktiviert",
+          "summary_on": "Wartezeit `{delay}` · Schließung nach `{count}` Versuchen"
+        }
       }
     },
     "ai_detector": {

@@ -37,6 +37,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import discord
 
+from core.tickets import follow_up
 from modules.module_manager import ModuleBase, EXTERNAL_DELETED
 from utils.emojis import TICKET
 
@@ -403,6 +404,9 @@ def normalize_category(raw: Any) -> Optional[Dict[str, Any]]:
         'claim_lock': bool(raw.get('claim_lock', False)),
         'name_format': _as_text(raw.get('name_format'), MAX_CHANNEL_NAME) or DEFAULT_NAME_FORMAT,
         'max_open_per_user': max_open,
+        'follow_up_enabled': bool(raw.get('follow_up_enabled', False)),
+        'follow_up_delay': follow_up.clamp_delay(raw.get('follow_up_delay')),
+        'follow_up_attempts': follow_up.clamp_attempts(raw.get('follow_up_attempts')),
         'enabled': bool(raw.get('enabled', True)),
     }
 
@@ -969,6 +973,18 @@ class TicketCategoryEntry(BaseModel):
     max_open_per_user: int = Field(DEFAULT_MAX_OPEN_PER_USER, ge=1,
                                    le=MAX_OPEN_PER_USER_CEILING,
                                    description="Open tickets one member may hold here.")
+    follow_up_enabled: bool = Field(
+        False, description="Automatic follow-up: opening rings the member only, Moddy nudges "
+                           "them until they describe their request, then rings the staff. A "
+                           "ticket that stays without a real message is closed.")
+    follow_up_delay: int = Field(
+        follow_up.DEFAULT_DELAY_MINUTES, ge=follow_up.MIN_DELAY_MINUTES,
+        le=follow_up.MAX_DELAY_MINUTES,
+        description="Minutes the member has to answer before each nudge.")
+    follow_up_attempts: int = Field(
+        follow_up.DEFAULT_ATTEMPTS, ge=follow_up.MIN_ATTEMPTS, le=follow_up.MAX_ATTEMPTS,
+        description="Occurrences without a real answer (silence, or a bare greeting) "
+                    "after which the ticket closes.")
     enabled: bool = Field(True, description="false hides this category only.")
 
 

@@ -4998,6 +4998,42 @@
         "card_description": "{user}, {staff} is waiting for your answer in this ticket.",
         "done_title": "Nudge sent",
         "done_description": "The ticket's opener has just been notified."
+      },
+      "follow_up": {
+        "start": {
+          "dm_title": "Describe your request",
+          "dm_description": "Say here what brings you: the team is notified as soon as you write. Without a request from you, this ticket closes {when}."
+        },
+        "silence": {
+          "dm_title": "Your request is awaited",
+          "dm_description": "You have not said what brings you yet. Write your request and the team will be notified. Without an answer, this ticket closes {when}."
+        },
+        "greeting": {
+          "dm_title": "How can we help you?",
+          "dm_description": "Hello! Describe your request in a few words and the team will be notified. Otherwise, this ticket closes {when}."
+        },
+        "last": "Last nudge before the ticket closes.",
+        "answered": {
+          "title": "New request",
+          "description": "{user} described their request and is waiting for an answer."
+        },
+        "close_reason": "Closed automatically: the member did not describe their request.",
+        "config": {
+          "title": "Automatic follow-up",
+          "explanation": "When a ticket opens, only the member is pinged. Moddy nudges them until they describe their request, then pings the staff. An AI reads their messages: a simple \"Hi\" restarts the timer.",
+          "enabled_label": "Turn on automatic follow-up",
+          "enabled_hint": "Also stops when a staff member claims the ticket",
+          "delay_label": "Time to answer",
+          "delay_hint": "Without a real answer after this time, Moddy nudges the member",
+          "attempts_label": "Close the ticket after",
+          "attempts_hint": "A silence or a simple \"Hi\" counts as one attempt",
+          "attempts_choice": "{count} attempts without an answer",
+          "minutes": "{count} minutes",
+          "hours": "{count} h",
+          "days": "{count} days",
+          "summary_off": "off",
+          "summary_on": "after `{delay}` without an answer · closes after `{count}` attempts"
+        }
       }
     },
     "ai_detector": {

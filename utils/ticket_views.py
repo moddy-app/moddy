@@ -1523,6 +1523,36 @@ def build_nudge(owner: discord.abc.User, actor: discord.abc.User,
     return view
 
 
+def build_follow_up(kind: str, when: str, locale: str, *, mention: Optional[str] = None,
+                    last: bool = False) -> ui.LayoutView:
+    """Moddy asks the opener for their request: when the ticket opens (``start``),
+    after a ``silence``, after a bare ``greeting``. ``mention`` only in the channel."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    key = f'modules.tickets.follow_up.{kind}'
+    icon = "" if kind == 'start' else f"{TICKET_NUDGE} "
+    container.add_item(ui.TextDisplay(f"### {icon}{t(f'{key}.dm_title', locale=locale)}"))
+    body = t(f'{key}.dm_description', locale=locale, when=when)
+    container.add_item(ui.TextDisplay(f"{mention}\n{body}" if mention else body))
+    if last:
+        container.add_item(ui.TextDisplay(
+            f"-# {t('modules.tickets.follow_up.last', locale=locale)}"))
+    view.add_item(container)
+    return view
+
+
+def build_follow_up_answered(member: str, staff: Optional[str], locale: str) -> ui.LayoutView:
+    """The opener said what they need: ring the ``staff`` roles."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    key = 'modules.tickets.follow_up.answered'
+    container.add_item(ui.TextDisplay(f"### {t(f'{key}.title', locale=locale)}"))
+    body = t(f'{key}.description', locale=locale, user=member)
+    container.add_item(ui.TextDisplay(f"{staff}\n{body}" if staff else body))
+    view.add_item(container)
+    return view
+
+
 def build_move_notice(actor: discord.abc.User, category: Dict[str, Any], *,
                       released: bool, locale: str) -> ui.LayoutView:
     """Say in the channel which category the ticket is in now, and that nobody

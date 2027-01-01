@@ -150,6 +150,7 @@ class Gateway:
         from .adapters.cloudconvert import CloudConvertAdapter
         from .clients.conversion import CloudConvertClient
         from .clients.provenance import ProvenanceClient
+        from .adapters.bedrock import BedrockAdapter
 
         self._quota = QuotaManager(redis, pool)
         self._ratelimiter = RateLimiter(redis, self.config.model_rate_limits)
@@ -250,6 +251,16 @@ class Gateway:
                 _log.error("CloudConvert adapter failed to start: %s", exc)
         else:
             _log.warning("CLOUDCONVERT_API_KEY not set — CloudConvert adapter disabled")
+
+        if self.config.bedrock_api_key:
+            try:
+                adapter = BedrockAdapter(self.config.bedrock_api_key, self.config.bedrock_region)
+                await adapter.start()
+                self._adapters["bedrock"] = adapter
+            except Exception as exc:
+                _log.error("Bedrock adapter failed to start: %s", exc)
+        else:
+            _log.warning("BEDROCK_API_KEY not set — Bedrock adapter disabled")
 
         self._executor = GatewayExecutor(
             adapters=self._adapters,

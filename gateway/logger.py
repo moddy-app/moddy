@@ -143,6 +143,8 @@ class GatewayLogger:
 
         # Real-time webhook (best-effort, fire-and-forget)
         if self._tech_logger:
+            if spec.metadata.get("private"):
+                request_payload = response_data = None  # the call is logged, not its texts
             task = asyncio.create_task(
                 self._safe_webhook(entry, request_payload, response_data),
                 name="gateway-webhook-log",

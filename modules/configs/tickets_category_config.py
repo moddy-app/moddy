@@ -36,6 +36,7 @@ from discord import ui
 from moddy.ui import OverflowMenu, OverflowMenuActionItem, OverflowMenuActionItemStyle, OverflowMenuGroup
 
 from cogs.error_handler import BaseModal, BaseView
+from core.tickets import follow_up
 from modules.configs._common import ack, check_guild_perms, crumb, load_before_modal, say, show, state_accent
 from modules.configs.tickets_config import (
     LOCAL,
@@ -91,7 +92,7 @@ from utils.button_color_icons import color_icon
 from utils.components_v2 import create_error_message
 from utils.emojis import (
     BACK, DELETE, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, TICKET_ACCESS, TICKET_APPEARANCE,
-    TICKET_OPTIONS, TICKET_PERMISSIONS as PERMISSIONS_ICON, WARNING,
+    TICKET_NUDGE, TICKET_OPTIONS, TICKET_PERMISSIONS as PERMISSIONS_ICON, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import TICKET_BUTTON_ICONS
@@ -100,7 +101,7 @@ logger = logging.getLogger('moddy.modules.tickets_category_config')
 
 _ENTRY_ID = r"[a-z0-9_]+"
 
-_CAT_BUTTON_ACTIONS = "back|identity|access|messages|options|perms|toggle|delete|delconfirm|delcancel"
+_CAT_BUTTON_ACTIONS = "back|identity|access|messages|options|followup|perms|toggle|delete|delconfirm|delcancel"
 # The "..." menu of the category screen: each action runs the matching
 # TicketCategoryButton handler (same auth, same logic).
 _CAT_MENU_ACTIONS = "toggle|delete"
@@ -658,6 +659,52 @@ class CategoryOptionsModal(BaseModal):
         })
 
 
+def delay_label(minutes: int, locale: str) -> str:
+    unit, amount = follow_up.delay_parts(minutes)
+    return t(f'modules.tickets.follow_up.config.{unit}', locale=locale, count=amount)
+
+
+class CategoryFollowUpModal(BaseModal):
+    """Automatic follow-up: on or off, the time to answer, when to give up."""
+
+    def __init__(self, locale: str, category: Dict[str, Any], callback_func):
+        super().__init__(
+            title=t('modules.tickets.follow_up.config.title', locale=locale)[:45],
+            timeout=None)
+        self.callback_func = callback_func
+
+        def _t(key: str, **values) -> str:
+            return t(f'modules.tickets.follow_up.config.{key}', locale=locale, **values)
+
+        self.add_item(ui.TextDisplay(_t('explanation')))
+        self.switch = ui.Checkbox(default=category['follow_up_enabled'])
+        self.add_item(ui.Label(text=_t('enabled_label')[:45],
+                               description=_t('enabled_hint')[:100], component=self.switch))
+        delay = category['follow_up_delay']
+        self.delay_select = ui.Select(options=[
+            discord.SelectOption(label=delay_label(minutes, locale)[:100], value=str(minutes),
+                                 default=minutes == delay)
+            for minutes in follow_up.choices_with(delay)])
+        self.add_item(ui.Label(text=_t('delay_label')[:45], description=_t('delay_hint')[:100],
+                               component=self.delay_select))
+        attempts = category['follow_up_attempts']
+        self.attempts_select = ui.Select(options=[
+            discord.SelectOption(label=_t('attempts_choice', count=count)[:100],
+                                 value=str(count), default=count == attempts)
+            for count in range(follow_up.MIN_ATTEMPTS, follow_up.MAX_ATTEMPTS + 1)])
+        self.add_item(ui.Label(text=_t('attempts_label')[:45],
+                               description=_t('attempts_hint')[:100],
+                               component=self.attempts_select))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        fields: Dict[str, Any] = {'follow_up_enabled': bool(self.switch.value)}
+        if self.delay_select.values:
+            fields['follow_up_delay'] = int(self.delay_select.values[0])
+        if self.attempts_select.values:
+            fields['follow_up_attempts'] = int(self.attempts_select.values[0])
+        await self.callback_func(interaction, fields)
+
+
 # =========================================================================== #
 # Category screen — dynamic items
 # =========================================================================== #
@@ -775,6 +822,19 @@ class TicketCategoryButton(
 
     async def _apply_plain(self, interaction, fields):
         await _update_category(interaction, self.panel_id, self.category_id, fields)
+
+    async def _on_followup(self, interaction: discord.Interaction):
+        # A modal must be the first response: bounded read for the pre-fill.
+        ok, category = await load_before_modal(interaction, self._category(interaction))
+        if not ok:
+            return
+        if not category:
+            await render_panel(interaction, self.panel_id)
+            return
+        modal = CategoryFollowUpModal(
+            i18n.get_user_locale(interaction), category, self._apply_plain)
+        modal.bot = interaction.client
+        await interaction.response.send_modal(modal)
 
     async def _on_perms(self, interaction: discord.Interaction):
         await render_permissions(interaction, self.panel_id, self.category_id)
@@ -1067,6 +1127,9 @@ class TicketCategoryConfigView(BaseView):
         container.add_item(setting_line(self._t('staff_title'), self._staff_summary()))
         container.add_item(setting_line(self._t('access_title'), self._access_summary()))
         container.add_item(setting_line(self._t('options'), self._options_summary()))
+        container.add_item(setting_line(
+            t('modules.tickets.follow_up.config.title', locale=self.locale),
+            self._follow_up_summary()))
 
         self.add_item(container)
         self._build_buttons()
@@ -1099,6 +1162,13 @@ class TicketCategoryConfigView(BaseView):
         parts.append(self._t(claim))
         return " · ".join(parts)
 
+    def _follow_up_summary(self) -> str:
+        if not self.category['follow_up_enabled']:
+            return t('modules.tickets.follow_up.config.summary_off', locale=self.locale)
+        return t('modules.tickets.follow_up.config.summary_on', locale=self.locale,
+                 delay=delay_label(self.category['follow_up_delay'], self.locale),
+                 count=self.category['follow_up_attempts'])
+
     def _build_buttons(self):
         panel_id, category_id = self.panel['id'], self.category['id']
         enabled = self.category.get('enabled', True)
@@ -1119,6 +1189,10 @@ class TicketCategoryConfigView(BaseView):
         row = ui.ActionRow()
         row.add_item(TicketCategoryButton(
             'options', panel_id, category_id, label=self._t('options'), emoji=TICKET_OPTIONS))
+        row.add_item(TicketCategoryButton(
+            'followup', panel_id, category_id,
+            label=t('modules.tickets.follow_up.config.title', locale=self.locale),
+            emoji=TICKET_NUDGE))
         row.add_item(OverflowMenu(OverflowMenuGroup(
             TicketCategoryMenuAction(
                 'toggle', panel_id, category_id,

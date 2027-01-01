@@ -4998,6 +4998,42 @@
         "card_description": "{user}, {staff} está esperando tu respuesta en este ticket.",
         "done_title": "Aviso enviado",
         "done_description": "Se acaba de notificar al autor del ticket."
+      },
+      "follow_up": {
+        "start": {
+          "dm_title": "Describe tu solicitud",
+          "dm_description": "Di aquí qué necesitas: se avisará al equipo en cuanto escribas. Si no indicas tu solicitud, este ticket se cerrará {when}."
+        },
+        "silence": {
+          "dm_title": "Esperamos tu solicitud",
+          "dm_description": "Todavía no has dicho qué necesitas. Escribe tu solicitud y se avisará al equipo. Sin respuesta, este ticket se cerrará {when}."
+        },
+        "greeting": {
+          "dm_title": "¿En qué podemos ayudarte?",
+          "dm_description": "¡Hola! Describe tu solicitud en pocas palabras y se avisará al equipo. De lo contrario, este ticket se cerrará {when}."
+        },
+        "last": "Último aviso antes del cierre.",
+        "answered": {
+          "title": "Nueva solicitud",
+          "description": "{user} ha descrito su solicitud y espera una respuesta."
+        },
+        "close_reason": "Cierre automático: el miembro no describió su solicitud.",
+        "config": {
+          "title": "Seguimiento automático",
+          "explanation": "Al abrirse un ticket, solo se menciona al miembro. Moddy le avisa hasta que describa su solicitud y luego menciona al staff. Una IA lee sus mensajes: un simple «Hola» reinicia el temporizador.",
+          "enabled_label": "Activar el seguimiento automático",
+          "enabled_hint": "También se detiene cuando un agente se hace cargo del ticket",
+          "delay_label": "Tiempo para responder",
+          "delay_hint": "Sin una respuesta real tras este tiempo, Moddy avisa al miembro",
+          "attempts_label": "Cerrar el ticket después de",
+          "attempts_hint": "Un silencio o un simple «Hola» cuenta como un intento",
+          "attempts_choice": "{count} intentos sin respuesta",
+          "minutes": "{count} minutos",
+          "hours": "{count} h",
+          "days": "{count} días",
+          "summary_off": "desactivado",
+          "summary_on": "tras `{delay}` sin respuesta · cierre tras `{count}` intentos"
+        }
       }
     },
     "ai_detector": {

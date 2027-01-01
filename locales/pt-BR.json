@@ -4998,6 +4998,42 @@
         "card_description": "{user}, {staff} está esperando sua resposta neste ticket.",
         "done_title": "Chamada enviada",
         "done_description": "O autor do ticket acabou de ser notificado."
+      },
+      "follow_up": {
+        "start": {
+          "dm_title": "Descreva seu pedido",
+          "dm_description": "Diga aqui o que você precisa: a equipe será avisada assim que você escrever. Sem um pedido seu, este ticket será fechado {when}."
+        },
+        "silence": {
+          "dm_title": "Seu pedido é esperado",
+          "dm_description": "Você ainda não disse o que precisa. Escreva seu pedido e a equipe será avisada. Sem resposta, este ticket será fechado {when}."
+        },
+        "greeting": {
+          "dm_title": "Como podemos ajudar?",
+          "dm_description": "Olá! Descreva seu pedido em poucas palavras e a equipe será avisada. Caso contrário, este ticket será fechado {when}."
+        },
+        "last": "Último aviso antes do fechamento.",
+        "answered": {
+          "title": "Novo pedido",
+          "description": "{user} descreveu seu pedido e aguarda uma resposta."
+        },
+        "close_reason": "Fechamento automático: o membro não descreveu seu pedido.",
+        "config": {
+          "title": "Acompanhamento automático",
+          "explanation": "Ao abrir um ticket, só o membro é mencionado. O Moddy o chama até que descreva seu pedido e depois menciona a equipe. Uma IA lê as mensagens: um simples \"Oi\" reinicia o temporizador.",
+          "enabled_label": "Ativar o acompanhamento automático",
+          "enabled_hint": "Também para quando um agente assume o ticket",
+          "delay_label": "Tempo para responder",
+          "delay_hint": "Sem uma resposta real após esse tempo, o Moddy chama o membro",
+          "attempts_label": "Fechar o ticket após",
+          "attempts_hint": "Um silêncio ou um simples \"Oi\" conta como uma tentativa",
+          "attempts_choice": "{count} tentativas sem resposta",
+          "minutes": "{count} minutos",
+          "hours": "{count} h",
+          "days": "{count} dias",
+          "summary_off": "desativado",
+          "summary_on": "após `{delay}` sem resposta · fecha após `{count}` tentativas"
+        }
       }
     },
     "ai_detector": {

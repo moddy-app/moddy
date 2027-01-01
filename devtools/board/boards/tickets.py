@@ -27,7 +27,7 @@ async def board(b: Walk) -> None:
 
     b.group("One category")
     for title, name in (("Permissions", "perms"), ("Who can open", "access"), ("Appearance", "identity"),
-                        ("Messages", "messages"), ("Options", "options")):
+                        ("Messages", "messages"), ("Options", "options"), ("Automatic follow-up", "followup")):
         await b.press(title, f"moddy:tickets:catbtn:{name}:.*", on="One category")
 
     b.group("Members")

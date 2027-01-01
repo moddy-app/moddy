@@ -574,6 +574,7 @@ class Tickets(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.purge_transcripts.start()
+        self.follow_up.start()
 
     async def cog_load(self):
         # In the background: starting must not wait for an upload.
@@ -581,6 +582,7 @@ class Tickets(commands.Cog):
 
     def cog_unload(self):
         self.purge_transcripts.cancel()
+        self.follow_up.cancel()
 
     # ------------------------------------------------------------------ #
     # Retention
@@ -620,11 +622,44 @@ class Tickets(commands.Cog):
         await self.bot.wait_until_ready()
 
     # ------------------------------------------------------------------ #
+    # Automatic follow-up
+    # ------------------------------------------------------------------ #
+    @tasks.loop(minutes=1)
+    async def follow_up(self):
+        """Nudge the members who opened a ticket and said nothing, or close it."""
+        service = getattr(self.bot, 'ticket_follow_up', None)
+        if service is None or not self.bot.db:
+            return
+        try:
+            await service.sweep()
+        except Exception as e:  # noqa: BLE001 - the loop must survive
+            logger.error(f"[Tickets] Follow-up sweep failed: {e}", exc_info=True)
+
+    @follow_up.before_loop
+    async def before_follow_up(self):
+        await self.bot.wait_until_ready()
+
+    async def _feed_follow_up(self, message: discord.Message) -> None:
+        """The opener wrote in a ticket that waits for them. A modmail's member
+        writes by DM: ``services/modmail_service.py`` passes that on."""
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is None or not follow_up.is_waiting(message.channel.id):
+            return
+        try:
+            ticket = await self.bot.tickets.get_ticket(message.channel.id)
+            if ticket and ticket['owner_id'] == message.author.id \
+                    and ticket.get('follow_up_since') and not is_modmail(ticket):
+                follow_up.heard(message.channel, message)
+        except Exception as e:  # noqa: BLE001 - the sweep reads it again
+            logger.error(f"[Tickets] Follow-up could not note a message of channel "
+                         f"{message.channel.id}: {e}")
+
+    # ------------------------------------------------------------------ #
     # Closure detection
     # ------------------------------------------------------------------ #
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        """Feed ticket messages to the closure detector.
+        """Feed ticket messages to the follow-up and to the closure detector.
 
         Ordered cheapest-check-first: the vast majority of messages on a server
         are not in a ticket, and the service's in-memory set answers that
@@ -634,9 +669,10 @@ class Tickets(commands.Cog):
             return
         service = getattr(self.bot, 'tickets', None)
         detector = getattr(self.bot, 'ticket_closure', None)
-        if service is None or detector is None:
+        if service is None or not service.is_open_ticket_channel(message.channel.id):
             return
-        if not service.is_open_ticket_channel(message.channel.id):
+        await self._feed_follow_up(message)
+        if detector is None:
             return
         if not detector.looks_like_closure(message.content):
             return  # free, local, and rules out nearly everything

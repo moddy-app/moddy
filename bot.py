@@ -181,6 +181,8 @@ class ModdyBot(ModdyFrameworkBot):
         from services.ticket_closure_detector import TicketClosureDetector
         # Spots a conversation that has run its course and offers to close it
         self.ticket_closure = TicketClosureDetector(self)
+        from services.ticket_follow_up import TicketFollowUp
+        self.ticket_follow_up = TicketFollowUp(self)
         from services.modmail_service import ModmailService
         self.modmail = ModmailService(self)  # tickets answered from Moddy's DMs
         from services.brocoli_dm_service import BrocoliDMService

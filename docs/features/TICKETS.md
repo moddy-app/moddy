@@ -16,21 +16,22 @@
 7. [Channel permissions, escalation and closure](#channel-permissions-escalation-and-closure)
 8. [The ticket message](#the-ticket-message)
 9. [Pings](#pings)
-10. [The staff thread](#the-staff-thread)
-11. [The `tickets` table](#the-tickets-table)
-12. [Actions](#actions)
-13. [Modmail (tickets by DM)](#modmail-tickets-by-dm)
-14. [Membership changes](#membership-changes)
-15. [Module settings](#module-settings)
-16. [Transcripts](#transcripts)
-17. [Closure detection](#closure-detection)
-18. [Ratings](#ratings)
-19. [The ticket log](#the-ticket-log)
-20. [Slash commands, published per guild](#slash-commands-published-per-guild)
-21. [Persistence](#persistence)
-22. [i18n](#i18n)
-23. [Backend / dashboard contract](#backend--dashboard-contract)
-24. [Extending the module](#extending-the-module)
+10. [Automatic follow-up](#automatic-follow-up)
+11. [The staff thread](#the-staff-thread)
+12. [The `tickets` table](#the-tickets-table)
+13. [Actions](#actions)
+14. [Modmail (tickets by DM)](#modmail-tickets-by-dm)
+15. [Membership changes](#membership-changes)
+16. [Module settings](#module-settings)
+17. [Transcripts](#transcripts)
+18. [Closure detection](#closure-detection)
+19. [Ratings](#ratings)
+20. [The ticket log](#the-ticket-log)
+21. [Slash commands, published per guild](#slash-commands-published-per-guild)
+22. [Persistence](#persistence)
+23. [i18n](#i18n)
+24. [Backend / dashboard contract](#backend--dashboard-contract)
+25. [Extending the module](#extending-the-module)
 
 ---
 
@@ -71,6 +72,9 @@ services/ticket_transcript_service.py   Exports a closing ticket's conversation
                                         (bot.ticket_transcripts).
 services/ticket_closure_detector.py     Spots a finished conversation and offers
                                         the closure (bot.ticket_closure).
+core/tickets/follow_up.py               Automatic follow-up: limits, greetings, prompt.
+services/ticket_follow_up.py            Nudges, closes, pings the staff on a real
+                                        answer (bot.ticket_follow_up).
 services/data/ticket_closure_references.json
                                         The closing-intent reference phrases
                                         (5 languages) embedded to score against.
@@ -169,6 +173,9 @@ key added later, and one just built by `/config` all come out identical.
           "claim_enabled": true,       // the claim system, per category
           "claim_lock": false,         // only the claimer answers
           "name_format": "ticket-{number}",
+          "follow_up_enabled": false,  // see Automatic follow-up
+          "follow_up_delay": 1440,     // minutes, 10..10080
+          "follow_up_attempts": 3,     // 2..10
           "max_open_per_user": 1,
           "enabled": true
         }
@@ -553,6 +560,46 @@ On a ticket opening, the ping covers the opener, the category's
 that can actually *see* this category's tickets. Pinging a role that cannot
 read the ticket would be pure noise, which is why it is the `view` holders and
 not an arbitrary list.
+
+---
+
+## Automatic follow-up
+
+For the tickets opened by somebody who then says nothing. Per category, off by
+default: `/config` → the category → *Automatic follow-up*, or the dashboard.
+
+1. **Opening**: only the member is pinged (a card asks them to describe the
+   request). The staff are not.
+2. **Silence** for `follow_up_delay` minutes, **or a message that says nothing**
+   ("Hi!"): one occurrence. Moddy nudges the member and the timer restarts.
+3. At the `follow_up_attempts`-th occurrence Moddy **closes** the ticket. The
+   nudge before it says so and gives the date; hence a minimum of 2.
+4. **A real answer**: the staff are pinged (`ping_role_ids`, plus the category's
+   roles with `ping_staff_roles`) and the follow-up is over for this ticket.
+
+It covers the opening only: it does not start again when a member goes quiet
+later (the closure detection and the **Nudge** button are for that). Claiming or
+escalating ends it. A nudge by hand restarts the timer without counting. A
+modmail is nudged in the member's DM; only the opener's messages count.
+
+**What is an answer** (`core/tickets/follow_up.py`, pure):
+
+- a file, a sticker or a forwarded message is one;
+- a bare greeting is recognised from a word list, without any call;
+- the rest is read by Claude Haiku on Bedrock (`ticket_follow_up`, 300 calls a
+  day per server). Key missing, quota spent, outage, unreadable verdict: the
+  message **counts as an answer**, so a failure pings the staff and never closes
+  a ticket.
+
+Messages sent in a burst are read together (20 s). The texts go to AWS Bedrock
+and are left out of the gateway's staff logs (`metadata["private"]`).
+
+**State**: `tickets.follow_up_since` (`NULL` = no follow-up) and
+`follow_up_count`. `bot.ticket_follow_up` (`services/ticket_follow_up.py`) is swept
+every minute by `cogs/tickets.py`; each step is a compare-and-set on
+`follow_up_since`. The channel is read again before every nudge and closure, and
+for every ticket on the first sweep after a start, so an answer sent while Moddy
+was offline is found. A conversation that cannot be read is never closed.
 
 ---
 

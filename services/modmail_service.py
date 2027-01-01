@@ -587,6 +587,9 @@ class ModmailService:
                     logger.info(f"[Modmail] {uid} did not get a message of {user.id} "
                                 f"in {channel.id}: {error}")
         self._confirm(message)
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is not None and user.id == ticket['owner_id']:
+            follow_up.heard(channel, message)
         await self._feed_closure_detector(channel, ticket, message.content)
 
     @staticmethod

@@ -177,6 +177,10 @@ def _default_model_rate_limits() -> Dict[Tuple[str, str], List[RateRule]]:
         ("openai", "content_provenance_auto"): _openai_provenance_rules(
             "OPENAI_PROVENANCE_AUTO", 10, 1_000
         ),
+        # Amazon Bedrock: our own cap, well under the account's (per region) quota.
+        ("bedrock", "global.anthropic.claude-haiku-5-5"): _openai_rpm_rules(
+            "BEDROCK_HAIKU_RPM", 120
+        ),
         # Google Vision has no model: rules are keyed on the billed feature.
         ("google_vision", "safe_search"): _google_vision_monthly_rules(
             "GOOGLE_VISION_SAFESEARCH_MONTHLY", 1_000
@@ -215,6 +219,8 @@ class GatewayConfig:
     virustotal_api_key: Optional[str] = None  # /link-check reputation (optional)
     urlscan_api_key: Optional[str] = None     # /link-check scan + screenshot (optional)
     cloudconvert_api_key: Optional[str] = None  # /convert office docs + ebooks; hidden when absent
+    bedrock_api_key: Optional[str] = None  # automatic follow-up of tickets
+    bedrock_region: str = "us-east-1"
     deepl_free: bool = True
 
     # Timeouts (seconds)
@@ -260,6 +266,8 @@ class GatewayConfig:
         ("openai", "gpt-4.1-mini", "output"): 1.60,
         ("openai", "gpt-4o-mini", "input"): 0.15,
         ("openai", "gpt-4o-mini", "output"): 0.60,
+        ("bedrock", "global.anthropic.claude-haiku-5-5", "input"): 0.10,
+        ("bedrock", "global.anthropic.claude-haiku-5-5", "output"): 0.50,
     })
 
     @classmethod
@@ -274,6 +282,8 @@ class GatewayConfig:
             virustotal_api_key=os.environ.get("VIRUSTOTAL_API_KEY") or None,
             urlscan_api_key=os.environ.get("URLSCAN_API_KEY") or None,
             cloudconvert_api_key=os.environ.get("CLOUDCONVERT_API_KEY") or None,
+            bedrock_api_key=os.environ.get("BEDROCK_API_KEY") or None,
+            bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
             deepl_free=os.environ.get("DEEPL_FREE", "true").lower() != "false",
             timeout_embed=float(os.environ.get("GATEWAY_TIMEOUT_EMBED", "10")),
             timeout_chat=float(os.environ.get("GATEWAY_TIMEOUT_CHAT", "30")),

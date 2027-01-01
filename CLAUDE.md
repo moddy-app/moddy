@@ -239,6 +239,7 @@ moddy/
 │   ├── social/                    # Social notifications core (pure): message variables, truncation — docs/features/SOCIAL_NOTIFICATIONS.md
 │   ├── staff/                     # Staff team core (pure): rules.py (hierarchy, posts, editing), chart.py (the dashboard chart as a picture)
 │   ├── surveillance/              # Actions that can be watched + stored config (pure) — docs/features/SURVEILLANCE.md
+│   ├── tickets/                   # Automatic follow-up rules (pure): limits, bare greetings, prompt, verdict — docs/features/TICKETS.md
 │   ├── textcmd/                   # Case references and links typed in the text moderation commands (pure)
 │   ├── tempvoice/                 # Temporary voice core (pure; no Discord, no DB) — docs/features/TEMP_VOICE.md
 │   │   ├── config.py              #   Stored config: defaults, normalize, config_problems
@@ -484,6 +485,7 @@ moddy/
 │   ├── executor.py            #   GatewayExecutor (single execution path)
 │   ├── adapters/              #   Provider adapters
 │   │   ├── openai.py          #     embed + chat + vision + content_provenance (C2PA/SynthID)
+│   │   ├── bedrock.py         #     Claude models on Amazon Bedrock (Converse API): chat
 │   │   ├── deepl.py           #     translate
 │   │   ├── groq.py            #     transcribe (whisper-large-v3-turbo)
 │   │   ├── google_vision.py   #     SafeSearch + document OCR (monthly free tier)
@@ -550,6 +552,7 @@ moddy/
 │   ├── temp_voice_service.py  #   Temporary voice: create/delete/recover, owner actions, waiting room, logs — bot.temp_voice
 │   ├── member_application_service.py # Join request API calls + review card lifecycle
 │   ├── sanction_appeal_service.py # Sanction appeals: the web page's requests, forum post, lift + revoke, reminders
+│   ├── ticket_follow_up.py    #   Automatic follow-up (bot.ticket_follow_up): nudges, closure, staff ping on a real answer
 │   ├── ticket_transcript_service.py # Archives a closing ticket's conversation (compressed JSON)
 │   ├── ticket_closure_detector.py   # Spots a finished conversation, offers the closure (embeddings)
 │   ├── support_request_service.py # Bug reports + config-help requests (team side)
@@ -624,6 +627,7 @@ moddy/
     ├── test_modmail.py        #   Modmail: relay, replies, edits, deletions, routing, transcript, opening
     ├── test_ticket_transcripts.py # Tickets: compression, export, closure detection,
     │                          #   settings, membership changes
+    ├── test_ticket_follow_up.py # Tickets: automatic follow-up (rules, silence, greetings, answer, AI down, restart)
     ├── test_ticket_ratings.py #   Tickets: rating modal, DM button, stats cards
     ├── test_linked_roles.py   #   moddy:staff publication, t.access catalogue, staff tickets
     ├── test_staff_config.py   #   t.config: staff key into /config only on private panels, launcher card

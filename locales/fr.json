@@ -4998,6 +4998,42 @@
         "card_description": "{user}, {staff} attend votre réponse dans ce ticket.",
         "done_title": "Relance envoyée",
         "done_description": "L'auteur du ticket vient d'être notifié."
+      },
+      "follow_up": {
+        "start": {
+          "dm_title": "Décrivez votre demande",
+          "dm_description": "Dites ici ce qui vous amène : l'équipe sera prévenue dès votre message. Sans demande de votre part, ce ticket se fermera {when}."
+        },
+        "silence": {
+          "dm_title": "Votre demande est attendue",
+          "dm_description": "Vous n'avez pas encore dit ce qui vous amène. Écrivez votre demande et l'équipe sera prévenue. Sans réponse, ce ticket se fermera {when}."
+        },
+        "greeting": {
+          "dm_title": "Comment pouvons-nous vous aider ?",
+          "dm_description": "Bonjour ! Décrivez votre demande en quelques mots et l'équipe sera prévenue. Sans cela, ce ticket se fermera {when}."
+        },
+        "last": "Dernière relance avant la fermeture.",
+        "answered": {
+          "title": "Nouvelle demande",
+          "description": "{user} a décrit sa demande et attend une réponse."
+        },
+        "close_reason": "Fermeture automatique : le membre n'a pas décrit sa demande.",
+        "config": {
+          "title": "Relance automatique",
+          "explanation": "À l'ouverture, seul le membre est mentionné. Moddy le relance jusqu'à ce qu'il décrive sa demande, puis mentionne le staff. Une IA lit ses messages : un simple « Bonjour » relance le minuteur.",
+          "enabled_label": "Activer la relance automatique",
+          "enabled_hint": "S'arrête aussi quand un agent prend le ticket en charge",
+          "delay_label": "Temps pour répondre",
+          "delay_hint": "Sans vraie réponse après ce temps, Moddy relance le membre",
+          "attempts_label": "Fermer le ticket après",
+          "attempts_hint": "Un silence ou un simple « Bonjour » compte pour une tentative",
+          "attempts_choice": "{count} tentatives sans réponse",
+          "minutes": "{count} minutes",
+          "hours": "{count} h",
+          "days": "{count} jours",
+          "summary_off": "désactivée",
+          "summary_on": "après `{delay}` sans réponse · fermeture après `{count}` tentatives"
+        }
       }
     },
     "ai_detector": {

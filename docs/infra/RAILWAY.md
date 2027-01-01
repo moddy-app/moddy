@@ -319,6 +319,12 @@ sont configurées dans `gateway/config.py` et surchargeables via
 `GROQ_WHISPER_AUDIO_SECONDS_PER_DAY` — voir
 [VOICE_TRANSCRIPTION.md](../features/VOICE_TRANSCRIPTION.md)
 
+### BEDROCK_API_KEY
+**Valeur :** Clé API Amazon Bedrock (optionnel : sans elle, la relance automatique
+des tickets reconnaît seulement les salutations, tout autre message compte comme
+une réponse). `BEDROCK_REGION` (défaut `us-east-1`) et `BEDROCK_HAIKU_RPM` (défaut
+`120`) la complètent.
+
 ### GOOGLE_VISION_API_KEY
 **Valeur :** Clé API Google Cloud (Vision API activée ; un compte de facturation
 est exigé par Google même dans la tranche gratuite). Optionnelle : sans elle,

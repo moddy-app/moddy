@@ -558,8 +558,11 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
 - `close_request_to_staff` (BOOLEAN) — le sens de la demande : `TRUE` un membre
   demande au staff de fermer, `FALSE` le staff propose la fermeture au membre
 - `opened_at` / `closed_at` / `closed_by` / `close_reason`
+- `follow_up_since` (TIMESTAMPTZ) — début du minuteur de la relance automatique, `NULL` = aucune
+- `follow_up_count` (INTEGER, défaut 0) — occurrences déjà comptées
 
 **Index:**
+- `idx_tickets_follow_up` (partiel) — les tickets en cours de relance
 - `idx_tickets_guild_status` sur `(guild_id, status, number DESC)`
 - `idx_tickets_modmail_owner` (partiel) — les modmails ouverts d'un membre, tous serveurs
 - `idx_tickets_owner` sur `(guild_id, owner_id, status)` — la limite de tickets

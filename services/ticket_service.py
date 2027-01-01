@@ -1094,8 +1094,20 @@ class TicketService:
 
         # The pings come after, in their own throwaway message: they ring once
         # and leave nothing behind in the ticket.
-        await self.ping(channel, self._open_ping_content(
-            host, category, None if modmail else member))
+        # With the automatic follow-up, only the member is: the staff are rung
+        # once there is a request to read.
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        followed = False
+        if follow_up is not None and category.get('follow_up_enabled'):
+            try:
+                await follow_up.start(channel, ticket, category, member)
+                followed = True
+            except Exception as e:  # noqa: BLE001 - then open like any other ticket
+                logger.error(f"[Tickets] Could not start the follow-up of "
+                             f"{channel.id}: {e}", exc_info=True)
+        if not followed:
+            await self.ping(channel, self._open_ping_content(
+                host, category, None if modmail else member))
 
         logger.info(f"[Tickets] #{ticket['number']} opened in guild {guild.id} "
                     f"by {member.id} (category {category['id']})")
@@ -1397,10 +1409,11 @@ class TicketService:
         locked, behind a closing card offering **Reopen** and **Delete the
         channel** (``admin`` only).
 
-        ``bypass_permission`` is for the one caller that has already done the
-        checking itself: :meth:`accept_close_request`, where the opener — who
+        ``bypass_permission`` is for the callers that have already done the
+        checking themselves: :meth:`accept_close_request`, where the opener — who
         holds no ``close`` permission — closes their own ticket because the
-        staff asked them to. Nothing else may set it. The opener of a modmail
+        staff asked them to, and for the automatic follow-up, which closes as
+        Moddy. Nothing else may set it. The opener of a modmail
         needs no permission either: they close it from their DMs, where asking
         the staff first would leave them stuck with their only conversation.
 
@@ -1881,6 +1894,7 @@ class TicketService:
                               user=f"<@{holder}>")
 
         await self.bot.db.set_ticket_claim(channel.id, actor.id)
+        await self._stop_follow_up(channel.id)
         ticket = await self.get_ticket(channel.id) or ticket
         await self.sync_permissions(channel, category, ticket)
         await self.sync_status_prefix(channel, category, ticket)
@@ -1888,6 +1902,12 @@ class TicketService:
         await self._tell_modmail_member(channel, ticket, category, 'claim', actor)
         logger.info(f"[Tickets] #{ticket['number']} claimed by {actor.id}")
         return ticket
+
+    async def _stop_follow_up(self, channel_id: int) -> None:
+        """Somebody of the staff has the ticket in hand: Moddy stops nudging."""
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is not None:
+            await follow_up.stop(channel_id)
 
     async def _announce_claim(self, channel: discord.TextChannel,
                               category: Dict[str, Any], actor: discord.Member, *,
@@ -1996,6 +2016,7 @@ class TicketService:
         await self.bot.db.set_escalated(
             channel.id, True,
             mute_participants=bool(keep_participants and mute_participants))
+        await self._stop_follow_up(channel.id)
         ticket = await self.get_ticket(channel.id) or ticket
 
         await self.sync_permissions(channel, category, ticket)
@@ -2075,6 +2096,9 @@ class TicketService:
         except BaseException:
             self._nudged.pop(channel.id, None)
             raise
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is not None:
+            await follow_up.postpone(channel.id)
         logger.info(f"[Tickets] #{ticket['number']}: opener nudged by {actor.id}")
         return ticket
 

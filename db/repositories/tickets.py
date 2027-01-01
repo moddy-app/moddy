@@ -80,6 +80,8 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "close_reason": row["close_reason"],
         "source": row["source"],
         "channel_guild_id": row["channel_guild_id"],
+        "follow_up_since": row["follow_up_since"],
+        "follow_up_count": row["follow_up_count"],
     }
 
 
@@ -284,7 +286,7 @@ class TicketsRepository:
                     SET status = 'closed', closed_at = now(), closed_by = $2,
                         close_reason = $3, close_requested_by = NULL,
                         close_request_reason = NULL,
-                        close_request_to_staff = NULL
+                        close_request_to_staff = NULL, follow_up_since = NULL
                     WHERE channel_id = $1
                 """, channel_id, actor_id, reason)
             else:
@@ -372,6 +374,49 @@ class TicketsRepository:
                     claimed_at = CASE WHEN $2::BIGINT IS NULL THEN NULL ELSE now() END
                 WHERE channel_id = $1
             """, channel_id, claimer_id)
+
+    # ------------------------------------------------------------------ #
+    # Automatic follow-up (services/ticket_follow_up.py)
+    # ------------------------------------------------------------------ #
+
+    async def start_ticket_follow_up(self, channel_id: int) -> None:
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE tickets SET follow_up_since = now(), follow_up_count = 0 "
+                "WHERE channel_id = $1", channel_id)
+
+    async def restart_ticket_follow_up(self, channel_id: int) -> None:
+        """Wait from now, without counting an occurrence."""
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE tickets SET follow_up_since = now() "
+                "WHERE channel_id = $1 AND follow_up_since IS NOT NULL", channel_id)
+
+    async def stop_ticket_follow_up(self, channel_id: int) -> bool:
+        """``False`` when it was not running: somebody else ended it first."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "UPDATE tickets SET follow_up_since = NULL "
+                "WHERE channel_id = $1 AND follow_up_since IS NOT NULL RETURNING TRUE",
+                channel_id) or False
+
+    async def advance_ticket_follow_up(self, channel_id: int, since) -> Optional[int]:
+        """Count one occurrence and start the next wait. Returns the new count,
+        or ``None`` when the wait that began at ``since`` is already over."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "UPDATE tickets SET follow_up_since = now(), "
+                "follow_up_count = follow_up_count + 1 "
+                "WHERE channel_id = $1 AND status = 'open' AND follow_up_since = $2 "
+                "RETURNING follow_up_count", channel_id, since)
+
+    async def list_ticket_follow_ups(self) -> List[Dict[str, Any]]:
+        """The open tickets still waiting for their member, oldest wait first."""
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT channel_id FROM tickets WHERE follow_up_since IS NOT NULL "
+                "AND status = 'open' ORDER BY follow_up_since")
+        return [dict(row) for row in rows]
 
     async def set_staff_thread(self, channel_id: int,
                                thread_id: Optional[int]) -> None:
