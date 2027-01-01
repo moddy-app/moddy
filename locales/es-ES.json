@@ -10893,6 +10893,10 @@
         "title": "Límite diario alcanzado",
         "description": "He respondido todo lo que podía por hoy. El contador se reinicia a medianoche UTC."
       },
+      "budget": {
+        "title": "Límite mensual alcanzado",
+        "description": "He respondido todo lo que podía este mes. Vuelvo el día 1."
+      },
       "unavailable": {
         "title": "No estoy disponible",
         "description": "Ahora mismo no consigo conectar con mi cerebro. Inténtalo de nuevo en unos minutos."

@@ -10893,6 +10893,10 @@
         "title": "Limite diário atingido",
         "description": "Respondi tudo o que podia por hoje. O contador reinicia à meia-noite UTC."
       },
+      "budget": {
+        "title": "Limite mensal atingido",
+        "description": "Respondi tudo o que podia este mês. Volto no dia 1º."
+      },
       "unavailable": {
         "title": "Estou indisponível",
         "description": "Não consigo acessar meu cérebro agora. Tente novamente em alguns minutos."

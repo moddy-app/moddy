@@ -336,3 +336,18 @@ def test_texts_exist_everywhere(locale):
     texts_ = json.loads((Path("locales") / f"{locale}.json").read_text())["brocoli"]
     assert set(texts_["dm"]) == {"buttons", "opening", "ended", "thread", "handover", "text_only"}
     assert "{server}" in texts_["dm"]["opening"]["body"]
+
+
+@pytest.mark.parametrize("code, kind", [("budget", "budget"), ("upstream", "unavailable")])
+async def test_the_monthly_cap_is_told_as_such(code, kind):
+    from services.brocoli_client import BrocoliError
+    from services.brocoli_turn import write_turn
+    from utils.brocoli_dm_views import problem
+
+    async def stream():
+        yield {"event": "error", "data": {"code": code}}
+    with pytest.raises(BrocoliError) as error:
+        await write_turn(stream(), None, CONVERSATION, "en-US")
+    assert error.value.code == kind
+    shown = str(problem(kind, "en-US", 5).to_components())
+    assert ("this month" in shown) == (kind == "budget") and "team" in shown

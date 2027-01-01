@@ -291,6 +291,7 @@ Rules live in `gateway/config.py` and mirror the provider console:
 | | `ash` | 7 200 audio seconds | 1 hour | `GROQ_WHISPER_AUDIO_SECONDS_PER_HOUR` |
 | | `asd` | 28 800 audio seconds | 1 day | `GROQ_WHISPER_AUDIO_SECONDS_PER_DAY` |
 | bedrock / Claude Haiku | `rpm` | 120 requests | 1 min | `BEDROCK_HAIKU_RPM` |
+| bedrock (all) | budget | $8.50 | calendar month (UTC), fail-closed: `gateway/budget.py` reserves the highest cost of each attempt in `ai_spending` (PostgreSQL), then writes the real one. A model without a price in `adapters/bedrock.py` is refused | `BEDROCK_MONTHLY_USD` |
 | openai / `text-embedding-3-small` | `rpm` | 3 000 requests | 1 min | `OPENAI_EMBED_RPM` |
 | openai / `gpt-5.6-luna` | `rpm` | 500 requests | 1 min | `OPENAI_NANO_RPM` |
 | openai / `gpt-4.1-mini` | `rpm` | 500 requests | 1 min | `OPENAI_MINI_RPM` |
@@ -443,6 +444,7 @@ except (APIUnavailableError, GatewayError):
 | `BEDROCK_API_KEY` | — | Claude models on Amazon Bedrock (ticket follow-up) |
 | `BEDROCK_REGION` | `us-east-1` | Bedrock runtime region |
 | `BEDROCK_HAIKU_RPM` | `120` | Claude Haiku requests per minute |
+| `BEDROCK_MONTHLY_USD` | `8.5` | Hard cap on Bedrock per UTC month, before tax (about 10 EUR with VAT) |
 | `GOOGLE_VISION_API_KEY` | — | Google Cloud Vision API key (SafeSearch for automod images, document OCR for `/ocr`). The Cloud project needs the Vision API enabled and a billing account, even inside the free tier |
 | `GOOGLE_VISION_SAFESEARCH_MONTHLY` | `1000` | SafeSearch units per calendar month (fail-closed) |
 | `GOOGLE_VISION_SAFESEARCH_PROFILE_MONTHLY` | `1000` | SafeSearch units per calendar month for member profiles (avatars / banners), accounted apart from message images (fail-closed) |

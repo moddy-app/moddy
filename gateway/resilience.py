@@ -6,7 +6,9 @@ import time
 from enum import Enum
 from typing import Optional
 
-from .errors import APIUnavailableError, GatewayTimeoutError, RateLimitError, ProviderError
+from .errors import (
+    APIUnavailableError, BudgetExceededError, GatewayTimeoutError, RateLimitError, ProviderError,
+)
 
 logger = logging.getLogger("moddy.gateway.resilience")
 
@@ -111,7 +113,7 @@ async def retry_with_backoff(
                 await asyncio.sleep(wait + random.uniform(0, 0.1))
             continue
 
-        except APIUnavailableError:
+        except (APIUnavailableError, BudgetExceededError):
             raise
 
         except ProviderError as exc:

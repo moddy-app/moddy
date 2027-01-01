@@ -153,7 +153,7 @@ def ended_message(locale: str = "en-US") -> BaseView:
 
 
 #: Problems a new message does not solve: the team is offered.
-_BLOCKING = {"unavailable", "quota", "forbidden"}
+_BLOCKING = {"unavailable", "quota", "budget", "forbidden"}
 
 
 def problem(kind: str, locale: str, guild_id: int = 0) -> BaseView:

@@ -8937,6 +8937,10 @@
         "title": "Limite du jour atteinte",
         "description": "J'ai répondu autant que je le pouvais aujourd'hui. Le compteur repart à minuit UTC."
       },
+      "budget": {
+        "title": "Limite du mois atteinte",
+        "description": "J'ai répondu autant que je le pouvais ce mois-ci. Je reviens le 1er."
+      },
       "unavailable": {
         "title": "Je suis indisponible",
         "description": "Je n'arrive pas à joindre mon cerveau pour le moment. Réessaie dans quelques minutes."

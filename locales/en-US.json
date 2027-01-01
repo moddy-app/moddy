@@ -8937,6 +8937,10 @@
         "title": "Daily limit reached",
         "description": "I've answered as much as I can today. The counter resets at midnight UTC."
       },
+      "budget": {
+        "title": "Monthly limit reached",
+        "description": "I've answered as much as I can this month. I'll be back on the 1st."
+      },
       "unavailable": {
         "title": "I'm unavailable",
         "description": "I can't reach my brain right now. Try again in a few minutes."

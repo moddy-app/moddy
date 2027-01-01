@@ -80,3 +80,6 @@ Brocoli in DMs was turned on in production (`BOT_ASSERT_ALLOWED_GUILDS=*`, then
 `BROCOLI_DM_ENABLED=true`). Each conversation has a thread for the team
 (`services/brocoli_threads.py`), relayed like a modmail. Writing there leaves Brocoli in
 charge; a button takes over and another hands back. `/privacy` deletes the thread.
+
+Bedrock has a hard cap of about 10 EUR a month for the bot (`gateway/budget.py`), another for
+Brocoli in the backend, in the same `ai_spending` table. Brocoli says so when its own is reached.

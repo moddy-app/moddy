@@ -110,6 +110,7 @@ def answer_card(
 # rather than print `[brocoli.notice.x.title]` in a member's channel.
 _NOTICES = {
     "quota": (COLORS["warning"], INFO),
+    "budget": (COLORS["warning"], INFO),
     "unavailable": (COLORS["error"], ERROR),
     "busy": (COLORS["warning"], LOADING),
     "forbidden": (COLORS["error"], ERROR),

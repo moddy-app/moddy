@@ -221,6 +221,8 @@ class GatewayConfig:
     cloudconvert_api_key: Optional[str] = None  # /convert office docs + ebooks; hidden when absent
     bedrock_api_key: Optional[str] = None  # automatic follow-up of tickets
     bedrock_region: str = "us-east-1"
+    # Hard cap per month, before tax: $8.50 is about 10 EUR with VAT (gateway/budget.py)
+    bedrock_monthly_usd: float = 8.5
     deepl_free: bool = True
 
     # Timeouts (seconds)
@@ -284,6 +286,7 @@ class GatewayConfig:
             cloudconvert_api_key=os.environ.get("CLOUDCONVERT_API_KEY") or None,
             bedrock_api_key=os.environ.get("BEDROCK_API_KEY") or None,
             bedrock_region=os.environ.get("BEDROCK_REGION") or "us-east-1",
+            bedrock_monthly_usd=float(os.environ.get("BEDROCK_MONTHLY_USD") or 8.5),
             deepl_free=os.environ.get("DEEPL_FREE", "true").lower() != "false",
             timeout_embed=float(os.environ.get("GATEWAY_TIMEOUT_EMBED", "10")),
             timeout_chat=float(os.environ.get("GATEWAY_TIMEOUT_CHAT", "30")),

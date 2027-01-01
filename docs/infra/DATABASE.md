@@ -575,6 +575,9 @@ d'un message de modmail — `channel_id` (FK `tickets`, `ON DELETE CASCADE`),
 `NULL` sur les anciennes lignes : l'auteur du ticket). Des ids seulement, jamais
 le texte.
 
+**Table `ai_spending`** : dollars dépensés par mois (`scope`, `month`, `usd`), `moddy` pour le
+bot (`gateway/budget.py`), `brocoli` pour le backend, qui crée la même table.
+
 **Table `brocoli_threads`** (`db/repositories/brocoli.py`) : le fil de l'équipe d'une
 conversation avec Brocoli en MP. `thread_id` (clé), `user_id`, `guild_id` (un fil par
 couple), `own` (message de départ posté par Moddy), `team` (l'équipe a la main). Ses liens

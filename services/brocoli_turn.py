@@ -122,7 +122,8 @@ async def render_turn(
 
         elif name == "error":
             logger.warning("[Brocoli] stream error: %s", data.get("code"))
-            await channel.send(view=notice_card("unavailable", locale))
+            kind = "budget" if data.get("code") == "budget" else "unavailable"
+            await channel.send(view=notice_card(kind, locale))
 
         elif name == "run_end":
             tool = None
@@ -165,7 +166,8 @@ async def write_turn(
             await channel.send(view=confirmation_card(data, conversation_id, locale=locale))
         elif name == "error":
             await flush()
-            raise BrocoliError("unavailable", detail=str(data.get("code")))
+            code = str(data.get("code"))
+            raise BrocoliError("budget" if code == "budget" else "unavailable", detail=code)
         elif name == "run_end" and data.get("status") == "max_iterations":
             buffer.append("\n\n" + t("brocoli.max_iterations", locale=locale))
     await flush()

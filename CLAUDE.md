@@ -481,6 +481,7 @@ moddy/
 │   ├── spec.py                #   CallSpec, QuotaTarget, QuotaScope
 │   ├── quota.py               #   QuotaManager (Redis daily counters + PG limits)
 │   ├── ratelimit.py           #   RateLimiter (provider-account windows: rpm, audio sec/h…)
+│   ├── budget.py              #   Hard monthly cap in dollars (Bedrock), reserved in PostgreSQL before each call
 │   ├── resilience.py          #   CircuitBreaker + retry/backoff
 │   ├── logger.py              #   Buffered PG logging + staff webhook per call
 │   ├── executor.py            #   GatewayExecutor (single execution path)

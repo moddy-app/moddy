@@ -10893,6 +10893,10 @@
         "title": "Tageslimit erreicht",
         "description": "Ich habe heute so viel beantwortet, wie ich kann. Der Zähler wird um Mitternacht UTC zurückgesetzt."
       },
+      "budget": {
+        "title": "Monatslimit erreicht",
+        "description": "Ich habe diesen Monat so viel beantwortet, wie ich kann. Ich bin am 1. wieder da."
+      },
       "unavailable": {
         "title": "Ich bin nicht verfügbar",
         "description": "Ich erreiche mein Gehirn gerade nicht. Versuche es in ein paar Minuten erneut."

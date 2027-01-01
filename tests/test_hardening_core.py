@@ -467,11 +467,12 @@ class TestRedis:
         gw = Gateway.__new__(Gateway)
         gw._quota = SimpleNamespace(_redis=None, _pool=None)
         gw._ratelimiter = SimpleNamespace(_redis=None)
+        gw._budget = SimpleNamespace(_pool=None)
         gw._gw_logger = SimpleNamespace(_redis=None, _pool=None)
         gw.rebind(redis="R", pool="P")
         assert gw._quota._redis == "R" and gw._quota._pool == "P"
         assert gw._ratelimiter._redis == "R"
-        assert gw._gw_logger._pool == "P"
+        assert gw._gw_logger._pool == gw._budget._pool == "P"
         Gateway().rebind(redis="R")  # before start(): no-op
 
 

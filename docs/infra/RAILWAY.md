@@ -325,6 +325,10 @@ des tickets reconnaît seulement les salutations, tout autre message compte comm
 une réponse). `BEDROCK_REGION` (défaut `us-east-1`) et `BEDROCK_HAIKU_RPM` (défaut
 `120`) la complètent.
 
+`BEDROCK_MONTHLY_USD` (défaut `8.5`) : plafond dur du mois, hors taxe, soit environ 10 € TTC.
+Au-delà, toute réponse non vide à une relance compte comme une vraie réponse. Brocoli a le
+sien, du même montant, sur le service Backend.
+
 ### GOOGLE_VISION_API_KEY
 **Valeur :** Clé API Google Cloud (Vision API activée ; un compte de facturation
 est exigé par Google même dans la tranche gratuite). Optionnelle : sans elle,

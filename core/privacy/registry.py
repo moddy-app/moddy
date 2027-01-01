@@ -252,6 +252,7 @@ _VAULT = ("encryption keys under a pseudonym: nothing readable, erased by the me
           "itself")
 
 NOT_ABOUT_A_USER: Dict[str, str] = {
+    "ai_spending": "money spent on AI per month, nobody in it",
     "guilds": _SERVER, "social_subscriptions": _SERVER, "welcome_images": _SERVER,
     "level_card_images": _SERVER, "economy_item_images": _SERVER, "economy_secrets": _SERVER,
     "guild_backup_assets": _SERVER, "guild_backup_jobs": _SERVER, "log_forum_posts": _SERVER,

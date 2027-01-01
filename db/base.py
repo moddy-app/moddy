@@ -2761,6 +2761,15 @@ class ModdyDatabase(
             """)
 
             # --- API Gateway tables ---
+            # Spent this month on paid AI, per scope: "moddy" here, "brocoli" in the backend
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS ai_spending (
+                    scope TEXT NOT NULL,
+                    month TEXT NOT NULL,
+                    usd   DOUBLE PRECISION NOT NULL DEFAULT 0,
+                    PRIMARY KEY (scope, month)
+                )
+            """)
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS api_calls (
                     id                BIGSERIAL   PRIMARY KEY,

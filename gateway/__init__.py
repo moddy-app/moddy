@@ -94,6 +94,7 @@ class Gateway:
         self._adapters: dict = {}
         self._quota = None
         self._ratelimiter = None
+        self._budget = None
         self._cb = None
         self._gw_logger = None
         self._executor = None
@@ -118,7 +119,7 @@ class Gateway:
         recovers, the bot calls this so they use it again. A no-op before
         start() or for an argument left as None.
         """
-        for component in (self._quota, self._ratelimiter, self._gw_logger):
+        for component in (self._quota, self._ratelimiter, self._budget, self._gw_logger):
             if component is None:
                 continue
             if redis is not None and hasattr(component, "_redis"):
@@ -128,6 +129,7 @@ class Gateway:
 
     async def start(self, redis, pool, tech_logger=None, stats=None) -> None:
         """Boot the gateway. Call after Redis + DB pool are ready."""
+        from .budget import MonthlyBudget
         from .quota import QuotaManager
         from .ratelimit import RateLimiter
         from .resilience import CircuitBreaker
@@ -153,6 +155,7 @@ class Gateway:
         from .adapters.bedrock import BedrockAdapter
 
         self._quota = QuotaManager(redis, pool)
+        self._budget = MonthlyBudget(pool, "moddy", self.config.bedrock_monthly_usd)
         self._ratelimiter = RateLimiter(redis, self.config.model_rate_limits)
         self._cb = CircuitBreaker(
             failure_threshold=self.config.cb_failure_threshold,
@@ -254,7 +257,8 @@ class Gateway:
 
         if self.config.bedrock_api_key:
             try:
-                adapter = BedrockAdapter(self.config.bedrock_api_key, self.config.bedrock_region)
+                adapter = BedrockAdapter(self.config.bedrock_api_key, self.config.bedrock_region,
+                                         budget=self._budget)
                 await adapter.start()
                 self._adapters["bedrock"] = adapter
             except Exception as exc:
