@@ -26,8 +26,8 @@
 
 ## Follow-ups
 
-- `BEDROCK_API_KEY` has to be set by hand in production (sealed in `dev`).
-- Never run against the real Bedrock or the real Discord. The model id and its
+- `BEDROCK_API_KEY` is set in production. The prompt was checked against the real
+  Bedrock (11 messages, all read right); never run on the real Discord. The model id and its
   price (cost table of `gateway/config.py`) come from the `shades` branch.
 - `shades` has its own `gateway/adapters/bedrock.py`: expect a conflict there.
 - "New request" icon added the same day: `TICKET_REQUEST` (Material
@@ -41,3 +41,18 @@ Jules did not like the first version. Hourglass (`PENDING`) instead of the bell,
 which is now only the nudge by hand; the ping is part of the sentence, one short
 instruction, the closing date in small text. No colour except yellow for the last
 reminder (its own wording, `follow_up.last`) and green when the request is there.
+
+# A state of its own
+
+Asked by Jules: a ticket that waits for its member looked like one nobody had
+taken (red).
+
+- 🟡 in front of the channel name while the follow-up runs
+  (`is_waiting_for_member`), also in a category without claiming. Red again once
+  the member answers, green / purple when somebody claims / escalates.
+- `/ticket info` says "Waiting for the member"; the dashboard has its own group,
+  fed by `follow_up_since`, which the backend now returns.
+- `sync_status_prefix` runs one rename per channel and ends on the last state:
+  Discord allows two renames per ten minutes, and there is one state more.
+- The first sweep after a start gives its colour to the tickets already waiting.
+- A nudge by hand does not turn a ticket yellow: it has no wait to follow.

@@ -156,8 +156,12 @@ class TicketFollowUp:
             return
         since = ticket.get('follow_up_since')
         if ticket['status'] != 'open' or since is None or not category.get('follow_up_enabled'):
-            await self.stop(channel.id)
+            if await self.stop(channel.id):
+                await self._show_over(channel, ticket, category)
             return
+        if catch_up:
+            # Opened before the state had its own colour, or a rename lost in a restart.
+            await self.bot.tickets.sync_status_prefix(channel, category, ticket)
         due = rules.is_due(since, category['follow_up_delay'], discord.utils.utcnow())
         if swept and not due and not catch_up:
             return
@@ -269,6 +273,7 @@ class TicketFollowUp:
 
         if not await self.stop(channel.id):
             return
+        await self._show_over(channel, ticket, category)
         service = self.bot.tickets
         await channel.send(
             view=build_follow_up_answered(
@@ -278,6 +283,12 @@ class TicketFollowUp:
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, users=False, roles=True, replied_user=False))
         logger.info(f"[Tickets] #{ticket['number']}: the member answered, staff notified")
+
+    async def _show_over(self, channel: discord.TextChannel, ticket: Dict[str, Any],
+                         category: Dict[str, Any]) -> None:
+        """The channel name stops saying that the member is awaited."""
+        await self.bot.tickets.sync_status_prefix(
+            channel, category, {**ticket, 'follow_up_since': None})
 
     async def _close(self, channel: discord.TextChannel, ticket: Dict[str, Any]) -> None:
         service = self.bot.tickets

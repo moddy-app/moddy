@@ -14,7 +14,9 @@ from gateway.adapters.bedrock import BedrockAdapter
 from gateway.clients.ai import BEDROCK_SMALL_MODEL
 from gateway.spec import CallSpec
 from modules.configs.tickets_category_config import CategoryFollowUpModal
-from modules.tickets import PERM_VIEW, SOURCE_MODMAIL, normalize_category
+from modules.tickets import (
+    PERM_VIEW, SOURCE_MODMAIL, normalize_category, strip_status_prefix, ticket_status_dot,
+)
 from services.ticket_follow_up import TicketFollowUp
 from services.ticket_service import TicketError, TicketService
 from tests.test_hardening_modules2 import forbidden
@@ -129,7 +131,8 @@ class World:
         guild = FakeGuild(members=[OWNER], roles=[FakeRole(10, "Support")])
         guild.id, guild.name, guild.me = 1, "Server", FakeMember(99, name="Moddy")
         self.channel = SimpleNamespace(id=555, guild=guild, send=AsyncMock(),
-                                       history=self.history)
+                                       history=self.history, name="🟡〡ticket-0001",
+                                       edit=AsyncMock(side_effect=self.rename))
         self.chat = AsyncMock(return_value=json.dumps({"answer": verdict}))
         self.bot = SimpleNamespace(
             db=Db(self.ticket), get_channel=lambda _cid: self.channel,
@@ -143,6 +146,9 @@ class World:
         self.follow_up = self.bot.ticket_follow_up = TicketFollowUp(self.bot)
         self.follow_up._hydrated = True
         self.follow_up._waiting = {555}
+
+    async def rename(self, *, name, **_kw):
+        self.channel.name = name
 
     async def history(self, **_kw):
         for message in self.written:
@@ -317,6 +323,66 @@ async def test_a_modmail_is_followed_in_the_dm():
     w.channel.send.assert_not_awaited()
     await w.hear("hi")
     assert w.bot.tickets._dm_owner.await_args.kwargs['kind'] == "follow_up.greeting"
+
+
+# --------------------------------------------------------------- its own state
+@pytest.mark.parametrize("claiming", [True, False])
+def test_waiting_for_the_member_has_its_own_colour(claiming):
+    on = make_category(follow_up_enabled=True, claim_enabled=claiming)
+    ticket = {"status": "open", "follow_up_since": NOW}
+    assert ticket_status_dot(on, ticket) == "🟡"
+    assert ticket_status_dot(on, {**ticket, "follow_up_since": None}) == ("🔴" if claiming else None)
+    for state, dot in (({"claimed_by": 8}, "🟢"), ({"escalated": True}, "🟣"),
+                       ({"status": "closed"}, "⚫")):
+        assert ticket_status_dot(on, {**ticket, **state}) == (dot if claiming else None)
+    off = make_category(follow_up_enabled=False, claim_enabled=claiming)
+    assert ticket_status_dot(off, ticket) == ("🔴" if claiming else None)
+    assert strip_status_prefix("🟡〡ticket-0001") == "ticket-0001"
+
+
+async def test_the_answer_turns_the_channel_red():
+    w = World()
+    await w.follow_up.sweep()
+    await asyncio.gather(*w.bot.tickets._renames)
+    w.channel.edit.assert_not_awaited()  # a nudge changes nothing: still awaited
+    await w.hear("my payment failed")
+    await asyncio.gather(*w.bot.tickets._renames)
+    assert w.channel.name == "🔴〡ticket-0001"
+
+
+async def test_turning_it_off_ends_the_state():
+    w = World()
+    w.category['follow_up_enabled'] = False
+    await w.follow_up.sweep()
+    await asyncio.gather(*w.bot.tickets._renames)
+    assert w.channel.name == "🔴〡ticket-0001"
+
+
+async def test_a_ticket_already_waiting_gets_its_colour_after_a_restart():
+    w = World()
+    w.channel.name, w.follow_up._hydrated = "🔴〡ticket-0001", False
+    w.ticket['follow_up_since'] = discord.utils.utcnow()
+    await w.follow_up.sweep()
+    await asyncio.gather(*w.bot.tickets._renames)
+    assert w.channel.name == "🟡〡ticket-0001"
+
+
+async def test_the_last_state_wins_while_a_rename_waits():
+    w, free, names = World(), asyncio.Event(), []
+    service, answered = w.bot.tickets, {**w.ticket, 'follow_up_since': None}
+
+    async def slow(*, name, **_kw):
+        names.append(name)
+        await free.wait()
+        w.channel.name = name
+    w.channel.edit = slow
+    await service.sync_status_prefix(w.channel, w.category, answered)
+    await asyncio.sleep(0)
+    for claimer in (8, None, 9):
+        await service.sync_status_prefix(w.channel, w.category, {**answered, 'claimed_by': claimer})
+    free.set()
+    await asyncio.gather(*service._renames)
+    assert names == ["🔴〡ticket-0001", "🟢〡ticket-0001"] and not service._dots
 
 
 async def test_opening_rings_the_member_only():

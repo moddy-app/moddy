@@ -35,6 +35,7 @@ from modules.tickets import (
     SETTING_CLOSURE_DETECTION,
     SETTING_RETENTION,
     is_modmail,
+    is_waiting_for_member,
     member_permissions,
 )
 from services.ticket_service import TicketError
@@ -446,13 +447,14 @@ async def ticket_info(interaction: discord.Interaction):
     locale = i18n.get_user_locale(interaction)
 
     granted = sorted(member_permissions(interaction.user, category, ticket))
+    status = 'waiting' if is_waiting_for_member(category, ticket) else ticket['status']
     fields = [
         {"name": t('modules.tickets.fields.opener', locale=locale),
          "value": f"<@{ticket['owner_id']}>"},
         {"name": t('modules.tickets.fields.category', locale=locale),
          "value": f"`{category['name']}`"},
         {"name": t('modules.tickets.fields.status', locale=locale),
-         "value": t(f"modules.tickets.status.{ticket['status']}", locale=locale)},
+         "value": t(f"modules.tickets.status.{status}", locale=locale)},
     ]
     if ticket.get('escalated'):
         fields.append({

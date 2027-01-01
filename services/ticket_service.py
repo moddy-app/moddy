@@ -411,6 +411,8 @@ class TicketService:
         # collected mid-flight and the channel would silently keep the wrong
         # status dot.
         self._renames: set = set()
+        # Channel id → the dot its running rename has to end on.
+        self._dots: Dict[int, Optional[str]] = {}
         # Channel ids of currently open tickets — see the cache section below.
         self._open_channels: set = set()
         self._cache_ready = False
@@ -909,20 +911,30 @@ class TicketService:
         would otherwise make the *action* wait out the rate limit while
         discord.py sleeps on the request. The claim itself is already stored
         and its permissions already applied — the name catching up late is the
-        cheap half.
+        cheap half. One rename at a time per channel: states that come and go
+        while it waits cost nothing, and the last one always wins.
         """
-        wanted = apply_status_prefix(
-            channel.name, ticket_status_dot(category, ticket))
-        if wanted == channel.name:
+        dot = ticket_status_dot(category, ticket)
+        if channel.id in self._dots:
+            self._dots[channel.id] = dot
             return
+        if apply_status_prefix(channel.name, dot) == channel.name:
+            return
+        self._dots[channel.id] = dot
 
         async def rename():
             try:
-                await channel.edit(name=wanted,
-                                   reason="Moddy tickets: status")
+                while True:
+                    sent = self._dots[channel.id]
+                    await channel.edit(name=apply_status_prefix(channel.name, sent),
+                                       reason="Moddy tickets: status")
+                    if self._dots[channel.id] == sent:
+                        return
             except discord.HTTPException as e:
                 logger.warning(f"[Tickets] Could not update the status of "
                                f"channel {channel.id}: {e}")
+            finally:
+                self._dots.pop(channel.id, None)
 
         task = asyncio.create_task(rename())
         self._renames.add(task)
@@ -1035,6 +1047,9 @@ class TicketService:
         draft = {'owner_id': member.id, 'status': 'open', 'escalated': False,
                  'participants': [], 'participant_roles': [], 'claimed_by': None,
                  'source': source}
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is not None and category.get('follow_up_enabled'):
+            draft['follow_up_since'] = discord.utils.utcnow()  # it starts below
         members = await self.resolve_ticket_members(host, draft)
         try:
             channel = await host.create_text_channel(
@@ -1096,7 +1111,6 @@ class TicketService:
         # and leave nothing behind in the ticket.
         # With the automatic follow-up, only the member is: the staff are rung
         # once there is a request to read.
-        follow_up = getattr(self.bot, 'ticket_follow_up', None)
         followed = False
         if follow_up is not None and category.get('follow_up_enabled'):
             try:
@@ -1106,6 +1120,7 @@ class TicketService:
                 logger.error(f"[Tickets] Could not start the follow-up of "
                              f"{channel.id}: {e}", exc_info=True)
         if not followed:
+            await self.sync_status_prefix(channel, category, ticket)
             await self.ping(channel, self._open_ping_content(
                 host, category, None if modmail else member))
 

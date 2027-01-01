@@ -307,14 +307,15 @@ A claimed ticket is readable from the channel list: `🟢〡ticket-0003`.
 | Dot | State |
 |---|---|
 | 🔴 | open, nobody on it |
+| 🟡 | waiting for the member ([automatic follow-up](#automatic-follow-up) running) |
 | 🟢 | claimed |
 | 🟣 | escalated |
 | ⚫ | closed |
 
-These four are the **only** Unicode emojis Moddy uses outside country flags
+These five are the **only** Unicode emojis Moddy uses outside country flags
 (CLAUDE.md rule 3), and not by choice: a Discord channel name cannot carry a
-custom emoji. A category with `claim_enabled: false` gets no dot at all — the
-escalated and closed colours only read as a scale next to the other two.
+custom emoji. A category with `claim_enabled: false` only ever shows 🟡: the
+other colours read as a scale, which means nothing without claiming.
 
 The dot is a *prefix*, stripped before a new one is applied
 (`strip_status_prefix` / `apply_status_prefix`), so a ticket that changes hands
@@ -326,6 +327,8 @@ allows two channel renames per ten minutes; a busy ticket claimed, released and
 re-claimed would otherwise make the click wait out the rate limit while
 discord.py sleeps on the request. The claim is already stored and its
 permissions already applied — the name catching up late is the cheap half.
+One rename runs per channel and always ends on the last state, so the states that
+come and go while it waits do not spend the budget.
 
 ### `claim_lock`
 
@@ -593,6 +596,9 @@ modmail is nudged in the member's DM; only the opener's messages count.
 
 Messages sent in a burst are read together (20 s). The texts go to AWS Bedrock
 and are left out of the gateway's staff logs (`metadata["private"]`).
+
+**Shown** as 🟡 in front of the channel name and as its own group on the dashboard,
+until the member answers (🔴, the staff are rung) or somebody claims or escalates.
 
 **State**: `tickets.follow_up_since` (`NULL` = no follow-up) and
 `follow_up_count`. `bot.ticket_follow_up` (`services/ticket_follow_up.py`) is swept

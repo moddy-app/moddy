@@ -4556,6 +4556,7 @@
       },
       "status": {
         "open": "Ouvert",
+        "waiting": "En attente du membre",
         "closed": "Fermé",
         "escalated": "Escaladé"
       },

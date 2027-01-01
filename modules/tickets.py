@@ -197,16 +197,17 @@ DEFAULT_TICKET_BUTTONS: Tuple[str, ...] = (
 # --------------------------------------------------------------------------- #
 # Claim status, shown in the channel name
 #
-# These four are the ONE place Moddy uses a Unicode emoji outside country flags
+# These five are the ONE place Moddy uses a Unicode emoji outside country flags
 # (see CLAUDE.md rule 3), and not by choice: a Discord channel name cannot
 # carry a custom emoji, so a coloured dot is the only way to read a ticket's
 # state from the channel list.
 # --------------------------------------------------------------------------- #
 STATUS_DOT_UNCLAIMED = "🔴"
+STATUS_DOT_WAITING = "🟡"   # the automatic follow-up waits for the member
 STATUS_DOT_CLAIMED = "🟢"
 STATUS_DOT_ESCALATED = "🟣"
 STATUS_DOT_CLOSED = "⚫"
-STATUS_DOTS = (STATUS_DOT_UNCLAIMED, STATUS_DOT_CLAIMED,
+STATUS_DOTS = (STATUS_DOT_UNCLAIMED, STATUS_DOT_WAITING, STATUS_DOT_CLAIMED,
                STATUS_DOT_ESCALATED, STATUS_DOT_CLOSED)
 # The separator between the dot and the name — "🔴〡ticket-0003".
 STATUS_SEPARATOR = "〡"
@@ -857,6 +858,14 @@ def render_channel_name(category: Dict[str, Any], *, member: discord.abc.User,
 # a new one is applied, so a ticket that goes unclaimed → claimed → escalated →
 # closed keeps exactly one dot however many times it changed hands.
 # --------------------------------------------------------------------------- #
+def is_waiting_for_member(category: Dict[str, Any], ticket: Dict[str, Any]) -> bool:
+    """Moddy is following the ticket up: the member has not said what they need,
+    and nobody has it in hand."""
+    return bool(ticket.get('follow_up_since') and category.get('follow_up_enabled')
+                and ticket.get('status') != 'closed' and not ticket.get('escalated')
+                and not ticket.get('claimed_by'))
+
+
 def ticket_status_dot(category: Dict[str, Any],
                       ticket: Dict[str, Any]) -> Optional[str]:
     """The coloured dot a ticket's channel name should carry, if any.
@@ -864,7 +873,10 @@ def ticket_status_dot(category: Dict[str, Any],
     ``None`` when the category does not use the claim system: a server that
     switched claiming off has no use for a red dot on every ticket, and the
     escalated/closed colours only read as a scale next to the other two.
+    Waiting for the member is shown there too: it is not about claiming.
     """
+    if is_waiting_for_member(category, ticket):
+        return STATUS_DOT_WAITING
     if not category.get('claim_enabled', True):
         return None
     if ticket.get('status') == 'closed':

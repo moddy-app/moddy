@@ -4556,6 +4556,7 @@
       },
       "status": {
         "open": "Open",
+        "waiting": "Waiting for the member",
         "closed": "Closed",
         "escalated": "Escalated"
       },
