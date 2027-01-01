@@ -88,6 +88,7 @@ from utils.emojis import (
     TICKET_STAFF_THREAD,
 )
 from utils.i18n import i18n, t
+from utils.members import profile_link
 
 logger = logging.getLogger('moddy.tickets.views')
 
@@ -2121,8 +2122,7 @@ def person(bot, guild: Optional[discord.Guild], user_id: int) -> str:
     if bot is not None and (guild is None or guild.get_member(user_id) is None):
         user = bot.get_user(user_id)
         if user is not None:
-            name = discord.utils.escape_markdown(user.name)
-            return f"[@**{name}**](https://discord.com/users/{user_id})"
+            return profile_link(user_id, user.name)
     return f"<@{user_id}>"
 
 

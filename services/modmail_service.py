@@ -64,7 +64,7 @@ from utils.emojis import MESSAGE, REPLY, STATUS_OK
 from utils.global_sanctions import is_suspended
 from utils.i18n import t
 from utils.icon_theme import use_icon_theme_for
-from utils.members import get_or_fetch_member
+from utils.members import get_or_fetch_member, profile_link
 
 logger = logging.getLogger('moddy.services.modmail')
 
@@ -99,7 +99,8 @@ QUOTE_LINE = re.compile(
 #: The signature at the start of a copy posted without a webhook (see
 #: ``staff_prefix``), or the plain ``<icon> @name: `` of the older ones.
 SIGNATURE = re.compile(
-    rf"^{re.escape(MESSAGE)} (?:\[@\*\*[^\n]*?\*\*\]\(https://discord\.com/users/\d+\)|@\S+):\s")
+    rf"^{re.escape(MESSAGE)} (?:\[@\*\*[^\n]*?\*\*\]\(<?https://discord\.com/users/\d+>?\)"
+    r"|\*\*@[^\n]*?\*\*|@\S+):\s")
 
 Blob = Tuple[bytes, str, bool]
 
@@ -125,8 +126,7 @@ def is_note(content: Optional[str]) -> bool:
 def staff_prefix(user: discord.abc.User) -> str:
     """How a message is signed when it has no webhook: the username, leading to
     the profile."""
-    name = discord.utils.escape_markdown(re.sub(r"[][]", "", user.name))
-    return f"{MESSAGE} [@**{name}**](https://discord.com/users/{user.id}): "
+    return f"{MESSAGE} {profile_link(user.id, user.name)}: "
 
 
 def signed(prefix: str, text: str) -> str:

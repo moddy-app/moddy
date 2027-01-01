@@ -257,7 +257,7 @@ async def test_writing_leaves_brocoli_in_charge_and_tells_it():
     w = Talk()
     await w.says("set up tickets")
     said = await w.team("we also have a guide")
-    assert "@**juthing\\_**" in w.dm.texts()[-1] and "we also have a guide" in w.dm.texts()[-1]
+    assert "@**juthing_**" in w.dm.texts()[-1] and "we also have a guide" in w.dm.texts()[-1]
     assert said.reactions_seen and not w.rows[w.thread.id]["team"]
     await w.says("thanks, and the welcome message?")
     sent = w.client.sent[-1][-1]

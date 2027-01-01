@@ -16,6 +16,7 @@ Both are safe to call when chunking is enabled -- they simply hit the cache.
 """
 
 import logging
+import re
 from typing import Optional
 
 import discord
@@ -92,3 +93,20 @@ async def fetch_all_members(
         return list(guild.members)
 
     return None
+
+
+#: Markdown that would change how a name reads, a pair of underscores included
+#: (``juthing_`` is safe as it is, ``_a_`` would become italic).
+_STYLED = re.compile(r"[*~`|\\<>]|_.*_(?!\w)|__.+__")
+
+
+def profile_link(user_id: int, username: str) -> str:
+    """A username leading to the profile, for who cannot be mentioned.
+
+    Discord shows a backslash as it is in the text of a link, so a name that needs one
+    is written without the link. ``<>`` keeps the profile card from opening below.
+    """
+    name = re.sub(r"[][]", "", username)
+    if _STYLED.search(name):
+        return f"**@{discord.utils.escape_markdown(name)}**"
+    return f"[@**{name}**](<https://discord.com/users/{user_id}>)"

@@ -892,7 +892,7 @@ another server that has Moddy. The configuration stays on the members' server.
 
 | | Member → channel | Staff → DM |
 |---|---|---|
-| Form | webhook with the member's name and avatar; without `manage_webhooks`, the same signature as in a DM | plain text `<icon> [@**username**](https://discord.com/users/<id>): …` (`staff_prefix`) |
+| Form | webhook with the member's name and avatar; without `manage_webhooks`, the same signature as in a DM | plain text `<icon> [@**username**](<https://discord.com/users/<id>>): …` (`staff_prefix`); no link when the name needs a `\`, which Discord shows inside a link |
 | Native reply | a quoted line linking to the message (a webhook cannot reply) | a real reply |
 | Edit | applied | applied; edited into `//…`: withdrawn |
 | Deletion | copy removed, a trace without the words stays | removed from the DM |
