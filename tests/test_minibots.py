@@ -847,6 +847,7 @@ class TestMinibotStaff:
         await Router.setup(router)
         modules = {type(c).__module__ for c in router.actions.values()}
         assert modules and modules <= set(MINIBOT_STAFF_COMMANDS)
+        assert ("mod", "altguard link") in router.message_index
         assert ("d", "jsk") in router.message_index and ("d", "minibots") not in router.message_index
         assert client.staff_router is router      # the card buttons find it there
 

@@ -17,5 +17,11 @@
 - Shown in a code block: easy to copy, no link preview.
 - Also allowed on the mini-bots, for a gate the AltGuard bot runs.
 
+**Follow-up, same day.** The command answered "Unknown Command" when typed: it was
+missing from `TYPED` (`staff/framework/typed.py`), and a typed action needed a space
+(`mod.altguard link`). It is now listed, and the router accepts the dot for every
+typed action. The first tests called the command directly; the new ones go through
+`on_message`.
+
 **Deployment.** The AltGuard service first; before that the command answers
 `unexpected_status`.

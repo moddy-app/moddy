@@ -25,6 +25,7 @@ TYPED = {
     "mod.global.apply": "<@user> [server…]",
     "mod.global.view": "<id|ref>",
     "mod.global.lift": "<id|ref> [reason]",
+    "mod.altguard.link": "<@user> <server>",
     "mod.altguard.verify": "<@user> <server>",
     "mod.altguard.unverify": "<@user> <server>",
     "mod.interserver_delete": "<message id>",

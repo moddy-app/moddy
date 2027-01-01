@@ -106,6 +106,10 @@ class StaffCommandsRouter(StaffCommandsCog):
             return
         command_type, command_name, args = parsed
         command = self.message_index.get((command_type.value, command_name))
+        if command is None and "." in command_name:
+            # The same family written with a dot, as in the docs: "mod.case.create …".
+            command = self.message_index.get(
+                (command_type.value, command_name.replace(".", " ").lower()))
         if command is None:
             # A family of actions: "mod.case create …".
             word, _, rest = args.strip().partition(" ")

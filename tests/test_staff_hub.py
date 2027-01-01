@@ -578,6 +578,12 @@ class TestTypedActions:
         (f"<@42> m.rank <@{TARGET}> support", "m.rank", {"role": "Support"}),
         (f"<@42> m.stripe cancel {TARGET} now", "m.stripe.cancel",
          {"user_id": str(TARGET), "immediate": True}),
+        (f"<@42> mod.altguard link <@{TARGET}> 123", "mod.altguard.link",
+         {"user": f"<@{TARGET}>", "guild": "123"}),
+        # Written with dots, as the docs and the staff name them
+        (f"<@42> mod.altguard.link <@{TARGET}> 123", "mod.altguard.link",
+         {"user": f"<@{TARGET}>", "guild": "123"}),
+        ("<@42> mod.case.view ABC123", "mod.case.view", {"reference": "ABC123"}),
     ])
     async def test_typed_arguments_reach_the_command(self, router, content, identity, options):
         router.load_access = AsyncMock(return_value=ADMIN)
@@ -595,8 +601,9 @@ class TestTypedActions:
 
     async def test_a_typed_action_keeps_its_permission(self, router):
         router.load_access = AsyncMock(return_value=StaffAccess(team=True))
-        reply = await self._refused(router, f"<@42> m.stripe refund {TARGET}")
-        reply.assert_awaited_once()
+        for written in ("m.stripe refund", "m.stripe.refund", "mod.altguard.link"):
+            reply = await self._refused(router, f"<@42> {written} {TARGET}")
+            reply.assert_awaited_once()
         router._invoke.assert_not_awaited()
 
     async def _refused(self, router, content):
