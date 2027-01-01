@@ -99,7 +99,7 @@ from utils.ticket_views import TICKET_BUTTON_ICONS
 
 logger = logging.getLogger('moddy.modules.tickets_category_config')
 
-_ENTRY_ID = r"[a-z0-9_]+"
+_ENTRY_ID = r"[a-z0-9_-]+"
 
 _CAT_BUTTON_ACTIONS = "back|identity|access|messages|options|followup|perms|toggle|delete|delconfirm|delcancel"
 # The "..." menu of the category screen: each action runs the matching

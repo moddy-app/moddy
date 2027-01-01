@@ -74,7 +74,7 @@ from utils.i18n import i18n, t
 
 logger = logging.getLogger('moddy.modules.tickets_panel_config')
 
-_ENTRY_ID = r"[a-z0-9_]+"
+_ENTRY_ID = r"[a-z0-9_-]+"
 _SERVER = 'modules.tickets.staff_server'
 
 # One template per component *type*, with disjoint action alternations, so no

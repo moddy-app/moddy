@@ -65,7 +65,7 @@ def _view(container: ui.Container, *rows: Sequence[ui.Item]) -> ui.LayoutView:
 class ModmailButton(
     ui.DynamicItem[ui.Button],
     template=r"moddy:modmail:btn:(?P<action>start|servers|open|close|accept|refuse|leave)"
-             r":(?P<target>\d+):(?P<category>[a-z0-9_]+)",
+             r":(?P<target>\d+):(?P<category>[a-z0-9_-]+)",
 ):
     """``target`` is a server (``open``), a ticket channel (``close``,
     ``accept``, ``refuse``, ``leave``) or 0. Auth: the clicker's own membership / ticket."""

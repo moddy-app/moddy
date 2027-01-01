@@ -8,6 +8,7 @@ uses.
     pytest tests/test_tickets.py -q
 """
 
+import re
 import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -1679,3 +1680,14 @@ class TestDefaultsArePrefilled:
                    default_panel_title, default_panel_description):
             value = fn(locale)
             assert value and not value.startswith("["), f"{locale}: {fn.__name__}"
+
+
+def test_entry_ids_with_hyphens_can_be_published():
+    """Brocoli wrote `support-panel` ids: the whole panel refresh crashed on them."""
+    from modules.configs import tickets_category_config, tickets_config, tickets_panel_config
+    from utils import ticket_views
+
+    button = ticket_views.TicketOpenButton("support-panel", "general-support", {"name": "Support"})
+    assert button.custom_id == "moddy:tickets:open:support-panel:general-support"
+    for module in (ticket_views, tickets_config, tickets_category_config, tickets_panel_config):
+        assert re.fullmatch(module._ENTRY_ID, "support-panel"), module.__name__

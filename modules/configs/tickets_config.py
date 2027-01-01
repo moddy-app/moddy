@@ -85,7 +85,7 @@ from utils.i18n import i18n, t
 
 logger = logging.getLogger('moddy.modules.tickets_config')
 
-_ENTRY_ID = r"[a-z0-9_]+"
+_ENTRY_ID = r"[a-z0-9_-]+"
 
 # Root screen: guild-scoped, so static custom_ids are enough.
 _CID_ROOT_BACK = "moddy:tickets:cfg:back"
