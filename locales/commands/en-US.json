@@ -423,6 +423,10 @@
       "name": "unclaim",
       "description": "Release this ticket so anyone can take it"
     },
+    "ticket nudge": {
+      "name": "nudge",
+      "description": "Ping whoever opened this ticket to get an answer"
+    },
     "ticket staff-thread": {
       "name": "staff-thread",
       "description": "Open or join the private staff thread"

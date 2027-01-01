@@ -423,6 +423,10 @@
       "name": "vrijgeven",
       "description": "Geeft dit ticket vrij zodat iedereen het kan oppakken"
     },
+    "ticket nudge": {
+      "name": "herinneren",
+      "description": "Vermeldt de maker van het ticket om een antwoord te krijgen"
+    },
     "ticket staff-thread": {
       "name": "staff-thread",
       "description": "Opent of neemt deel aan de privé staff-thread"

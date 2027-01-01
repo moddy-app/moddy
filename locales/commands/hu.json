@@ -423,6 +423,10 @@
       "name": "elengedes",
       "description": "Elengedi a hibajegyet, hogy bárki átvehesse"
     },
+    "ticket nudge": {
+      "name": "emlékeztet",
+      "description": "Megemlíti a hibajegy megnyitóját, hogy válaszoljon"
+    },
     "ticket staff-thread": {
       "name": "csapat-szál",
       "description": "Megnyitja a privát csapatszálat vagy csatlakozik hozzá"

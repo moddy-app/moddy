@@ -423,6 +423,10 @@
       "name": "liberar",
       "description": "Libera este ticket para que qualquer pessoa o assuma"
     },
+    "ticket nudge": {
+      "name": "chamar",
+      "description": "Menciona quem abriu o ticket para obter uma resposta"
+    },
     "ticket staff-thread": {
       "name": "topico-equipe",
       "description": "Abre ou entra no tópico privado da equipe"

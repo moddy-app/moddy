@@ -423,6 +423,10 @@
       "name": "取消認領",
       "description": "釋放此工單，讓其他人可以認領"
     },
+    "ticket nudge": {
+      "name": "催促",
+      "description": "提及工單建立者以獲得回覆"
+    },
     "ticket staff-thread": {
       "name": "團隊討論串",
       "description": "開啟或加入團隊私人討論串"

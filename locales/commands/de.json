@@ -423,6 +423,10 @@
       "name": "freigeben",
       "description": "Gibt dieses Ticket wieder frei"
     },
+    "ticket nudge": {
+      "name": "nachhaken",
+      "description": "Erwähnt den Ersteller des Tickets, um eine Antwort zu bekommen"
+    },
     "ticket staff-thread": {
       "name": "team-thread",
       "description": "Öffnet den privaten Team-Thread oder tritt ihm bei"

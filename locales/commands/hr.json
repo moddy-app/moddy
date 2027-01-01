@@ -423,6 +423,10 @@
       "name": "otpusti",
       "description": "Otpušta tiket kako bi ga netko drugi mogao preuzeti"
     },
+    "ticket nudge": {
+      "name": "podsjeti",
+      "description": "Spominje autora tiketa kako bi odgovorio"
+    },
     "ticket staff-thread": {
       "name": "nit-tima",
       "description": "Otvara privatnu nit tima ili joj se pridružuje"

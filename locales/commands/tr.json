@@ -423,6 +423,10 @@
       "name": "birak",
       "description": "Talebi bırakır, böylece başkası üstlenebilir"
     },
+    "ticket nudge": {
+      "name": "hatırlat",
+      "description": "Yanıt almak için talebi açan kişiden bahseder"
+    },
     "ticket staff-thread": {
       "name": "ekip-konusu",
       "description": "Özel ekip konusunu açar veya ona katılır"

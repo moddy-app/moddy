@@ -31,7 +31,7 @@ from utils.components_v2 import create_success_message
 from utils.emojis import (
     BACK, DELETE, INFO, LOADING, LOGOUT, MESSAGE, TICKET, TICKET_CLAIM, TICKET_CLOSE,
     TICKET_CONTINUE,
-    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, TICKET_PARTICIPANTS, WARNING,
+    TICKET_CLOSE_REQUEST, TICKET_ESCALATE, TICKET_MOVE, TICKET_NUDGE, TICKET_PARTICIPANTS, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import (
@@ -395,13 +395,14 @@ async def _staff_name(bot, actor: discord.abc.User) -> str:
     return name
 
 
-_EVENT_ICONS = {'claim': TICKET_CLAIM, 'escalate': TICKET_ESCALATE, 'move': TICKET_MOVE}
+_EVENT_ICONS = {'claim': TICKET_CLAIM, 'escalate': TICKET_ESCALATE, 'move': TICKET_MOVE,
+                'nudge': TICKET_NUDGE}
 
 
 async def build_member_notice(bot, event: str, guild: discord.Guild, ticket: Dict[str, Any],
                               category: Dict[str, Any], actor: discord.abc.User,
                               locale: str) -> ui.LayoutView:
-    """Claimed, escalated or moved: what the member would see in a ticket channel."""
+    """Claimed, escalated, moved or nudged: what the member would see in a ticket channel."""
     container = _card()
     container.add_item(ui.TextDisplay(
         f"### {_EVENT_ICONS[event]} {t(f'{_K}.{event}.dm_title', locale=locale)}"))

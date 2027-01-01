@@ -4534,7 +4534,8 @@
         "claim": "Claim",
         "unclaim": "Release",
         "reopen": "Reopen",
-        "delete": "Delete the channel"
+        "delete": "Delete the channel",
+        "nudge": "Nudge"
       },
       "fields": {
         "reason": "Reason",
@@ -4718,7 +4719,9 @@
         "claimed_by_someone_else": "{user} is handling this ticket, and you cannot take it off them.",
         "not_closed": "This ticket is not closed.",
         "missing_bot_permissions_category": "Moddy can't create tickets in the category **{category}**: it is missing {permissions} there. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels. Server-wide permissions are not enough, because the category's own permissions take precedence.",
-        "cannot_create_channel_category": "Discord refused to create the ticket channel in the category **{category}**. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels."
+        "cannot_create_channel_category": "Discord refused to create the ticket channel in the category **{category}**. Open that category's permissions and allow Moddy's role: View Channel and Manage Channels.",
+        "nudged_recently": "This ticket was already nudged. Try again {when}.",
+        "owner_gone": "Whoever opened this ticket is no longer on the server."
       },
       "buttons": {
         "label": "Buttons under the message",
@@ -4728,7 +4731,8 @@
         "escalate_hint": "Restrict the ticket to the responsibles",
         "staff_thread_hint": "Open or join the private staff thread",
         "participants_hint": "Add and remove members and roles",
-        "close_request_hint": "Offer the closure to the other side"
+        "close_request_hint": "Offer the closure to the other side",
+        "nudge_hint": "Ping the ticket's opener when they stop answering"
       },
       "claim": {
         "claimed_title": "Ticket claimed",
@@ -4964,6 +4968,10 @@
           "title": "You left the conversation",
           "description": "Your messages are no longer passed on to {server}.",
           "staff": "{user} left the conversation, which they followed by DM."
+        },
+        "nudge": {
+          "dm_title": "An answer is expected",
+          "dm_description": "{staff} is waiting for your answer in your conversation with {server}. Write here to reply."
         }
       },
       "staff_server": {
@@ -4984,6 +4992,12 @@
           "no_rights": "You need the **Manage Server** permission on the staff server too.",
           "open_conversations": "Some DM tickets are still open. Close them before changing the staff server."
         }
+      },
+      "nudge": {
+        "card_title": "An answer is expected",
+        "card_description": "{user}, {staff} is waiting for your answer in this ticket.",
+        "done_title": "Nudge sent",
+        "done_description": "The ticket's opener has just been notified."
       }
     },
     "ai_detector": {
@@ -10435,6 +10449,9 @@
       },
       "open_modmail": {
         "description": "Open a conversation by direct message between the requester and the server's team (modmail), in a DM ticket category. A member has only one at a time."
+      },
+      "nudge": {
+        "description": "Ping whoever opened the ticket of this channel to get their answer. Only for the staff of its category; once every 5 minutes."
       }
     },
     "welcome_channel": {

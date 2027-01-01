@@ -284,6 +284,7 @@ human who asked for it themselves is never asked to confirm.
 | `tickets.close` | HIGH, always confirmed | `/ticket close` + every `close_and_offer_rating` caller | `modules.tickets.errors.*` |
 | `tickets.add_participant` | HIGH | `/ticket add` | idem, `foreign_param`, `target_unknown` |
 | `tickets.claim` | MEDIUM | `/ticket claim` | idem |
+| `tickets.nudge` | MEDIUM | `/ticket nudge` + the *Nudge* button | idem |
 | `moderation.ban` / `.kick` / `.timeout` / `.warn` | HIGH (ban: CRITICAL) | — (`/ban` and friends call `sanction_service` directly, MDY-210) | `target_*`, `hierarchy_*`, `target_administrator` |
 | `moderation.unban` / `.untimeout` / `.unwarn` | HIGH (unwarn: MEDIUM) | `!unban` `!unmute` `!unwarn` | `not_banned`, `not_timed_out`, `no_warning` |
 | `moderation.sanction_edit` | HIGH, permission of the sanction (checked in the handler) | *Edit case* button of a typed sanction | `member_perms`, `case_unknown`, `sanction_over`, `hierarchy_*` |

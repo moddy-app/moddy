@@ -423,6 +423,10 @@
       "name": "slapp",
       "description": "Släpper ärendet så att någon annan kan ta det"
     },
+    "ticket nudge": {
+      "name": "påminn",
+      "description": "Nämner den som öppnade ärendet för att få svar"
+    },
     "ticket staff-thread": {
       "name": "personaltråd",
       "description": "Öppnar eller går med i den privata personaltråden"

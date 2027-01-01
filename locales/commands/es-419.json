@@ -423,6 +423,10 @@
       "name": "liberar",
       "description": "Libera este ticket para que cualquiera lo tome"
     },
+    "ticket nudge": {
+      "name": "avisar",
+      "description": "Menciona a quien abrió el ticket para obtener respuesta"
+    },
     "ticket staff-thread": {
       "name": "hilo-staff",
       "description": "Abre o entra en el hilo privado del staff"

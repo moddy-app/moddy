@@ -698,7 +698,7 @@ def test_every_text_exists(locale):
         "dm_closed", "opening_dm_closed", "not_sent", "not_sent_staff", "unsupported",
         "unsupported_staff")}
     keys |= {f"modules.tickets.modmail.{e}.{k}" for e in (
-        "opened", "claim", "escalate", "move", "close_offer") for k in ("dm_title", "dm_description")}
+        "opened", "claim", "escalate", "move", "nudge", "close_offer") for k in ("dm_title", "dm_description")}
     keys |= {f"modules.tickets.modmail.picker.{k}_description" for k in ("confirm", "category")}
     keys |= {f"modules.tickets.modmail.conversations.{k}" for k in ("selected", "description")}
     keys |= {"modules.tickets.modmail.errors.already_open",

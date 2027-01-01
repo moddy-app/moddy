@@ -423,6 +423,10 @@
       "name": "lepas",
       "description": "Melepas tiket ini agar siapa pun bisa mengambilnya"
     },
+    "ticket nudge": {
+      "name": "ingatkan",
+      "description": "Menyebut pembuka tiket agar menjawab"
+    },
     "ticket staff-thread": {
       "name": "utas-staf",
       "description": "Membuka atau bergabung ke utas privat staf"

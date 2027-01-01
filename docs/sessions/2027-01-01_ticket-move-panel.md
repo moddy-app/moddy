@@ -19,3 +19,13 @@
   Material `drive_file_move`, white + `_dark`.
 - The channel topic keeps the name of the category the ticket was opened in.
 - A move pings nobody.
+
+# Nudge button
+
+- **Nudge** (`Relancer`) under a ticket, `/ticket nudge` and the `tickets.nudge`
+  action ping the opener, by DM for a modmail. Staff of the category only, once
+  every 5 minutes per ticket.
+- No new permission: existing categories would all have lacked it.
+- Shown by default. A category whose buttons were already saved keeps its list:
+  the action is in its "…" menu until it is ticked in `/config`. A ticket already
+  open gets it when its message is redrawn (a move); `/ticket nudge` works at once.

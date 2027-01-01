@@ -423,6 +423,10 @@
       "name": "担当を外れる",
       "description": "チケットを解放し、誰でも担当できるようにします"
     },
+    "ticket nudge": {
+      "name": "返信を促す",
+      "description": "チケットの作成者にメンションして返信を促します"
+    },
     "ticket staff-thread": {
       "name": "スタッフスレッド",
       "description": "スタッフ専用スレッドを開くか参加します"

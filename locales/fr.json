@@ -4534,7 +4534,8 @@
         "claim": "Prendre en charge",
         "unclaim": "Relâcher",
         "reopen": "Rouvrir",
-        "delete": "Supprimer le salon"
+        "delete": "Supprimer le salon",
+        "nudge": "Relancer"
       },
       "fields": {
         "reason": "Raison",
@@ -4718,7 +4719,9 @@
         "claimed_by_someone_else": "{user} s'occupe de ce ticket, et vous ne pouvez pas le lui retirer.",
         "not_closed": "Ce ticket n'est pas fermé.",
         "missing_bot_permissions_category": "Moddy ne peut pas créer de tickets dans la catégorie **{category}** : il lui manque {permissions} dans cette catégorie. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons. Les permissions du serveur ne suffisent pas, car celles de la catégorie sont prioritaires.",
-        "cannot_create_channel_category": "Discord a refusé de créer le salon du ticket dans la catégorie **{category}**. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons."
+        "cannot_create_channel_category": "Discord a refusé de créer le salon du ticket dans la catégorie **{category}**. Ouvrez les permissions de la catégorie et autorisez le rôle de Moddy : Voir le salon et Gérer les salons.",
+        "nudged_recently": "Ce ticket a déjà été relancé. Réessayez {when}.",
+        "owner_gone": "L'auteur de ce ticket n'est plus sur le serveur."
       },
       "buttons": {
         "label": "Boutons sous le message",
@@ -4728,7 +4731,8 @@
         "escalate_hint": "Réserver le ticket aux responsables",
         "staff_thread_hint": "Ouvrir ou rejoindre le fil privé du staff",
         "participants_hint": "Ajouter et retirer des membres et des rôles",
-        "close_request_hint": "Proposer la fermeture à l'autre partie"
+        "close_request_hint": "Proposer la fermeture à l'autre partie",
+        "nudge_hint": "Mentionner l'auteur du ticket s'il ne répond plus"
       },
       "claim": {
         "claimed_title": "Ticket pris en charge",
@@ -4964,6 +4968,10 @@
           "title": "Conversation quittée",
           "description": "Vos messages ne sont plus transmis à {server}.",
           "staff": "{user} a quitté la conversation, suivie en MP."
+        },
+        "nudge": {
+          "dm_title": "Une réponse est attendue",
+          "dm_description": "{staff} attend votre réponse dans votre conversation avec {server}. Écrivez ici pour répondre."
         }
       },
       "staff_server": {
@@ -4984,6 +4992,12 @@
           "no_rights": "Il faut la permission **Gérer le serveur** sur le serveur du staff aussi.",
           "open_conversations": "Des tickets par MP sont encore ouverts. Fermez-les avant de changer le serveur du staff."
         }
+      },
+      "nudge": {
+        "card_title": "Une réponse est attendue",
+        "card_description": "{user}, {staff} attend votre réponse dans ce ticket.",
+        "done_title": "Relance envoyée",
+        "done_description": "L'auteur du ticket vient d'être notifié."
       }
     },
     "ai_detector": {
@@ -10435,6 +10449,9 @@
       },
       "open_modmail": {
         "description": "Ouvre une conversation par message privé entre le demandeur et l'équipe du serveur (modmail), dans une catégorie de tickets par MP. Un membre n'en a qu'une à la fois."
+      },
+      "nudge": {
+        "description": "Mentionne l'auteur du ticket de ce salon pour obtenir sa réponse. Seulement pour le staff de la catégorie ; une relance toutes les 5 minutes."
       }
     },
     "welcome_channel": {

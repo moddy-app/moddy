@@ -197,9 +197,9 @@ Usable in `name_format`: `{number}` (zero-padded to 4) `{username}`
 message for everyone.
 
 `buttons` is the list of controls the ticket message carries, out of `close`,
-`claim`, `escalate`, `staff_thread`, `participants` and `close_request`. An
+`claim`, `escalate`, `staff_thread`, `participants`, `nudge` and `close_request`. An
 **empty list is a real answer** (everything in the "…" menu) and is stored as such; only a
-*missing* key falls back to `DEFAULT_TICKET_BUTTONS` — which is the five above
+*missing* key falls back to `DEFAULT_TICKET_BUTTONS` — which is these
 minus `close_request`. **An action that is left out is not lost**: it moves to the
 "…" menu after the buttons (see [The ticket message](#the-ticket-message)).
 
@@ -499,7 +499,7 @@ configured.
 buttons, with the same callbacks and checks; no hidden action, no menu. Claim is
 in neither place when `claim_enabled` is off. Its ids are
 `moddy:tickets:ctrlmenu:<action>` and the shell declares them too. Discord allows
-five buttons per row, so with five visible buttons the last one goes on a second row with the menu.
+five buttons per row: the rest, and the menu, go on a second row (with exactly five buttons, the last one goes down with the menu).
 It is left out when the opening message has so many `---` blocks that the 40
 components limit would be exceeded. A ticket already open keeps its old message.
 
@@ -675,6 +675,7 @@ the commands are the contract. Both call the same method, so they cannot drift.
 | `escalate` | `admin` | Asks about manual participants when there are any; releases and parks the claim. |
 | `deescalate` | `admin` | Restores the parked claim. |
 | `move_ticket` | `move` **in the current category** | The destination's permissions replace the current ones — that is the point of moving. People added by hand stay; the claim is released if its holder is not staff there. The pinned message is redrawn with the new category's text and buttons (`refresh_control_message`), and a notice in the channel says who moved the ticket and where. Nobody is pinged. |
+| `nudge_owner` | any role of the category (`view` through a role: the opener and the people added by hand do not count) | Pings the opener in the channel; by DM for a modmail. Once every 5 minutes per ticket (`NUDGE_COOLDOWN`, in memory). Refused when the opener left. |
 | `rename_ticket` | `rename` | Keeps the status dot. |
 | `add_participant` / `remove_participant` | `participants` | Members *or* whole roles. See *Who is in a ticket, and why*. |
 | `open_staff_thread` | `staff_thread` | Private thread; each staffer joins by running the action once (Discord has no role-based thread membership). |
@@ -682,7 +683,7 @@ the commands are the contract. Both call the same method, so they cannot drift.
 
 ### As `actions/` actions
 
-Four of them are also declared once as actions (`services/ticket_actions.py`,
+Five of them are also declared once as actions (`services/ticket_actions.py`,
 guide [ACTIONS.md](../guides/ACTIONS.md)), so every surface (slash, button, later
 the dashboard and the shades) goes through the same runner. The service still decides everything (`can_open`, limits,
 per-role permissions); a `TicketError` becomes a refusal carrying its own key.
@@ -693,6 +694,7 @@ per-role permissions); a `TicketError` becomes a refusal carrying its own key.
 | `tickets.close` | `HIGH`, `always_confirm` | `close_and_offer_rating` (`/ticket close`, the close button, the closure suggestion), a shade | `extras["before_delete"]` keeps the answer-before-deletion hook. A shade's request would be judged and always confirmed (refused until Shades brings the judge). |
 | `tickets.add_participant` | `HIGH` | `/ticket add`, a shade | No Guard `targets` (hierarchy would refuse what `/ticket add` allows); a target found only in someone else's words is refused in the handler. `via`: `channel` (default) or `dm` (modmail). |
 | `tickets.claim` | `MEDIUM` | `/ticket claim`, a shade | The button's toggle (`toggle_claim`) and `/ticket unclaim` are not migrated yet. |
+| `tickets.nudge` | `MEDIUM` | the **Nudge** button, `/ticket nudge`, a shade | `nudge_owner`. |
 
 **Configuration as actions**: `TicketsModule.CONFIG_SCHEMA =
 TicketsConfig` (panels → categories, plus `settings`) and the module is in
@@ -865,7 +867,7 @@ against the one-modmail limit; with both, Moddy asks which one a message is for.
 
 - The opener is never in the channel, whatever its state. The pinned card says
   who is writing and how notes work.
-- Claim, escalation, category change, closure offer, closure and reopening are
+- Claim, escalation, category change, nudge, closure offer, closure and reopening are
   sent to the member's DM through `bot.notifications`. The messages of the
   conversation are not (NOTIFICATIONS.md).
 - The member may close from their DM at any time, without permission.

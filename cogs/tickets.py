@@ -2,7 +2,7 @@
 Tickets cog — the ``/ticket`` command group and the module's Discord events.
 
 **Every** ticket action is available here as a slash command, including the
-five that also have a button on the pinned control bar. The buttons are the
+ones that also have a button on the pinned control bar. The buttons are the
 shortcut; the commands are the contract. Both call the same
 :class:`~services.ticket_service.TicketService` method, so they can never drift
 apart.
@@ -58,6 +58,7 @@ from utils.ticket_views import (
     handle_ticket_error,
     open_participants_modal,
     run_claim,
+    run_nudge,
     run_staff_thread,
     send_error,
     send_success,
@@ -407,6 +408,18 @@ async def ticket_unclaim(interaction: discord.Interaction):
     if not resolved:
         return
     await run_claim(interaction, resolved[0], force=False)
+
+
+# --------------------------------------------------------------------------- #
+# Nudge
+# --------------------------------------------------------------------------- #
+@ticket_group.command(name="nudge",
+                      description="Ping whoever opened this ticket to get an answer")
+async def ticket_nudge(interaction: discord.Interaction):
+    resolved = await _service_and_ticket(interaction)
+    if not resolved:
+        return
+    await run_nudge(interaction, resolved[0])
 
 
 # --------------------------------------------------------------------------- #

@@ -24,7 +24,8 @@ from tests.actions.fakes import ALICE, BOB, Channel, Guild, Member, context, dra
 
 MIGRATED = ("reminders.create", "reminders.list", "reminders.delete",
             "transcription.transcribe", "translate.text", "translate.message",
-            "tickets.open", "tickets.close", "tickets.add_participant", "tickets.claim")
+            "tickets.open", "tickets.close", "tickets.add_participant", "tickets.claim",
+            "tickets.nudge")
 LOCALES = ("fr", "en-US", "es-ES", "pt-BR", "de")
 
 
@@ -47,12 +48,13 @@ def comparable(result):
 # Declarations
 # --------------------------------------------------------------------------- #
 
-def test_the_ten_actions_are_declared_with_their_risk():
+def test_the_actions_are_declared_with_their_risk():
     expected = {
         "reminders.create": Risk.LOW, "reminders.list": Risk.READ, "reminders.delete": Risk.LOW,
         "transcription.transcribe": Risk.LOW, "translate.text": Risk.LOW,
         "translate.message": Risk.LOW, "tickets.open": Risk.MEDIUM, "tickets.close": Risk.HIGH,
         "tickets.add_participant": Risk.HIGH, "tickets.claim": Risk.MEDIUM,
+        "tickets.nudge": Risk.MEDIUM,
     }
     for action_id, risk in expected.items():
         spec = registry.get(action_id)
@@ -61,7 +63,8 @@ def test_the_ten_actions_are_declared_with_their_risk():
     assert registry.get("tickets.close").always_confirm
     assert registry.get("tickets.open").module == "tickets"
     # Staff tickets exist without the module: the in-ticket actions need none.
-    for action_id in ("tickets.close", "tickets.add_participant", "tickets.claim"):
+    for action_id in ("tickets.close", "tickets.add_participant", "tickets.claim",
+                      "tickets.nudge"):
         assert registry.get(action_id).module is None
     # Personal actions run in DMs too, and keep their content out of the audit.
     for action_id in MIGRATED[:6]:
@@ -550,6 +553,7 @@ def _migrated_surfaces():
         (ticket_views.close_and_offer_rating, "tickets.close"),
         (tickets._participant_action, "tickets.add_participant"),
         (ticket_views.run_claim, "tickets.claim"),
+        (ticket_views.run_nudge, "tickets.nudge"),
     ]
 
 

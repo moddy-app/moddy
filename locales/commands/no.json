@@ -423,6 +423,10 @@
       "name": "frigi",
       "description": "Frigir saken slik at andre kan ta den"
     },
+    "ticket nudge": {
+      "name": "påminn",
+      "description": "Nevner den som åpnet saken for å få svar"
+    },
     "ticket staff-thread": {
       "name": "stab-tråd",
       "description": "Åpner eller blir med i den private stab-tråden"

@@ -208,6 +208,7 @@ settings of the uploaded set), each with its `_dark` twin in `#28282D`.
 | `TICKET_APPEARANCE` | `<:palette:1586441878234996806>` | Appearance of a category |
 | `TICKET_OPTIONS` | `<:tune:1586441893225566349>` | Options of a category |
 | `TICKET_ESCALATE` | `<:arrow_upward:1586441869582409820>` | Escalate a ticket |
+| `TICKET_NUDGE` | `<:notifications:1519793619861508147>` | Ping a ticket's opener who stopped answering |
 | `TICKET_STAFF_SERVER` | `<:support_agent:1586441887596945660>` | Server the modmail staff answer from |
 
 **Reused:** `MESSAGE` (tickets by DM, messages of a category or a panel).

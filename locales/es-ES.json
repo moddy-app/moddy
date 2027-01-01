@@ -4534,7 +4534,8 @@
         "claim": "Hacerse cargo",
         "unclaim": "Liberar",
         "reopen": "Reabrir",
-        "delete": "Eliminar el canal"
+        "delete": "Eliminar el canal",
+        "nudge": "Avisar"
       },
       "fields": {
         "reason": "Motivo",
@@ -4718,7 +4719,9 @@
         "claimed_by_someone_else": "{user} se está ocupando de este ticket y no puedes quitárselo.",
         "not_closed": "Este ticket no está cerrado.",
         "missing_bot_permissions_category": "Moddy no puede crear tickets en la categoría **{category}**: le falta {permissions} en ella. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales. Los permisos del servidor no bastan, porque los de la categoría tienen prioridad.",
-        "cannot_create_channel_category": "Discord se ha negado a crear el canal del ticket en la categoría **{category}**. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales."
+        "cannot_create_channel_category": "Discord se ha negado a crear el canal del ticket en la categoría **{category}**. Abre los permisos de la categoría y permite al rol de Moddy: Ver canal y Gestionar canales.",
+        "nudged_recently": "Ya se ha avisado en este ticket. Vuelve a intentarlo {when}.",
+        "owner_gone": "El autor de este ticket ya no está en el servidor."
       },
       "buttons": {
         "label": "Botones bajo el mensaje",
@@ -4728,7 +4731,8 @@
         "escalate_hint": "Reservar el ticket a los responsables",
         "staff_thread_hint": "Abrir o unirse al hilo privado del staff",
         "participants_hint": "Añadir y quitar miembros y roles",
-        "close_request_hint": "Proponer el cierre a la otra parte"
+        "close_request_hint": "Proponer el cierre a la otra parte",
+        "nudge_hint": "Mencionar al autor del ticket si ya no responde"
       },
       "claim": {
         "claimed_title": "Ticket asignado",
@@ -4964,6 +4968,10 @@
           "title": "Has salido de la conversación",
           "description": "Tus mensajes ya no se transmiten a {server}.",
           "staff": "{user} salió de la conversación, que seguía por MD."
+        },
+        "nudge": {
+          "dm_title": "Se espera una respuesta",
+          "dm_description": "{staff} está esperando tu respuesta en tu conversación con {server}. Escribe aquí para responder."
         }
       },
       "staff_server": {
@@ -4984,6 +4992,12 @@
           "no_rights": "También necesitas el permiso **Gestionar servidor** en el servidor del staff.",
           "open_conversations": "Todavía hay tickets por MD abiertos. Ciérralos antes de cambiar el servidor del staff."
         }
+      },
+      "nudge": {
+        "card_title": "Se espera una respuesta",
+        "card_description": "{user}, {staff} está esperando tu respuesta en este ticket.",
+        "done_title": "Aviso enviado",
+        "done_description": "Se acaba de notificar al autor del ticket."
       }
     },
     "ai_detector": {
@@ -10337,6 +10351,9 @@
       },
       "open_modmail": {
         "description": "Abre una conversación por mensaje directo entre el solicitante y el equipo del servidor (modmail), en una categoría de tickets por MD. Cada miembro solo tiene una a la vez."
+      },
+      "nudge": {
+        "description": "Menciona al autor del ticket de este canal para obtener su respuesta. Solo para el staff de la categoría; una vez cada 5 minutos."
       }
     },
     "welcome_channel": {

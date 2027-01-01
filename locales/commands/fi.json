@@ -423,6 +423,10 @@
       "name": "vapauta",
       "description": "Vapauttaa tiketin, jotta kuka tahansa voi ottaa sen"
     },
+    "ticket nudge": {
+      "name": "muistuta",
+      "description": "Mainitsee tiketin avaajan, jotta hän vastaisi"
+    },
     "ticket staff-thread": {
       "name": "henkilökunnan-ketju",
       "description": "Avaa yksityisen henkilökunnan ketjun tai liittyy siihen"

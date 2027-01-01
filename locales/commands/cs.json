@@ -423,6 +423,10 @@
       "name": "uvolnit",
       "description": "Uvolní tento ticket, aby si ho mohl vzít kdokoli"
     },
+    "ticket nudge": {
+      "name": "připomenout",
+      "description": "Upozorní autora ticketu, aby odpověděl"
+    },
     "ticket staff-thread": {
       "name": "vlákno-týmu",
       "description": "Otevře soukromé vlákno týmu nebo se do něj připojí"

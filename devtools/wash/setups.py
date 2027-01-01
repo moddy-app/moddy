@@ -39,7 +39,7 @@ def _tickets() -> Dict[str, Any]:
                  category("c_help", "Aide", description="Une question"),
                  category("c_vip", "VIP", allowed_role_ids=[int(w.ROLE_VIP)], claim_lock=True,
                           buttons=["close", "claim", "escalate", "staff_thread", "participants",
-                                   "close_request"])]},
+                                   "nudge", "close_request"])]},
             {"id": "p_menu", "name": "Menu", "channel_id": int(w.GENERAL), "style": "select",
              "enabled": True, "categories": [
                  category("c_shop", "Boutique", discord_category_id=int(w.ARCHIVE_CAT)),

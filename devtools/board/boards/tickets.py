@@ -43,6 +43,8 @@ async def board(b: Walk) -> None:
     await b.press("Staff thread", TICKET + "staff_thread", **staff)
     await b.press("Participants", TICKET + "participants", **staff)
     await b.press("Escalated", TICKET + "escalate", **staff)
+    await b.press("Nudge sent", TICKET + "nudge", **staff)
+    b.posted("Nudge", channel, after="Nudge sent")
     await b.press("Ask to close", TICKET + "close_request", **staff)
 
     b.group("Closing")

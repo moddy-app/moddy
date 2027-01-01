@@ -233,6 +233,7 @@ TICKET_STAFF_THREAD = THREADS              # private staff thread
 TICKET_CLOSE = LOCK                        # close a ticket (a padlock)
 TICKET_CONTINUE = PLAY                     # keep the conversation going (refuse a closure)
 TICKET_PARTICIPANTS = MANAGE_USER          # manage who is in the ticket
+TICKET_NUDGE = "<:notifications:1519793619861508147>"       # ping the opener who stopped answering — Material `notifications`
 TICKET_CLAIM = CLAIM                       # claim / release a ticket
 TICKET_PANEL = "<:smart_button:1586441882689478666>"         # a ticket panel message
 TICKET_CATEGORY = FOLDER        # a ticket category               (placeholder)

@@ -54,6 +54,7 @@ from modules.tickets import (
     BTN_CLOSE,
     BTN_CLOSE_REQUEST,
     BTN_ESCALATE,
+    BTN_NUDGE,
     BTN_PARTICIPANTS,
     BTN_STAFF_THREAD,
     BUTTON_STYLES,
@@ -82,7 +83,7 @@ from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
     BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
     TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_CONTINUE, TICKET_ESCALATE,
-    TICKET_PARTICIPANTS,
+    TICKET_NUDGE, TICKET_PARTICIPANTS,
     TICKET_REOPEN, WARNING,
     TICKET_STAFF_THREAD,
 )
@@ -105,6 +106,7 @@ TICKET_BUTTON_ICONS: Dict[str, str] = {
     BTN_ESCALATE: TICKET_ESCALATE,
     BTN_STAFF_THREAD: TICKET_STAFF_THREAD,
     BTN_PARTICIPANTS: TICKET_PARTICIPANTS,
+    BTN_NUDGE: TICKET_NUDGE,
     BTN_CLOSE_REQUEST: TICKET_CLOSE_REQUEST,
 }
 
@@ -114,6 +116,7 @@ _CID_CTRL = {
     BTN_ESCALATE: "moddy:tickets:ctrl:escalate",
     BTN_STAFF_THREAD: "moddy:tickets:ctrl:staff_thread",
     BTN_PARTICIPANTS: "moddy:tickets:ctrl:participants",
+    BTN_NUDGE: "moddy:tickets:ctrl:nudge",
     BTN_CLOSE_REQUEST: "moddy:tickets:ctrl:close_request",
 }
 
@@ -648,6 +651,9 @@ class TicketControlView(BaseView):
                 t('modules.tickets.actions.participants', locale=self.locale),
                 TICKET_BUTTON_ICONS[BTN_PARTICIPANTS], discord.ButtonStyle.secondary,
                 self.on_participants),
+            BTN_NUDGE: (t('modules.tickets.actions.nudge', locale=self.locale),
+                        TICKET_BUTTON_ICONS[BTN_NUDGE], discord.ButtonStyle.secondary,
+                        self.on_nudge),
             BTN_CLOSE_REQUEST: (
                 t('modules.tickets.actions.close_request', locale=self.locale),
                 TICKET_BUTTON_ICONS[BTN_CLOSE_REQUEST], discord.ButtonStyle.secondary,
@@ -755,6 +761,12 @@ class TicketControlView(BaseView):
             return
         service, ticket, panel, category = resolved
         await run_staff_thread(interaction, service)
+
+    async def on_nudge(self, interaction: discord.Interaction):
+        resolved = await _resolve(interaction)
+        if not resolved:
+            return
+        await run_nudge(interaction, resolved[0])
 
     async def on_participants(self, interaction: discord.Interaction):
         # Unavoidable lookup before the modal: the form is pre-filled with the
@@ -1496,6 +1508,21 @@ def build_claim_notice(actor: discord.abc.User, *,
     return view
 
 
+def build_nudge(owner: discord.abc.User, actor: discord.abc.User,
+                locale: str) -> ui.LayoutView:
+    """The message that rings the opener. Unlike the other pings it stays: it
+    says why they were called, and the staff see when."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    container.add_item(ui.TextDisplay(
+        f"### {TICKET_NUDGE} {t('modules.tickets.nudge.card_title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(t(
+        'modules.tickets.nudge.card_description', locale=locale,
+        user=owner.mention, staff=actor.mention)))
+    view.add_item(container)
+    return view
+
+
 def build_move_notice(actor: discord.abc.User, category: Dict[str, Any], *,
                       released: bool, locale: str) -> ui.LayoutView:
     """Say in the channel which category the ticket is in now, and that nobody
@@ -1860,6 +1887,22 @@ async def run_staff_thread(interaction: discord.Interaction, service) -> None:
         t('modules.tickets.staff_thread.done_title', locale=locale),
         t('modules.tickets.staff_thread.done_description', locale=locale,
           thread=thread.mention))
+
+
+async def run_nudge(interaction: discord.Interaction, service) -> None:
+    """Ping the opener (the ``tickets.nudge`` action)."""
+    from actions.adapters.slash import run_interaction
+
+    locale = i18n.get_user_locale(interaction)
+    await _ack(interaction)
+    result = await run_interaction(interaction, "tickets.nudge",
+                                   extras={"service": service})
+    if not result.ok:
+        await handle_ticket_error(interaction, as_ticket_error(result))
+        return
+    await send_success(interaction,
+                       t('modules.tickets.nudge.done_title', locale=locale),
+                       t('modules.tickets.nudge.done_description', locale=locale))
 
 
 async def run_claim(interaction: discord.Interaction, service, *,

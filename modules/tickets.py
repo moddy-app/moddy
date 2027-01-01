@@ -181,14 +181,16 @@ BTN_CLAIM = "claim"
 BTN_ESCALATE = "escalate"
 BTN_STAFF_THREAD = "staff_thread"
 BTN_PARTICIPANTS = "participants"
+BTN_NUDGE = "nudge"
 BTN_CLOSE_REQUEST = "close_request"
 
 TICKET_BUTTONS: Tuple[str, ...] = (
     BTN_CLOSE, BTN_CLAIM, BTN_ESCALATE, BTN_STAFF_THREAD, BTN_PARTICIPANTS,
-    BTN_CLOSE_REQUEST,
+    BTN_NUDGE, BTN_CLOSE_REQUEST,
 )
 DEFAULT_TICKET_BUTTONS: Tuple[str, ...] = (
     BTN_CLOSE, BTN_CLAIM, BTN_ESCALATE, BTN_STAFF_THREAD, BTN_PARTICIPANTS,
+    BTN_NUDGE,
 )
 
 # --------------------------------------------------------------------------- #

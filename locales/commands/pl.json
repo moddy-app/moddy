@@ -423,6 +423,10 @@
       "name": "zwolnij",
       "description": "Zwalnia ten ticket, aby ktokolwiek mógł go przejąć"
     },
+    "ticket nudge": {
+      "name": "przypomnij",
+      "description": "Wspomina autora ticketu, aby odpowiedział"
+    },
     "ticket staff-thread": {
       "name": "wątek-zespołu",
       "description": "Otwiera prywatny wątek zespołu lub do niego dołącza"

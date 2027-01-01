@@ -99,6 +99,10 @@ STAFF_PANEL_ID = "__moddy_staff__"
 STAFF_CATEGORY_ID = "__moddy_staff__"
 STAFF_NAME_FORMAT = "moddy-{number}"
 
+# Seconds between two nudges of the same ticket: the button is one click away,
+# and every click rings somebody's phone.
+NUDGE_COOLDOWN = 300
+
 # Permissions the ticket opener (and anyone added by hand) gets in the channel.
 _MEMBER_OVERWRITE = discord.PermissionOverwrite(
     view_channel=True,
@@ -410,6 +414,9 @@ class TicketService:
         # Channel ids of currently open tickets — see the cache section below.
         self._open_channels: set = set()
         self._cache_ready = False
+        # Channel id → when its opener was last nudged. In memory on purpose:
+        # a restart forgetting it costs one early ping.
+        self._nudged: Dict[int, float] = {}
 
     # ------------------------------------------------------------------ #
     # Resolution
@@ -1633,20 +1640,20 @@ class TicketService:
 
     async def _tell_modmail_member(self, channel: discord.TextChannel,
                                    ticket: Dict[str, Any], category: Dict[str, Any],
-                                   event: str, actor: discord.abc.User) -> None:
+                                   event: str, actor: discord.abc.User) -> bool:
         """DM a modmail's member what a ticket's opener would read in the channel.
 
-        ``event`` is ``claim``, ``escalate`` or ``move``. Best effort: the
-        action itself is already done.
+        ``event`` is ``claim``, ``escalate``, ``move`` or ``nudge``. Best
+        effort: returns whether it arrived.
         """
         if not is_modmail(ticket):
-            return
+            return False
         from utils.modmail_views import build_member_notice
         try:
             home = self.home_guild(channel, ticket)
             locale = await self.ticket_locale(home)
             staff = getattr(actor, 'display_name', None) or actor.name
-            await self._dm_owner(
+            return await self._dm_owner(
                 channel, ticket,
                 await build_member_notice(self.bot, event, home, ticket,
                                           category, actor, locale),
@@ -1654,6 +1661,7 @@ class TicketService:
         except Exception as e:  # noqa: BLE001
             logger.error(f"[Tickets] Modmail notice {event} failed for "
                          f"{channel.id}: {e}", exc_info=True)
+            return False
 
     async def reopen_ticket(self, channel: discord.TextChannel,
                             actor: discord.Member) -> Dict[str, Any]:
@@ -2020,6 +2028,54 @@ class TicketService:
         ticket = await self.get_ticket(channel.id) or ticket
         await self.sync_permissions(channel, category, ticket)
         await self.sync_status_prefix(channel, category, ticket)
+        return ticket
+
+    # ------------------------------------------------------------------ #
+    # Nudge
+    # ------------------------------------------------------------------ #
+    async def nudge_owner(self, channel: discord.TextChannel,
+                          actor: discord.Member) -> Dict[str, Any]:
+        """Ping the opener of a ticket that is waiting for their answer.
+
+        For the staff of the category: the opener and the people added by hand
+        hold no role there. In the channel for a ticket, by DM for a modmail,
+        whose member never sees the channel. Once per ``NUDGE_COOLDOWN``.
+        """
+        from utils.ticket_views import build_nudge
+
+        ticket, panel, category = await self.resolve(channel)
+        if ticket['status'] == 'closed':
+            raise TicketError('modules.tickets.errors.already_closed')
+        # Without the ticket: being in it is not being staff.
+        self.require(actor, category, None, PERM_VIEW)
+
+        now = time.time()
+        self._nudged = {cid: at for cid, at in self._nudged.items()
+                        if now - at < NUDGE_COOLDOWN}
+        last = self._nudged.get(channel.id)
+        if last is not None:
+            raise TicketError('modules.tickets.errors.nudged_recently',
+                              when=f"<t:{int(last + NUDGE_COOLDOWN)}:R>")
+        # Taken before the first request, so two clicks at once ring once.
+        self._nudged[channel.id] = now
+        try:
+            if is_modmail(ticket):
+                if not await self._tell_modmail_member(channel, ticket, category,
+                                                       'nudge', actor):
+                    raise TicketError('modules.tickets.modmail.problems.dm_closed')
+            else:
+                owner = await get_or_fetch_member(channel.guild, ticket['owner_id'])
+                if owner is None:
+                    raise TicketError('modules.tickets.errors.owner_gone')
+                await channel.send(
+                    view=build_nudge(owner, actor,
+                                     await self.ticket_locale(channel.guild)),
+                    allowed_mentions=discord.AllowedMentions(
+                        everyone=False, roles=False, users=[owner], replied_user=False))
+        except BaseException:
+            self._nudged.pop(channel.id, None)
+            raise
+        logger.info(f"[Tickets] #{ticket['number']}: opener nudged by {actor.id}")
         return ticket
 
     # ------------------------------------------------------------------ #

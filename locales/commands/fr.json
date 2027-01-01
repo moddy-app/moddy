@@ -423,6 +423,10 @@
       "name": "relacher",
       "description": "Relâche ce ticket pour que n'importe qui le reprenne"
     },
+    "ticket nudge": {
+      "name": "relancer",
+      "description": "Mentionne l'auteur du ticket pour obtenir une réponse"
+    },
     "ticket staff-thread": {
       "name": "thread-staff",
       "description": "Ouvre ou rejoint le thread privé du staff"

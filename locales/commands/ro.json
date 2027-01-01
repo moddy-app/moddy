@@ -423,6 +423,10 @@
       "name": "elibereaza",
       "description": "Eliberează tichetul ca oricine să îl poată prelua"
     },
+    "ticket nudge": {
+      "name": "reamintește",
+      "description": "Menționează autorul tichetului pentru a primi un răspuns"
+    },
     "ticket staff-thread": {
       "name": "discuție-echipă",
       "description": "Deschide sau intră în discuția privată a echipei"

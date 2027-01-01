@@ -423,6 +423,10 @@
       "name": "nha-xu-ly",
       "description": "Nhả ticket này để người khác nhận xử lý"
     },
+    "ticket nudge": {
+      "name": "nhắc-trả-lời",
+      "description": "Nhắc người mở ticket để nhận câu trả lời"
+    },
     "ticket staff-thread": {
       "name": "luồng-đội-ngũ",
       "description": "Mở hoặc tham gia luồng riêng của đội ngũ"

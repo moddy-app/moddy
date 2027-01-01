@@ -12,7 +12,7 @@ category, the per-category limits, the module's own role permissions
   are checked where Discord checks them (the category's overwrites) by the
   service too. Declaring a guild-wide ``manage_channels`` here would be
   stricter than Discord (rule 12) and change what humans see.
-- ``tickets.open`` needs the module; the other three work in any ticket
+- ``tickets.open`` needs the module; the others work in any ticket
   channel, Moddy staff tickets included, which exist without the module
   (``module=None``, exactly like ``/ticket``'s callbacks today).
 - ``tickets.add_participant`` names a member or a role, but declares no Guard
@@ -183,7 +183,7 @@ async def open_modmail(ctx: ActionContext, p: OpenModmailParams) -> ActionResult
 
 
 # --------------------------------------------------------------------------- #
-# In a ticket: close, add a participant, claim
+# In a ticket: close, add a participant, claim, nudge
 # --------------------------------------------------------------------------- #
 
 def _ticket_channel(ctx: ActionContext):
@@ -309,3 +309,23 @@ async def claim_ticket(ctx: ActionContext, p: NoParams) -> ActionResult:
     return ActionResult("ok", done={"channel_id": channel.id, "claimed_by": member.id},
                         data={"claimed": True},
                         human_key="modules.tickets.claim.claimed_done")
+
+
+@action("tickets.nudge", module=None, params=NoParams, risk=Risk.MEDIUM,
+        keywords=KEYWORDS + ("nudge", "relance", "revive"), timeout_s=30.0)
+async def nudge_owner(ctx: ActionContext, p: NoParams) -> ActionResult:
+    """Pings the opener of the current ticket, who stopped answering."""
+    from services.ticket_service import TicketError
+
+    service, channel, member = _service(ctx), _ticket_channel(ctx), _member(ctx)
+    if service is None or member is None:
+        return _refused("unavailable")
+    if channel is None:
+        return _refused("not_a_ticket")
+    try:
+        ticket = await service.nudge_owner(channel, member)
+    except TicketError as exc:
+        return ticket_refusal(exc)
+    return ActionResult("ok", done={"channel_id": channel.id, "nudged": ticket["owner_id"]},
+                        data={"nudged": True},
+                        human_key="modules.tickets.nudge.done_description")

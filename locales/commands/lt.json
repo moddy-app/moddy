@@ -423,6 +423,10 @@
       "name": "atlaisvinti",
       "description": "Atlaisvina užklausą, kad ją galėtų perimti kitas"
     },
+    "ticket nudge": {
+      "name": "priminti",
+      "description": "Pamini užklausos autorių, kad atsakytų"
+    },
     "ticket staff-thread": {
       "name": "komandos-gija",
       "description": "Atidaro privačią komandos giją arba prie jos prisijungia"

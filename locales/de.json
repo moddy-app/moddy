@@ -4534,7 +4534,8 @@
         "claim": "Übernehmen",
         "unclaim": "Freigeben",
         "reopen": "Wieder öffnen",
-        "delete": "Kanal löschen"
+        "delete": "Kanal löschen",
+        "nudge": "Nachhaken"
       },
       "fields": {
         "reason": "Grund",
@@ -4718,7 +4719,9 @@
         "claimed_by_someone_else": "{user} kümmert sich um dieses Ticket, und du kannst es nicht abnehmen.",
         "not_closed": "Dieses Ticket ist nicht geschlossen.",
         "missing_bot_permissions_category": "Moddy kann in der Kategorie **{category}** keine Tickets erstellen: Dort fehlt {permissions}. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten. Serverweite Rechte reichen nicht, weil die Rechte der Kategorie Vorrang haben.",
-        "cannot_create_channel_category": "Discord hat das Erstellen des Ticket-Kanals in der Kategorie **{category}** abgelehnt. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten."
+        "cannot_create_channel_category": "Discord hat das Erstellen des Ticket-Kanals in der Kategorie **{category}** abgelehnt. Öffne die Berechtigungen der Kategorie und erlaube Moddys Rolle: Kanal ansehen und Kanäle verwalten.",
+        "nudged_recently": "In diesem Ticket wurde bereits nachgehakt. Versuche es {when} erneut.",
+        "owner_gone": "Der Ersteller dieses Tickets ist nicht mehr auf dem Server."
       },
       "buttons": {
         "label": "Buttons unter der Nachricht",
@@ -4728,7 +4731,8 @@
         "escalate_hint": "Das Ticket den Verantwortlichen vorbehalten",
         "staff_thread_hint": "Den privaten Team-Thread öffnen oder betreten",
         "participants_hint": "Mitglieder und Rollen hinzufügen und entfernen",
-        "close_request_hint": "Der anderen Seite die Schließung vorschlagen"
+        "close_request_hint": "Der anderen Seite die Schließung vorschlagen",
+        "nudge_hint": "Den Ersteller erwähnen, wenn er nicht mehr antwortet"
       },
       "claim": {
         "claimed_title": "Ticket übernommen",
@@ -4964,6 +4968,10 @@
           "title": "Gespräch verlassen",
           "description": "Deine Nachrichten werden nicht mehr an {server} weitergeleitet.",
           "staff": "{user} hat das Gespräch verlassen, dem die Person per DM folgte."
+        },
+        "nudge": {
+          "dm_title": "Eine Antwort wird erwartet",
+          "dm_description": "{staff} wartet in deinem Gespräch mit {server} auf deine Antwort. Schreib hier, um zu antworten."
         }
       },
       "staff_server": {
@@ -4984,6 +4992,12 @@
           "no_rights": "Du brauchst die Berechtigung **Server verwalten** auch auf dem Server des Teams.",
           "open_conversations": "Es sind noch DM-Tickets offen. Schließe sie, bevor du den Server des Teams wechselst."
         }
+      },
+      "nudge": {
+        "card_title": "Eine Antwort wird erwartet",
+        "card_description": "{user}, {staff} wartet in diesem Ticket auf deine Antwort.",
+        "done_title": "Erinnerung gesendet",
+        "done_description": "Der Ersteller des Tickets wurde gerade benachrichtigt."
       }
     },
     "ai_detector": {
@@ -10337,6 +10351,9 @@
       },
       "open_modmail": {
         "description": "Öffnet ein Gespräch per Direktnachricht zwischen der anfragenden Person und dem Serverteam (Modmail) in einer DM-Ticketkategorie. Jedes Mitglied hat nur eines gleichzeitig."
+      },
+      "nudge": {
+        "description": "Erwähnt den Ersteller des Tickets dieses Kanals, um eine Antwort zu bekommen. Nur für das Team der Kategorie; einmal alle 5 Minuten."
       }
     },
     "welcome_channel": {

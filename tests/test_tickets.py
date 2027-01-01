@@ -1268,6 +1268,7 @@ class TestTicketChannelViews:
             "moddy:tickets:ctrl:escalate",
             "moddy:tickets:ctrl:staff_thread",
             "moddy:tickets:ctrl:participants",
+            "moddy:tickets:ctrl:nudge",
             "moddy:tickets:ctrlmenu:close_request",
         ]
 
@@ -1287,13 +1288,16 @@ class TestTicketChannelViews:
             "moddy:tickets:ctrlmenu:escalate",
             "moddy:tickets:ctrlmenu:staff_thread",
             "moddy:tickets:ctrlmenu:participants",
+            "moddy:tickets:ctrlmenu:nudge",
         ]
 
     def test_the_menu_is_never_alone_on_a_second_row(self):
         from discord import ui
         from utils.ticket_views import build_ticket_message
 
-        view = build_ticket_message(self.ticket, self.category, "Hello", "fr")
+        category = normalize_category({'name': "Support", 'buttons': [
+            "close", "claim", "escalate", "staff_thread", "participants"]})
+        view = build_ticket_message(self.ticket, category, "Hello", "fr")
         rows = [i for i in view.children if isinstance(i, ui.ActionRow)]
         assert [len(r.children) for r in rows] == [4, 2]
 
@@ -1313,7 +1317,7 @@ class TestTicketChannelViews:
         by_id = {getattr(i, 'custom_id', None): i
                  for i in TicketControlView().walk_children()}
         for key in ("close", "claim", "escalate", "staff_thread", "participants",
-                    "close_request"):
+                    "nudge", "close_request"):
             assert (by_id[f"moddy:tickets:ctrlmenu:{key}"].callback
                     == by_id[f"moddy:tickets:ctrl:{key}"].callback)
 
@@ -1490,7 +1494,7 @@ _SOURCE_FILES = (
 _INTERPOLATED_KEYS = (
     [f"modules.tickets.actions.{a}" for a in
      ("close", "close_request", "claim", "unclaim", "escalate", "staff_thread",
-      "participants", "reopen", "delete", "deescalate", "rename")]
+      "participants", "nudge", "reopen", "delete", "deescalate", "rename")]
     + [f"modules.tickets.buttons.{b}_hint" for b in TICKET_BUTTONS]
     + [f"modules.tickets.close_request.{k}_{s}"
        for k in ("sent_description", "card_title", "card_description")
