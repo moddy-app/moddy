@@ -92,7 +92,7 @@ from utils.button_color_icons import color_icon
 from utils.components_v2 import create_error_message
 from utils.emojis import (
     BACK, DELETE, INFO, MESSAGE, PAUSE, PLAY, REQUIRED_FIELDS, TICKET_ACCESS, TICKET_APPEARANCE,
-    TICKET_NUDGE, TICKET_OPTIONS, TICKET_PERMISSIONS as PERMISSIONS_ICON, WARNING,
+    PENDING, TICKET_OPTIONS, TICKET_PERMISSIONS as PERMISSIONS_ICON, WARNING,
 )
 from utils.i18n import i18n, t
 from utils.ticket_views import TICKET_BUTTON_ICONS
@@ -1192,7 +1192,7 @@ class TicketCategoryConfigView(BaseView):
         row.add_item(TicketCategoryButton(
             'followup', panel_id, category_id,
             label=t('modules.tickets.follow_up.config.title', locale=self.locale),
-            emoji=TICKET_NUDGE))
+            emoji=PENDING))
         row.add_item(OverflowMenu(OverflowMenuGroup(
             TicketCategoryMenuAction(
                 'toggle', panel_id, category_id,

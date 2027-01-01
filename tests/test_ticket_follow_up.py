@@ -174,8 +174,9 @@ async def test_silence_nudges_then_closes():
         await w.follow_up.sweep()  # not due again: nothing
         assert w.channel.send.await_count == count
         w.ticket['follow_up_since'] -= timedelta(hours=25)
-    assert all("Your request is awaited" in card for card in w.cards())
-    assert ["Last nudge" in card for card in w.cards()] == [False, True]
+    assert ["Still need help?" in card for card in w.cards()] == [True, False]
+    assert ["Last reminder" in card for card in w.cards()] == [False, True]
+    assert all("<@7>, " in card for card in w.cards())
     assert w.channel.send.await_args.kwargs['allowed_mentions'].to_dict() == {
         "parse": [], "users": [7]}
     w.bot.tickets.close_ticket.assert_not_awaited()
@@ -305,7 +306,7 @@ async def test_one_broken_ticket_never_stops_the_others():
 
 
 async def test_a_modmail_is_followed_in_the_dm():
-    w = World(verdict=False)
+    w = World(verdict=False, follow_up_attempts=4)
     w.ticket['source'] = SOURCE_MODMAIL
     dm = SimpleNamespace(history=w.history)
     w.bot.get_user = lambda _uid: SimpleNamespace(dm_channel=dm)

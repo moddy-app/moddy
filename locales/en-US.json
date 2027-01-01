@@ -5001,21 +5001,24 @@
       },
       "follow_up": {
         "start": {
-          "dm_title": "Describe your request",
-          "dm_description": "Say here what brings you: the team is notified as soon as you write. Without a request from you, this ticket closes {when}."
+          "dm_title": "Waiting for your request",
+          "dm_description": "Explain in a few words what you need, the team will be notified.\nWithout an answer, the ticket closes {when}."
         },
         "silence": {
-          "dm_title": "Your request is awaited",
-          "dm_description": "You have not said what brings you yet. Write your request and the team will be notified. Without an answer, this ticket closes {when}."
+          "dm_title": "Still need help?",
+          "dm_description": "Explain in a few words what you need, the team will be notified.\nWithout an answer, the ticket closes {when}."
         },
         "greeting": {
           "dm_title": "How can we help you?",
-          "dm_description": "Hello! Describe your request in a few words and the team will be notified. Otherwise, this ticket closes {when}."
+          "dm_description": "Explain in a few words what you need, the team will be notified.\nWithout an answer, the ticket closes {when}."
         },
-        "last": "Last nudge before the ticket closes.",
+        "last": {
+          "dm_title": "Last reminder",
+          "dm_description": "Describe your request to keep this ticket open.\nWithout an answer, the ticket closes {when}."
+        },
         "answered": {
           "title": "New request",
-          "description": "{user} described their request and is waiting for an answer."
+          "description": "{user} described their request."
         },
         "close_reason": "Closed automatically: the member did not describe their request.",
         "config": {

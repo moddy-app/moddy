@@ -302,17 +302,18 @@ class TicketFollowUp:
         attempts = category['follow_up_attempts']
         when = discord.utils.format_dt(rules.closes_at(
             discord.utils.utcnow(), category['follow_up_delay'], attempts, count), 'R')
-        last = count == attempts - 1
+        if count == attempts - 1:
+            kind = 'last'
         if ticket is not None and is_modmail(ticket):
             locale = await service.ticket_locale(service.home_guild(channel, ticket))
             await service._dm_owner(
-                channel, ticket, build_follow_up(kind, when, locale, last=last),
+                channel, ticket, build_follow_up(kind, when, locale),
                 kind=f"follow_up.{kind}", category=category, locale=locale, when=when)
             return
         try:
             await channel.send(
                 view=build_follow_up(kind, when, await service.ticket_locale(channel.guild),
-                                     mention=f"<@{member.id}>", last=last),
+                                     mention=f"<@{member.id}>"),
                 allowed_mentions=discord.AllowedMentions(
                     everyone=False, roles=False, users=[member], replied_user=False))
         except discord.HTTPException as e:

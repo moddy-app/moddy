@@ -5001,21 +5001,24 @@
       },
       "follow_up": {
         "start": {
-          "dm_title": "Describe tu solicitud",
-          "dm_description": "Di aquí qué necesitas: se avisará al equipo en cuanto escribas. Si no indicas tu solicitud, este ticket se cerrará {when}."
+          "dm_title": "A la espera de tu solicitud",
+          "dm_description": "Explica en pocas palabras qué necesitas y avisaremos al equipo.\nSin respuesta, el ticket se cierra {when}."
         },
         "silence": {
-          "dm_title": "Esperamos tu solicitud",
-          "dm_description": "Todavía no has dicho qué necesitas. Escribe tu solicitud y se avisará al equipo. Sin respuesta, este ticket se cerrará {when}."
+          "dm_title": "¿Aún necesitas ayuda?",
+          "dm_description": "Explica en pocas palabras qué necesitas y avisaremos al equipo.\nSin respuesta, el ticket se cierra {when}."
         },
         "greeting": {
           "dm_title": "¿En qué podemos ayudarte?",
-          "dm_description": "¡Hola! Describe tu solicitud en pocas palabras y se avisará al equipo. De lo contrario, este ticket se cerrará {when}."
+          "dm_description": "Explica en pocas palabras qué necesitas y avisaremos al equipo.\nSin respuesta, el ticket se cierra {when}."
         },
-        "last": "Último aviso antes del cierre.",
+        "last": {
+          "dm_title": "Último aviso",
+          "dm_description": "Describe tu solicitud para mantener abierto este ticket.\nSin respuesta, el ticket se cierra {when}."
+        },
         "answered": {
           "title": "Nueva solicitud",
-          "description": "{user} ha descrito su solicitud y espera una respuesta."
+          "description": "{user} ha descrito su solicitud."
         },
         "close_reason": "Cierre automático: el miembro no describió su solicitud.",
         "config": {

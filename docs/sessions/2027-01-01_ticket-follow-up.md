@@ -30,7 +30,13 @@
 - Never run against the real Bedrock or the real Discord. The model id and its
   price (cost table of `gateway/config.py`) come from the `shades` branch.
 - `shades` has its own `gateway/adapters/bedrock.py`: expect a conflict there.
-- No icon on "Describe your request" and "New request". Proposed: Material
-  `edit_note` and `mark_chat_unread`, white + `_dark`.
+- No icon on "New request". Proposed: Material `mark_chat_unread`, white + `_dark`.
 - Privacy policy: AWS (Bedrock) to add to the processors.
 - Deploy the backend first, then the bot, then the dashboard.
+
+# Redesign of the follow-up messages
+
+Jules did not like the first version. Hourglass (`PENDING`) instead of the bell,
+which is now only the nudge by hand; the ping is part of the sentence, one short
+instruction, the closing date in small text. No colour except yellow for the last
+reminder (its own wording, `follow_up.last`) and green when the request is there.

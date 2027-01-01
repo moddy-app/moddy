@@ -5001,21 +5001,24 @@
       },
       "follow_up": {
         "start": {
-          "dm_title": "Beschreibe dein Anliegen",
-          "dm_description": "Sag hier, worum es geht: Das Team wird benachrichtigt, sobald du schreibst. Ohne Anliegen von dir wird dieses Ticket {when} geschlossen."
+          "dm_title": "Warten auf dein Anliegen",
+          "dm_description": "Erkläre kurz, worum es geht, dann wird das Team benachrichtigt.\nOhne Antwort wird das Ticket {when} geschlossen."
         },
         "silence": {
-          "dm_title": "Dein Anliegen wird erwartet",
-          "dm_description": "Du hast noch nicht gesagt, worum es geht. Schreib dein Anliegen und das Team wird benachrichtigt. Ohne Antwort wird dieses Ticket {when} geschlossen."
+          "dm_title": "Brauchst du noch Hilfe?",
+          "dm_description": "Erkläre kurz, worum es geht, dann wird das Team benachrichtigt.\nOhne Antwort wird das Ticket {when} geschlossen."
         },
         "greeting": {
           "dm_title": "Wie können wir dir helfen?",
-          "dm_description": "Hallo! Beschreibe dein Anliegen in ein paar Worten und das Team wird benachrichtigt. Andernfalls wird dieses Ticket {when} geschlossen."
+          "dm_description": "Erkläre kurz, worum es geht, dann wird das Team benachrichtigt.\nOhne Antwort wird das Ticket {when} geschlossen."
         },
-        "last": "Letzte Erinnerung vor der Schließung.",
+        "last": {
+          "dm_title": "Letzte Erinnerung",
+          "dm_description": "Beschreibe dein Anliegen, damit dieses Ticket offen bleibt.\nOhne Antwort wird das Ticket {when} geschlossen."
+        },
         "answered": {
           "title": "Neues Anliegen",
-          "description": "{user} hat das Anliegen beschrieben und wartet auf eine Antwort."
+          "description": "{user} hat das Anliegen beschrieben."
         },
         "close_reason": "Automatisch geschlossen: Das Mitglied hat sein Anliegen nicht beschrieben.",
         "config": {

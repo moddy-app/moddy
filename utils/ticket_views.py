@@ -81,7 +81,7 @@ from moddy.ui import (
 )
 from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
-    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, TICKET, TICKET_CLAIM,
+    BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, PENDING, TICKET, TICKET_CLAIM,
     TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_CONTINUE, TICKET_ESCALATE,
     TICKET_NUDGE, TICKET_PARTICIPANTS,
     TICKET_REOPEN, WARNING,
@@ -1523,20 +1523,21 @@ def build_nudge(owner: discord.abc.User, actor: discord.abc.User,
     return view
 
 
-def build_follow_up(kind: str, when: str, locale: str, *, mention: Optional[str] = None,
-                    last: bool = False) -> ui.LayoutView:
+def build_follow_up(kind: str, when: str, locale: str, *,
+                    mention: Optional[str] = None) -> ui.LayoutView:
     """Moddy asks the opener for their request: when the ticket opens (``start``),
-    after a ``silence``, after a bare ``greeting``. ``mention`` only in the channel."""
+    after a ``silence``, after a bare ``greeting``, and one ``last`` time.
+    ``mention`` only in the channel. The ``last`` one is the only coloured one."""
     view = ui.LayoutView(timeout=None)
-    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    container = ui.Container(
+        accent_colour=discord.Colour(COLORS['warning']) if kind == 'last' else None)
     key = f'modules.tickets.follow_up.{kind}'
-    icon = "" if kind == 'start' else f"{TICKET_NUDGE} "
-    container.add_item(ui.TextDisplay(f"### {icon}{t(f'{key}.dm_title', locale=locale)}"))
-    body = t(f'{key}.dm_description', locale=locale, when=when)
-    container.add_item(ui.TextDisplay(f"{mention}\n{body}" if mention else body))
-    if last:
-        container.add_item(ui.TextDisplay(
-            f"-# {t('modules.tickets.follow_up.last', locale=locale)}"))
+    container.add_item(ui.TextDisplay(f"### {PENDING} {t(f'{key}.dm_title', locale=locale)}"))
+    # Two lines in the locales: what to do, then when the ticket closes.
+    ask, closes = t(f'{key}.dm_description', locale=locale, when=when).split("\n", 1)
+    if mention:
+        ask = f"{mention}, {ask[0].lower()}{ask[1:]}"
+    container.add_item(ui.TextDisplay(f"{ask}\n-# {closes}"))
     view.add_item(container)
     return view
 
@@ -1544,11 +1545,11 @@ def build_follow_up(kind: str, when: str, locale: str, *, mention: Optional[str]
 def build_follow_up_answered(member: str, staff: Optional[str], locale: str) -> ui.LayoutView:
     """The opener said what they need: ring the ``staff`` roles."""
     view = ui.LayoutView(timeout=None)
-    container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
+    container = ui.Container(accent_colour=discord.Colour(COLORS['success']))
     key = 'modules.tickets.follow_up.answered'
     container.add_item(ui.TextDisplay(f"### {t(f'{key}.title', locale=locale)}"))
     body = t(f'{key}.description', locale=locale, user=member)
-    container.add_item(ui.TextDisplay(f"{staff}\n{body}" if staff else body))
+    container.add_item(ui.TextDisplay(f"{body}\n-# {staff}" if staff else body))
     view.add_item(container)
     return view
 

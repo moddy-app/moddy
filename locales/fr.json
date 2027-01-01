@@ -5001,21 +5001,24 @@
       },
       "follow_up": {
         "start": {
-          "dm_title": "Décrivez votre demande",
-          "dm_description": "Dites ici ce qui vous amène : l'équipe sera prévenue dès votre message. Sans demande de votre part, ce ticket se fermera {when}."
+          "dm_title": "En attente de votre demande",
+          "dm_description": "Expliquez en quelques mots ce qui vous amène, l'équipe sera prévenue.\nSans réponse, le ticket se ferme {when}."
         },
         "silence": {
-          "dm_title": "Votre demande est attendue",
-          "dm_description": "Vous n'avez pas encore dit ce qui vous amène. Écrivez votre demande et l'équipe sera prévenue. Sans réponse, ce ticket se fermera {when}."
+          "dm_title": "Toujours besoin d'aide ?",
+          "dm_description": "Expliquez en quelques mots ce qui vous amène, l'équipe sera prévenue.\nSans réponse, le ticket se ferme {when}."
         },
         "greeting": {
           "dm_title": "Comment pouvons-nous vous aider ?",
-          "dm_description": "Bonjour ! Décrivez votre demande en quelques mots et l'équipe sera prévenue. Sans cela, ce ticket se fermera {when}."
+          "dm_description": "Expliquez en quelques mots ce qui vous amène, l'équipe sera prévenue.\nSans réponse, le ticket se ferme {when}."
         },
-        "last": "Dernière relance avant la fermeture.",
+        "last": {
+          "dm_title": "Dernier rappel",
+          "dm_description": "Décrivez votre demande pour garder ce ticket ouvert.\nSans réponse, le ticket se ferme {when}."
+        },
         "answered": {
           "title": "Nouvelle demande",
-          "description": "{user} a décrit sa demande et attend une réponse."
+          "description": "{user} a décrit sa demande."
         },
         "close_reason": "Fermeture automatique : le membre n'a pas décrit sa demande.",
         "config": {

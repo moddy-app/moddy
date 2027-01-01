@@ -5001,21 +5001,24 @@
       },
       "follow_up": {
         "start": {
-          "dm_title": "Descreva seu pedido",
-          "dm_description": "Diga aqui o que você precisa: a equipe será avisada assim que você escrever. Sem um pedido seu, este ticket será fechado {when}."
+          "dm_title": "Aguardando seu pedido",
+          "dm_description": "Explique em poucas palavras o que você precisa e a equipe será avisada.\nSem resposta, o ticket será fechado {when}."
         },
         "silence": {
-          "dm_title": "Seu pedido é esperado",
-          "dm_description": "Você ainda não disse o que precisa. Escreva seu pedido e a equipe será avisada. Sem resposta, este ticket será fechado {when}."
+          "dm_title": "Ainda precisa de ajuda?",
+          "dm_description": "Explique em poucas palavras o que você precisa e a equipe será avisada.\nSem resposta, o ticket será fechado {when}."
         },
         "greeting": {
           "dm_title": "Como podemos ajudar?",
-          "dm_description": "Olá! Descreva seu pedido em poucas palavras e a equipe será avisada. Caso contrário, este ticket será fechado {when}."
+          "dm_description": "Explique em poucas palavras o que você precisa e a equipe será avisada.\nSem resposta, o ticket será fechado {when}."
         },
-        "last": "Último aviso antes do fechamento.",
+        "last": {
+          "dm_title": "Último aviso",
+          "dm_description": "Descreva seu pedido para manter este ticket aberto.\nSem resposta, o ticket será fechado {when}."
+        },
         "answered": {
           "title": "Novo pedido",
-          "description": "{user} descreveu seu pedido e aguarda uma resposta."
+          "description": "{user} descreveu seu pedido."
         },
         "close_reason": "Fechamento automático: o membro não descreveu seu pedido.",
         "config": {
