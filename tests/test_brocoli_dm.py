@@ -16,7 +16,6 @@ import pytest
 
 os.environ.setdefault("DISCORD_TOKEN", "test")
 
-import config  # noqa: E402
 from services.brocoli_client import BrocoliError  # noqa: E402
 from services.brocoli_dm_service import IDLE_SECONDS, BrocoliDMService  # noqa: E402
 from utils import brocoli_dm_views as views  # noqa: E402
@@ -38,7 +37,7 @@ def texts(view) -> str:
 class Db:
     def __init__(self, session=None):
         self.data = {"brocoli_dm": session} if session else {}
-        self.links, self.requests = {}, []
+        self.links = {}
 
     async def find_user(self, _uid):
         return {"data": json.loads(json.dumps(self.data))}
@@ -46,11 +45,11 @@ class Db:
     async def update_user_data(self, _uid, path, value):
         self.data[path] = json.loads(json.dumps(value))
 
-    async def list_support_requests(self, **_kw):
-        return self.requests
-
     async def modmail_links_by_dm_message(self, mid):
         return self.links.get(mid, [])
+
+    async def find_brocoli_thread(self, *_ids):
+        return None
 
 
 class Client:
@@ -115,7 +114,8 @@ def make(stored=None, client=None, admin=True):
     member = SimpleNamespace(guild_permissions=discord.Permissions(administrator=admin))
     guild = SimpleNamespace(id=GUILD, name="My *server*", get_member=lambda _uid: member)
     bot = SimpleNamespace(db=Db(stored), get_guild=lambda gid: guild if gid == GUILD else None,
-                          get_channel=lambda _cid: None)
+                          get_channel=lambda _cid: None,
+                          modmail=SimpleNamespace(_lock=lambda _key: asyncio.Lock()))
     service = BrocoliDMService(bot, client or Client(ANSWER))
     service.enabled = True
     bot.brocoli_dm = service
@@ -137,96 +137,6 @@ def click(bot, guild_id=None):
 
 def run(coro):
     return asyncio.run(coro)
-
-
-# --- the team's copy ------------------------------------------------------ #
-class TeamChannel(Channel):
-    """The configuration-help channel; its threads have the id of their message."""
-
-    def __init__(self, bot):
-        super().__init__()
-        self.id, self.threads, self.deleted, self.refuse = 900, {}, [], None
-        bot.get_channel = lambda cid: self if cid in (
-            self.id, config.MODDY_CONFIG_HELP_CHANNEL_ID) else self.threads.get(cid)
-
-        async def gone(_cid):
-            raise discord.NotFound(SimpleNamespace(status=404, reason=""), "")
-        bot.fetch_channel = gone
-
-    async def send(self, content=None, **kw):
-        await super().send(content, **kw)
-        return self.get_partial_message(500 + len(self.cards))
-
-    def get_partial_message(self, mid):
-        async def create_thread(*, name, **_kw):
-            if self.refuse:
-                raise self.refuse
-            thread = self.threads[mid] = Channel()
-            thread.id, thread.name, thread.parent_id = mid, name, self.id
-
-            async def delete():
-                del self.threads[mid]
-            thread.delete = delete
-            return thread
-
-        async def delete():
-            self.deleted.append(mid)
-        return SimpleNamespace(id=mid, create_thread=create_thread, delete=delete)
-
-    def copied(self, mid):
-        return [c.content for c in self.threads[mid].cards]
-
-
-def test_the_conversation_is_copied_in_one_thread():
-    service, bot = make(session())
-    team = TeamChannel(bot)
-    run(service.on_message(dm()))
-    run(service.on_message(dm("and a welcome message")))
-    assert len(team.cards) == 1 and f"<@{USER}>" in team.cards[0].content
-    assert team.threads[501].name == "Ana · My *server*"
-    assert team.copied(501) == ["**Ana**\nset up tickets", "**Brocoli**\nDone.",
-                                "**Ana**\nand a welcome message", "**Brocoli**\nDone."]
-    assert bot.db.data["brocoli_threads"] == {str(GUILD): {"id": 501, "own": True}}
-
-
-def test_the_thread_hangs_from_the_card_of_the_request():
-    service, bot = make(session())
-    team = TeamChannel(bot)
-    bot.db.requests = [{"guild_id": 1, "channel_id": 900, "message_id": 70},
-                       {"guild_id": GUILD, "channel_id": 900, "message_id": 71}]
-    run(service.on_message(dm()))
-    assert list(team.threads) == [71] and not team.cards
-    from services import brocoli_copy
-    run(brocoli_copy.delete(bot, run(brocoli_copy.threads_of(bot, USER))))
-    assert not team.threads and not team.deleted  # the card of the request stays
-
-
-def test_a_failure_and_a_decision_are_copied_too():
-    service, bot = make(session(conversation_id=CONVERSATION), Client(ANSWER, fail=["quota"]))
-    team = TeamChannel(bot)
-    run(service.on_message(dm()))
-    assert len(team.copied(501)) == 2 and "set up" in team.copied(501)[0]
-    run(service.handle_decision(click(bot), conversation_id=CONVERSATION,
-                                action_id=ACTION, approve=True))
-    assert team.copied(501)[-1] == "**Brocoli**\nDone." and "Applied" in team.copied(501)[-2]
-
-
-def test_without_the_thread_the_person_still_gets_the_answer():
-    service, bot = make(session())
-    team = TeamChannel(bot)
-    team.refuse = discord.Forbidden(SimpleNamespace(status=403, reason=""), "")
-    message = dm()
-    assert run(service.on_message(message))
-    assert message.channel.cards[-1].content == "Done."
-
-
-def test_erasing_deletes_the_thread_and_its_message():
-    from services import brocoli_copy
-    service, bot = make(session())
-    team = TeamChannel(bot)
-    run(service.on_message(dm()))
-    run(brocoli_copy.delete(bot, run(brocoli_copy.threads_of(bot, USER))))
-    assert not team.threads and team.deleted == [501]
 
 
 # --- opening -------------------------------------------------------------- #
@@ -424,5 +334,5 @@ def test_a_confirmation_from_another_conversation_changes_nothing():
 @pytest.mark.parametrize("locale", ["fr", "en-US", "es-ES", "pt-BR", "de"])
 def test_texts_exist_everywhere(locale):
     texts_ = json.loads((Path("locales") / f"{locale}.json").read_text())["brocoli"]
-    assert set(texts_["dm"]) == {"buttons", "opening", "ended", "copy", "text_only"}
+    assert set(texts_["dm"]) == {"buttons", "opening", "ended", "thread", "handover", "text_only"}
     assert "{server}" in texts_["dm"]["opening"]["body"]

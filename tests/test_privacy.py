@@ -247,7 +247,7 @@ def make_bot():
     channel = FakeChannel()
     return SimpleNamespace(
         db=SimpleNamespace(privacy=FakePrivacyRepo(), actions=Runs(),
-                           find_user=AsyncMock(return_value=None)), altguard=FakeService(),
+                           list_brocoli_threads=AsyncMock(return_value=[])), altguard=FakeService(),
         message_vault=FakeVault(), module_manager=None, channel=channel,
         notifications=FakeNotifications(), get_user=lambda uid: SimpleNamespace(id=uid),
         get_channel=lambda _id: channel)
@@ -331,8 +331,7 @@ async def test_only_what_was_chosen_is_erased(backend):
 
 async def test_the_team_copy_of_brocoli_goes_with_it(backend):
     bot = make_bot()
-    bot.db.find_user = AsyncMock(return_value={"data": {"brocoli_threads": {
-        "1": {"id": 50, "own": True}}}})
+    bot.db.list_brocoli_threads = AsyncMock(return_value=[{"thread_id": 50, "own": True}])
     thread = SimpleNamespace(parent_id=900, delete=AsyncMock())
     message, team = SimpleNamespace(delete=AsyncMock()), SimpleNamespace()
     team.get_partial_message = lambda mid: message if mid == 50 else None

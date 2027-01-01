@@ -220,7 +220,10 @@ class ModmailService:
         return kept
 
     async def is_modmail_channel(self, channel_id: int) -> bool:
-        """Whether this open ticket is a modmail. One query per channel, ever."""
+        """Whether this open ticket is a modmail. One query per channel, ever.
+        The thread of a conversation with Brocoli is relayed the same way."""
+        if self._brocoli is not None and self._brocoli.is_thread(channel_id):
+            return True
         if not self.bot.db or not self.bot.tickets.is_open_ticket_channel(channel_id):
             return False
         known = self._is_modmail.get(channel_id)
@@ -233,8 +236,20 @@ class ModmailService:
                 self._is_modmail.put(channel_id, known)
         return known
 
-    def _channel(self, ticket: Dict[str, Any]) -> Optional[discord.TextChannel]:
-        return self.bot.tickets.ticket_channel(ticket)
+    @property
+    def _brocoli(self):
+        """The team's threads of the conversations with Brocoli."""
+        return getattr(getattr(self.bot, 'brocoli_dm', None), 'threads', None)
+
+    async def _conversation(self, channel_id: int) -> Optional[Dict[str, Any]]:
+        """The modmail of a channel, or the Brocoli conversation of a thread."""
+        ticket = await self.bot.tickets.get_ticket(channel_id)
+        if ticket is None and self._brocoli is not None:
+            return await self._brocoli.conversation(channel_id)
+        return ticket
+
+    def _channel(self, ticket: Dict[str, Any]) -> Optional[discord.abc.Messageable]:
+        return ticket.get('channel') or self.bot.tickets.ticket_channel(ticket)
 
     async def _pick_target(self, tickets: List[Dict[str, Any]], message: discord.Message
                            ) -> Optional[Dict[str, Any]]:
@@ -550,6 +565,8 @@ class ModmailService:
         self._seen.put(message.id, True)
         user = message.author
         guild = self.bot.get_guild(ticket['guild_id'])
+        # While Brocoli answers, the copy in the thread is none of the person's business.
+        silent = 'team' in ticket and not ticket['team']
         if not self._may_write(ticket, user.id):
             await self._tell_member(message, 'read_only', guild)
             return
@@ -560,7 +577,8 @@ class ModmailService:
         locale = await self.bot.tickets.ticket_locale(channel.guild)
         text, attachments = self._describe(message, locale)
         if not text and not attachments:
-            await self._tell_member(message, 'unsupported', guild)
+            if not silent:
+                await self._tell_member(message, 'unsupported', guild)
             return
         side = _StaffSide(self, channel, user)
         await side.prepare()
@@ -574,7 +592,8 @@ class ModmailService:
         if error is not None:
             logger.warning(f"[Modmail] Could not relay a DM of {user.id} to channel "
                            f"{channel.id}: {error}")
-            await self._tell_member(message, 'not_sent', guild)
+            if not silent:
+                await self._tell_member(message, 'not_sent', guild)
             return
         others = [uid for uid in dm_members(ticket) if uid != user.id]
         if others:
@@ -586,7 +605,10 @@ class ModmailService:
                 if error is not None:
                     logger.info(f"[Modmail] {uid} did not get a message of {user.id} "
                                 f"in {channel.id}: {error}")
-        self._confirm(message)
+        if not silent:
+            self._confirm(message)
+        if 'team' in ticket:
+            return  # not a ticket
         follow_up = getattr(self.bot, 'ticket_follow_up', None)
         if follow_up is not None and user.id == ticket['owner_id']:
             follow_up.heard(channel, message)
@@ -733,7 +755,7 @@ class ModmailService:
             links = [link for link in
                      await self.bot.db.modmail_links_by_dm_message(message.id)
                      if link['from_member']]
-            ticket = await self.bot.tickets.get_ticket(links[0]['channel_id']) if links else None
+            ticket = await self._conversation(links[0]['channel_id']) if links else None
             channel = self._channel(ticket) if ticket and ticket['status'] == 'open' else None
             if channel is None or not self._may_write(ticket, message.author.id):
                 return
@@ -752,7 +774,7 @@ class ModmailService:
         if not await self.is_modmail_channel(message.channel.id):
             return
         async with self._lock(message.channel.id):
-            ticket = await self.bot.tickets.get_ticket(message.channel.id)
+            ticket = await self._conversation(message.channel.id)
             readers = await self._copies_by_reader(ticket, [message.id]) if ticket else {}
             if not readers:
                 return  # a note, or a message that was never sent
@@ -775,7 +797,7 @@ class ModmailService:
     async def _delete_from_channel(self, message_id: int) -> None:
         links = [link for link in await self.bot.db.modmail_links_by_dm_message(message_id)
                  if link['from_member']]
-        ticket = await self.bot.tickets.get_ticket(links[0]['channel_id']) if links else None
+        ticket = await self._conversation(links[0]['channel_id']) if links else None
         channel = self._channel(ticket) if ticket and ticket['status'] == 'open' else None
         if channel is None:
             return
@@ -804,7 +826,7 @@ class ModmailService:
         if not await self.is_modmail_channel(channel_id):
             return
         async with self._lock(channel_id):  # after the relay, if it is still going
-            ticket = await self.bot.tickets.get_ticket(channel_id)
+            ticket = await self._conversation(channel_id)
             if ticket:
                 await self._withdraw_from(
                     ticket, await self._copies_by_reader(ticket, message_ids))
@@ -1000,7 +1022,12 @@ class ModmailService:
     async def webhook(self, channel: discord.TextChannel, *, fresh: bool = False
                       ) -> Optional[discord.Webhook]:
         """The channel's own webhook, created on first use. ``None`` when Moddy
-        may not have one there: the relay then posts plain messages."""
+        may not have one there: the relay then posts plain messages. A thread is
+        written to with its parent's."""
+        if isinstance(channel, discord.Thread):
+            channel = channel.parent
+            if channel is None:
+                return None
         if fresh:
             self._webhooks.pop(channel.id, None)
         cached = self._webhooks.get(channel.id)
@@ -1039,6 +1066,8 @@ class _StaffSide:
         self.user = user
         self.hook: Optional[discord.Webhook] = None
         self.reference: Optional[discord.MessageReference] = None
+        # What the webhook of a parent channel needs to reach a thread.
+        self.where = {'thread': channel} if isinstance(channel, discord.Thread) else {}
 
     async def prepare(self) -> None:
         self.hook = await self.service.webhook(self.channel)
@@ -1106,7 +1135,7 @@ class _StaffSide:
         return await self.hook.send(
             content=content or discord.utils.MISSING, username=name,
             avatar_url=self.user.display_avatar.url, files=_as_files(blobs),
-            allowed_mentions=_NO_MENTIONS, wait=True)
+            allowed_mentions=_NO_MENTIONS, wait=True, **self.where)
 
     async def fetch(self, message_id: int) -> discord.Message:
         return await self.channel.fetch_message(message_id)
@@ -1119,14 +1148,15 @@ class _StaffSide:
                 content=content, allowed_mentions=_NO_MENTIONS, **extra)
         elif self.hook is not None:
             await self.hook.edit_message(
-                message_id, content=content, allowed_mentions=_NO_MENTIONS, **extra)
+                message_id, content=content, allowed_mentions=_NO_MENTIONS, **extra,
+                **self.where)
 
     async def delete(self, message_id: int) -> None:
         # Its webhook deletes a message with no permission at all; deleting it
         # as the bot takes Manage Messages.
         if self.hook is not None:
             try:
-                await self.hook.delete_message(message_id)
+                await self.hook.delete_message(message_id, **self.where)
                 return
             except discord.NotFound:
                 pass  # not one of its messages

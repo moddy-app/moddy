@@ -10933,10 +10933,26 @@
       },
       "opening": {
         "body": "Sag mir, was du auf **{server}** möchtest, und ich richte es ein. Zum Beispiel: *ich möchte Tickets und eine Willkommensnachricht*. Bevor ich etwas ändere, bitte ich dich immer um Bestätigung.",
-        "footer": "Brocoli ist der KI-Assistent von Moddy und kann sich irren. Das Moddy-Team kann dieses Gespräch lesen. Er liest deine Nachrichten nicht mehr, wenn du auf Beenden drückst oder 24 Stunden lang nichts schreibst."
+        "footer": "Brocoli ist der KI-Assistent von Moddy und kann sich irren. Das Moddy-Team kann dieses Gespräch lesen und darin antworten. Er liest deine Nachrichten nicht mehr, wenn du auf Beenden drückst oder 24 Stunden lang nichts schreibst."
       },
       "ended": "Brocoli liest deine Nachrichten hier nicht mehr. Um weiterzumachen, drück erneut auf **Für mich einrichten**.",
-      "copy": "Brocoli spricht mit {user} (`{user_id}`) über `{server}` (`{guild_id}`)",
+      "thread": {
+        "starter": "Brocoli spricht mit {user} (`{user_id}`) über `{server}` (`{guild_id}`)",
+        "intro": "Schreibt hier, um mit der Person zu sprechen: Eure Nachrichten kommen per DM an und Brocoli antwortet weiter. Beginnt mit `//` für eine interne Notiz.",
+        "taken": "{who} hat übernommen: Brocoli antwortet dieser Person nicht mehr.",
+        "taken_modmail": "{who} hat übernommen. Diese Person hat ein offenes Modmail mit einem Server: Nur ihre direkten Antworten auf eure Nachrichten kommen hier an.",
+        "back": "{who} hat zurückgegeben: Brocoli antwortet wieder.",
+        "ended": "Brocoli liest die Nachrichten dieser Person nicht mehr. Schreibt hier, um mit ihr zu sprechen.",
+        "not_staff": "Diese Nachricht wurde nicht gesendet: Du musst Support-Anfragen bearbeiten dürfen.",
+        "buttons": {
+          "take": "Übernehmen",
+          "back": "An Brocoli zurückgeben"
+        }
+      },
+      "handover": {
+        "taken": "Das Moddy-Team antwortet dir hier direkt, Brocoli antwortet nicht mehr.",
+        "back": "Brocoli führt das Gespräch weiter."
+      },
       "text_only": "Ich lese nur Text. Schreib mir, was du einrichten möchtest."
     }
   },

@@ -77,5 +77,6 @@ ticket. `follow_up_on_claim`, per category, off by default. Same server: the car
 kept a countdown after the claim and looked about to close; `_retire` removes it.
 
 Brocoli in DMs was turned on in production (`BOT_ASSERT_ALLOWED_GUILDS=*`, then
-`BROCOLI_DM_ENABLED=true`). The team gets a copy of each conversation in a thread
-(`services/brocoli_copy.py`); the opening message says so and `/privacy` deletes it.
+`BROCOLI_DM_ENABLED=true`). Each conversation has a thread for the team
+(`services/brocoli_threads.py`), relayed like a modmail. Writing there leaves Brocoli in
+charge; a button takes over and another hands back. `/privacy` deletes the thread.

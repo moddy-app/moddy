@@ -40,6 +40,7 @@ from db.repositories.social import SocialSubscriptionsRepository
 from db.repositories.altguard import AltGuardRepository
 from db.repositories.tickets import TicketsRepository
 from db.repositories.temp_voice import TempVoiceRepository
+from db.repositories.brocoli import BrocoliRepository
 from db.repositories.modmail import ModmailRepository
 from db.repositories.ticket_transcripts import TicketTranscriptRepository
 from db.repositories.ticket_ratings import TicketRatingRepository
@@ -197,6 +198,7 @@ class ModdyDatabase(
     AltGuardRepository,
     TicketsRepository,
     TempVoiceRepository,
+    BrocoliRepository,
     ModmailRepository,
     TicketTranscriptRepository,
     TicketRatingRepository,
@@ -2128,6 +2130,27 @@ class ModdyDatabase(
                     PRIMARY KEY (channel_message_id, dm_message_id)
                 )
             """)
+            # brocoli_threads — the team's thread of a conversation with Brocoli in
+            # DMs (docs/features/BROCOLI_CHANNEL.md §11), relayed like a modmail:
+            # a link belongs to a ticket or to a thread.
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS brocoli_threads (
+                    thread_id  BIGINT PRIMARY KEY,
+                    user_id    BIGINT NOT NULL,
+                    guild_id   BIGINT NOT NULL,
+                    own        BOOLEAN NOT NULL,
+                    team       BOOLEAN NOT NULL DEFAULT FALSE,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    UNIQUE (user_id, guild_id)
+                )
+            """)
+            await conn.execute("ALTER TABLE modmail_messages ALTER COLUMN channel_id DROP NOT NULL")
+            await conn.execute(
+                "ALTER TABLE modmail_messages ADD COLUMN IF NOT EXISTS thread_id BIGINT "
+                "REFERENCES brocoli_threads (thread_id) ON DELETE CASCADE")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_modmail_messages_thread "
+                "ON modmail_messages (thread_id) WHERE thread_id IS NOT NULL")
             # Whose DM holds `dm_message_id`; NULL on old rows: the ticket's opener.
             await conn.execute(
                 "ALTER TABLE modmail_messages ADD COLUMN IF NOT EXISTS user_id BIGINT")

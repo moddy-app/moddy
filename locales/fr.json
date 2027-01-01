@@ -8977,10 +8977,26 @@
       },
       "opening": {
         "body": "Dis-moi ce que tu veux mettre en place sur **{server}** et je m'en occupe. Par exemple : *je veux des tickets et un message de bienvenue*. Je te demande toujours de confirmer avant de changer quelque chose.",
-        "footer": "Brocoli est l'assistant IA de Moddy, il peut se tromper. L'équipe de Moddy peut lire cette conversation. Il arrête de lire tes messages quand tu appuies sur Terminer, ou après 24 heures sans message."
+        "footer": "Brocoli est l'assistant IA de Moddy, il peut se tromper. L'équipe de Moddy peut lire cette conversation et y répondre. Il arrête de lire tes messages quand tu appuies sur Terminer, ou après 24 heures sans message."
       },
       "ended": "Brocoli ne lit plus tes messages ici. Pour reprendre, appuie à nouveau sur **Configurer pour moi**.",
-      "copy": "Brocoli parle avec {user} (`{user_id}`) de `{server}` (`{guild_id}`)",
+      "thread": {
+        "starter": "Brocoli parle avec {user} (`{user_id}`) de `{server}` (`{guild_id}`)",
+        "intro": "Écrivez ici pour parler à la personne : vos messages lui arrivent en MP et Brocoli continue de répondre. Commencez par `//` pour une note interne.",
+        "taken": "{who} a pris la main : Brocoli ne répond plus à cette personne.",
+        "taken_modmail": "{who} a pris la main. Cette personne a un modmail ouvert avec un serveur : seules ses réponses directes à vos messages arrivent ici.",
+        "back": "{who} a rendu la main : Brocoli répond à nouveau.",
+        "ended": "Brocoli ne lit plus les messages de cette personne. Écrivez ici pour lui parler.",
+        "not_staff": "Ce message n'a pas été envoyé : il faut pouvoir traiter les demandes de support.",
+        "buttons": {
+          "take": "Prendre la main",
+          "back": "Rendre à Brocoli"
+        }
+      },
+      "handover": {
+        "taken": "L'équipe de Moddy te répond ici directement, Brocoli ne répond plus.",
+        "back": "Brocoli reprend la conversation."
+      },
       "text_only": "Je ne lis que le texte. Écris-moi ce que tu veux configurer."
     }
   },

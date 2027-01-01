@@ -335,6 +335,7 @@ moddy/
 │       ├── reminders.py, saved_messages.py, saved_roles.py
 │       ├── moderation.py, interserver.py, attributes.py
 │       ├── altguard.py          #   AltGuard verifications + gate state (altguard_*)
+│       ├── brocoli.py           #   The team's threads of Brocoli DMs (brocoli_threads)
 │       ├── modmail.py           #   Copies of relayed modmail messages (modmail_messages)
 │       ├── economy.py           #   Balances, purchases, hidden contents (economy_*)
 │       ├── levels.py            #   Member XP, card backgrounds (member_levels, level_card_images)
@@ -532,7 +533,7 @@ moddy/
 │   ├── brocoli_client.py      #   Brocoli HTTP + SSE client (backend /ai surface)
 │   ├── brocoli_turn.py        #   One Brocoli turn shown in Discord (channel + DM)
 │   ├── brocoli_dm_service.py  #   bot.brocoli_dm: "Configure it for me" → Brocoli in the DM, before the modmail
-│   ├── brocoli_copy.py        #   The team's copy of those DMs: one thread per person and server
+│   ├── brocoli_threads.py     #   The team's side of those DMs: a thread relayed like a modmail, take over / hand back
 │   ├── staff_events.py        #   Staff rank changes -> backend (moddy:staff, linked roles)
 │   ├── backend_client.py      #   Backend HTTP client
 │   ├── feeds_client.py        #   moddy-feeds Redis client (social notifications)
@@ -622,6 +623,7 @@ moddy/
     ├── test_task_signature.py #   moddy:tasks HMAC contract (canonicalization, replay, dedup)
     ├── test_brocoli.py        #   Brocoli: assertion signing vs backend algorithm, SSE parsing
     ├── test_brocoli_dm.py     #   Brocoli in DMs: opening, routing with the modmail, confirmations, buttons
+    ├── test_brocoli_threads.py #  Brocoli threads: copy, relay, take over / hand back, modmail open, erasure
     ├── test_tickets.py        #   Tickets: schema, permissions, claim, overwrites, screens, i18n
     ├── test_temp_voice.py     #   Temporary voice: rules, config, service lifecycle with fakes (creation, sweep, recovery, waiting room), panel auth, views, i18n
     ├── test_modmail_staff_server.py # Modmail answered from another server: rights, routing, selectors, people

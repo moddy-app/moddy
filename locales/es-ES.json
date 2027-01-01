@@ -10933,10 +10933,26 @@
       },
       "opening": {
         "body": "Dime qué quieres tener en **{server}** y yo me encargo. Por ejemplo: *quiero tickets y un mensaje de bienvenida*. Siempre te pido que confirmes antes de cambiar algo.",
-        "footer": "Brocoli es el asistente de IA de Moddy, puede equivocarse. El equipo de Moddy puede leer esta conversación. Deja de leer tus mensajes cuando pulsas Terminar, o tras 24 horas sin mensajes."
+        "footer": "Brocoli es el asistente de IA de Moddy, puede equivocarse. El equipo de Moddy puede leer esta conversación y responder en ella. Deja de leer tus mensajes cuando pulsas Terminar, o tras 24 horas sin mensajes."
       },
       "ended": "Brocoli ya no lee tus mensajes aquí. Para retomarla, pulsa de nuevo **Configúralo por mí**.",
-      "copy": "Brocoli está hablando con {user} (`{user_id}`) sobre `{server}` (`{guild_id}`)",
+      "thread": {
+        "starter": "Brocoli está hablando con {user} (`{user_id}`) sobre `{server}` (`{guild_id}`)",
+        "intro": "Escriban aquí para hablar con la persona: sus mensajes le llegan por MD y Brocoli sigue respondiendo. Empiecen con `//` para una nota interna.",
+        "taken": "{who} ha tomado el relevo: Brocoli ya no responde a esta persona.",
+        "taken_modmail": "{who} ha tomado el relevo. Esta persona tiene un modmail abierto con un servidor: aquí solo llegan sus respuestas directas a sus mensajes.",
+        "back": "{who} ha devuelto la conversación: Brocoli vuelve a responder.",
+        "ended": "Brocoli ya no lee los mensajes de esta persona. Escriban aquí para hablar con ella.",
+        "not_staff": "Este mensaje no se ha enviado: hace falta poder gestionar las solicitudes de soporte.",
+        "buttons": {
+          "take": "Tomar el relevo",
+          "back": "Devolver a Brocoli"
+        }
+      },
+      "handover": {
+        "taken": "El equipo de Moddy te responde aquí directamente, Brocoli ya no responde.",
+        "back": "Brocoli retoma la conversación."
+      },
       "text_only": "Solo leo texto. Escribe qué quieres configurar."
     }
   },

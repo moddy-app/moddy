@@ -10933,10 +10933,26 @@
       },
       "opening": {
         "body": "Me diga o que você quer em **{server}** e eu cuido disso. Por exemplo: *quero tickets e uma mensagem de boas-vindas*. Sempre peço sua confirmação antes de mudar algo.",
-        "footer": "O Brocoli é o assistente de IA do Moddy, ele pode errar. A equipe do Moddy pode ler esta conversa. Ele para de ler suas mensagens quando você aperta Encerrar, ou após 24 horas sem mensagens."
+        "footer": "O Brocoli é o assistente de IA do Moddy, ele pode errar. A equipe do Moddy pode ler esta conversa e responder nela. Ele para de ler suas mensagens quando você aperta Encerrar, ou após 24 horas sem mensagens."
       },
       "ended": "O Brocoli não lê mais suas mensagens aqui. Para retomar, aperte **Configurem para mim** de novo.",
-      "copy": "O Brocoli está conversando com {user} (`{user_id}`) sobre `{server}` (`{guild_id}`)",
+      "thread": {
+        "starter": "O Brocoli está conversando com {user} (`{user_id}`) sobre `{server}` (`{guild_id}`)",
+        "intro": "Escrevam aqui para falar com a pessoa: suas mensagens chegam na DM dela e o Brocoli continua respondendo. Comecem com `//` para uma nota interna.",
+        "taken": "{who} assumiu a conversa: o Brocoli não responde mais a esta pessoa.",
+        "taken_modmail": "{who} assumiu a conversa. Esta pessoa tem um modmail aberto com um servidor: só as respostas diretas às suas mensagens chegam aqui.",
+        "back": "{who} devolveu a conversa: o Brocoli volta a responder.",
+        "ended": "O Brocoli não lê mais as mensagens desta pessoa. Escrevam aqui para falar com ela.",
+        "not_staff": "Esta mensagem não foi enviada: é preciso poder tratar os pedidos de suporte.",
+        "buttons": {
+          "take": "Assumir",
+          "back": "Devolver ao Brocoli"
+        }
+      },
+      "handover": {
+        "taken": "A equipe do Moddy responde você aqui diretamente, o Brocoli não responde mais.",
+        "back": "O Brocoli retoma a conversa."
+      },
       "text_only": "Só leio texto. Escreva o que você quer configurar."
     }
   },

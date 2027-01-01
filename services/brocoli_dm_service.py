@@ -18,15 +18,15 @@ import asyncio
 import logging
 import time
 import weakref
-from typing import Any, Coroutine, Dict, Optional
+from typing import Any, Coroutine, Dict, List, Optional
 
 import discord
 
 from config import BOT_ASSERT_SECRET, BROCOLI_API_URL, BROCOLI_DM_ENABLED
-from services import brocoli_copy
 from services.brocoli_client import BrocoliClient, BrocoliError
-from services.brocoli_copy import CopiedChannel, person_says, view_text
+from services.brocoli_threads import BrocoliThreads, CopiedChannel, view_text
 from services.brocoli_turn import MAX_INPUT, edit_card, with_first, write_turn
+from utils.background import spawn
 from utils.brocoli_views import decided_card
 from utils.i18n import i18n
 from utils.icon_theme import use_icon_theme_for
@@ -39,10 +39,24 @@ DATA_PATH = "brocoli_dm"
 #: Without a message for this long, a DM is no longer meant for Brocoli.
 IDLE_SECONDS = 24 * 3600
 
+#: The same when the team answers: a person may take days.
+TEAM_IDLE_SECONDS = 7 * 24 * 3600
+
+#: What Brocoli is told of the exchange with the team: lines, and characters in each.
+MAX_ASIDE, MAX_ASIDE_LINE = 10, 300
+
 #: Member lookup before answering the click, which has 3 seconds in total.
 LOOKUP_TIMEOUT = 1.0
 
 _TALK = (discord.MessageType.default, discord.MessageType.reply)
+
+
+def with_aside(lines: Optional[List[str]], text: str) -> str:
+    """``text``, after what the team and the person wrote without Brocoli."""
+    if not lines:
+        return text
+    return ("[For context, messages between the Moddy team and this person that you have "
+            "not seen:\n" + "\n".join(lines) + "]\n\n" + text)
 
 
 class BrocoliDMService:
@@ -50,6 +64,8 @@ class BrocoliDMService:
         self.bot = bot
         self.enabled = BROCOLI_DM_ENABLED and len(BOT_ASSERT_SECRET) >= 32
         self.client = client or BrocoliClient(BROCOLI_API_URL, BOT_ASSERT_SECRET)
+        self.threads = BrocoliThreads(bot)
+        self._live: Dict[int, CopiedChannel] = {}  # user -> the turn being written
         # One turn at a time per person; an unused lock disappears by itself.
         self._locks: "weakref.WeakValueDictionary[int, asyncio.Lock]" = \
             weakref.WeakValueDictionary()
@@ -76,12 +92,20 @@ class BrocoliDMService:
     async def end(self, user_id: int) -> bool:
         """Stop reading this person's DMs. False when it could not be recorded."""
         try:
-            if await self._session(user_id):
+            session = await self._session(user_id)
+            if session:
                 await self._save(user_id, {})
+                spawn(self._ended(user_id, session), name="brocoli-ended")
             return True
         except Exception:  # noqa: BLE001 - the caller says it did not work
             logger.exception("[Brocoli] could not end the conversation of %s", user_id)
             return False
+
+    async def _ended(self, user_id: int, session: Dict[str, Any]) -> None:
+        conversation = await self.threads.about(user_id, int(session.get("guild_id") or 0))
+        if conversation is not None:
+            await self.bot.db.set_brocoli_team(conversation["channel_id"], False)
+            await self.threads.say(conversation, "ended")
 
     async def start(self, interaction: discord.Interaction, guild_id: Optional[int]) -> bool:
         """Open the conversation. False = not possible here, ask the team instead.
@@ -122,7 +146,34 @@ class BrocoliDMService:
             await interaction.followup.send(view=problem("unavailable", locale, guild_id))
             return True
         await interaction.followup.send(view=opening_message(guild.name, guild_id, locale))
+        try:
+            conversation = await self.threads.about(user.id, guild_id)
+            if conversation is not None and conversation["team"]:
+                # They ask for Brocoli again.
+                await self.bot.db.set_brocoli_team(conversation["channel_id"], False)
+                await self.threads.say(conversation, "back", who=f"<@{user.id}>")
+        except Exception:  # noqa: BLE001 - the conversation itself is open
+            logger.warning("[Brocoli] thread of %s not updated", user.id, exc_info=True)
         return True
+
+    async def reach_out(self, member: discord.Member, locale: str, text: str) -> None:
+        """Answer a request written earlier to the team, as if it was sent here.
+
+        Raises before anything is sent when Brocoli or the DM cannot be reached."""
+        from utils.brocoli_dm_views import opening_message
+
+        guild = member.guild
+        session = {"guild_id": str(guild.id), "locale": locale, "last_at": int(time.time())}
+        session["conversation_id"] = \
+            (await self.client.open_conversation(member.id, guild.id))["id"]
+        dm = member.dm_channel or await member.create_dm()
+        with use_icon_theme_for(member.id):
+            await dm.send(view=opening_message(guild.name, guild.id, locale))
+            await self._save(member.id, session)
+            async with self._lock(member.id):
+                await self._turn(
+                    dm, member, text, session, guild.id, locale,
+                    self.threads.from_request(member, guild.id, text))
 
     # ------------------------------------------------------------------ #
     # Messages
@@ -137,12 +188,29 @@ class BrocoliDMService:
         except Exception:  # noqa: BLE001 - Brocoli must not cost the modmail
             logger.warning("[Brocoli] no session lookup for %s", user_id, exc_info=True)
             return False
-        if not session.get("guild_id") \
-                or time.time() - session.get("last_at", 0) > IDLE_SECONDS:
-            return False
         reference = getattr(message.reference, "message_id", None)
-        if reference and await self.bot.db.modmail_links_by_dm_message(reference):
-            return False  # an answer to a server's team
+        try:
+            links = await self.bot.db.modmail_links_by_dm_message(reference) if reference else []
+            if links and not links[0].get("thread_id"):
+                return False  # an answer to a server's team
+            idle = time.time() - session.get("last_at", 0)
+            conversation = await self.threads.about(user_id, int(session["guild_id"])) \
+                if session.get("guild_id") and idle <= TEAM_IDLE_SECONDS else None
+            team = bool(conversation and conversation["team"])
+            live = bool(session.get("guild_id")) \
+                and idle <= (TEAM_IDLE_SECONDS if team else IDLE_SECONDS)
+            if links and (team or not live):
+                # Really answering something said in that thread.
+                conversation = await self.threads.conversation(links[0]["thread_id"])
+                team = live = conversation is not None
+        except Exception:  # noqa: BLE001 - Brocoli must not cost the modmail
+            logger.warning("[Brocoli] no thread lookup for %s", user_id, exc_info=True)
+            return False
+        if not live:
+            return False
+        if team:
+            await self._to_team(message, session, {**conversation, "team": True})
+            return True
 
         from utils.brocoli_dm_views import problem
 
@@ -152,33 +220,40 @@ class BrocoliDMService:
             try:
                 if not (message.content or "").strip():
                     await message.reply(view=problem("text_only", locale), mention_author=False)
-                elif lock.locked():
+                elif user_id in self._live:
                     await message.reply(view=problem("busy", locale), mention_author=False)
                 else:
                     async with lock:
-                        await self._turn(message, session, guild_id, locale)
+                        await self._turn(
+                            message.channel, message.author, message.content[:MAX_INPUT],
+                            session, guild_id, locale,
+                            self.threads.from_person(message, guild_id))
             except discord.HTTPException as exc:
                 logger.info("[Brocoli] cannot answer the DM of %s: %s", user_id, exc)
         return True
 
-    async def _turn(self, message: discord.Message, session: Dict[str, Any],
-                    guild_id: int, locale: str) -> None:
-        text = message.content[:MAX_INPUT]
-        channel = CopiedChannel(message.channel)
+    async def _turn(self, dm, user, text: str, session: Dict[str, Any], guild_id: int,
+                    locale: str, copying: Coroutine[Any, Any, Any]) -> None:
+        """Brocoli answers ``text``. ``copying`` posts it in the team's thread."""
+        copied = spawn(copying, name="brocoli-thread")
+        channel = self._live[user.id] = CopiedChannel(dm)
+        said = with_aside(session.pop("aside", None), text)
 
         async def ask() -> None:
             try:
-                await self._ask(channel, text, message.author.id, session, guild_id, locale)
+                await self._ask(channel, said, user.id, session, guild_id, locale)
             except BrocoliError as exc:
                 if exc.code != "not_found" or not session.get("conversation_id"):
                     raise
                 # Archived or erased since: start again.
                 session["conversation_id"] = None
-                await self._ask(channel, text, message.author.id, session, guild_id, locale)
+                await self._ask(channel, said, user.id, session, guild_id, locale)
 
-        await self._answer(channel, message.author.id, guild_id, locale, ask())
-        await brocoli_copy.copy(self.bot, message.author, guild_id,
-                                [person_says(message.author, text), *channel.lines])
+        try:
+            await self._answer(channel, user.id, guild_id, locale, ask())
+        finally:
+            self._live.pop(user.id, None)
+        await self.threads.from_brocoli(await copied, channel.sent)
 
     async def _answer(self, channel, user_id: int, guild_id: int, locale: str,
                       turn: Coroutine[Any, Any, None]) -> None:
@@ -220,11 +295,115 @@ class BrocoliDMService:
         await write_turn(stream, channel, session["conversation_id"], locale)
 
     # ------------------------------------------------------------------ #
+    # The team
+    # ------------------------------------------------------------------ #
+    async def on_team_message(self, message: discord.Message) -> None:
+        """Somebody wrote in the thread: it reaches the person like a modmail.
+        Brocoli goes on answering them, unless it was no longer there."""
+        from services.modmail_service import is_note
+        from utils.staff_permissions import has_staff_node
+
+        if message.type not in _TALK or is_note(message.content) or not self.bot.db:
+            return
+        modmail = self.bot.modmail
+        async with modmail._lock(message.channel.id):
+            conversation = await self.threads.conversation(message.channel.id)
+            if conversation is None:
+                return  # an ordinary thread of the team
+            if not await has_staff_node(self.bot, message.author.id, "support_request"):
+                await self.threads.say(conversation, "not_staff")
+                return
+            if not conversation["team"] and not await self._is_talking(conversation):
+                await self.take(conversation, message.author)
+            await modmail._relay_from_staff(message, conversation)
+        spawn(self._tell_brocoli(conversation, f"Moddy team ({message.author.display_name})",
+                                 message.content), name="brocoli-aside")
+
+    async def _to_team(self, message: discord.Message, session: Dict[str, Any],
+                       conversation: Dict[str, Any]) -> None:
+        async with self.bot.modmail._lock(message.author.id):
+            await self.bot.modmail._relay_from_member(message, conversation)
+        await self._tell_brocoli(conversation, "Person", message.content)
+
+    async def _is_talking(self, conversation: Dict[str, Any]) -> bool:
+        """Whether Brocoli would answer this person now, about this server."""
+        session = await self._session(conversation["owner_id"])
+        return session.get("guild_id") == str(conversation["guild_id"]) \
+            and time.time() - session.get("last_at", 0) <= IDLE_SECONDS
+
+    async def _tell_brocoli(self, conversation: Dict[str, Any], who: str, text: str) -> None:
+        """Keep a line for Brocoli's next turn: it does not see what the team and
+        the person write to each other. Also keeps the conversation alive."""
+        user_id = conversation["owner_id"]
+        try:
+            async with self._lock(user_id):
+                session = await self._session(user_id)
+                if session.get("guild_id") != str(conversation["guild_id"]):
+                    return
+                if text:
+                    line = f"{who}: {text[:MAX_ASIDE_LINE]}"
+                    session["aside"] = [*(session.get("aside") or []), line][-MAX_ASIDE:]
+                session["last_at"] = int(time.time())
+                await self._save(user_id, session)
+        except Exception:  # noqa: BLE001 - only context for the assistant
+            logger.warning("[Brocoli] nothing noted for %s", user_id, exc_info=True)
+
+    async def take(self, conversation: Dict[str, Any], staff: discord.abc.User) -> bool:
+        """The team answers from now on. ``False`` when it already did."""
+        user_id, guild_id = conversation["owner_id"], conversation["guild_id"]
+        if not await self.bot.db.set_brocoli_team(conversation["channel_id"], True):
+            return False
+        conversation["team"] = True
+        if user_id in self._live:
+            self._live[user_id].muted = True
+        session = await self._session(user_id)
+        kind = "taken"
+        if await self.bot.db.list_user_modmails(user_id):
+            # Their DM belongs to a server's team: only real replies come here.
+            kind = "taken_modmail"
+        elif session.get("guild_id") != str(guild_id):
+            await self._save(user_id, {
+                "guild_id": str(guild_id), "last_at": int(time.time()),
+                "locale": await self.bot.modmail.member_locale(
+                    user_id, self.bot.get_guild(guild_id))})
+        else:
+            await self._save(user_id, {**session, "last_at": int(time.time())})
+        await self.threads.say(conversation, kind, who=f"<@{staff.id}>")
+        await self._tell_person(conversation, "taken")
+        return True
+
+    async def give_back(self, conversation: Dict[str, Any], staff: discord.abc.User) -> bool:
+        """Brocoli answers again. ``False`` when it already did."""
+        if not await self.bot.db.set_brocoli_team(conversation["channel_id"], False):
+            return False
+        talking = await self._is_talking(conversation)
+        await self.threads.say(
+            conversation, "back" if talking else "ended", who=f"<@{staff.id}>")
+        if talking:
+            await self._tell_person(conversation, "back")
+        return True
+
+    async def _tell_person(self, conversation: Dict[str, Any], kind: str) -> None:
+        from utils.brocoli_dm_views import handover
+
+        user_id = conversation["owner_id"]
+        session = await self._session(user_id)
+        locale = session.get("locale") or "en-US"
+        try:
+            user = self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
+            with use_icon_theme_for(user_id):
+                await (user.dm_channel or await user.create_dm()).send(
+                    view=handover(kind, locale))
+        except discord.HTTPException as exc:
+            # The relay says in the thread that their DMs are closed.
+            logger.info("[Brocoli] %s not told who answers: %s", user_id, exc)
+
+    # ------------------------------------------------------------------ #
     # Confirmations
     # ------------------------------------------------------------------ #
     async def handle_decision(self, interaction: discord.Interaction, *,
                               conversation_id: str, action_id: str, approve: bool) -> None:
-        from utils.brocoli_dm_views import problem
+        from utils.brocoli_dm_views import handover, problem
 
         await interaction.response.defer()
         user_id = interaction.user.id
@@ -237,10 +416,14 @@ class BrocoliDMService:
                 await interaction.followup.send(view=problem("expired", locale))
                 return
             lock = self._lock(user_id)
-            if lock.locked():
+            if user_id in self._live:
                 await interaction.followup.send(view=problem("busy", locale))
                 return
             guild_id = int(session["guild_id"])
+            conversation = await self.threads.about(user_id, guild_id)
+            if conversation is not None and conversation["team"]:
+                await interaction.followup.send(view=handover("taken", locale))
+                return
             channel = CopiedChannel(interaction.channel)
 
             async def decide() -> None:
@@ -249,11 +432,15 @@ class BrocoliDMService:
                 # "Applied" only once the backend has accepted the decision.
                 first = await anext(stream, None)
                 card = decided_card(approve, "", locale)
-                channel.says(view_text(card))
+                channel.sent.append((None, view_text(card)))
                 await edit_card(interaction.message, card)
                 await write_turn(with_first(first, stream), channel,
                                  conversation_id, locale)
 
             async with lock:
-                await self._answer(channel, user_id, guild_id, locale, decide())
-                await brocoli_copy.copy(self.bot, interaction.user, guild_id, channel.lines)
+                self._live[user_id] = channel
+                try:
+                    await self._answer(channel, user_id, guild_id, locale, decide())
+                finally:
+                    self._live.pop(user_id, None)
+                await self.threads.from_brocoli(conversation, channel.sent)

@@ -8977,10 +8977,26 @@
       },
       "opening": {
         "body": "Tell me what you want on **{server}** and I'll set it up. For example: *I want tickets and a welcome message*. I always ask you to confirm before changing anything.",
-        "footer": "Brocoli is Moddy's AI assistant, it can make mistakes. The Moddy team can read this conversation. It stops reading your messages when you press End, or after 24 hours without a message."
+        "footer": "Brocoli is Moddy's AI assistant, it can make mistakes. The Moddy team can read this conversation and answer in it. It stops reading your messages when you press End, or after 24 hours without a message."
       },
       "ended": "Brocoli no longer reads your messages here. To start again, press **Configure it for me**.",
-      "copy": "Brocoli is talking with {user} (`{user_id}`) about `{server}` (`{guild_id}`)",
+      "thread": {
+        "starter": "Brocoli is talking with {user} (`{user_id}`) about `{server}` (`{guild_id}`)",
+        "intro": "Write here to talk to them: your messages reach their DMs and Brocoli keeps answering. Start with `//` for an internal note.",
+        "taken": "{who} took over: Brocoli no longer answers this person.",
+        "taken_modmail": "{who} took over. This person has a modmail open with a server: only their direct replies to your messages arrive here.",
+        "back": "{who} handed back: Brocoli answers again.",
+        "ended": "Brocoli no longer reads this person's messages. Write here to talk to them.",
+        "not_staff": "This message was not sent: you need to be able to handle support requests.",
+        "buttons": {
+          "take": "Take over",
+          "back": "Hand back to Brocoli"
+        }
+      },
+      "handover": {
+        "taken": "The Moddy team is answering you here directly, Brocoli no longer replies.",
+        "back": "Brocoli is back in the conversation."
+      },
       "text_only": "I only read text. Write what you want to set up."
     }
   },

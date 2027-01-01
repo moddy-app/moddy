@@ -16,7 +16,9 @@ from discord import ui
 from cogs.error_handler import BaseView
 from utils.emojis import DONE, SUPPORT, WARNING
 from utils.i18n import i18n, t
-from utils.support_request_views import _guarded, open_config_help_form, shorten
+from utils.support_request_views import (
+    _guard_staff, _guarded, open_config_help_form, shorten,
+)
 
 
 class BrocoliTeamButton(
@@ -71,6 +73,62 @@ class BrocoliEndButton(
             view=ended_message(locale) if ended else problem("unavailable", locale))
 
 
+class BrocoliHandButton(
+    ui.DynamicItem[ui.Button],
+    template=r"moddy:brocoli:thread:(?P<action>take|back)",
+):
+    """In the team's thread: answer instead of Brocoli, or hand the person back.
+
+    Auth: ``support_request`` staff node. The conversation is the thread's."""
+
+    def __init__(self, action: str, *, locale: str = "en-US"):
+        super().__init__(ui.Button(
+            label=shorten(t(f"brocoli.dm.thread.buttons.{action}", locale=locale)),
+            style=discord.ButtonStyle.primary if action == "take"
+            else discord.ButtonStyle.secondary,
+            custom_id=f"moddy:brocoli:thread:{action}",
+        ))
+        self.action = action
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match: re.Match):
+        return cls(match["action"])
+
+    @_guarded
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        if not await _guard_staff(interaction, i18n.get_user_locale(interaction)):
+            return
+        service = interaction.client.brocoli_dm
+        conversation = await service.threads.conversation(interaction.channel_id)
+        if conversation is None:
+            return
+        await (service.take if self.action == "take" else service.give_back)(
+            conversation, interaction.user)
+        # The new line has the button that fits now.
+        view = BaseView()
+        for item in ui.LayoutView.from_message(interaction.message).children:
+            if isinstance(item, ui.TextDisplay):
+                view.add_item(ui.TextDisplay(item.content))
+        await interaction.edit_original_response(view=view)
+
+
+#: Which button each of Moddy's lines in the thread carries.
+_THREAD_BUTTONS = {"intro": "take", "back": "take", "taken": "back", "taken_modmail": "back"}
+
+
+def thread_card(kind: str, locale: str = "en-US", **values: str) -> BaseView:
+    """One of Moddy's lines in the team's thread."""
+    button = _THREAD_BUTTONS.get(kind)
+    return _text(f"-# {t(f'brocoli.dm.thread.{kind}', locale=locale, **values)}",
+                 *([BrocoliHandButton(button, locale=locale)] if button else []))
+
+
+def handover(kind: str, locale: str = "en-US") -> BaseView:
+    """Tell the person who answers from now on: ``taken`` or ``back``."""
+    return _text(f"-# {t(f'brocoli.dm.handover.{kind}', locale=locale)}")
+
+
 def _text(content: str, *buttons: ui.Item) -> BaseView:
     """An ordinary message, without a frame, as in the modmail."""
     view = BaseView()
@@ -116,4 +174,4 @@ class BrocoliDMPersistence(BaseView):
 
     @classmethod
     def register_persistent(cls, bot) -> None:
-        bot.add_dynamic_items(BrocoliTeamButton, BrocoliEndButton)
+        bot.add_dynamic_items(BrocoliTeamButton, BrocoliEndButton, BrocoliHandButton)

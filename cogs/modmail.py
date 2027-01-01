@@ -22,7 +22,7 @@ logger = logging.getLogger('moddy.cogs.modmail')
 
 
 class Modmail(commands.Cog):
-    """Feeds DMs and modmail channels to ``bot.modmail``."""
+    """Feeds DMs, modmail channels and the team's Brocoli threads to their service."""
 
     def __init__(self, bot):
         self.bot = bot
@@ -49,6 +49,14 @@ class Modmail(commands.Cog):
             prefixes = await self.bot.get_prefix(message)
             return (message.content or "").startswith(tuple(prefixes))
 
+    def _is_brocoli_thread(self, channel_id: int) -> bool:
+        brocoli = getattr(self.bot, 'brocoli_dm', None)
+        return brocoli is not None and brocoli.enabled and brocoli.threads.is_thread(channel_id)
+
+    def _relayed(self, channel_id: int) -> bool:
+        return self.bot.tickets.is_open_ticket_channel(channel_id) \
+            or self._is_brocoli_thread(channel_id)
+
     @property
     def service(self):
         return self.bot.modmail if getattr(self.bot, 'db', None) else None
@@ -65,6 +73,9 @@ class Modmail(commands.Cog):
                 brocoli = getattr(self.bot, 'brocoli_dm', None)
                 if brocoli is None or not await brocoli.on_message(message):
                     await service.on_member_message(message)
+        elif self._is_brocoli_thread(message.channel.id):
+            if not self._ignored(message) and not await self._is_command(message):
+                await self.bot.brocoli_dm.on_team_message(message)
         elif isinstance(message.channel, discord.TextChannel) \
                 and self.bot.tickets.is_open_ticket_channel(message.channel.id) \
                 and not self._ignored(message) and not await self._is_command(message):
@@ -80,7 +91,7 @@ class Modmail(commands.Cog):
             return
         if payload.guild_id is None:
             await service.on_member_edit(message)
-        elif self.bot.tickets.is_open_ticket_channel(payload.channel_id):
+        elif self._relayed(payload.channel_id):
             await service.on_staff_edit(message)
 
     @commands.Cog.listener()
@@ -94,13 +105,13 @@ class Modmail(commands.Cog):
                 return
             await service.on_member_delete(
                 payload.message_id, cached.author.id if cached is not None else None)
-        elif self.bot.tickets.is_open_ticket_channel(payload.channel_id):
+        elif self._relayed(payload.channel_id):
             await service.on_staff_delete(payload.channel_id, [payload.message_id])
 
     @commands.Cog.listener()
     async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent):
         service = self.service
-        if service is not None and self.bot.tickets.is_open_ticket_channel(payload.channel_id):
+        if service is not None and self._relayed(payload.channel_id):
             await service.on_staff_delete(payload.channel_id, sorted(payload.message_ids))
 
     @commands.Cog.listener()

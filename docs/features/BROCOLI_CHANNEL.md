@@ -315,14 +315,27 @@ d'abord, le modmail sinon.
 **Notifications.** Les réponses de Brocoli sont une conversation, comme celles du
 modmail : elles ne passent pas par `bot.notifications`. Le backend garde l'historique.
 
-**Copie pour l'équipe** (`services/brocoli_copy.py`). Chaque échange est recopié après
-coup dans un fil du salon `MODDY_CONFIG_HELP_CHANNEL_ID` : un fil par personne et par
-serveur, sous la fiche de sa dernière demande s'il y en a une, sinon sous une ligne
-postée pour lui. Les confirmations, les décisions et les pannes y sont aussi. Le message
-d'ouverture dit que l'équipe peut lire la conversation. Les fils sont dans
-`users.data.brocoli_threads` ; `/privacy` (catégorie Brocoli) les supprime. Un échec ne
-coûte que la copie. Moddy a besoin dans ce salon de « Créer des fils publics » et
-« Envoyer des messages dans les fils ».
+**Le fil de l'équipe** (`services/brocoli_threads.py`). Chaque conversation a un fil dans
+le salon `MODDY_CONFIG_HELP_CHANNEL_ID`, un par personne et par serveur : sous la fiche de
+sa dernière demande s'il y en a une, sinon sous une ligne postée pour lui. Il marche comme
+un modmail, dont il utilise le relais : la personne y apparaît avec son nom et son avatar,
+fichiers, réponses, modifications et suppressions suivent, `//` commence une note interne.
+
+| Dans le fil | Effet |
+|---|---|
+| Écrire | Le message arrive en MP, signé. Brocoli continue de répondre |
+| **Prendre la main** | Brocoli se tait, ce qu'il était en train d'écrire est abandonné, les messages de la personne vont à l'équipe (7 jours sans message au plus) |
+| **Rendre à Brocoli** | Il répond à nouveau |
+| Écrire quand Brocoli n'écoute plus (Terminer, 24 h) | Prend la main |
+
+Il faut le droit `support_request`. Brocoli reçoit au tour suivant ce que l'équipe et la
+personne se sont dit sans lui (`aside`, 10 lignes). Si la personne a un modmail ouvert avec
+un serveur, seules ses réponses directes viennent dans le fil. La personne est prévenue que
+l'équipe peut lire et répondre, et de chaque changement de main. Table `brocoli_threads`,
+messages liés dans `modmail_messages.thread_id` ; `/privacy` (catégorie Brocoli) supprime
+le fil. Une panne du fil ne coûte jamais sa réponse à la personne. Moddy a besoin dans ce
+salon de « Créer des fils publics », « Envoyer des messages dans les fils » et « Gérer les
+webhooks » (sans ce dernier, les messages sont signés au lieu de porter l'avatar).
 
 **Mise en service**, dans cet ordre : backend déployé avec
 `BOT_ASSERT_ALLOWED_GUILDS=*`, le même `BOT_ASSERT_SECRET` des deux côtés, puis

@@ -129,6 +129,9 @@ SOURCES: Tuple[Source, ...] = (
     # Ids only. Deleted with the ticket; the channel is the staff's, so it is left out.
     Source("modmail_messages", "modmail_messages", f"user_id = {ME}",
            ("dm_message_id", "from_member")),
+    # The team's copy of a conversation with Brocoli, deleted with the links above.
+    Source("brocoli_threads", "brocoli_threads", f"user_id = {ME}",
+           ("guild_id", "team", "created_at"), ERASE),
     Source("manage_transcripts", "legacy_transcripts", f"user_id = {ME}",
            ("guild_id", "kind", "number", "channel_name", "opened_at", "closed_at")),
     Source("ticket_ratings_given", "ticket_ratings", f"rated_by = {ME}",
@@ -307,9 +310,10 @@ BACKEND_PARTS: Dict[str, Tuple[str, ...]] = {
 #: Category -> statements, ``$1`` = the user's id. One transaction for all.
 ERASURES: Dict[str, Tuple[str, ...]] = {
     "brocoli": (
-        # The team's copy in a thread is deleted with it (services/brocoli_copy.py).
+        # The team's copy in a thread is deleted with it (services/brocoli_threads.py).
         "UPDATE users SET data = COALESCE(data, '{}'::jsonb) "
-        f"- ARRAY['brocoli_dm', 'brocoli_threads'], updated_at = now() WHERE user_id = {ME}",
+        f"- ARRAY['brocoli_dm'], updated_at = now() WHERE user_id = {ME}",
+        f"DELETE FROM brocoli_threads WHERE user_id = {ME}",
     ),
     "preferences": (
         # Badges, subscription and billing stay on the account row, and the
