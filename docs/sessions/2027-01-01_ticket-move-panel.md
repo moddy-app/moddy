@@ -15,8 +15,8 @@
 
 ## Follow-ups
 
-- The notice has no icon: `TICKET_MOVE` is a placeholder (folders). Proposed:
-  Material `drive_file_move`, white + `_dark`.
+- Icon added the same day: `TICKET_MOVE` (Material `drive_file_move`, white +
+  `_dark`), also on the modmail notice that used the folders.
 - The channel topic keeps the name of the category the ticket was opened in.
 - A move pings nobody.
 

@@ -83,8 +83,8 @@ from utils.components_v2 import create_error_message, create_success_message
 from utils.emojis import (
     BACK, DELETE, DONE, GROUPS, INFO, LOADING, MIC_OFF, PENDING, TICKET, TICKET_CLAIM,
     TICKET_CLOSE, TICKET_CLOSE_REQUEST, TICKET_CONTINUE, TICKET_ESCALATE,
-    TICKET_NUDGE, TICKET_PARTICIPANTS,
-    TICKET_REOPEN, WARNING,
+    TICKET_MOVE, TICKET_NUDGE, TICKET_PARTICIPANTS,
+    TICKET_REOPEN, TICKET_REQUEST, WARNING,
     TICKET_STAFF_THREAD,
 )
 from utils.i18n import i18n, t
@@ -1547,7 +1547,7 @@ def build_follow_up_answered(member: str, staff: Optional[str], locale: str) -> 
     view = ui.LayoutView(timeout=None)
     container = ui.Container(accent_colour=discord.Colour(COLORS['success']))
     key = 'modules.tickets.follow_up.answered'
-    container.add_item(ui.TextDisplay(f"### {t(f'{key}.title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(f"### {TICKET_REQUEST} {t(f'{key}.title', locale=locale)}"))
     body = t(f'{key}.description', locale=locale, user=member)
     container.add_item(ui.TextDisplay(f"{body}\n-# {staff}" if staff else body))
     view.add_item(container)
@@ -1561,7 +1561,7 @@ def build_move_notice(actor: discord.abc.User, category: Dict[str, Any], *,
     view = ui.LayoutView(timeout=None)
     container = ui.Container(accent_colour=discord.Colour(DEFAULT_ACCENT_COLOR))
     container.add_item(ui.TextDisplay(
-        f"### {t('modules.tickets.move.done_title', locale=locale)}"))
+        f"### {TICKET_MOVE} {t('modules.tickets.move.done_title', locale=locale)}"))
     body = t('modules.tickets.move.card_description', locale=locale,
              user=actor.mention, category=category['name'])
     if released:

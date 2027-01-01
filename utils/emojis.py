@@ -240,7 +240,8 @@ TICKET_CATEGORY = FOLDER        # a ticket category               (placeholder)
 TICKET_CLOSE_REQUEST = HAND     # ask the staff to close          (placeholder)
 TICKET_ESCALATE = "<:arrow_upward:1586441869582409820>"      # escalate to the responsibles
 TICKET_RENAME = EDIT            # rename the ticket               (placeholder)
-TICKET_MOVE = FOLDERS           # move to another category        (placeholder)
+TICKET_MOVE = "<:drive_file_move:1588532028305834104>"        # moved to another category — Material `drive_file_move`
+TICKET_REQUEST = "<:mark_chat_unread:1588532024992596022>"    # the opener said what they need — Material `mark_chat_unread`
 TICKET_PERMISSIONS = "<:admin_panel_settings:1586441865085976676>"  # per-role ticket permissions
 TICKET_ACCESS = "<:door_open:1586441873315336212>"           # who may open a ticket
 TICKET_APPEARANCE = "<:palette:1586441878234996806>"         # name, emoji, colour of a category
@@ -374,6 +375,8 @@ SUPPORTS_COMMANDS = "<:supportscommands:1439636938372944012>"
 
 EMOJIS = {
     "person_add": PERSON_ADD,
+    "mark_chat_unread": TICKET_REQUEST,
+    "drive_file_move": TICKET_MOVE,
     # Status
     "labs": LABS,
     "done": DONE,
@@ -903,6 +906,8 @@ def log_emoji(name: str, default: str = "") -> str:
 # ``<name>_dark`` and add it to DARK_VARIANTS. See docs/guides/ICON_THEME.md.
 DARK_VARIANTS: Dict[str, int] = {
     # Tickets
+    "mark_chat_unread_dark": 1588532026791829637,
+    "drive_file_move_dark": 1588532029694152755,
     "support_agent_dark": 1586441890536886467,
     "smart_button_dark": 1586441884849541120,
     "palette_dark": 1586441879866576937,

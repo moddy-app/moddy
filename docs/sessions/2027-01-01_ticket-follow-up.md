@@ -30,7 +30,8 @@
 - Never run against the real Bedrock or the real Discord. The model id and its
   price (cost table of `gateway/config.py`) come from the `shades` branch.
 - `shades` has its own `gateway/adapters/bedrock.py`: expect a conflict there.
-- No icon on "New request". Proposed: Material `mark_chat_unread`, white + `_dark`.
+- "New request" icon added the same day: `TICKET_REQUEST` (Material
+  `mark_chat_unread`, white + `_dark`).
 - Privacy policy: AWS (Bedrock) to add to the processors.
 - Deploy the backend first, then the bot, then the dashboard.
 
