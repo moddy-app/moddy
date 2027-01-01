@@ -56,3 +56,6 @@ taken (red).
   Discord allows two renames per ten minutes, and there is one state more.
 - The first sweep after a start gives its colour to the tickets already waiting.
 - A nudge by hand does not turn a ticket yellow: it has no wait to follow.
+
+The minimum delay went from 10 to 5 minutes (asked by Jules): with two attempts,
+a silent ticket closes after 10 minutes. 5 and 10 are offered in the menus.

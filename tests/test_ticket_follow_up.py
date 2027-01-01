@@ -59,7 +59,7 @@ def test_config_is_off_by_default_and_clamped():
     assert (category['follow_up_enabled'], category['follow_up_delay'],
             category['follow_up_attempts']) == (False, 1440, 3)
     wild = make_category(follow_up_delay=1, follow_up_attempts=99)
-    assert (wild['follow_up_delay'], wild['follow_up_attempts']) == (10, 10)
+    assert (wild['follow_up_delay'], wild['follow_up_attempts']) == (5, 10)
     assert make_category(follow_up_attempts=1)['follow_up_attempts'] == 2
     assert make_category(follow_up_delay="x")['follow_up_delay'] == 1440
 

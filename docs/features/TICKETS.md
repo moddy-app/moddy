@@ -174,7 +174,7 @@ key added later, and one just built by `/config` all come out identical.
           "claim_lock": false,         // only the claimer answers
           "name_format": "ticket-{number}",
           "follow_up_enabled": false,  // see Automatic follow-up
-          "follow_up_delay": 1440,     // minutes, 10..10080
+          "follow_up_delay": 1440,     // minutes, 5..10080
           "follow_up_attempts": 3,     // 2..10
           "max_open_per_user": 1,
           "enabled": true

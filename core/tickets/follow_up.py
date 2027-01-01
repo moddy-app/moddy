@@ -21,11 +21,11 @@ import unicodedata
 from datetime import datetime, timedelta
 from typing import Any, List, Optional, Sequence, Tuple
 
-MIN_DELAY_MINUTES = 10
+MIN_DELAY_MINUTES = 5
 MAX_DELAY_MINUTES = 7 * 24 * 60
 DEFAULT_DELAY_MINUTES = 24 * 60
 # What /config and the dashboard offer. Any value within the limits is stored.
-DELAY_CHOICES = (15, 30, 60, 120, 360, 720, 1440, 2880, 4320, 10080)
+DELAY_CHOICES = (5, 10, 15, 30, 60, 120, 360, 720, 1440, 2880, 4320, 10080)
 
 # Two at least: with one, a ticket would close without a single warning.
 MIN_ATTEMPTS = 2
