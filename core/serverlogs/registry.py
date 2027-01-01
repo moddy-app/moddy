@@ -381,7 +381,7 @@ _EVENT_ICONS: Dict[str, str] = {
     "user_roles_update": "updatemember",
     "user_roles_add": "addrole", "user_roles_remove": "removeuserfromrole",
     # -- Moddy cases ----------------------------------------------------- #
-    "auto_moderation": "Filter", "case_update": "Edit",
+    "auto_moderation": "automod_icon", "case_update": "Edit",
     "case_delete": "close", "mass_case_delete": "close",
     "report_create": "sendalert", "reports_accept": "accept",
     "reports_ignore": "deny",

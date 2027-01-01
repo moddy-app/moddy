@@ -4535,7 +4535,8 @@
         "unclaim": "Liberar",
         "reopen": "Reabrir",
         "delete": "Excluir o canal",
-        "nudge": "Chamar"
+        "nudge": "Chamar",
+        "keep_open": "Manter aberto"
       },
       "fields": {
         "reason": "Motivo",
@@ -4826,6 +4827,9 @@
       "owner_left": {
         "card_title": "O autor saiu do servidor",
         "card_description": "{user} (`{name}`) não está mais no servidor. O ticket continua aberto: feche-o se não fizer mais sentido, ou mantenha-o enquanto termina o que for preciso. Se a pessoa voltar, o acesso é restaurado automaticamente.",
+        "card_countdown": "{user} (`{name}`) não está mais no servidor. O ticket será fechado {when}.\n-# A contagem regressiva para se a pessoa voltar ou se a equipe assumir o ticket.",
+        "kept": "{user} não está mais no servidor. {staff} mantém este ticket aberto.",
+        "back": "{user} voltou ao servidor. A contagem regressiva foi cancelada.",
         "reason": "O autor saiu do servidor"
       },
       "reopen": {

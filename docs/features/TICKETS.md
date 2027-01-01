@@ -944,7 +944,16 @@ that is still open gets a card saying so, with a **Close the ticket** button.
 Only the tickets they opened: a ticket does not lose its purpose because
 somebody who had been added to it left.
 
-Nothing closes by itself, and the button is not a shortcut past the permission
+**With the automatic follow-up on the category**, the departure also starts a
+countdown (`owner_left_at`): the ticket closes after `follow_up_delay` ×
+`follow_up_attempts`, the time a silent ticket gets, whether the member had
+described their request or not. The card gives the date and a **Keep open** button
+(any staff of the category). Claiming or escalating stops it too, and a ticket
+already claimed or escalated gets none. Coming back cancels it, and the nudges
+start again if the member was still awaited; the presence is checked again before
+closing. Modmails have none: they go on by DM.
+
+Otherwise nothing closes by itself, and the button is not a shortcut past the permission
 model — it calls `close_ticket` like everything else, so only somebody holding
 `close` can act on it. A departure often *is* the end of a ticket, but not
 always: a report still has to be acted on, a refund still has to be recorded.

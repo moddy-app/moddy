@@ -700,7 +700,8 @@ class Tickets(commands.Cog):
         """The author of a ticket left: say so, and offer the closure.
 
         Not a setting. A ticket whose author is gone is something the staff
-        have to be told; whether it should then be closed is their call, and
+        have to be told; whether it should then be closed is their call (a
+        category with the automatic follow-up also starts a countdown), and
         the card's button goes through the same `close` permission as any
         other closure.
         """

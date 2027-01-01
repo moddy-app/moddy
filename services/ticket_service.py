@@ -740,16 +740,32 @@ class TicketService:
             try:
                 if channel.guild.id != guild.id:
                     locale = await self.ticket_locale(channel.guild)
+                closes_at = await self._start_departure(channel)
                 await channel.send(view=build_owner_left_card(
-                    user, locale=locale, modmail=is_modmail(ticket)))
+                    user, locale=locale, modmail=is_modmail(ticket),
+                    closes_at=closes_at))
                 announced += 1
             except (discord.Forbidden, discord.HTTPException) as e:
+                # Nobody was told: nothing may close behind their back.
+                await self._stop_follow_up(channel.id)
                 logger.warning(f"[Tickets] Could not announce the departure of "
                                f"{user.id} in {channel.id}: {e}")
         if announced:
             logger.info(f"[Tickets] {user.id} left guild {guild.id}: "
                         f"{announced} open ticket(s) announced")
         return announced
+
+    async def _start_departure(self, channel: discord.TextChannel):
+        """When the ticket closes by itself, or ``None``: the card must go out."""
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is None:
+            return None
+        try:
+            return await follow_up.owner_left(channel)
+        except Exception as e:  # noqa: BLE001 - then the staff decide, as without it
+            logger.error(f"[Tickets] Could not start the countdown of {channel.id}: {e}",
+                         exc_info=True)
+            return None
 
     async def restore_member_access(self, member: discord.Member) -> int:
         """Put a returning member back into the open tickets they belong to.
@@ -779,6 +795,8 @@ class TicketService:
             except (discord.Forbidden, discord.HTTPException) as e:
                 logger.warning(f"[Tickets] Could not restore {member.id}'s "
                                f"access to {channel.id}: {e}")
+            if ticket['owner_id'] == member.id and ticket.get('owner_left_at'):
+                await self.bot.ticket_follow_up.owner_back(channel, member)
         if restored:
             logger.info(f"[Tickets] {member.id} rejoined guild "
                         f"{member.guild.id}: access restored to {restored} ticket(s)")

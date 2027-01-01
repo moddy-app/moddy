@@ -4535,7 +4535,8 @@
         "unclaim": "Release",
         "reopen": "Reopen",
         "delete": "Delete the channel",
-        "nudge": "Nudge"
+        "nudge": "Nudge",
+        "keep_open": "Keep open"
       },
       "fields": {
         "reason": "Reason",
@@ -4826,6 +4827,9 @@
       "owner_left": {
         "card_title": "The author left the server",
         "card_description": "{user} (`{name}`) is no longer on the server. The ticket stays open: close it if it no longer has a purpose, or keep it while you finish what has to be finished. If they come back, their access is restored automatically.",
+        "card_countdown": "{user} (`{name}`) is no longer on the server. The ticket closes {when}.\n-# The countdown stops if they come back or if the staff take the ticket.",
+        "kept": "{user} is no longer on the server. {staff} is keeping this ticket open.",
+        "back": "{user} is back on the server. The countdown is cancelled.",
         "reason": "The author left the server"
       },
       "reopen": {

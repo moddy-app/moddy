@@ -2090,11 +2090,17 @@ class ModdyDatabase(
                     -- automatic follow-up: when the current wait for the member
                     -- began (NULL = none) and how many ended without an answer
                     ADD COLUMN IF NOT EXISTS follow_up_since TIMESTAMPTZ,
-                    ADD COLUMN IF NOT EXISTS follow_up_count INTEGER NOT NULL DEFAULT 0
+                    ADD COLUMN IF NOT EXISTS follow_up_count INTEGER NOT NULL DEFAULT 0,
+                    -- the opener left the server: start of the countdown that
+                    -- closes the ticket (NULL = none)
+                    ADD COLUMN IF NOT EXISTS owner_left_at TIMESTAMPTZ
             """)
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_follow_up "
                 "ON tickets (follow_up_since) WHERE follow_up_since IS NOT NULL")
+            await conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_tickets_owner_left "
+                "ON tickets (owner_left_at) WHERE owner_left_at IS NOT NULL")
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_tickets_guild_status "
                 "ON tickets (guild_id, status, number DESC)")

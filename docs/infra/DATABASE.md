@@ -559,6 +559,7 @@ boutons de la barre de contrôle peuvent utiliser des `custom_id` statiques.
   demande au staff de fermer, `FALSE` le staff propose la fermeture au membre
 - `opened_at` / `closed_at` / `closed_by` / `close_reason`
 - `follow_up_since` (TIMESTAMPTZ) — début du minuteur de la relance automatique, `NULL` = aucune
+- `owner_left_at` (TIMESTAMPTZ) — l'auteur a quitté le serveur : début du compte à rebours avant fermeture, `NULL` = aucun
 - `follow_up_count` (INTEGER, défaut 0) — occurrences déjà comptées
 
 **Index:**

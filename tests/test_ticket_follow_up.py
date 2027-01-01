@@ -105,8 +105,8 @@ class Db:
         self.ticket['follow_up_since'] = discord.utils.utcnow()
 
     async def stop_ticket_follow_up(self, _cid):
-        running = self.ticket['follow_up_since'] is not None
-        self.ticket['follow_up_since'] = None
+        running = bool(self.ticket['follow_up_since'] or self.ticket.get('owner_left_at'))
+        self.ticket.update(follow_up_since=None, owner_left_at=None)
         return running
 
     async def advance_ticket_follow_up(self, _cid, since):
@@ -117,7 +117,25 @@ class Db:
         return self.ticket['follow_up_count']
 
     async def list_ticket_follow_ups(self):
-        return [{'channel_id': 555}] if self.ticket['follow_up_since'] else []
+        left = self.ticket.get('owner_left_at')
+        return [{'channel_id': 555, 'owner_left_at': left}] \
+            if left or self.ticket['follow_up_since'] else []
+
+    async def start_ticket_departure(self, _cid):
+        if self.ticket.get('claimed_by') or self.ticket['escalated']:
+            return None
+        self.ticket['owner_left_at'] = discord.utils.utcnow()
+        return self.ticket['owner_left_at']
+
+    async def end_ticket_departure(self, _cid):
+        left = self.ticket.get('owner_left_at')
+        self.ticket['owner_left_at'] = None
+        if left and self.ticket['follow_up_since']:
+            self.ticket['follow_up_since'] = discord.utils.utcnow()
+        return bool(left)
+
+    async def list_member_open_tickets(self, _gid, _uid, **_kw):
+        return [dict(self.ticket)]
 
 
 class World:
@@ -383,6 +401,117 @@ async def test_the_last_state_wins_while_a_rename_waits():
     free.set()
     await asyncio.gather(*service._renames)
     assert names == ["🔴〡ticket-0001", "🟢〡ticket-0001"] and not service._dots
+
+
+# --------------------------------------------------------------- the opener leaves
+class Left(World):
+    """A 5 min × 2 category whose opener is gone; ``fetch`` is what Discord says."""
+
+    def __init__(self, answered=True, **category):
+        super().__init__(follow_up_delay=5, follow_up_attempts=2, **category)
+        if answered:
+            self.ticket['follow_up_since'] = None
+            self.follow_up._waiting = set()
+        guild = self.channel.guild
+        guild.get_member = lambda _uid: None
+        guild.fetch_member = AsyncMock(side_effect=discord.NotFound(
+            SimpleNamespace(status=404, reason=""), ""))
+        guild.get_channel = lambda _cid: self.channel
+        service = self.bot.tickets
+        service.ticket_channel = lambda _t: self.channel
+        service.home_guild = lambda _c, _t: guild
+        service.sync_permissions = AsyncMock()
+
+    async def leaves(self):
+        await self.bot.tickets.announce_owner_left(self.channel.guild, OWNER)
+
+    def wait(self, minutes):
+        self.ticket['owner_left_at'] -= timedelta(minutes=minutes)
+
+
+@pytest.fixture
+def text_channels(monkeypatch):
+    """The channel of ``World`` is a namespace: let it pass for a text channel."""
+    import services.ticket_service as ts
+    monkeypatch.setattr(ts, "isinstance", lambda o, c: True if c is discord.TextChannel
+                        else isinstance(o, c), raising=False)
+
+
+@pytest.mark.parametrize("answered", [True, False])
+async def test_a_departure_closes_the_ticket_at_the_end(text_channels, answered):
+    w = Left(answered)
+    await w.leaves()
+    card, = w.cards()
+    assert "The ticket closes <t:" in card and "moddy:tickets:left:keep" in card
+    w.wait(9)
+    await w.follow_up.sweep()
+    w.bot.tickets.close_ticket.assert_not_awaited()
+    assert len(w.cards()) == 1  # and nobody is nudged any more
+    w.wait(2)
+    await w.follow_up.sweep()
+    assert w.bot.tickets.close_ticket.await_args.args[2] == "The author left the server"
+
+
+async def test_no_countdown_without_the_follow_up_or_with_staff_on_it(text_channels):
+    for state, config in (({}, {"follow_up_enabled": False}), ({"claimed_by": 8}, {}),
+                          ({"escalated": True}, {}), ({"source": SOURCE_MODMAIL}, {})):
+        w = Left()
+        w.ticket.update(state)
+        w.category.update(config)
+        await w.leaves()
+        assert w.ticket.get('owner_left_at') is None
+        assert "moddy:tickets:left:keep" not in w.cards()[0]
+
+
+@pytest.mark.parametrize("answered", [True, False])
+async def test_coming_back_cancels_it(text_channels, answered):
+    w = Left(answered)
+    await w.leaves()
+    await w.bot.tickets.restore_member_access(SimpleNamespace(
+        id=7, mention="<@7>", guild=w.channel.guild))
+    assert w.ticket['owner_left_at'] is None and "is back" in w.cards()[-1]
+    assert bool(w.ticket['follow_up_since']) is not answered
+
+
+async def test_a_return_moddy_missed_is_found_before_closing(text_channels):
+    w = Left()
+    await w.leaves()
+    w.wait(11)
+    w.channel.guild.fetch_member = AsyncMock(return_value=SimpleNamespace(
+        id=7, mention="<@7>", guild=w.channel.guild))
+    await w.follow_up.sweep()
+    w.bot.tickets.close_ticket.assert_not_awaited()
+    assert w.ticket['owner_left_at'] is None
+
+
+async def test_discord_down_closes_nothing(text_channels):
+    w = Left()
+    await w.leaves()
+    w.wait(11)
+    w.channel.guild.fetch_member = AsyncMock(side_effect=forbidden())
+    await w.follow_up.sweep()
+    w.bot.tickets.close_ticket.assert_not_awaited()
+    assert w.ticket['owner_left_at']
+
+
+async def test_staff_taking_or_keeping_it_stops_the_countdown(text_channels):
+    w = Left()
+    await w.leaves()
+    await w.bot.tickets._stop_follow_up(555)
+    assert w.ticket['owner_left_at'] is None
+    w = Left(answered=False)
+    await w.leaves()
+    assert await w.follow_up.keep_open(w.channel, w.ticket, w.category)
+    assert w.ticket['owner_left_at'] is None and w.ticket['follow_up_since'] is None
+    await asyncio.gather(*w.bot.tickets._renames)
+    assert w.channel.name == "🔴〡ticket-0001"
+
+
+async def test_an_unannounced_departure_closes_nothing(text_channels):
+    w = Left()
+    w.channel.send = AsyncMock(side_effect=forbidden())
+    await w.leaves()
+    assert w.ticket['owner_left_at'] is None
 
 
 async def test_opening_rings_the_member_only():

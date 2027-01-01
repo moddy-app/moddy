@@ -13,6 +13,10 @@ taken in the database first, on the exact wait it ends: two of them can never ac
 on the same one. Before any nudge or closure the conversation is read again, so a
 message sent while Moddy was offline still counts.
 
+When the opener leaves the server (``owner_left_at``), the nudges stop and the ticket
+closes after the time a silent one would have had, unless they come back or the staff
+take it.
+
 The rules (what is a real message, the limits) are in ``core/tickets/follow_up.py``.
 See docs/features/TICKETS.md.
 """
@@ -22,6 +26,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections import defaultdict
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import discord
@@ -134,7 +139,11 @@ class TicketFollowUp:
             if channel is None or channel.id in self._timers:
                 continue  # server unavailable, or the member is writing right now
             try:
-                await self._check(channel, swept=True, catch_up=catch_up)
+                if row.get('owner_left_at'):
+                    async with self._locks.setdefault(channel.id, asyncio.Lock()):
+                        await self._check_departure(channel)
+                else:
+                    await self._check(channel, swept=True, catch_up=catch_up)
             except Exception as e:  # noqa: BLE001 - one ticket never stops the others
                 logger.error(f"[Tickets] Follow-up failed in {channel.id}: {e}",
                              exc_info=True)
@@ -154,6 +163,8 @@ class TicketFollowUp:
             # The module may still be loading: never act on a guess.
             logger.debug(f"[Tickets] Follow-up of {channel.id} skipped: {e}")
             return
+        if ticket.get('owner_left_at'):
+            return  # nobody left to nudge: the countdown decides
         since = ticket.get('follow_up_since')
         if ticket['status'] != 'open' or since is None or not category.get('follow_up_enabled'):
             if await self.stop(channel.id):
@@ -194,6 +205,92 @@ class TicketFollowUp:
                         count=count, ticket=ticket)
         logger.info(f"[Tickets] #{ticket['number']}: automatic nudge {count}"
                     f"/{category['follow_up_attempts']}")
+
+    # ------------------------------------------------------------------ #
+    # The opener leaves the server
+    # ------------------------------------------------------------------ #
+    async def owner_left(self, channel: discord.TextChannel) -> Optional[datetime]:
+        """Start the countdown. Returns when the ticket closes, ``None`` without one.
+
+        Not for a modmail, which goes on by DM, nor for a ticket the staff have
+        in hand.
+        """
+        try:
+            ticket, _panel, category = await self.bot.tickets.resolve(channel)
+        except TicketError:
+            return None
+        if is_modmail(ticket) or not category.get('follow_up_enabled'):
+            return None
+        left_at = await self.bot.db.start_ticket_departure(channel.id)
+        if left_at is None:
+            return None
+        self._waiting.add(channel.id)
+        return self._departure_end(left_at, category)
+
+    @staticmethod
+    def _departure_end(left_at: datetime, category: Dict[str, Any]) -> datetime:
+        return rules.closes_at(left_at, category['follow_up_delay'],
+                               category['follow_up_attempts'], 0)
+
+    async def owner_back(self, channel: discord.TextChannel,
+                         member: discord.abc.User) -> None:
+        """They came back before the end: the ticket goes on where it was."""
+        from utils.ticket_views import build_owner_back
+
+        if not await self.bot.db.end_ticket_departure(channel.id):
+            return
+        try:
+            await channel.send(
+                view=build_owner_back(member, await self.bot.tickets.ticket_locale(
+                    channel.guild)),
+                allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException as e:
+            logger.warning(f"[Tickets] Could not announce a return in {channel.id}: {e}")
+
+    async def keep_open(self, channel: discord.TextChannel, ticket: Dict[str, Any],
+                        category: Dict[str, Any]) -> bool:
+        """The staff keep the ticket of somebody who left."""
+        if not await self.stop(channel.id):
+            return False
+        await self._show_over(channel, ticket, category)
+        return True
+
+    async def _check_departure(self, channel: discord.TextChannel) -> None:
+        try:
+            ticket, _panel, category = await self.bot.tickets.resolve(channel)
+        except TicketError as e:
+            logger.debug(f"[Tickets] Countdown of {channel.id} skipped: {e}")
+            return
+        left_at = ticket.get('owner_left_at')
+        if ticket['status'] != 'open' or left_at is None:
+            return
+        if not category.get('follow_up_enabled'):
+            await self.keep_open(channel, ticket, category)
+            return
+        if discord.utils.utcnow() < self._departure_end(left_at, category):
+            return
+        # A return Moddy missed (offline, or two events crossing) still counts.
+        guild = self.bot.tickets.home_guild(channel, ticket)
+        try:
+            member = guild.get_member(ticket['owner_id']) \
+                or await guild.fetch_member(ticket['owner_id'])
+        except discord.NotFound:
+            member = None
+        except discord.HTTPException as e:
+            logger.warning(f"[Tickets] Could not check whether the opener of {channel.id} "
+                           f"is back, closure postponed: {e}")
+            return
+        if member is not None:
+            await self.bot.tickets.restore_member_access(member)
+            return
+        service = self.bot.tickets
+        await service.close_ticket(
+            channel, channel.guild.me,
+            t('modules.tickets.owner_left.reason',
+              locale=await service.ticket_locale(channel.guild)),
+            bypass_permission=True)
+        self._forget(channel.id)
+        logger.info(f"[Tickets] #{ticket['number']}: closed, the member left the server")
 
     async def _read(self, channel: discord.TextChannel, ticket: Dict[str, Any],
                     heard: Dict[int, discord.Message]

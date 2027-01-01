@@ -133,6 +133,7 @@ _CID_REQUEST_REFUSE = "moddy:tickets:request:refuse"
 _CID_ESCALATED_CANCEL = "moddy:tickets:escalated:cancel"
 
 _CID_LEFT_CLOSE = "moddy:tickets:left:close"
+_CID_LEFT_KEEP = "moddy:tickets:left:keep"
 
 _CID_SUGGEST_CLOSE = "moddy:tickets:suggest:close"
 _CID_SUGGEST_DISMISS = "moddy:tickets:suggest:dismiss"
@@ -1064,12 +1065,13 @@ def build_closure_suggestion(locale: str = "en-US") -> TicketClosureSuggestionVi
 class TicketOwnerLeftView(BaseView):
     """Posted when the member who opened a ticket leaves the server.
 
-    Persistent: yes. Auth: resolved from the ticket channel, ``close``.
+    Persistent: yes. Auth: resolved from the ticket channel, ``close`` to close,
+    ``view`` to keep.
 
-    The offer is deliberately an offer. A departure often *is* the end of a
-    ticket, but not always — a report still has to be acted on, a refund still
-    has to be recorded — so nothing closes by itself and only somebody holding
-    ``close`` can act on the card. Unlike the closure suggestion this one is
+    A departure often *is* the end of a ticket, but not always — a report still
+    has to be acted on, a refund still has to be recorded — so nothing closes by
+    itself, except in a category with the automatic follow-up (``closes_at``),
+    where anybody of the staff can keep the ticket. Unlike the closure suggestion this one is
     not a server setting: a ticket whose author is gone is a fact the staff
     need to see, not a feature to opt into.
     """
@@ -1077,9 +1079,10 @@ class TicketOwnerLeftView(BaseView):
     __persistent__ = True
 
     def __init__(self, user: Optional[discord.abc.User] = None,
-                 locale: str = "en-US", *, modmail: bool = False):
+                 locale: str = "en-US", *, modmail: bool = False, closes_at=None):
         super().__init__()  # timeout=None
         self.user = user
+        self.closes_at = closes_at
         self.locale = locale
         self.modmail = modmail
         self._build_view()
@@ -1092,16 +1095,43 @@ class TicketOwnerLeftView(BaseView):
             f"{t('modules.tickets.owner_left.card_title', locale=self.locale)}"))
         container.add_item(ui.TextDisplay(t(
             'modules.tickets.modmail.owner_left' if self.modmail
+            else 'modules.tickets.owner_left.card_countdown' if self.closes_at
             else 'modules.tickets.owner_left.card_description', locale=self.locale,
             user=self.user.mention if self.user else "—",
-            name=str(self.user) if self.user else "—")))
+            name=str(self.user) if self.user else "—",
+            when=discord.utils.format_dt(self.closes_at, 'R') if self.closes_at else "")))
         self.add_item(container)
 
+        keep = [
+            _button(_CID_LEFT_KEEP,
+                    t('modules.tickets.actions.keep_open', locale=self.locale),
+                    TICKET_CONTINUE, discord.ButtonStyle.secondary, self.on_keep),
+        ]
+        # Without a user this is the shell registered at boot: it answers for both.
         _add_rows(self, [
+            *(keep if self.closes_at or self.user is None else []),
             _button(_CID_LEFT_CLOSE,
                     t('modules.tickets.actions.close', locale=self.locale),
                     TICKET_CLOSE, discord.ButtonStyle.danger, self.on_close),
         ])
+
+    async def on_keep(self, interaction: discord.Interaction):
+        resolved = await _resolve(interaction, update=True)
+        if not resolved:
+            return
+        service, ticket, panel, category = resolved
+        locale = i18n.get_user_locale(interaction)
+        # Without the ticket: the people added by hand are not the staff.
+        if PERM_VIEW not in member_permissions(interaction.user, category, None):
+            await send_error(
+                interaction,
+                t('modules.tickets.errors.missing_permission', locale=locale), locale)
+            return
+        await interaction.client.ticket_follow_up.keep_open(
+            interaction.channel, ticket, category)
+        await interaction.edit_original_response(view=_owner_left_kept(
+            ticket['owner_id'], interaction.user,
+            await service.ticket_locale(interaction.guild)))
 
     async def on_close(self, interaction: discord.Interaction):
         from services.ticket_service import TicketError
@@ -1138,9 +1168,32 @@ class TicketOwnerLeftView(BaseView):
 
 
 def build_owner_left_card(user: discord.abc.User,
-                          locale: str = "en-US", *,
-                          modmail: bool = False) -> TicketOwnerLeftView:
-    return TicketOwnerLeftView(user, locale, modmail=modmail)
+                          locale: str = "en-US", *, modmail: bool = False,
+                          closes_at=None) -> TicketOwnerLeftView:
+    return TicketOwnerLeftView(user, locale, modmail=modmail, closes_at=closes_at)
+
+
+def _owner_left_kept(owner_id: int, actor: discord.abc.User, locale: str) -> ui.LayoutView:
+    """The departure card once the staff kept the ticket: no countdown, no button."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(0x99AAB5))
+    container.add_item(ui.TextDisplay(
+        f"### {WARNING} {t('modules.tickets.owner_left.card_title', locale=locale)}"))
+    container.add_item(ui.TextDisplay(t(
+        'modules.tickets.owner_left.kept', locale=locale,
+        user=f"<@{owner_id}>", staff=actor.mention)))
+    view.add_item(container)
+    return view
+
+
+def build_owner_back(user: discord.abc.User, locale: str) -> ui.LayoutView:
+    """The opener came back before the countdown ended."""
+    view = ui.LayoutView(timeout=None)
+    container = ui.Container(accent_colour=discord.Colour(COLORS['success']))
+    container.add_item(ui.TextDisplay(t(
+        'modules.tickets.owner_left.back', locale=locale, user=user.mention)))
+    view.add_item(container)
+    return view
 
 
 # =========================================================================== #

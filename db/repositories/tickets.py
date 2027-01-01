@@ -82,6 +82,7 @@ def _row_to_dict(row) -> Dict[str, Any]:
         "channel_guild_id": row["channel_guild_id"],
         "follow_up_since": row["follow_up_since"],
         "follow_up_count": row["follow_up_count"],
+        "owner_left_at": row["owner_left_at"],
     }
 
 
@@ -286,7 +287,8 @@ class TicketsRepository:
                     SET status = 'closed', closed_at = now(), closed_by = $2,
                         close_reason = $3, close_requested_by = NULL,
                         close_request_reason = NULL,
-                        close_request_to_staff = NULL, follow_up_since = NULL
+                        close_request_to_staff = NULL, follow_up_since = NULL,
+                        owner_left_at = NULL
                     WHERE channel_id = $1
                 """, channel_id, actor_id, reason)
             else:
@@ -393,11 +395,13 @@ class TicketsRepository:
                 "WHERE channel_id = $1 AND follow_up_since IS NOT NULL", channel_id)
 
     async def stop_ticket_follow_up(self, channel_id: int) -> bool:
-        """``False`` when it was not running: somebody else ended it first."""
+        """End the wait and the countdown of a departure. ``False`` when neither
+        was running: somebody else ended it first."""
         async with self.pool.acquire() as conn:
             return await conn.fetchval(
-                "UPDATE tickets SET follow_up_since = NULL "
-                "WHERE channel_id = $1 AND follow_up_since IS NOT NULL RETURNING TRUE",
+                "UPDATE tickets SET follow_up_since = NULL, owner_left_at = NULL "
+                "WHERE channel_id = $1 AND (follow_up_since IS NOT NULL "
+                "OR owner_left_at IS NOT NULL) RETURNING TRUE",
                 channel_id) or False
 
     async def advance_ticket_follow_up(self, channel_id: int, since) -> Optional[int]:
@@ -408,14 +412,34 @@ class TicketsRepository:
                 "UPDATE tickets SET follow_up_since = now(), "
                 "follow_up_count = follow_up_count + 1 "
                 "WHERE channel_id = $1 AND status = 'open' AND follow_up_since = $2 "
+                "AND owner_left_at IS NULL "
                 "RETURNING follow_up_count", channel_id, since)
 
+    async def start_ticket_departure(self, channel_id: int):
+        """The opener left: start the countdown. Returns its start, or ``None``
+        when somebody of the staff has the ticket."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "UPDATE tickets SET owner_left_at = now() "
+                "WHERE channel_id = $1 AND status = 'open' AND NOT escalated "
+                "AND claimed_by IS NULL RETURNING owner_left_at", channel_id)
+
+    async def end_ticket_departure(self, channel_id: int) -> bool:
+        """The opener is back: no countdown, and their wait, if any, starts over."""
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                "UPDATE tickets SET owner_left_at = NULL, follow_up_since = "
+                "CASE WHEN follow_up_since IS NOT NULL THEN now() END "
+                "WHERE channel_id = $1 AND owner_left_at IS NOT NULL RETURNING TRUE",
+                channel_id) or False
+
     async def list_ticket_follow_ups(self) -> List[Dict[str, Any]]:
-        """The open tickets still waiting for their member, oldest wait first."""
+        """The open tickets waiting for their member, or closing because they left."""
         async with self.pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT channel_id FROM tickets WHERE follow_up_since IS NOT NULL "
-                "AND status = 'open' ORDER BY follow_up_since")
+                "SELECT channel_id, owner_left_at FROM tickets WHERE status = 'open' "
+                "AND (follow_up_since IS NOT NULL OR owner_left_at IS NOT NULL) "
+                "ORDER BY COALESCE(owner_left_at, follow_up_since)")
         return [dict(row) for row in rows]
 
     async def set_staff_thread(self, channel_id: int,

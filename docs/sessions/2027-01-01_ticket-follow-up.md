@@ -59,3 +59,13 @@ taken (red).
 
 The minimum delay went from 10 to 5 minutes (asked by Jules): with two attempts,
 a silent ticket closes after 10 minutes. 5 and 10 are offered in the menus.
+
+# The opener leaves the server
+
+Asked by Jules. In a category with the follow-up, a departure starts a countdown
+(`owner_left_at`, delay × attempts) shown on the departure card, with a **Keep
+open** button. Claimed and escalated tickets and modmails have none. Coming back
+cancels it. Before this, a silent ticket kept nudging somebody who was gone.
+
+The server log of a Discord AutoMod action now carries the AutoMod icon
+(`automod_icon`) in place of the generic sliders (`Filter`).

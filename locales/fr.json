@@ -4535,7 +4535,8 @@
         "unclaim": "Relâcher",
         "reopen": "Rouvrir",
         "delete": "Supprimer le salon",
-        "nudge": "Relancer"
+        "nudge": "Relancer",
+        "keep_open": "Garder ouvert"
       },
       "fields": {
         "reason": "Raison",
@@ -4826,6 +4827,9 @@
       "owner_left": {
         "card_title": "L'auteur a quitté le serveur",
         "card_description": "{user} (`{name}`) n'est plus sur le serveur. Le ticket reste ouvert : fermez-le s'il n'a plus lieu d'être, ou gardez-le le temps de finir ce qui doit l'être. Si la personne revient, elle y retrouvera automatiquement l'accès.",
+        "card_countdown": "{user} (`{name}`) n'est plus sur le serveur. Le ticket se ferme {when}.\n-# Le compte à rebours s'arrête si la personne revient ou si un agent s'occupe du ticket.",
+        "kept": "{user} n'est plus sur le serveur. {staff} garde ce ticket ouvert.",
+        "back": "{user} est de retour sur le serveur. Le compte à rebours est annulé.",
         "reason": "L'auteur a quitté le serveur"
       },
       "reopen": {

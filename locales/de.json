@@ -4535,7 +4535,8 @@
         "unclaim": "Freigeben",
         "reopen": "Wieder öffnen",
         "delete": "Kanal löschen",
-        "nudge": "Nachhaken"
+        "nudge": "Nachhaken",
+        "keep_open": "Offen lassen"
       },
       "fields": {
         "reason": "Grund",
@@ -4826,6 +4827,9 @@
       "owner_left": {
         "card_title": "Die Person hat den Server verlassen",
         "card_description": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Ticket bleibt offen: schließe es, wenn es keinen Zweck mehr hat, oder behalte es, solange noch etwas zu erledigen ist. Kommt die Person zurück, bekommt sie ihren Zugang automatisch wieder.",
+        "card_countdown": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Ticket wird {when} geschlossen.\n-# Der Countdown stoppt, wenn die Person zurückkommt oder das Team das Ticket übernimmt.",
+        "kept": "{user} ist nicht mehr auf dem Server. {staff} hält dieses Ticket offen.",
+        "back": "{user} ist wieder auf dem Server. Der Countdown wurde abgebrochen.",
         "reason": "Die Person hat den Server verlassen"
       },
       "reopen": {
