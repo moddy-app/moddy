@@ -83,3 +83,7 @@ charge; a button takes over and another hands back. `/privacy` deletes the threa
 
 Bedrock has a hard cap of about 10 EUR a month for the bot (`gateway/budget.py`), another for
 Brocoli in the backend, in the same `ai_spending` table. Brocoli says so when its own is reached.
+
+Configuration requests left to the team without a word: a slow member lookup no longer
+shows the form, the form itself is answered by Brocoli, and the reason is logged. "Started a
+thread" notices are deleted from the team's channel.

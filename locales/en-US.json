@@ -8801,7 +8801,8 @@
       },
       "config_help": {
         "title": "Request sent",
-        "description": "The team has your request. Someone will get back to you here to arrange it."
+        "description": "The team has your request. Someone will get back to you here to arrange it.",
+        "brocoli": "The team has your request and will get back to you here if needed. Meanwhile, Brocoli, Moddy's AI assistant, is messaging you in DMs to get started."
       }
     },
     "reply": {

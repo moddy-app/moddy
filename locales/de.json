@@ -8801,7 +8801,8 @@
       },
       "config_help": {
         "title": "Anfrage gesendet",
-        "description": "Das Team hat deine Anfrage. Jemand meldet sich hier, um einen Termin auszumachen."
+        "description": "Das Team hat deine Anfrage. Jemand meldet sich hier, um einen Termin auszumachen.",
+        "brocoli": "Das Team hat deine Anfrage und meldet sich bei Bedarf hier. In der Zwischenzeit schreibt dir Brocoli, der KI-Assistent von Moddy, per Direktnachricht, um loszulegen."
       }
     },
     "reply": {

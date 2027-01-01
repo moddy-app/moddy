@@ -8801,7 +8801,8 @@
       },
       "config_help": {
         "title": "Pedido enviado",
-        "description": "A equipe recebeu seu pedido. Alguém responde por aqui para combinar."
+        "description": "A equipe recebeu seu pedido. Alguém responde por aqui para combinar.",
+        "brocoli": "A equipe recebeu seu pedido e responderá aqui se for preciso. Enquanto isso, o Brocoli, o assistente de IA do Moddy, vai te escrever no privado para começar."
       }
     },
     "reply": {

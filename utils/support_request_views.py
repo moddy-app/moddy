@@ -632,12 +632,17 @@ class ConfigHelpModal(BaseModal):
             ), ephemeral=True)
             return
 
+        brocoli = getattr(interaction.client, "brocoli_dm", None)
+        answering = brocoli is not None and await brocoli.answer_request(
+            interaction.user, self.guild, self.locale, request["body"])
         await interaction.followup.send(
-            view=build_receipt(kind=KIND_CONFIG_HELP, request=request, locale=self.locale),
+            view=build_receipt(kind=KIND_CONFIG_HELP, request=request, locale=self.locale,
+                               brocoli=answering),
             ephemeral=True)
 
 
-def build_receipt(*, kind: str, request: Dict[str, Any], locale: str) -> BaseView:
+def build_receipt(*, kind: str, request: Dict[str, Any], locale: str,
+                  brocoli: bool = False) -> BaseView:
     """What the requester sees right after sending — the reference included,
     because it is the only handle they have on the exchange."""
     view = BaseView()
@@ -645,7 +650,7 @@ def build_receipt(*, kind: str, request: Dict[str, Any], locale: str) -> BaseVie
     container.add_item(ui.TextDisplay(
         f"### {DONE} {t(f'support.receipt.{kind}.title', locale=locale)}"))
     container.add_item(ui.TextDisplay(
-        t(f"support.receipt.{kind}.description", locale=locale)))
+        t(f"support.receipt.{kind}.{'brocoli' if brocoli else 'description'}", locale=locale)))
     container.add_item(ui.TextDisplay(
         f"-# {t('support.card.reference', locale=locale)} `{request['id']}`"))
     view.add_item(container)

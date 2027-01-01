@@ -287,7 +287,14 @@ confirmer, comme en salon.
 
 **Quand le formulaire de l'équipe reste affiché.** Fonction éteinte, bouton cliqué hors
 MP ou sans serveur connu, Moddy parti du serveur, ou personne qui n'est pas
-administrateur : le backend l'exige, elle serait refusée au premier message.
+administrateur : le backend l'exige, elle serait refusée au premier message. La raison
+est dans les logs (`left to the team`). Si Discord ne dit pas en une seconde qui est
+administrateur, Brocoli s'ouvre quand même et le backend tranche.
+
+**Une demande envoyée par ce formulaire** reçoit aussi une réponse de Brocoli en MP
+(`answer_request`), et la fiche de l'équipe porte le fil. Pas quand la personne a déjà
+parlé avec lui de ce serveur (elle demande alors quelqu'un), a un modmail ouvert ou
+n'est pas administrateur.
 Le message d'ouverture porte **Parler à l'équipe** (ce même formulaire) et **Terminer** ;
 une panne, un quota atteint ou un refus repropose **Parler à l'équipe**.
 
@@ -343,5 +350,8 @@ webhooks » (sans ce dernier, les messages sont signés au lieu de porter l'avat
 
 **Limite.** Brocoli est réservé aux administrateurs et au propriétaire. Discord laisse
 « Gérer le serveur » ajouter un bot : cette personne garde le formulaire.
+
+Moddy supprime du salon de l'équipe les messages « a commencé un fil » de ses propres
+fils (`hide_notice`).
 
 Tests : `tests/test_brocoli_dm.py`.

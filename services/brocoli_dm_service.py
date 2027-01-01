@@ -113,20 +113,24 @@ class BrocoliDMService:
         Administrators only, as the backend requires: anyone else would get a
         refusal at their first message.
         """
-        if not self.enabled or not self.bot.db or not guild_id \
-                or interaction.guild_id is not None:
-            return False
         user = interaction.user
-        guild = self.bot.get_guild(guild_id)
+        guild = self.bot.get_guild(guild_id) if guild_id else None
+        if not self.enabled or not self.bot.db:
+            return self._left_to_the_team(user.id, guild_id, "Brocoli is off")
+        if interaction.guild_id is not None:
+            return self._left_to_the_team(user.id, guild_id, "not in a DM")
         if guild is None:
-            return False
+            return self._left_to_the_team(user.id, guild_id, "no server")
         try:
             member = await asyncio.wait_for(
                 get_or_fetch_member(guild, user.id), LOOKUP_TIMEOUT)
+            if member is None or not member.guild_permissions.administrator:
+                return self._left_to_the_team(user.id, guild_id, "not administrator")
         except asyncio.TimeoutError:
-            return False
-        if member is None or not member.guild_permissions.administrator:
-            return False
+            # Discord is slow: open anyway, the backend checks the same right at
+            # every message and a refusal keeps the team's button.
+            logger.info("[Brocoli] administrator not checked in time for %s on %s",
+                        user.id, guild_id)
 
         from utils.brocoli_dm_views import opening_message, problem
 
@@ -156,6 +160,44 @@ class BrocoliDMService:
             logger.warning("[Brocoli] thread of %s not updated", user.id, exc_info=True)
         return True
 
+    @staticmethod
+    def _left_to_the_team(user_id: int, guild_id: Optional[int], why: str) -> bool:
+        logger.info("[Brocoli] request of %s on %s left to the team: %s",
+                    user_id, guild_id, why)
+        return False
+
+    async def answer_request(self, user: discord.abc.User, guild: Optional[discord.Guild],
+                             locale: str, text: str) -> bool:
+        """Answer a form just sent to the team, in the DM. False = the team only.
+
+        Not when they have already talked with Brocoli about this server: they
+        then ask for a person. Never raises: the request is already recorded."""
+        try:
+            guild_id = guild.id if guild else None
+            if not self.enabled or not self.bot.db:
+                return self._left_to_the_team(user.id, guild_id, "Brocoli is off")
+            if guild is None:
+                return self._left_to_the_team(user.id, guild_id, "no server")
+            member = await get_or_fetch_member(guild, user.id)
+            if member is None or not member.guild_permissions.administrator:
+                return self._left_to_the_team(user.id, guild_id, "not administrator")
+            if user.id in self._live or await self.threads.about(user.id, guild_id):
+                return self._left_to_the_team(user.id, guild_id, "already talked with Brocoli")
+            if await self.bot.db.list_user_modmails(user.id):
+                return self._left_to_the_team(user.id, guild_id, "has a modmail open")
+        except Exception:  # noqa: BLE001
+            logger.warning("[Brocoli] could not look at the request of %s", user.id, exc_info=True)
+            return False
+        spawn(self._reach_out_safely(member, locale, text), name="brocoli-request")
+        return True
+
+    async def _reach_out_safely(self, member: discord.Member, locale: str, text: str) -> None:
+        try:
+            await self.reach_out(member, locale, text)
+        except (BrocoliError, discord.HTTPException) as exc:
+            logger.warning("[Brocoli] request of %s on %s not answered: %s",
+                           member.id, member.guild.id, exc)
+
     async def reach_out(self, member: discord.Member, locale: str, text: str) -> None:
         """Answer a request written earlier to the team, as if it was sent here.
 
@@ -163,12 +205,16 @@ class BrocoliDMService:
         from utils.brocoli_dm_views import opening_message
 
         guild = member.guild
+        before = await self._session(member.id)
+        opened = before.get("guild_id") == str(guild.id) \
+            and time.time() - before.get("last_at", 0) <= IDLE_SECONDS
         session = {"guild_id": str(guild.id), "locale": locale, "last_at": int(time.time())}
         session["conversation_id"] = \
             (await self.client.open_conversation(member.id, guild.id))["id"]
         dm = member.dm_channel or await member.create_dm()
         with use_icon_theme_for(member.id):
-            await dm.send(view=opening_message(guild.name, guild.id, locale))
+            if not opened:
+                await dm.send(view=opening_message(guild.name, guild.id, locale))
             await self._save(member.id, session)
             async with self._lock(member.id):
                 await self._turn(

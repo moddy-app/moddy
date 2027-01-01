@@ -360,3 +360,43 @@ def test_the_buttons_have_their_own_icons(monkeypatch):
     assert BrocoliEndButton().item.emoji is None  # not uploaded yet: still a valid button
     monkeypatch.setitem(staff_icons.WHITE, "chat_ended", "<:chat_ended:123456789012345678>")
     assert BrocoliEndButton().item.emoji.name == "chat_ended"
+
+
+def test_a_slow_discord_still_opens_brocoli(monkeypatch):
+    async def slow(*_):
+        raise asyncio.TimeoutError
+    monkeypatch.setattr("services.brocoli_dm_service.get_or_fetch_member", slow)
+    service, bot = make()
+    assert run(service.start(click(bot), GUILD)) is True
+    assert bot.db.data["brocoli_dm"]["guild_id"] == str(GUILD)
+
+
+@pytest.mark.parametrize("case", ["sent", "opened", "not_admin", "talked", "modmail", "broken", "closed"])
+async def test_a_request_sent_by_the_form_is_answered(case):
+    service, bot = make(session() if case == "opened" else None, admin=case != "not_admin")
+    guild, channel = bot.get_guild(GUILD), Channel()
+    member = guild.get_member(USER)
+    member.id, member.display_name, member.guild, member.dm_channel = USER, "Ana", guild, channel
+    bot.db.list_user_modmails = AsyncMock(return_value=[1] if case == "modmail" else [])
+    service.threads.about = AsyncMock(return_value={"team": False} if case == "talked" else None)
+    if case == "broken":
+        service.threads.about.side_effect = RuntimeError
+    if case == "closed":
+        channel.send = AsyncMock(side_effect=discord.Forbidden(
+            SimpleNamespace(status=403, reason="x"), "closed DMs"))
+    answered = await service.answer_request(member, guild, "en-US", "logs please")
+    assert answered is (case in {"sent", "opened", "closed"})
+    for _ in range(20):
+        await asyncio.sleep(0)
+    sent = [s[3] for s in service.client.sent]
+    assert sent == (["logs please"] if case in {"sent", "opened"} else [])
+    # The presentation is not repeated to someone who has just read it.
+    assert len(channel.cards) == {"sent": 2, "opened": 1}.get(case, 0)
+
+
+def test_the_form_says_when_brocoli_answers():
+    from utils.support_request_views import build_receipt
+    request = {"id": "r"}
+    for brocoli in (True, False):
+        card = build_receipt(kind="config_help", request=request, locale="en-US", brocoli=brocoli)
+        assert ("Brocoli" in texts(card)) is brocoli

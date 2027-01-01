@@ -440,3 +440,18 @@ def test_only_threads_of_the_help_channel_count():
 
 
 assert BOT_USER and STAFF
+
+
+@pytest.mark.parametrize("change", [None, "type", "channel", "author", "refused"])
+async def test_only_moddy_s_thread_notices_are_deleted(change):
+    from cogs.modmail import Modmail
+    talk = Talk()
+    talk.bot.user = SimpleNamespace(id=BOT_USER)
+    notice = SimpleNamespace(
+        id=9, type=discord.MessageType.default if change == "type" else
+        discord.MessageType.thread_created, webhook_id=None, guild=talk.guild, content="",
+        channel=SimpleNamespace(id=1 if change == "channel" else HELP),
+        author=SimpleNamespace(id=STAFF if change == "author" else BOT_USER, bot=True),
+        delete=AsyncMock(side_effect=refused(403) if change == "refused" else None))
+    await Modmail(talk.bot).on_message(notice)
+    assert notice.delete.await_count == (1 if change in (None, "refused") else 0)

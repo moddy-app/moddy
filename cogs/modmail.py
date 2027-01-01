@@ -63,6 +63,11 @@ class Modmail(commands.Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
+        if message.type is discord.MessageType.thread_created:
+            brocoli = getattr(self.bot, 'brocoli_dm', None)
+            if brocoli is not None:
+                await brocoli.threads.hide_notice(message)
+            return
         service = self.service
         if service is None or message.author.bot:
             return

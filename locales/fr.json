@@ -8801,7 +8801,8 @@
       },
       "config_help": {
         "title": "Demande envoyée",
-        "description": "L'équipe a ta demande. Quelqu'un te répondra ici pour convenir d'un moment."
+        "description": "L'équipe a ta demande. Quelqu'un te répondra ici pour convenir d'un moment.",
+        "brocoli": "L'équipe a ta demande et te répondra ici si besoin. En attendant, Brocoli, l'assistant IA de Moddy, t'écrit en message privé pour commencer."
       }
     },
     "reply": {

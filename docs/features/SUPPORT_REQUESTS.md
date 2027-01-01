@@ -48,7 +48,8 @@ user                         Moddy                          team channel
 With `BROCOLI_DM_ENABLED`, **Configure it for me** first opens a conversation with
 Brocoli in the DM ([BROCOLI_CHANNEL.md](BROCOLI_CHANNEL.md) §11); the form is then one
 button away (**Talk to the team**), and stays the direct answer to anyone Brocoli
-cannot help.
+cannot help. Brocoli also answers the form itself in DM, unless they have already
+talked about that server: the receipt then says so, and the card stays open.
 
 Every message to the user goes through `bot.notifications`
 (docs/guides/NOTIFICATIONS.md): a staff reply is a stored, attributed notification

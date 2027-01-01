@@ -69,6 +69,18 @@ class BrocoliThreads:
     # ------------------------------------------------------------------ #
     # Which conversation
     # ------------------------------------------------------------------ #
+    async def hide_notice(self, message: discord.Message) -> None:
+        """Delete Discord's "Moddy started a thread" in the team's channel: the card
+        above already shows the thread, which is not touched."""
+        if message.type is not discord.MessageType.thread_created \
+                or message.channel.id != config.MODDY_CONFIG_HELP_CHANNEL_ID \
+                or message.author.id != self.bot.user.id:
+            return
+        try:
+            await message.delete()
+        except discord.HTTPException as exc:
+            logger.info("[Brocoli] thread notice %s not deleted: %s", message.id, exc)
+
     def is_thread(self, channel_id: int) -> bool:
         return is_team_thread(self.bot.get_channel(channel_id))
 

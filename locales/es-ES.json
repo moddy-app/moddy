@@ -8801,7 +8801,8 @@
       },
       "config_help": {
         "title": "Solicitud enviada",
-        "description": "El equipo tiene tu solicitud. Alguien te responderá aquí para organizarlo."
+        "description": "El equipo tiene tu solicitud. Alguien te responderá aquí para organizarlo.",
+        "brocoli": "El equipo tiene tu solicitud y te responderá aquí si hace falta. Mientras tanto, Brocoli, el asistente de IA de Moddy, te escribe por mensaje privado para empezar."
       }
     },
     "reply": {
