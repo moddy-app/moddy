@@ -7612,7 +7612,14 @@
         "field_reasons": "Signals",
         "field_enforced": "Enforced",
         "field_date": "Date",
-        "field_current": "Current state"
+        "field_current": "Current state",
+        "link_title": "Verification link",
+        "link": "Send this link to {name} (`{id}`) for {guild}:\n{url}\nA VPN is accepted, everything else is checked. It only works with this account.",
+        "link_footer": "Expires {timestamp}, or as soon as a verdict is given. Consent is asked on the page.",
+        "link_already_title": "Already verified",
+        "link_already": "{name} (`{id}`) is already verified on {guild}.",
+        "link_failed_title": "Link not created",
+        "link_failed": "AltGuard did not answer as expected: {code}."
       }
     },
     "manage": {
@@ -8245,6 +8252,14 @@
         "team_page": {
           "label": "My page",
           "hint": "Your page on moddy.app/team."
+        },
+        "user_altguard_link": {
+          "label": "AltGuard link with VPN",
+          "hint": "Accepts a VPN, checks everything else."
+        },
+        "server_altguard_link": {
+          "label": "AltGuard link with VPN",
+          "hint": "Accepts a VPN, checks everything else."
         }
       },
       "options": {

@@ -342,7 +342,7 @@ class AltGuardConsentModal(BaseModal):
 # Ephemeral result cards (no interactive children beyond link buttons)
 # ---------------------------------------------------------------------- #
 
-def _parse_expiry(expires_at: Optional[str]) -> Optional[int]:
+def parse_expiry(expires_at: Optional[str]) -> Optional[int]:
     """ISO 8601 -> unix seconds, for a Discord relative timestamp."""
     if not expires_at:
         return None
@@ -371,7 +371,7 @@ def build_link_card(locale: str, *, url: str, expires_at: Optional[str] = None,
         f"{WARNING} {t('modules.altguard.link.vpn_hint', locale=locale)}"
     ))
 
-    expiry = _parse_expiry(expires_at)
+    expiry = parse_expiry(expires_at)
     if expiry:
         container.add_item(ui.TextDisplay(
             f"{TIME} {t('modules.altguard.link.expires', locale=locale, timestamp=f'<t:{expiry}:R>')}"

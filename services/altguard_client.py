@@ -6,6 +6,8 @@ Two transports, four messages (docs/features/ALTGUARD.md):
 HTTP (bot -> service, ``Authorization: Bearer ALTGUARD_BOT_TOKEN``)
   - ``POST /altguard/token``               consent + ids -> personal, single-use
                                            authorization URL (valid 20 min)
+  - ``POST /altguard/vpn-link``            ids -> staff link accepting a VPN
+                                           (consent collected by the page)
   - ``POST /altguard/membership/resync``   full list of the guild's current
                                            members -> bulk reconciliation
 
@@ -186,6 +188,25 @@ class AltGuardClient:
             payload["inviter_id"] = str(inviter_id)
         payload["bot"] = self.bot_name
         return await self._post("/altguard/token", payload)
+
+    async def create_vpn_link(
+        self, *, discord_user_id: int, guild_id: int, inviter_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """A staff link for someone who can only reach the site through a VPN.
+
+        Returns ``{"url": ..., "expires_at": ...}``. The page collects the
+        consent itself, so none is sent here. Only the VPN refusal is lifted;
+        the link works for this account only and dies with the verdict (24 h
+        at most).
+        """
+        payload = {
+            "discord_user_id": str(discord_user_id),
+            "guild_id": str(guild_id),
+            "bot": self.bot_name,
+        }
+        if inviter_id and int(inviter_id) != int(discord_user_id):
+            payload["inviter_id"] = str(inviter_id)
+        return await self._post("/altguard/vpn-link", payload)
 
     # ------------------------------------------------------------------ #
     # HTTP: membership resync

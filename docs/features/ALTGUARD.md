@@ -251,6 +251,12 @@ reused: an expired link means a new consent screen and a new call.
 consent wording in `locales/*.json → modules.altguard.consent` changes
 materially — the service stores it as proof of what was agreed to.
 
+### `POST /altguard/vpn-link` (bot → service)
+
+`{"discord_user_id", "guild_id", "inviter_id"?, "bot"}` → `{"url", "expires_at"}`.
+Staff only (`mod.altguard.link`). No consent is sent: the page behind `url`
+collects it before Discord. Only the VPN refusal is lifted.
+
 ### `POST /altguard/membership/resync` (bot → service)
 
 ```json
@@ -359,6 +365,7 @@ permission that covers approving/rejecting membership applications)
 |---|---|
 | `mod.altguard.verify <user> <guild>` | Same, from outside the server (`source=moddy_staff`) |
 | `mod.altguard.unverify <user> <guild>` | Idem |
+| `mod.altguard.link <user> <guild>` | A verification link that accepts a VPN, for someone whose network blocks the site. Everything else is checked. Works for that account only, until a verdict or 24 h. Gate run by the AltGuard mini-bot: `@AltGuard mod.altguard.link …` |
 | `mod.altguard.refusal <verification_id>` | The only place a decision is explained: verdict, score, signals, enforcement, current state |
 
 ---

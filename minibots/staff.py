@@ -30,6 +30,7 @@ MINIBOT_STAFF_COMMANDS = (
     "staff.commands.dev.serverlist",  # that bot's servers
     "staff.commands.team.server",     # a server, as that bot sees it
     "staff.commands.team.invite",     # an invite through that bot
+    "staff.commands.mod.altguard.link",  # a verification link of that bot's gate
 )
 
 #: Persistent views the allowed commands need on each client.

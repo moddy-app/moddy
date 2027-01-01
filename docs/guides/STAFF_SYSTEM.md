@@ -117,8 +117,8 @@ The table lives in `staff/framework/layout.py`; this is its English rendering.
 
 | Card (opened by) | Buttons |
 |---|---|
-| `user` (`staff.user`) | **Subscription**: See the subscription, Refresh, Give a trial, Create the customer, Resume, Cancel, Cancel now, Refund<br>**Moderation**: Cases, New case, Sanction, Current sanction, Approve AltGuard, Undo AltGuard<br>**Badges**: Give a badge, Remove a badge, Import a list<br>**Shared servers**: Servers<br>**Write**: Write<br>**Team**: Team |
-| `server` (`staff.server`) | **Invite**: Invite<br>**Access**: Open /config, Ask for permissions, Manager permissions, Open this channel, Close this channel, Open a ticket, Create the Moddy roles, Delete the roles<br>**Moderation**: Cases, New case, Sanction, Current sanction, Approve AltGuard, Undo AltGuard<br>**Customization**: Give, Remove, Every server<br>**Write**: Write to the server, And to the owner |
+| `user` (`staff.user`) | **Subscription**: See the subscription, Refresh, Give a trial, Create the customer, Resume, Cancel, Cancel now, Refund<br>**Moderation**: Cases, New case, Sanction, Current sanction, AltGuard link with VPN, Approve AltGuard, Undo AltGuard<br>**Badges**: Give a badge, Remove a badge, Import a list<br>**Shared servers**: Servers<br>**Write**: Write<br>**Team**: Team |
+| `server` (`staff.server`) | **Invite**: Invite<br>**Access**: Open /config, Ask for permissions, Manager permissions, Open this channel, Close this channel, Open a ticket, Create the Moddy roles, Delete the roles<br>**Moderation**: Cases, New case, Sanction, Current sanction, AltGuard link with VPN, Approve AltGuard, Undo AltGuard<br>**Customization**: Give, Remove, Every server<br>**Write**: Write to the server, And to the owner |
 | `find` (`staff.find`) | Pending Moddy sanctions |
 | `site` (`staff.site`) | New banner, New redirect, Hide the banner |
 | `automod` (`staff.automod`) | Forget an image, Forget a sentence, Forget a word |

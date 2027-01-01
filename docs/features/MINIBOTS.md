@@ -374,7 +374,8 @@ Limits:
 - Allowed commands (`minibots/staff.py::MINIBOT_STAFF_COMMANDS`):
   `/dev eval`, `/dev sql`, `/dev presence`, `/dev stats`, `/dev servers`,
   `/team server` and its invite. Written `@BumpReminder d.eval …`,
-  `@BumpReminder server …`.
+  `@BumpReminder server …`. On the AltGuard bot, also
+  `@AltGuard mod.altguard.link <user> <server>`.
 - Any other command answers "Moddy-only command — run it with @Moddy". It is
   not imported in the mini-bots process.
 - Admins are `DEVELOPER_IDS` plus each mini-bot application's owner or team.
@@ -547,7 +548,8 @@ role's denial).
 ### Limits
 - Moddy's staff commands (`mod.altguard.verify|unverify|refusal`) only act on
   gates Moddy runs. On a gate the AltGuard bot runs, they answer "not
-  configured". `/team server` → *Open /config* opens the panel for the team.
+  configured". `mod.altguard.link` also runs on that bot
+  (`@AltGuard mod.altguard.link <user> <server>`). `/team server` → *Open /config* opens the panel for the team.
 - A member who passes while Moddy's process is down never gets the auto roles
   (Pub/Sub has no replay). `/altguard verify` again re-sends the hand-off.
 
