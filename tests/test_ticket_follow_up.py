@@ -98,8 +98,8 @@ class Db:
     def __init__(self, ticket):
         self.ticket = ticket
 
-    async def start_ticket_follow_up(self, _cid):
-        self.ticket.update(follow_up_since=NOW, follow_up_count=0)
+    async def start_ticket_follow_up(self, _cid, since=None):
+        self.ticket.update(follow_up_since=since or NOW, follow_up_count=0)
 
     async def restart_ticket_follow_up(self, _cid):
         self.ticket['follow_up_since'] = discord.utils.utcnow()
@@ -122,7 +122,8 @@ class Db:
             if left or self.ticket['follow_up_since'] else []
 
     async def start_ticket_departure(self, _cid):
-        if self.ticket.get('claimed_by') or self.ticket['escalated']:
+        if self.ticket['escalated'] or (self.ticket.get('claimed_by')
+                                        and not self.ticket['follow_up_since']):
             return None
         self.ticket['owner_left_at'] = discord.utils.utcnow()
         return self.ticket['owner_left_at']
@@ -153,11 +154,13 @@ class World:
                                        edit=AsyncMock(side_effect=self.rename))
         self.chat = AsyncMock(return_value=json.dumps({"answer": verdict}))
         self.bot = SimpleNamespace(
-            db=Db(self.ticket), get_channel=lambda _cid: self.channel,
+            db=Db(self.ticket), user=SimpleNamespace(id=99), get_channel=lambda _cid: self.channel,
             gateway=SimpleNamespace(ai=SimpleNamespace(chat=self.chat)))
         service = self.bot.tickets = TicketService(self.bot)
         service.resolve = AsyncMock(
             side_effect=lambda _c: (dict(self.ticket), {}, self.category))
+        service.get_ticket = AsyncMock(side_effect=lambda _cid: dict(self.ticket))
+        service.ping = AsyncMock()
         service.ticket_locale = AsyncMock(return_value="en-US")
         service.close_ticket = AsyncMock()
         service._dm_owner = AsyncMock(return_value=True)
@@ -185,6 +188,27 @@ class World:
             setattr(message, key, value)
         self.follow_up._pending[555][message.id] = message
         await self.follow_up._check(self.channel, swept=False)
+
+    def keep_cards(self):
+        """The cards Moddy sends stay in the channel, as Discord gives them back."""
+        from discord.components import _component_factory
+        me = SimpleNamespace(id=99, bot=True)
+
+        async def send(*, view, **_kw):
+            card = self.says("", author=me)
+
+            async def edit(*, view, **_kw):
+                card.components = [_component_factory(c) for c in view.to_components()]
+                card.text = str(view.to_components())
+            card.edit = edit
+            await edit(view=view)
+        self.channel.send = AsyncMock(side_effect=send)
+
+        async def newest_first(*, oldest_first=False, **_kw):
+            for message in sorted(self.written, key=lambda m: m.id, reverse=not oldest_first):
+                yield message
+        self.channel.history = newest_first
+        return lambda: [m.text for m in self.written if m.author is me]
 
     def cards(self):
         return [str(c.kwargs['view'].to_components()) for c in self.channel.send.await_args_list]
@@ -514,6 +538,140 @@ async def test_an_unannounced_departure_closes_nothing(text_channels):
     assert w.ticket['owner_left_at'] is None
 
 
+# --------------------------------------------------------- it starts with the claim
+class Claim(World):
+    def __init__(self, **kw):
+        super().__init__(follow_up_on_claim=True, follow_up_delay=5, follow_up_attempts=2, **kw)
+        self.ticket.update(follow_up_since=None, claimed_by=None)
+        self.follow_up._waiting = set()
+        self.channel.name = "🔴〡ticket-0001"
+
+    async def claim(self):
+        self.ticket['claimed_by'] = 8
+        await self.follow_up.claimed(self.channel)
+        await asyncio.gather(*self.bot.tickets._renames)
+
+
+async def test_the_claim_starts_the_timer_then_closes():
+    w = Claim()
+    await w.claim()
+    assert w.ticket['follow_up_since'] and w.channel.name == "🟡〡ticket-0001"
+    assert w.channel.edit.await_count == 1  # Discord allows two renames in ten minutes
+    for _ in range(2):
+        w.ticket['follow_up_since'] -= timedelta(minutes=6)
+        await w.follow_up.sweep()
+    w.bot.tickets.close_ticket.assert_awaited_once()
+
+
+async def test_the_claimer_is_rung_by_the_answer():
+    w = Claim()
+    await w.claim()
+    await w.hear("my payment failed")
+    assert w.ticket['follow_up_since'] is None
+    assert "<@8>" in w.cards()[-1] and "<@&10>" not in w.cards()[-1]
+    assert w.channel.send.await_args.kwargs['allowed_mentions'].to_dict() == {
+        "parse": ["roles"], "users": [8]}
+    await asyncio.gather(*w.bot.tickets._renames)
+    assert w.channel.name == "🟢〡ticket-0001"
+
+
+async def test_no_timer_when_the_member_already_said_it():
+    w = Claim()
+    w.says("my payment failed", at=NOW - timedelta(hours=1))
+    await w.claim()
+    assert w.ticket['follow_up_since'] is None and w.channel.name == "🟢〡ticket-0001"
+    w.channel.send.assert_not_awaited()
+    w = Claim()
+    w.says("hi", at=NOW - timedelta(hours=1))
+    await w.claim()
+    assert w.ticket['follow_up_since']
+
+
+async def test_what_is_written_during_the_claim_is_read():
+    w = Claim(verdict=False)
+    w.says("I have a question", at=NOW - timedelta(hours=1))
+
+    async def chat(**_kw):
+        w.says("it is about my ban")
+        return json.dumps({"answer": False})
+    w.bot.gateway.ai.chat = chat
+    await w.claim()
+    w.bot.gateway.ai.chat = AsyncMock(return_value=json.dumps({"answer": True}))
+    w.ticket['follow_up_since'] -= timedelta(microseconds=1)
+    w.follow_up._hydrated = False
+    await w.follow_up.sweep()
+    assert w.ticket['follow_up_since'] is None
+
+
+async def test_released_or_gone_or_broken_starts_nothing():
+    w = Claim()
+    await w.follow_up.claimed(w.channel)  # released before we got there
+    assert w.ticket['follow_up_since'] is None
+    w = Claim()
+    w.channel.guild.get_member = lambda _uid: None
+    w.channel.guild.fetch_member = AsyncMock(side_effect=forbidden())
+    await w.claim()
+    assert w.ticket['follow_up_since'] is None and w.channel.name == "🟢〡ticket-0001"
+
+
+async def test_a_ticket_waiting_when_the_setting_changes_goes_to_the_staff():
+    w = World(follow_up_on_claim=True)
+    await w.follow_up.sweep()
+    assert w.ticket['follow_up_since'] is None
+    assert "<@&10>" in w.bot.tickets.ping.await_args.args[1]
+    w.bot.tickets.close_ticket.assert_not_awaited()
+
+
+def test_without_the_claim_it_starts_at_the_opening():
+    for claiming, on_claim in ((True, True), (False, False)):
+        category = make_category(follow_up_enabled=True, follow_up_on_claim=True,
+                                 claim_enabled=claiming)
+        assert rules.starts_on_claim(category) is on_claim
+        assert rules.starts_at_opening(category) is not on_claim
+    assert not rules.starts_at_opening(make_category(follow_up_on_claim=True))
+
+
+# ------------------------------------------------------- no countdown that lies
+async def _settle():
+    for _ in range(20):
+        await asyncio.sleep(0)
+
+
+async def test_no_card_keeps_a_countdown_once_it_is_over():
+    w = World()
+    seen = w.keep_cards()
+    await w.follow_up.start(w.channel, w.ticket, w.category, OWNER)
+    w.ticket['follow_up_since'] -= timedelta(hours=25)
+    await w.follow_up.sweep()
+    assert ["<t:" in card for card in seen()] == [False, True]  # only the newest counts
+    await w.bot.tickets._stop_follow_up(555)  # a claim
+    await _settle()
+    assert not any("<t:" in card for card in seen())
+    assert "explain in a few words" in seen()[0] and "Still need help?" in seen()[1]
+
+
+async def test_a_nudge_by_hand_moves_the_date():
+    w = World()
+    seen = w.keep_cards()
+    w.ticket['follow_up_since'] = NOW
+    await w.follow_up._say(w.channel, 'start', w.category, OWNER, count=0)
+    w.category['follow_up_delay'] = 60
+    before = seen()[0]
+    await w.follow_up.postpone(555)
+    assert seen()[0] != before and "the ticket closes <t:" in seen()[0]
+
+
+async def test_the_departure_card_loses_its_countdown_and_its_buttons(text_channels):
+    w = Left()
+    seen = w.keep_cards()
+    await w.leaves()
+    assert "left:keep" in seen()[0]
+    await w.bot.tickets._stop_follow_up(555)
+    await _settle()
+    assert "<t:" not in seen()[0] and "left:" not in seen()[0]
+    assert "no longer on the server" in seen()[0]
+
+
 async def test_opening_rings_the_member_only():
     w = World()
     await w.follow_up.start(w.channel, w.ticket, w.category, OWNER)
@@ -537,3 +695,12 @@ async def test_the_form_keeps_an_unusual_delay():
             locale, normalize_category({'name': "A", 'follow_up_delay': 45}), None)
         assert [o.value for o in modal.delay_select.options if o.default] == ["45"]
         assert "modules.tickets" not in str(modal.to_dict())
+
+
+def test_the_form_offers_the_start_only_with_the_claim():
+    def modal(**values):
+        return CategoryFollowUpModal("en-US", normalize_category({'name': "A", **values}), None)
+    assert [o.value for o in modal().start_select.options if o.default] == ["opening"]
+    chosen = modal(follow_up_on_claim=True).start_select
+    assert [o.value for o in chosen.options if o.default] == ["claim"]
+    assert modal(claim_enabled=False).start_select is None

@@ -7,6 +7,12 @@ timer again, the last occurrence closes the ticket, and the first real message
 rings the staff and ends the follow-up. Claiming or escalating the ticket ends it
 too: somebody has it in hand.
 
+With ``follow_up_on_claim`` it is the other way round: the ticket opens like any
+other, and the wait only starts when somebody claims it, if the member still has
+not said what they need.
+
+A card never keeps a countdown that no longer runs (``_retire``).
+
 The state is two columns of ``tickets`` (``follow_up_since``, the start of the
 current wait, and ``follow_up_count``), so a restart loses nothing. Each step is
 taken in the database first, on the exact wait it ends: two of them can never act
@@ -36,12 +42,16 @@ from modules.tickets import is_modmail
 from services.ticket_service import TicketError
 from utils.background import spawn
 from utils.i18n import t
+from utils.members import get_or_fetch_member
 
 logger = logging.getLogger('moddy.tickets.follow_up')
 
 # People write in several messages: read them together once they stop.
 DEBOUNCE_SECONDS = 20
 HISTORY_LIMIT = 50
+
+# How far back old countdowns are looked for. They are never many.
+CARDS_LIMIT = 100
 
 CALL_TYPE = "ticket_follow_up"
 
@@ -73,31 +83,108 @@ class TicketFollowUp:
             timer.cancel()
 
     async def start(self, channel: discord.TextChannel, ticket: Dict[str, Any],
-                    category: Dict[str, Any], member: discord.abc.User) -> None:
-        """A ticket has just been opened. Rings the member, and nobody else."""
-        await self.bot.db.start_ticket_follow_up(channel.id)
+                    category: Dict[str, Any], member: discord.abc.Snowflake,
+                    since: Optional[datetime] = None) -> None:
+        """The wait begins: the ticket has just been opened, or claimed. Rings the
+        member, and nobody else."""
+        await self.bot.db.start_ticket_follow_up(
+            channel.id, *([since] if since else []))
         self._waiting.add(channel.id)
         if is_modmail(ticket):
             return  # the opening card is in their DMs already
         await self._say(channel, 'start', category, member, count=0)
 
-    async def stop(self, channel_id: int) -> bool:
+    async def claimed(self, channel: discord.TextChannel) -> None:
+        """Somebody took a ticket of a ``follow_up_on_claim`` category: wait for the
+        member from now, unless they already said what they need. Sets the dot."""
+        try:
+            async with self._locks.setdefault(channel.id, asyncio.Lock()):
+                await self._start_on_claim(channel)
+        except Exception as e:  # noqa: BLE001 - then nothing closes by itself
+            logger.warning(f"[Tickets] No follow-up after the claim of {channel.id}: "
+                           f"{type(e).__name__}: {e}")
+        ticket, _panel, category = await self.bot.tickets.resolve(channel)
+        await self.bot.tickets.sync_status_prefix(channel, category, ticket)
+
+    async def _start_on_claim(self, channel: discord.TextChannel) -> None:
+        # Kept as the start of the wait: what is written from here on is read later.
+        since = discord.utils.utcnow()
+        ticket, _panel, category = await self.bot.tickets.resolve(channel)
+        if not self._claimed_and_silent(ticket):
+            return
+        if not is_modmail(ticket) \
+                and await get_or_fetch_member(channel.guild, ticket['owner_id']) is None:
+            return  # they left: nobody to ring
+        transcript, new = await self._read(
+            channel, {**ticket, 'follow_up_since': ticket['opened_at']}, {})
+        if len(transcript) >= rules.MAX_TRANSCRIPT_MESSAGES \
+                or new and await self._is_answer(channel, ticket, category, transcript, new):
+            return
+        ticket = await self.bot.tickets.get_ticket(channel.id) or ticket
+        if self._claimed_and_silent(ticket):  # still so, after the model
+            await self.start(channel, ticket, category,
+                             await self._member(channel, ticket), since)
+            if is_modmail(ticket):
+                await self._say(channel, 'start', category, discord.Object(ticket['owner_id']),
+                                count=0, ticket=ticket)
+
+    @staticmethod
+    def _claimed_and_silent(ticket: Dict[str, Any]) -> bool:
+        return bool(ticket['status'] == 'open' and ticket.get('claimed_by')
+                    and not ticket.get('escalated') and not ticket.get('follow_up_since'))
+
+    async def stop(self, channel_id: int, *, retire: bool = True) -> bool:
         """End the follow-up. ``False`` when there was none to end."""
         if not self.is_waiting(channel_id):
             return False
         self._forget(channel_id)
         try:
-            return await self.bot.db.stop_ticket_follow_up(channel_id)
+            stopped = await self.bot.db.stop_ticket_follow_up(channel_id)
         except Exception as e:  # noqa: BLE001 - the caller's own action is done
             logger.error(f"[Tickets] Could not stop the follow-up of {channel_id}: {e}",
                          exc_info=True)
             return False
+        channel = self.bot.get_channel(channel_id) if stopped else None
+        if channel is not None and retire:
+            spawn(self._retire(channel), name=f"ticket-countdown-{channel_id}")
+        return stopped
+
+    async def _retire(self, channel: discord.TextChannel, until: str = "") -> None:
+        """Take the countdown off the cards already sent: it does not run any more.
+
+        With ``until``, the newest card says that date instead: the wait goes on.
+        """
+        from utils.ticket_views import is_countdown_card, move_countdown
+
+        try:
+            ticket = await self.bot.tickets.get_ticket(channel.id)
+            if ticket is None:
+                return
+            source = await self._member_side(channel, ticket)
+            async for message in source.history(limit=CARDS_LIMIT):
+                if message.author.id != self.bot.user.id or not is_countdown_card(message):
+                    continue
+                view = move_countdown(message, until)
+                until = ""
+                if view is not None:
+                    await message.edit(view=view,
+                                       allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException as e:
+            logger.info(f"[Tickets] Old countdowns of {channel.id} left as they are: {e}")
+        except Exception as e:  # noqa: BLE001 - cosmetic, the ticket is right
+            logger.warning(f"[Tickets] Could not update the countdowns of {channel.id}: {e}",
+                           exc_info=True)
 
     async def postpone(self, channel_id: int) -> None:
         """The staff nudged by hand: wait from now, without counting it."""
         if self.is_waiting(channel_id):
             try:
                 await self.bot.db.restart_ticket_follow_up(channel_id)
+                channel = self.bot.get_channel(channel_id)
+                ticket, _panel, category = await self.bot.tickets.resolve(channel)
+                if ticket.get('follow_up_since') and not ticket.get('owner_left_at'):
+                    await self._retire(channel, self._closing(
+                        category, ticket.get('follow_up_count') or 0))
             except Exception as e:  # noqa: BLE001 - the nudge itself went out
                 logger.warning(f"[Tickets] Could not postpone the follow-up of "
                                f"{channel_id}: {e}")
@@ -170,6 +257,14 @@ class TicketFollowUp:
             if await self.stop(channel.id):
                 await self._show_over(channel, ticket, category)
             return
+        if rules.starts_on_claim(category) and not ticket.get('claimed_by'):
+            # The setting changed, or the ticket moved, during the wait: it is an
+            # unclaimed ticket like any other, which the staff never heard of.
+            if await self.stop(channel.id):
+                await self._show_over(channel, ticket, category)
+                await self.bot.tickets.ping(channel, self.bot.tickets._open_ping_content(
+                    channel.guild, category, None))
+            return
         if catch_up:
             # Opened before the state had its own colour, or a rename lost in a restart.
             await self.bot.tickets.sync_status_prefix(channel, category, ticket)
@@ -225,6 +320,7 @@ class TicketFollowUp:
         if left_at is None:
             return None
         self._waiting.add(channel.id)
+        await self._retire(channel)
         return self._departure_end(left_at, category)
 
     @staticmethod
@@ -239,6 +335,7 @@ class TicketFollowUp:
 
         if not await self.bot.db.end_ticket_departure(channel.id):
             return
+        await self._retire(channel)
         try:
             await channel.send(
                 view=build_owner_back(member, await self.bot.tickets.ticket_locale(
@@ -250,8 +347,10 @@ class TicketFollowUp:
     async def keep_open(self, channel: discord.TextChannel, ticket: Dict[str, Any],
                         category: Dict[str, Any]) -> bool:
         """The staff keep the ticket of somebody who left."""
-        if not await self.stop(channel.id):
+        # Awaited: the button then rewrites one of these cards.
+        if not await self.stop(channel.id, retire=False):
             return False
+        await self._retire(channel)
         await self._show_over(channel, ticket, category)
         return True
 
@@ -292,6 +391,14 @@ class TicketFollowUp:
         self._forget(channel.id)
         logger.info(f"[Tickets] #{ticket['number']}: closed, the member left the server")
 
+    async def _member_side(self, channel: discord.TextChannel, ticket: Dict[str, Any]) -> Any:
+        """Where the member reads and writes: the ticket, or their DM for a modmail."""
+        if not is_modmail(ticket):
+            return channel
+        user = self.bot.get_user(ticket['owner_id']) \
+            or await self.bot.fetch_user(ticket['owner_id'])
+        return user.dm_channel or await user.create_dm()
+
     async def _read(self, channel: discord.TextChannel, ticket: Dict[str, Any],
                     heard: Dict[int, discord.Message]
                     ) -> Tuple[List[Tuple[str, str]], List[discord.Message]]:
@@ -302,10 +409,7 @@ class TicketFollowUp:
         """
         owner_id, since = ticket['owner_id'], ticket['follow_up_since']
         modmail = is_modmail(ticket)
-        source: Any = channel
-        if modmail:
-            user = self.bot.get_user(owner_id) or await self.bot.fetch_user(owner_id)
-            source = user.dm_channel or await user.create_dm()
+        source = await self._member_side(channel, ticket)
         found = {message.id: message async for message in source.history(
             limit=HISTORY_LIMIT, after=ticket['opened_at'], oldest_first=False)}
         found.update(heard)
@@ -365,20 +469,23 @@ class TicketFollowUp:
     # ------------------------------------------------------------------ #
     async def _answered(self, channel: discord.TextChannel, ticket: Dict[str, Any],
                         category: Dict[str, Any]) -> None:
-        """The member said what they need: now the staff are rung."""
+        """The member said what they need: now the staff are rung, or only whoever
+        has the ticket."""
         from utils.ticket_views import build_follow_up_answered
 
         if not await self.stop(channel.id):
             return
         await self._show_over(channel, ticket, category)
-        service = self.bot.tickets
+        service, claimer = self.bot.tickets, ticket.get('claimed_by')
+        staff = f"<@{claimer}>" if claimer else service._open_ping_content(
+            channel.guild, category, None)
         await channel.send(
             view=build_follow_up_answered(
-                f"<@{ticket['owner_id']}>",
-                service._open_ping_content(channel.guild, category, None),
+                f"<@{ticket['owner_id']}>", staff,
                 await service.ticket_locale(channel.guild)),
             allowed_mentions=discord.AllowedMentions(
-                everyone=False, users=False, roles=True, replied_user=False))
+                everyone=False, users=[discord.Object(claimer)] if claimer else False,
+                roles=True, replied_user=False))
         logger.info(f"[Tickets] #{ticket['number']}: the member answered, staff notified")
 
     async def _show_over(self, channel: discord.TextChannel, ticket: Dict[str, Any],
@@ -400,6 +507,12 @@ class TicketFollowUp:
         return channel.guild.get_member(ticket['owner_id']) \
             or discord.Object(ticket['owner_id'])
 
+    @staticmethod
+    def _closing(category: Dict[str, Any], count: int) -> str:
+        return discord.utils.format_dt(rules.closes_at(
+            discord.utils.utcnow(), category['follow_up_delay'],
+            category['follow_up_attempts'], count), 'R')
+
     async def _say(self, channel: discord.TextChannel, kind: str, category: Dict[str, Any],
                    member: discord.abc.Snowflake, *, count: int,
                    ticket: Optional[Dict[str, Any]] = None) -> None:
@@ -408,10 +521,11 @@ class TicketFollowUp:
 
         service = self.bot.tickets
         attempts = category['follow_up_attempts']
-        when = discord.utils.format_dt(rules.closes_at(
-            discord.utils.utcnow(), category['follow_up_delay'], attempts, count), 'R')
+        when = self._closing(category, count)
         if count == attempts - 1:
             kind = 'last'
+        if count:
+            await self._retire(channel)
         if ticket is not None and is_modmail(ticket):
             locale = await service.ticket_locale(service.home_guild(channel, ticket))
             await service._dm_owner(

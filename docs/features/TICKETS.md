@@ -174,6 +174,7 @@ key added later, and one just built by `/config` all come out identical.
           "claim_lock": false,         // only the claimer answers
           "name_format": "ticket-{number}",
           "follow_up_enabled": false,  // see Automatic follow-up
+          "follow_up_on_claim": false, // the wait starts with the claim
           "follow_up_delay": 1440,     // minutes, 5..10080
           "follow_up_attempts": 3,     // 2..10
           "max_open_per_user": 1,
@@ -580,9 +581,20 @@ default: `/config` → the category → *Automatic follow-up*, or the dashboard.
 4. **A real answer**: the staff are pinged (`ping_role_ids`, plus the category's
    roles with `ping_staff_roles`) and the follow-up is over for this ticket.
 
+**Starting with the claim** (`follow_up_on_claim`, *Start the timer* → *When the
+ticket is claimed*). The ticket opens like any other: the staff are pinged, nothing
+runs and nothing closes. When somebody claims it, Moddy reads the conversation: if
+the member has not described the request yet, the wait starts there, the ticket is
+🟡 while claimed, and the answer pings the claimer only. Releasing the ticket ends
+the wait. Without the claim system (`claim_enabled: false`) the opening is used. A
+ticket still waiting unclaimed when the setting changes is handed to the staff.
+
+**No stale countdown**: when the wait ends, moves or is replaced by a new card, the
+cards already sent lose their date (`_retire`, found again by their component id).
+
 It covers the opening only: it does not start again when a member goes quiet
-later (the closure detection and the **Nudge** button are for that). Claiming or
-escalating ends it. A nudge by hand restarts the timer without counting. A
+later (the closure detection and the **Nudge** button are for that). Claiming
+(unless it starts there) or escalating ends it. A nudge by hand restarts the timer without counting. A
 modmail is nudged in the member's DM; only the opener's messages count.
 
 **What is an answer** (`core/tickets/follow_up.py`, pure):

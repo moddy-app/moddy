@@ -4827,7 +4827,7 @@
       "owner_left": {
         "card_title": "The author left the server",
         "card_description": "{user} (`{name}`) is no longer on the server. The ticket stays open: close it if it no longer has a purpose, or keep it while you finish what has to be finished. If they come back, their access is restored automatically.",
-        "card_countdown": "{user} (`{name}`) is no longer on the server. The ticket closes {when}.\n-# The countdown stops if they come back or if the staff take the ticket.",
+        "card_countdown": "{user} (`{name}`) is no longer on the server.\n-# The ticket closes {when}, unless they come back or the staff take it.",
         "kept": "{user} is no longer on the server. {staff} is keeping this ticket open.",
         "back": "{user} is back on the server. The countdown is cancelled.",
         "reason": "The author left the server"
@@ -5028,9 +5028,14 @@
         "close_reason": "Closed automatically: the member did not describe their request.",
         "config": {
           "title": "Automatic follow-up",
-          "explanation": "When a ticket opens, only the member is pinged. Moddy nudges them until they describe their request, then pings the staff. An AI reads their messages: a simple \"Hi\" restarts the timer.",
+          "explanation": "Moddy nudges the member until they describe their request, then pings the staff. An AI reads their messages: a simple \"Hi\" restarts the timer.",
           "enabled_label": "Turn on automatic follow-up",
-          "enabled_hint": "Also stops when a staff member claims the ticket",
+          "enabled_hint": "A ticket that stays without a request closes",
+          "start_label": "Start the timer",
+          "start_opening": "When the ticket opens",
+          "start_opening_hint": "The staff are pinged at the answer. Claiming stops everything",
+          "start_claim": "When the ticket is claimed",
+          "start_claim_hint": "The staff are pinged at the opening. Nothing closes before",
           "delay_label": "Time to answer",
           "delay_hint": "Without a real answer after this time, Moddy nudges the member",
           "attempts_label": "Close the ticket after",
@@ -5040,7 +5045,8 @@
           "hours": "{count} h",
           "days": "{count} days",
           "summary_off": "off",
-          "summary_on": "after `{delay}` without an answer · closes after `{count}` attempts"
+          "summary_on": "after `{delay}` without an answer · closes after `{count}` attempts",
+          "summary_claim": "once claimed"
         }
       }
     },

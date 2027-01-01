@@ -69,3 +69,12 @@ cancels it. Before this, a silent ticket kept nudging somebody who was gone.
 
 The server log of a Discord AutoMod action now carries the AutoMod icon
 (`automod_icon`) in place of the generic sliders (`Filter`).
+
+# The timer can start with the claim
+
+Asked by a server owner: nothing should close before somebody of the staff has the
+ticket. `follow_up_on_claim`, per category, off by default. Same server: the cards
+kept a countdown after the claim and looked about to close; `_retire` removes it.
+
+Brocoli in DMs was turned on in production (`BOT_ASSERT_ALLOWED_GUILDS=*`, then
+`BROCOLI_DM_ENABLED=true`).

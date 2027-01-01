@@ -4827,7 +4827,7 @@
       "owner_left": {
         "card_title": "Die Person hat den Server verlassen",
         "card_description": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Ticket bleibt offen: schließe es, wenn es keinen Zweck mehr hat, oder behalte es, solange noch etwas zu erledigen ist. Kommt die Person zurück, bekommt sie ihren Zugang automatisch wieder.",
-        "card_countdown": "{user} (`{name}`) ist nicht mehr auf dem Server. Das Ticket wird {when} geschlossen.\n-# Der Countdown stoppt, wenn die Person zurückkommt oder das Team das Ticket übernimmt.",
+        "card_countdown": "{user} (`{name}`) ist nicht mehr auf dem Server.\n-# Das Ticket wird {when} geschlossen, außer die Person kommt zurück oder das Team übernimmt es.",
         "kept": "{user} ist nicht mehr auf dem Server. {staff} hält dieses Ticket offen.",
         "back": "{user} ist wieder auf dem Server. Der Countdown wurde abgebrochen.",
         "reason": "Die Person hat den Server verlassen"
@@ -5028,9 +5028,14 @@
         "close_reason": "Automatisch geschlossen: Das Mitglied hat sein Anliegen nicht beschrieben.",
         "config": {
           "title": "Automatische Erinnerung",
-          "explanation": "Beim Öffnen wird nur das Mitglied erwähnt. Moddy erinnert es, bis es sein Anliegen beschreibt, und erwähnt dann das Team. Eine KI liest die Nachrichten: Ein einfaches „Hallo“ startet den Timer neu.",
+          "explanation": "Moddy erinnert das Mitglied, bis es sein Anliegen beschreibt, und erwähnt dann das Team. Eine KI liest die Nachrichten: Ein einfaches „Hallo“ startet den Timer neu.",
           "enabled_label": "Automatische Erinnerung aktivieren",
-          "enabled_hint": "Endet auch, wenn jemand vom Team das Ticket übernimmt",
+          "enabled_hint": "Ein Ticket, das ohne Anliegen bleibt, wird geschlossen",
+          "start_label": "Timer starten",
+          "start_opening": "Beim Öffnen des Tickets",
+          "start_opening_hint": "Das Team wird bei der Antwort erwähnt. Eine Übernahme stoppt alles",
+          "start_claim": "Bei der Übernahme",
+          "start_claim_hint": "Das Team wird beim Öffnen erwähnt. Vorher wird nichts geschlossen",
           "delay_label": "Zeit zum Antworten",
           "delay_hint": "Ohne echte Antwort nach dieser Zeit erinnert Moddy das Mitglied",
           "attempts_label": "Ticket schließen nach",
@@ -5040,7 +5045,8 @@
           "hours": "{count} Std.",
           "days": "{count} Tage",
           "summary_off": "deaktiviert",
-          "summary_on": "Wartezeit `{delay}` · Schließung nach `{count}` Versuchen"
+          "summary_on": "Wartezeit `{delay}` · Schließung nach `{count}` Versuchen",
+          "summary_claim": "ab der Übernahme"
         }
       }
     },

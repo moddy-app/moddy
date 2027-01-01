@@ -381,11 +381,11 @@ class TicketsRepository:
     # Automatic follow-up (services/ticket_follow_up.py)
     # ------------------------------------------------------------------ #
 
-    async def start_ticket_follow_up(self, channel_id: int) -> None:
+    async def start_ticket_follow_up(self, channel_id: int, since=None) -> None:
         async with self.pool.acquire() as conn:
             await conn.execute(
-                "UPDATE tickets SET follow_up_since = now(), follow_up_count = 0 "
-                "WHERE channel_id = $1", channel_id)
+                "UPDATE tickets SET follow_up_since = COALESCE($2::TIMESTAMPTZ, now()), "
+                "follow_up_count = 0 WHERE channel_id = $1", channel_id, since)
 
     async def restart_ticket_follow_up(self, channel_id: int) -> None:
         """Wait from now, without counting an occurrence."""
@@ -417,12 +417,13 @@ class TicketsRepository:
 
     async def start_ticket_departure(self, channel_id: int):
         """The opener left: start the countdown. Returns its start, or ``None``
-        when somebody of the staff has the ticket."""
+        when somebody of the staff has the ticket and is not waiting for them."""
         async with self.pool.acquire() as conn:
             return await conn.fetchval(
                 "UPDATE tickets SET owner_left_at = now() "
                 "WHERE channel_id = $1 AND status = 'open' AND NOT escalated "
-                "AND claimed_by IS NULL RETURNING owner_left_at", channel_id)
+                "AND (claimed_by IS NULL OR follow_up_since IS NOT NULL) "
+                "RETURNING owner_left_at", channel_id)
 
     async def end_ticket_departure(self, channel_id: int) -> bool:
         """The opener is back: no countdown, and their wait, if any, starts over."""

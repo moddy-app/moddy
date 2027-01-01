@@ -680,6 +680,16 @@ class CategoryFollowUpModal(BaseModal):
         self.switch = ui.Checkbox(default=category['follow_up_enabled'])
         self.add_item(ui.Label(text=_t('enabled_label')[:45],
                                description=_t('enabled_hint')[:100], component=self.switch))
+        # When the wait starts. Without the claim, only the opening is left.
+        self.start_select = None
+        if category.get('claim_enabled', True):
+            on_claim = category['follow_up_on_claim']
+            self.start_select = ui.Select(options=[
+                discord.SelectOption(label=_t(f'start_{key}')[:100], value=key,
+                                     description=_t(f'start_{key}_hint')[:100],
+                                     default=(key == 'claim') == on_claim)
+                for key in ('opening', 'claim')])
+            self.add_item(ui.Label(text=_t('start_label')[:45], component=self.start_select))
         delay = category['follow_up_delay']
         self.delay_select = ui.Select(options=[
             discord.SelectOption(label=delay_label(minutes, locale)[:100], value=str(minutes),
@@ -698,6 +708,8 @@ class CategoryFollowUpModal(BaseModal):
 
     async def on_submit(self, interaction: discord.Interaction):
         fields: Dict[str, Any] = {'follow_up_enabled': bool(self.switch.value)}
+        if self.start_select is not None and self.start_select.values:
+            fields['follow_up_on_claim'] = self.start_select.values[0] == 'claim'
         if self.delay_select.values:
             fields['follow_up_delay'] = int(self.delay_select.values[0])
         if self.attempts_select.values:
@@ -1165,9 +1177,13 @@ class TicketCategoryConfigView(BaseView):
     def _follow_up_summary(self) -> str:
         if not self.category['follow_up_enabled']:
             return t('modules.tickets.follow_up.config.summary_off', locale=self.locale)
-        return t('modules.tickets.follow_up.config.summary_on', locale=self.locale,
+        text = t('modules.tickets.follow_up.config.summary_on', locale=self.locale,
                  delay=delay_label(self.category['follow_up_delay'], self.locale),
                  count=self.category['follow_up_attempts'])
+        if follow_up.starts_on_claim(self.category):
+            text += " · " + t('modules.tickets.follow_up.config.summary_claim',
+                              locale=self.locale)
+        return text
 
     def _build_buttons(self):
         panel_id, category_id = self.panel['id'], self.category['id']

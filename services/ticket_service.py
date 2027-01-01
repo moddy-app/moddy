@@ -39,6 +39,7 @@ from weakref import WeakValueDictionary
 
 import discord
 
+from core.tickets.follow_up import starts_at_opening, starts_on_claim
 from modules.tickets import (
     BTN_CLOSE,
     BTN_PARTICIPANTS,
@@ -80,6 +81,7 @@ from modules.tickets import (
     staff_role_ids,
     ticket_status_dot,
 )
+from utils.background import spawn
 from utils.i18n import t
 from utils.members import get_or_fetch_member
 
@@ -1066,7 +1068,7 @@ class TicketService:
                  'participants': [], 'participant_roles': [], 'claimed_by': None,
                  'source': source}
         follow_up = getattr(self.bot, 'ticket_follow_up', None)
-        if follow_up is not None and category.get('follow_up_enabled'):
+        if follow_up is not None and starts_at_opening(category):
             draft['follow_up_since'] = discord.utils.utcnow()  # it starts below
         members = await self.resolve_ticket_members(host, draft)
         try:
@@ -1128,9 +1130,9 @@ class TicketService:
         # The pings come after, in their own throwaway message: they ring once
         # and leave nothing behind in the ticket.
         # With the automatic follow-up, only the member is: the staff are rung
-        # once there is a request to read.
+        # once there is a request to read (unless it waits for the claim).
         followed = False
-        if follow_up is not None and category.get('follow_up_enabled'):
+        if follow_up is not None and starts_at_opening(category):
             try:
                 await follow_up.start(channel, ticket, category, member)
                 followed = True
@@ -1930,8 +1932,14 @@ class TicketService:
         await self._stop_follow_up(channel.id)
         ticket = await self.get_ticket(channel.id) or ticket
         await self.sync_permissions(channel, category, ticket)
-        await self.sync_status_prefix(channel, category, ticket)
+        follow_up = getattr(self.bot, 'ticket_follow_up', None)
+        if follow_up is None or not starts_on_claim(category):
+            await self.sync_status_prefix(channel, category, ticket)
+            follow_up = None
         await self._announce_claim(channel, category, actor, claimed=True)
+        if follow_up is not None:
+            # Reads the conversation first, then sets the dot: one rename, not two.
+            spawn(follow_up.claimed(channel), name=f"ticket-claimed-{channel.id}")
         await self._tell_modmail_member(channel, ticket, category, 'claim', actor)
         logger.info(f"[Tickets] #{ticket['number']} claimed by {actor.id}")
         return ticket
@@ -1983,6 +1991,8 @@ class TicketService:
             raise TicketError('modules.tickets.errors.missing_permission')
 
         await self.bot.db.set_ticket_claim(channel.id, None)
+        if starts_on_claim(category):
+            await self._stop_follow_up(channel.id)  # nobody is waiting any more
         ticket = await self.get_ticket(channel.id) or ticket
         await self.sync_permissions(channel, category, ticket)
         await self.sync_status_prefix(channel, category, ticket)

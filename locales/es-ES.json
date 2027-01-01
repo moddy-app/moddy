@@ -4827,7 +4827,7 @@
       "owner_left": {
         "card_title": "El autor abandonó el servidor",
         "card_description": "{user} (`{name}`) ya no está en el servidor. El ticket sigue abierto: ciérralo si ya no tiene sentido, o consérvalo mientras terminas lo que haga falta. Si la persona vuelve, recuperará el acceso automáticamente.",
-        "card_countdown": "{user} (`{name}`) ya no está en el servidor. El ticket se cierra {when}.\n-# La cuenta atrás se detiene si la persona vuelve o si el equipo se ocupa del ticket.",
+        "card_countdown": "{user} (`{name}`) ya no está en el servidor.\n-# El ticket se cierra {when}, salvo si la persona vuelve o el equipo se hace cargo.",
         "kept": "{user} ya no está en el servidor. {staff} mantiene abierto este ticket.",
         "back": "{user} ha vuelto al servidor. La cuenta atrás se ha cancelado.",
         "reason": "El autor abandonó el servidor"
@@ -5028,9 +5028,14 @@
         "close_reason": "Cierre automático: el miembro no describió su solicitud.",
         "config": {
           "title": "Seguimiento automático",
-          "explanation": "Al abrirse un ticket, solo se menciona al miembro. Moddy le avisa hasta que describa su solicitud y luego menciona al staff. Una IA lee sus mensajes: un simple «Hola» reinicia el temporizador.",
+          "explanation": "Moddy avisa al miembro hasta que describa su solicitud y luego menciona al staff. Una IA lee sus mensajes: un simple «Hola» reinicia el temporizador.",
           "enabled_label": "Activar el seguimiento automático",
-          "enabled_hint": "También se detiene cuando un agente se hace cargo del ticket",
+          "enabled_hint": "Un ticket que sigue sin solicitud se cierra",
+          "start_label": "Iniciar el temporizador",
+          "start_opening": "Al abrirse el ticket",
+          "start_opening_hint": "El staff es mencionado con la respuesta. Hacerse cargo lo detiene todo",
+          "start_claim": "Cuando alguien se hace cargo",
+          "start_claim_hint": "El staff es mencionado al abrirse. Nada se cierra antes",
           "delay_label": "Tiempo para responder",
           "delay_hint": "Sin una respuesta real tras este tiempo, Moddy avisa al miembro",
           "attempts_label": "Cerrar el ticket después de",
@@ -5040,7 +5045,8 @@
           "hours": "{count} h",
           "days": "{count} días",
           "summary_off": "desactivado",
-          "summary_on": "tras `{delay}` sin respuesta · cierre tras `{count}` intentos"
+          "summary_on": "tras `{delay}` sin respuesta · cierre tras `{count}` intentos",
+          "summary_claim": "cuando alguien se hace cargo"
         }
       }
     },

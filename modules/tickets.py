@@ -406,6 +406,7 @@ def normalize_category(raw: Any) -> Optional[Dict[str, Any]]:
         'name_format': _as_text(raw.get('name_format'), MAX_CHANNEL_NAME) or DEFAULT_NAME_FORMAT,
         'max_open_per_user': max_open,
         'follow_up_enabled': bool(raw.get('follow_up_enabled', False)),
+        'follow_up_on_claim': bool(raw.get('follow_up_on_claim', False)),
         'follow_up_delay': follow_up.clamp_delay(raw.get('follow_up_delay')),
         'follow_up_attempts': follow_up.clamp_attempts(raw.get('follow_up_attempts')),
         'enabled': bool(raw.get('enabled', True)),
@@ -860,10 +861,10 @@ def render_channel_name(category: Dict[str, Any], *, member: discord.abc.User,
 # --------------------------------------------------------------------------- #
 def is_waiting_for_member(category: Dict[str, Any], ticket: Dict[str, Any]) -> bool:
     """Moddy is following the ticket up: the member has not said what they need,
-    and nobody has it in hand."""
+    and nobody has it in hand (unless the wait only starts with the claim)."""
     return bool(ticket.get('follow_up_since') and category.get('follow_up_enabled')
                 and ticket.get('status') != 'closed' and not ticket.get('escalated')
-                and not ticket.get('claimed_by'))
+                and (not ticket.get('claimed_by') or follow_up.starts_on_claim(category)))
 
 
 def ticket_status_dot(category: Dict[str, Any],
@@ -989,6 +990,10 @@ class TicketCategoryEntry(BaseModel):
         False, description="Automatic follow-up: opening rings the member only, Moddy nudges "
                            "them until they describe their request, then rings the staff. A "
                            "ticket that stays without a real message is closed.")
+    follow_up_on_claim: bool = Field(
+        False, description="When the follow-up starts. false: at the opening, and claiming "
+                           "ends it. true: when the ticket is claimed; the staff are rung at "
+                           "the opening and nothing closes before. Needs claim_enabled.")
     follow_up_delay: int = Field(
         follow_up.DEFAULT_DELAY_MINUTES, ge=follow_up.MIN_DELAY_MINUTES,
         le=follow_up.MAX_DELAY_MINUTES,

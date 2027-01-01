@@ -19,7 +19,7 @@ import json
 import re
 import unicodedata
 from datetime import datetime, timedelta
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 MIN_DELAY_MINUTES = 5
 MAX_DELAY_MINUTES = 7 * 24 * 60
@@ -31,6 +31,21 @@ DELAY_CHOICES = (5, 10, 15, 30, 60, 120, 360, 720, 1440, 2880, 4320, 10080)
 MIN_ATTEMPTS = 2
 MAX_ATTEMPTS = 10
 DEFAULT_ATTEMPTS = 3
+
+
+
+def starts_on_claim(category: Dict[str, Any]) -> bool:
+    """The member is only waited for once somebody of the staff has the ticket.
+
+    Without the claim nobody could ever start it: then it starts at the opening.
+    """
+    return bool(category.get('follow_up_enabled') and category.get('follow_up_on_claim')
+                and category.get('claim_enabled', True))
+
+
+def starts_at_opening(category: Dict[str, Any]) -> bool:
+    return bool(category.get('follow_up_enabled')) and not starts_on_claim(category)
+
 
 # What the model reads: the last messages, cut.
 MAX_TRANSCRIPT_MESSAGES = 20

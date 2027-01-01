@@ -4827,7 +4827,7 @@
       "owner_left": {
         "card_title": "L'auteur a quitté le serveur",
         "card_description": "{user} (`{name}`) n'est plus sur le serveur. Le ticket reste ouvert : fermez-le s'il n'a plus lieu d'être, ou gardez-le le temps de finir ce qui doit l'être. Si la personne revient, elle y retrouvera automatiquement l'accès.",
-        "card_countdown": "{user} (`{name}`) n'est plus sur le serveur. Le ticket se ferme {when}.\n-# Le compte à rebours s'arrête si la personne revient ou si un agent s'occupe du ticket.",
+        "card_countdown": "{user} (`{name}`) n'est plus sur le serveur.\n-# Le ticket se ferme {when}, sauf si la personne revient ou si un agent s'en occupe.",
         "kept": "{user} n'est plus sur le serveur. {staff} garde ce ticket ouvert.",
         "back": "{user} est de retour sur le serveur. Le compte à rebours est annulé.",
         "reason": "L'auteur a quitté le serveur"
@@ -5028,9 +5028,14 @@
         "close_reason": "Fermeture automatique : le membre n'a pas décrit sa demande.",
         "config": {
           "title": "Relance automatique",
-          "explanation": "À l'ouverture, seul le membre est mentionné. Moddy le relance jusqu'à ce qu'il décrive sa demande, puis mentionne le staff. Une IA lit ses messages : un simple « Bonjour » relance le minuteur.",
+          "explanation": "Moddy relance le membre jusqu'à ce qu'il décrive sa demande, puis mentionne le staff. Une IA lit ses messages : un simple « Bonjour » relance le minuteur.",
           "enabled_label": "Activer la relance automatique",
-          "enabled_hint": "S'arrête aussi quand un agent prend le ticket en charge",
+          "enabled_hint": "Un ticket qui reste sans demande se ferme",
+          "start_label": "Démarrer le minuteur",
+          "start_opening": "À l'ouverture du ticket",
+          "start_opening_hint": "Le staff est mentionné à la réponse. Une prise en charge arrête tout",
+          "start_claim": "À la prise en charge",
+          "start_claim_hint": "Le staff est mentionné à l'ouverture. Rien ne se ferme avant",
           "delay_label": "Temps pour répondre",
           "delay_hint": "Sans vraie réponse après ce temps, Moddy relance le membre",
           "attempts_label": "Fermer le ticket après",
@@ -5040,7 +5045,8 @@
           "hours": "{count} h",
           "days": "{count} jours",
           "summary_off": "désactivée",
-          "summary_on": "après `{delay}` sans réponse · fermeture après `{count}` tentatives"
+          "summary_on": "après `{delay}` sans réponse · fermeture après `{count}` tentatives",
+          "summary_claim": "dès la prise en charge"
         }
       }
     },

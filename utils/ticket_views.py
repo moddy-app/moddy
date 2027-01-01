@@ -1089,7 +1089,8 @@ class TicketOwnerLeftView(BaseView):
 
     def _build_view(self):
         self.clear_items()
-        container = ui.Container(accent_colour=discord.Colour(0xFEE75C))
+        container = ui.Container(accent_colour=discord.Colour(0xFEE75C),
+                                 id=_COUNTDOWN_CARD if self.closes_at else None)
         container.add_item(ui.TextDisplay(
             f"### {WARNING} "
             f"{t('modules.tickets.owner_left.card_title', locale=self.locale)}"))
@@ -1576,6 +1577,36 @@ def build_nudge(owner: discord.abc.User, actor: discord.abc.User,
     return view
 
 
+#: Component ids of the cards that hold a countdown, to find them again later.
+_COUNTDOWN_CARD = 730101
+_COUNTDOWN_LINE = "\n-# "
+
+
+def is_countdown_card(message: discord.Message) -> bool:
+    return any(c.id == _COUNTDOWN_CARD for c in message.components)
+
+
+def move_countdown(message: discord.Message, until: str = "") -> Optional[ui.LayoutView]:
+    """The same card with ``until`` (a timestamp) as its date, or without its
+    countdown and its buttons. ``None`` when there is nothing to change."""
+    for card in message.components:
+        if card.id != _COUNTDOWN_CARD:
+            continue
+        title, body = [c.content for c in card.children][:2]
+        if _COUNTDOWN_LINE not in body:
+            return None
+        text, line = body.split(_COUNTDOWN_LINE, 1)
+        container = ui.Container(
+            accent_colour=card.accent_colour if until else None, id=_COUNTDOWN_CARD)
+        container.add_item(ui.TextDisplay(title))
+        container.add_item(ui.TextDisplay(
+            text + _COUNTDOWN_LINE + re.sub(r"<t:\d+:R>", until, line) if until else text))
+        view = ui.LayoutView(timeout=None)
+        view.add_item(container)
+        return view
+    return None
+
+
 def build_follow_up(kind: str, when: str, locale: str, *,
                     mention: Optional[str] = None) -> ui.LayoutView:
     """Moddy asks the opener for their request: when the ticket opens (``start``),
@@ -1583,7 +1614,8 @@ def build_follow_up(kind: str, when: str, locale: str, *,
     ``mention`` only in the channel. The ``last`` one is the only coloured one."""
     view = ui.LayoutView(timeout=None)
     container = ui.Container(
-        accent_colour=discord.Colour(COLORS['warning']) if kind == 'last' else None)
+        accent_colour=discord.Colour(COLORS['warning']) if kind == 'last' else None,
+        id=_COUNTDOWN_CARD)
     key = f'modules.tickets.follow_up.{kind}'
     container.add_item(ui.TextDisplay(f"### {PENDING} {t(f'{key}.dm_title', locale=locale)}"))
     # Two lines in the locales: what to do, then when the ticket closes.
